@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { hasConfirmedEvent, studentEventAssociations } from '../utils/accessSupport'
 
 const TABS = [
   { key: "alunos", label: "Alunos" },
@@ -1141,7 +1142,7 @@ function AdminPage({ API_URL, onBack }) {
   const studentsInSelectedEvent = students
     .filter(student => (student.events || []).some(event => String(event.id) === String(selectedEventId)))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-  const standardStudents = students.filter(student => !(student.events || []).length)
+  const standardStudents = students.filter(student => !studentEventAssociations(student).length)
 
   const filteredCourses = courses
     .filter(course => {
@@ -1267,15 +1268,16 @@ function AdminPage({ API_URL, onBack }) {
 
         <div style={containerStyle}>
           <h2>Alunos cadastrados</h2>
-          <p style={{ color: "#64748b", marginTop: "-2px" }}>Separados por ambiente para não misturar a plataforma padrão com os eventos.</p>
+          <p style={{ color: "#64748b", marginTop: "-2px" }}>Contagem por conta cadastrada, incluindo convites ainda sem acesso confirmado. Uma pessoa pode aparecer em mais de um evento; o total geral conta cada conta uma vez.</p>
           <details className="admin-collapse" open>
             <summary>Plataforma padrão ({standardStudents.length})</summary>
             {renderStudentTable(standardStudents)}
           </details>
           {events.map(event => {
-            const eventStudents = students.filter(student => student.event?.id === event.id)
+            const eventStudents = students.filter(student => studentEventAssociations(student).some(item => String(item.id) === String(event.id)))
+            const confirmedCount = eventStudents.filter(student => hasConfirmedEvent(student, event.id)).length
             return <details key={event.id} className="admin-collapse" style={{ marginTop: "10px" }}>
-              <summary>{event.name} ({eventStudents.length})</summary>
+              <summary>{event.name} ({eventStudents.length} cadastrados; {confirmedCount} com acesso confirmado)</summary>
               {renderStudentTable(eventStudents)}
             </details>
           })}

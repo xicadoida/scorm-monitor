@@ -1,0 +1,3 @@
+﻿Baseline: 7 erros / 3 avisos
+Atual: 7 erros / 3 avisos
+Regras e mensagens de primeira linha identicas: True

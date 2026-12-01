@@ -457,6 +457,7 @@ def login(data: LoginRequest, request: Request):
             return {
                 "success": False,
                 "message": "Confirme seu e-mail antes de entrar. Use a opcao de reenviar confirmacao se necessario.",
+                "requires_email_verification": True,
             }
 
         allowed, event = _can_use_event_context(db, student, data.event_slug)

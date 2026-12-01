@@ -7,6 +7,8 @@ from database import SessionLocal
 from models import (
     EmailVerificationToken,
     Enrollment,
+    Event,
+    EventEmail,
     EventMembership,
     PasswordResetToken,
     RegistrationProfile,
@@ -19,7 +21,7 @@ from schemas import (
     DeleteAccountRequest,
 )
 from security import hash_password, verify_password
-from event_utils import get_confirmed_events_for_student, normalize_email
+from event_utils import get_confirmed_events_for_student, normalize_email, serialize_event
 from auth_utils import CurrentUser, require_admin, require_self_or_admin
 
 router = APIRouter()
@@ -77,6 +79,22 @@ def list_students(_: CurrentUser = Depends(require_admin)):
         profile.student_code: profile
         for profile in db.query(RegistrationProfile).all()
     }
+    # Convite e vinculo administrativo, nao autorizacao. Contas ainda pendentes
+    # de confirmar o e-mail devem aparecer no grupo do evento no painel, sem
+    # receber uma membership nem acesso aos cursos. Busca em lote para nao
+    # acrescentar uma consulta por aluno.
+    invitations_by_email = {}
+    student_emails = {normalize_email(student.email) for student in students}
+    if student_emails:
+        invitations = db.query(EventEmail.email, Event).join(
+            Event, Event.id == EventEmail.event_id,
+        ).filter(
+            EventEmail.active.is_(True),
+            func.lower(func.trim(EventEmail.email)).in_(student_emails),
+        ).all()
+        for invited_email, invited_event in invitations:
+            email_events = invitations_by_email.setdefault(normalize_email(invited_email), {})
+            email_events[invited_event.id] = serialize_event(invited_event)
 
     result = []
     for student in students:
@@ -95,6 +113,9 @@ def list_students(_: CurrentUser = Depends(require_admin)):
             # completa e a fonte correta para contas em mais de um evento.
             "event": events[0] if len(events) == 1 else None,
             "events": events,
+            # Inclui convites de eventos arquivados para preservar a origem
+            # administrativa. O campo active informa esse estado ao painel.
+            "event_invitations": list(invitations_by_email.get(normalize_email(student.email), {}).values()),
         })
 
     db.close()

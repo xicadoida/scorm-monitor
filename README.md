@@ -20,6 +20,8 @@ Antes de iniciar a API, siga a [configuração isolada e criação do banco desc
 
 Em outro terminal, na raiz: `npm run dev`. Frontend: http://localhost:5173; API: http://127.0.0.1:8000; OpenAPI: http://127.0.0.1:8000/docs.
 
+Para publicar o frontend, `npm run build` usa `.env.production`, com `VITE_API_URL=https://api.iaclube.help`. Enviar `dist/assets/` e depois `dist/index.html` à hospedagem. O endereço da API é incorporado ao build; mudanças exigem gerar e enviar os arquivos novamente. Variáveis VITE_* não devem conter segredos. Uma variável VITE_API_URL definida no terminal ou em arquivos locais pode sobrescrever essa configuração.
+
 ## Testar e migrar
 
 Em backend/: `../.venv-c001/Scripts/python.exe -m unittest discover -s tests -v`. Na raiz: `npm run lint`, `npm run build`, `npm run preview`. Testes usam dados sintéticos e FTP loopback; requerem requirements-test.txt e sockets locais.

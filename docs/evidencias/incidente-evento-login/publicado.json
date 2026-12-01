@@ -1,0 +1,13 @@
+﻿{
+    "data_cliente":  "2026-11-24",
+    "frontend":  "https://lms.iaclube.help",
+    "javascript":  "/assets/index-DGMjudW3.js",
+    "exige_requires_email_verification":  true,
+    "fallback_mensagem_legada":  false,
+    "usa_event_invitations":  false,
+    "usa_api_producao":  true,
+    "api_status":  200,
+    "api_allow_origin":  "https://lms.iaclube.help",
+    "api_expose_headers":  null,
+    "somente_leitura":  true
+}

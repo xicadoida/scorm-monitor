@@ -12,6 +12,13 @@ This repository combines a React/Vite frontend and a FastAPI backend.
 
 ## Setup, Build, and Test Commands
 
+### Production hosting and publication
+
+- The FastAPI backend runs on a VPS, with the public API at https://api.iaclube.help. Backend changes require deployment on the VPS and restart of the API service; apply migrations or dependency updates only when the change requires them. Do not assume the service name or reboot the entire VPS.
+- The React/Vite frontend is hosted separately on Hostinger at https://lms.iaclube.help. The user manually uploads the generated files: dist/assets/ to public_html/assets/, then dist/index.html to public_html/index.html. Preserve existing SCORM content and .htaccess. Source JSX/CSS files are not uploaded separately.
+- Before preparing a production build, verify VITE_API_URL=https://api.iaclube.help (configured in .env.production) and confirm that the generated bundle does not point to 127.0.0.1:8000. Never put credentials in VITE_* variables.
+- A local change, build, commit, push, or pull does not publish either environment. In handoffs, state whether VPS deployment, manual frontend upload, or both are still needed. Perform deployments only when authorized by the user.
+
 Install frontend dependencies with npm ci. Use npm run dev for Vite development, npm run lint before committing JavaScript or JSX changes, npm run build to create dist/, and npm run preview to inspect a production build.
 
 Run API commands from backend/, whose imports assume that working directory:

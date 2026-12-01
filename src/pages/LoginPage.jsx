@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import './LoginPage.css'
+import { requiresEmailVerification } from '../utils/accessSupport'
 import {
   pageWrapper,
   card,
@@ -6,10 +8,7 @@ import {
   input,
   buttonRow,
   buttonPrimary,
-  buttonOutline,
-  errorMessage,
-  linkText,
-  successMessage
+  buttonOutline
 } from '../styles/theme'
 
 function LoginPage({
@@ -33,6 +32,9 @@ function LoginPage({
   const [verificationPassword, setVerificationPassword] = useState("")
   const [verificationNeedsPassword, setVerificationNeedsPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [verificationEmail, setVerificationEmail] = useState(null)
+  const needsVerification = verificationEmail === email.trim().toLowerCase()
+  const secondaryButton = { ...buttonOutline, background: "#fff", color: "#152a47" }
 
   // A mensagem vinda da tela anterior não precisa de efeito: um override local
   // só vale enquanto se refere à mesma mensagem de origem. Assim, um retorno
@@ -47,6 +49,7 @@ function LoginPage({
   async function handleLogin(e) {
     e.preventDefault()
     setError("")
+    setVerificationEmail(null)
 
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
@@ -60,6 +63,9 @@ function LoginPage({
       const data = await response.json()
 
       if (!data.success) {
+        if (requiresEmailVerification(data)) {
+          setVerificationEmail(email.trim().toLowerCase())
+        }
         setError(data.message || "Não foi possível entrar.")
         return
       }
@@ -142,7 +148,10 @@ function LoginPage({
       })
       const data = await response.json()
       if (!response.ok || !data.success) {
-        setError(data.message || "Não foi possível solicitar a confirmação. Tente novamente.")
+        const retryAfter = Number(response.headers.get('Retry-After'))
+        setError(response.status === 429 && retryAfter > 0
+          ? `Muitas solicitações. Aguarde ${Math.ceil(retryAfter / 60)} minuto(s) antes de pedir outro link.`
+          : data.message || "Não foi possível solicitar a confirmação. Tente novamente.")
         return
       }
       setNotice(data.message || "Se houver uma conta elegível, enviaremos as instruções.")
@@ -183,6 +192,7 @@ function LoginPage({
       }
 
       setVerificationPassword("")
+      setVerificationEmail(null)
       onVerificationFinished?.(data.message || "E-mail confirmado. Agora você já pode entrar.")
     } catch {
       setError("Não foi possível confirmar este e-mail.")
@@ -215,8 +225,8 @@ function LoginPage({
   } : {}
 
   return (
-    <div style={{ ...pageWrapper, ...theme }}>
-      <form onSubmit={submitHandler} style={{ ...card, background: "var(--lms-login-primary, #152A47)" }}>
+    <div className="login-page" style={{ ...pageWrapper, ...theme }}>
+      <form className="login-card" onSubmit={submitHandler} style={{ ...card, background: "var(--lms-login-primary, #152A47)" }}>
         <img
           src={event?.logo_url || "/logo-iaclube.png"}
           alt={event ? event.name : "iaclube.help - IA para todos"}
@@ -257,13 +267,14 @@ function LoginPage({
           </>
         ) : (
           <>
-            <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" type="email" style={input} required />
+            <input value={email} onChange={e => { setEmail(e.target.value); setVerificationEmail(null) }} placeholder="E-mail" aria-label="E-mail" autoComplete="email" type="email" style={input} required />
             {!showRecovery && !showVerificationResend && (
               <input
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="Senha"
+                aria-label="Senha"
                 autoComplete="current-password"
                 style={input}
                 required
@@ -272,30 +283,55 @@ function LoginPage({
           </>
         )}
 
-        {error && <p style={errorMessage}>{error}</p>}
-        {notice && <p style={successMessage}>{notice}</p>}
+        {error && <p className="login-feedback login-error" role="alert">{error}</p>}
+        {notice && <p className="login-feedback login-notice" role="status">{notice}</p>}
 
         {!isVerifyingEmail && !resetToken && !showRecovery && !showVerificationResend && <>
-          <button type="button" onClick={() => { setShowRecovery(true); setError(""); setNotice("") }} style={linkText}>
+          <button className="login-help" type="button" onClick={() => { setShowRecovery(true); setError(""); setNotice("") }}>
             Esqueci a senha
           </button>
-          <button type="button" onClick={() => { setShowVerificationResend(true); setError(""); setNotice("") }} style={{ ...linkText, textAlign: "center", marginTop: "-8px" }}>
-            Reenviar confirmação de e-mail
-          </button>
+          {needsVerification && (
+            <div className="login-verification">
+              <p>Seu e-mail ainda precisa de confirmação.</p>
+              <button className="login-help" type="button" onClick={() => { setShowVerificationResend(true); setError(""); setNotice("") }}>
+                Enviar novo link de confirmação
+              </button>
+            </div>
+          )}
+          {!needsVerification && (
+            <details className="login-verification">
+              <summary>Não recebeu a confirmação de e-mail?</summary>
+              <p>Você pode solicitar outro link sem tentar entrar primeiro.</p>
+              <button className="login-help" type="button" onClick={() => { setShowVerificationResend(true); setError(""); setNotice("") }}>
+                Reenviar confirmação de e-mail
+              </button>
+            </details>
+          )}
         </>}
 
-        <div style={buttonRow}>
+        {showRecovery && (
+          <div className="login-verification">
+            <p>Precisa confirmar seu e-mail?</p>
+            <button className="login-help" type="button" onClick={() => { setShowRecovery(false); setShowVerificationResend(true); setError(""); setNotice("") }}>
+              Enviar link de confirmação
+            </button>
+          </div>
+        )}
+
+        {showVerificationResend && <p className="login-feedback">Confira o endereço informado e solicite o link por esta página do evento. Veja também spam e lixo eletrônico. Se pedir outro link, use o mais recente. Se não chegar, procure a organização do evento para verificar o envio.</p>}
+
+        <div style={{ ...buttonRow, flexWrap: "wrap" }}>
           {isVerifyingEmail ? (
-            <button type="button" onClick={() => onVerificationFinished?.()} style={buttonOutline}>Voltar</button>
+            <button type="button" onClick={() => onVerificationFinished?.()} style={secondaryButton}>Voltar</button>
           ) : resetToken ? (
-            <button type="button" onClick={onResetFinished} style={buttonOutline}>Voltar</button>
+            <button type="button" onClick={onResetFinished} style={secondaryButton}>Voltar</button>
           ) : showRecovery || showVerificationResend ? (
-            <button type="button" onClick={closeSecondaryMode} style={buttonOutline}>Voltar</button>
+            <button type="button" onClick={closeSecondaryMode} style={secondaryButton}>Voltar</button>
           ) : (
-            <button type="button" onClick={onGoToRegister} style={buttonOutline}>Criar conta</button>
+            <button type="button" onClick={onGoToRegister} style={secondaryButton}>Criar conta</button>
           )}
-          <button type="submit" disabled={loading} style={{ ...buttonPrimary, background: "var(--lms-login-secondary, #EF4923)", opacity: loading ? 0.75 : 1 }}>
-            {isVerifyingEmail
+          <button className="login-submit" type="submit" disabled={loading} style={{ ...buttonPrimary, background: "#152a47", border: "1.5px solid #fff", opacity: loading ? 0.75 : 1 }}>
+            {loading ? "Enviando…" : isVerifyingEmail
               ? verificationNeedsPassword ? "Definir senha e confirmar" : "Confirmar e-mail"
               : resetToken ? "Salvar senha" : showRecovery ? "Enviar link" : showVerificationResend ? "Reenviar link" : "Entrar"}
           </button>

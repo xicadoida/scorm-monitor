@@ -1,0 +1,97 @@
+.login-page {
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.login-card {
+  max-width: 100%;
+}
+
+.login-card img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.login-card button[type="button"] {
+  font-family: inherit;
+}
+
+.login-card .login-help {
+  display: block;
+  width: 100%;
+  margin-bottom: 20px;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  background: #fff;
+  color: #152a47;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.5;
+  min-height: 44px;
+}
+
+.login-verification {
+  background: #fff;
+  color: #152a47;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.login-verification p {
+  margin: 0 0 8px;
+}
+
+.login-verification summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.login-verification[open] summary {
+  margin-bottom: 12px;
+}
+
+.login-verification summary:focus-visible {
+  outline: 2px solid #152a47;
+  outline-offset: 3px;
+}
+
+.login-verification button[type="button"] {
+  margin-bottom: 0;
+  border: 1px solid #152a47;
+}
+
+.login-card .login-submit {
+  background: #152a47;
+  color: #fff;
+  border: 1.5px solid #fff;
+}
+
+.login-card .login-feedback {
+  background: #fff;
+  color: #152a47;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-card .login-error {
+  color: #9b1c1c;
+}
+
+.login-card .login-notice {
+  color: #14532d;
+}
+
+.login-card input:focus-visible,
+.login-card button:focus-visible {
+  outline: 3px solid #152a47;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}

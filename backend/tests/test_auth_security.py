@@ -161,6 +161,7 @@ class AuthenticationSecurityTests(unittest.TestCase):
             {
                 "success": False,
                 "message": "Confirme seu e-mail antes de entrar. Use a opcao de reenviar confirmacao se necessario.",
+                "requires_email_verification": True,
             },
         )
 

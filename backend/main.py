@@ -44,6 +44,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 
 # Em produ\u00e7\u00e3o o Gunicorn inicia v\u00e1rios workers ao mesmo tempo. Criar

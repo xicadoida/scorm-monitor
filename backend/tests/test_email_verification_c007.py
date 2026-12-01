@@ -416,6 +416,9 @@ class EmailVerificationC007Tests(unittest.TestCase):
         before = self._login("legacy@tests.invalid", "legacy-old-password", "alpha")
         self.assertEqual(before.status_code, 200)
         self.assertFalse(before.json()["success"])
+        self.assertTrue(before.json()["requires_email_verification"])
+        invalid = self._login("legacy@tests.invalid", "wrong-password", "alpha")
+        self.assertNotIn("requires_email_verification", invalid.json())
 
         resend = self.client.post(
             "/auth/resend-email-verification",
@@ -430,6 +433,7 @@ class EmailVerificationC007Tests(unittest.TestCase):
 
         after = self._login("legacy@tests.invalid", "legacy-new-password", "alpha")
         self.assertTrue(after.json()["success"], after.text)
+        self.assertNotIn("requires_email_verification", after.json())
         with self.sessions() as db:
             legacy = db.query(Student).filter(Student.student_code == "legacy").one()
             self.assertIsNotNone(legacy.email_verified_at)

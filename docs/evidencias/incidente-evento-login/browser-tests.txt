@@ -1,0 +1,7 @@
+﻿PASS: aviso pendente com API legacy
+PASS: aviso pendente com API current
+PASS: reenvio direto sem senha e com contexto do evento
+PASS: limite 429 mostra espera antes de novo pedido
+PASS: login confirmado sai da tela de confirmação
+PASS: layout de 320px sem transbordamento horizontal e sem erros JS
+TOTAL: 6 cenários aprovados

@@ -24,6 +24,30 @@ class EmailDeliveryDiagnosticsTests(unittest.TestCase):
         self.fixture.setUp()
         self.client = self.fixture.client
 
+    def test_initial_delivery_failure_leaves_account_pending_and_reply_generic(self):
+        """Caracteriza envio falho; nao prova entrega ou recuperacao automatica."""
+        email = "legit@tests.invalid"
+        with patch.object(
+            auth_routes, "send_email", return_value=(False, "Falha ficticia do provedor")
+        ):
+            registered = self.client.post(
+                "/auth/register", json=self.fixture.registration_payload(email)
+            )
+        self.assertEqual(registered.status_code, 200, registered.text)
+        self.assertEqual(registered.json(), auth_routes._verification_request_response())
+        self.assertEqual(self.fixture.outbox, [])
+        with self.fixture.sessions() as db:
+            student = db.query(Student).filter(Student.email == email).one()
+            self.assertIsNone(student.email_verified_at)
+            self.assertEqual(
+                db.query(AccessEvent).filter_by(
+                    event_type="email_verification_email", success=False
+                ).count(),
+                1,
+            )
+        blocked = self.fixture._login(email, "initial-password", "alpha")
+        self.assertFalse(blocked.json()["success"], blocked.text)
+
     def test_failed_resend_currently_invalidates_previously_delivered_link(self):
         email = "legit@tests.invalid"
         first = self.client.post(

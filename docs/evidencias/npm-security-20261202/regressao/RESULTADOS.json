@@ -1,0 +1,250 @@
+{
+  "started_at_utc": "2026-12-02T19:14:22.672780+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "revision": "c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b",
+  "evidence_directory": "C:\\Users\\moise\\Documents\\scorm-monitor\\docs\\evidencias\\npm-security-20261202\\regressao",
+  "versions": {
+    "fastapi": "0.136.3",
+    "SQLAlchemy": "2.0.50",
+    "httpx": "0.28.1",
+    "pyftpdlib": "2.1.0",
+    "uvicorn": "0.48.0"
+  },
+  "input_sha256": {
+    "tools/run_regressions.py": "35528f2d1a437f99e4b85c6d238d0fa681fe18f6454e8b0b30a4bfbb609d191c",
+    "tools/regression_sandbox/sitecustomize.py": "4341df1bb84e86ea2412e10fa7a057a100b6c67da44dbb3eacfcecd09b4b27b2",
+    "backend/tests/test_learning_cycle_c010.py": "b4014ea3abe66cf1bcc761c31921614f284776b54f79d733c0771fdd12acb82c",
+    "backend/tests/test_email_verification_c007.py": "31cabe72c940bcc95f7c31c2668fb32c8c658f484675c7d9cf70f3cf19bc3dab",
+    "backend/tests/test_email_delivery_diagnostics.py": "a60467c08275dead8e170544f1b08e62f10bcd5cdcea51e4da0b5c9c55b85831",
+    "tests/frontend/loginPage.browser.mjs": "ef759dc4a71a335a7a1a8dd8e839ee7c950100b77202061fe907dd2343a99e5d"
+  },
+  "node": "v24.11.1",
+  "backend": {
+    "exit_code": 1,
+    "duration_seconds": 94.519,
+    "log": "backend.txt",
+    "command": [
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\venv\\c010\\Scripts\\python.exe",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\tools\\run_regressions.py",
+      "--worker-backend",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\docs\\evidencias\\npm-security-20261202\\regressao\\backend-results.json"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\backend",
+    "summary": {
+      "duration_seconds": 91.922,
+      "tests": 130,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "per_module": {
+        "test_auth_security": {
+          "total": 14,
+          "passed": 13,
+          "failed": 0,
+          "error": 1,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_authorization_c007": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_delivery_diagnostics": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_verification_c007": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_integrity_c006": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_learning_cycle_c010": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_api": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_ftp_local": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_manifest": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_package": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_publication": {
+          "total": 25,
+          "passed": 25,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_staging_c009": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_student_event_groups": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        }
+      },
+      "successful": false
+    }
+  },
+  "email_delivery_diagnostics": {
+    "tests_executed": 3,
+    "warning": "Testes de caracterizacao documentam falhas de entrega e limite de IP; aprova-los nao significa que esses problemas foram corrigidos."
+  },
+  "frontend_unit": {
+    "exit_code": 0,
+    "duration_seconds": 0.223,
+    "log": "frontend-unit.txt",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\tests\\frontend\\accessSupport.test.mjs"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "frontend_browser": {
+    "exit_code": 0,
+    "duration_seconds": 5.53,
+    "log": "frontend-browser.txt",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\tests\\frontend\\loginPage.browser.mjs",
+      "C:\\Users\\moise\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+      "http://127.0.0.1:51097"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202",
+    "status": "passed",
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "failure_probe": {
+    "exit_code": 1,
+    "duration_seconds": 0.425,
+    "log": "probe-falha-esperada.txt",
+    "command": [
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\venv\\c010\\Scripts\\python.exe",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\tools\\run_regressions.py",
+      "--worker-probe",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\docs\\evidencias\\npm-security-20261202\\regressao\\probe-results.json"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\backend",
+    "detected": true
+  },
+  "lint": {
+    "exit_code": 1,
+    "duration_seconds": 6.742,
+    "log": "lint.txt",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\node_modules\\eslint\\bin\\eslint.js",
+      "src",
+      "tests/frontend",
+      "vite.config.js",
+      "eslint.config.js",
+      "--format",
+      "json",
+      "--output-file",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\docs\\evidencias\\npm-security-20261202\\regressao\\lint.json"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202",
+    "errors": 16,
+    "warnings": 11
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 0.667,
+    "log": "build.txt",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202\\node_modules\\vite\\bin\\vite.js",
+      "build"
+    ],
+    "cwd": "C:\\Users\\moise\\Documents\\scorm-monitor\\tmp\\npm-security-validation-20261202"
+  },
+  "finished_at_utc": "2026-12-02T19:16:12.338240+00:00",
+  "duration_seconds": 109.664,
+  "browser_coverage_complete": true,
+  "successful": false
+}

@@ -26,6 +26,16 @@ Para publicar o frontend, `npm run build` usa `.env.production`, com `VITE_API_U
 
 Em backend/: `../.venv-c001/Scripts/python.exe -m unittest discover -s tests -v`. Na raiz: `npm run lint`, `npm run build`, `npm run preview`. Testes usam dados sintéticos e FTP loopback; requerem requirements-test.txt e sockets locais.
 
+Para executar em conjunto a regressão backend, frontend e navegador, use Python 3.12 com `requirements-test.txt`, dependências do frontend instaladas, Microsoft Edge e Playwright Core disponível localmente:
+
+```powershell
+& ./.venv-c001/Scripts/python.exe tools/run_regressions.py --playwright-core "C:\caminho\playwright-core\index.mjs"
+```
+
+O argumento pode ser omitido se `node_modules/playwright-core/index.mjs` existir. Cada execução cria uma pasta nova em `docs/evidencias/c010/`, com logs e contagens; não modifica evidências anteriores. O backend usa banco temporário, e-mail desativado e conexão Python restrita a loopback. `--skip-browser` registra explicitamente a ausência dessa cobertura. A opção `--quality` acrescenta lint de `src`, `tests/frontend` e configurações Vite/ESLint, além do build; seu resultado fica reprovado enquanto o lint apresentar erros. Veja o [fechamento C0-10](docs/evidencias/FECHAMENTO_C010.md) para versões, cobertura, limitações e diagnóstico dos erros preexistentes.
+
+Os testes de `test_email_delivery_diagnostics.py` caracterizam problemas conhecidos de entrega de e-mail e limite por IP. Passarem não significa que esses problemas foram corrigidos.
+
 A atualização C0-01 exige a tabela scorm_publications. Após revisar backup/apontamento, executar em backend/: `python migrate_add_scorm_publications.py` com o Python do venv, antes do restart da API. A criação automática de schema é desabilitada por padrão. Não usar create_all como migração nem executar todos os scripts indiscriminadamente.
 
 - [Publicação SCORM e recuperação offline](docs/SCORM_PUBLICACAO_RECUPERACAO.md).

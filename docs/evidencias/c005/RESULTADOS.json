@@ -1,0 +1,199 @@
+{
+  "backup": {
+    "duracao_segundos": 0.2147,
+    "fim_utc": "2026-12-02T17:50:13.375341+00:00",
+    "inicio_utc": "2026-12-02T17:50:13.160911+00:00",
+    "resultado": {
+      "database_counts": {
+        "course_sessions": 3,
+        "courses": 2,
+        "enrollments": 2,
+        "scorm_publications": 1,
+        "students": 3
+      },
+      "integrity": "ok",
+      "verified_files": 10
+    }
+  },
+  "banco_antes_e_depois": {
+    "counts": {
+      "access_events": 4,
+      "attendance_module_parts": 1,
+      "attendance_modules": 1,
+      "attendance_records": 1,
+      "catalog_state": 1,
+      "class_groups": 1,
+      "class_students": 1,
+      "course_sessions": 3,
+      "courses": 2,
+      "email_verification_tokens": 0,
+      "enrollments": 2,
+      "event_emails": 1,
+      "event_memberships": 1,
+      "events": 1,
+      "password_reset_tokens": 0,
+      "registration_profiles": 1,
+      "scorm_publications": 1,
+      "students": 3
+    },
+    "foreign_key_check": "ok",
+    "integrity": "ok",
+    "logical_sha256": "8a72815f96e237e1c4a52e2bbceb804d1cbc43850a526421b0250e4bf608eb24",
+    "orphan_checks": {
+      "convites_eventos": 0,
+      "cursos_eventos": 0,
+      "frequencia_alunos": 0,
+      "frequencia_partes": 0,
+      "historico_alunos": 0,
+      "journal_cursos": 0,
+      "matriculas_alunos": 0,
+      "matriculas_cursos": 0,
+      "matriculas_evento": 0,
+      "membros_alunos": 0,
+      "membros_convite": 0,
+      "membros_email": 0,
+      "membros_eventos": 0,
+      "modulos_eventos": 0,
+      "partes_cursos": 0,
+      "partes_evento_curso": 0,
+      "partes_modulos": 0,
+      "perfil_alunos": 0,
+      "perfil_eventos": 0,
+      "sessoes_alunos": 0,
+      "sessoes_cursos": 0,
+      "turma_alunos": 0,
+      "turma_grupos": 0
+    }
+  },
+  "comparacao_funcional": "igual",
+  "functional": {
+    "admin_score": 90,
+    "admin_sessions": 3,
+    "attendance": {
+      "modules": [
+        {
+          "id": 1,
+          "name": "Modulo ficticio",
+          "parts": [
+            {
+              "active": true,
+              "archived_at": null,
+              "course_code": "curso-evento",
+              "date": "2026-01-10",
+              "id": 1,
+              "label": "Parte 1",
+              "module_id": 1,
+              "position": 1,
+              "status": "presente"
+            }
+          ],
+          "percent": 100
+        }
+      ],
+      "stats": {
+        "a_realizar": 0,
+        "faltas": 0,
+        "frequencia": 100,
+        "presencas": 1
+      },
+      "student": {
+        "email": "aluno@tests.invalid",
+        "name": "Aluno Ficticio"
+      },
+      "success": true
+    },
+    "courses": [
+      {
+        "active": true,
+        "color_primary": null,
+        "course_code": "curso-evento",
+        "id": 1,
+        "scorm_path": "/scorm/curso-evento/scormdriver/indexAPI.html",
+        "title": "Curso de evento ficticio"
+      }
+    ],
+    "default_course": "curso-padrao",
+    "login": "ok",
+    "logo_http": 200,
+    "other_student": 403,
+    "progress": {
+      "access_count": 2,
+      "completed": true,
+      "course_id": "curso-evento",
+      "last_status": "incomplete",
+      "lesson_location": "pagina-3",
+      "sessions_count": 2,
+      "student_id": "aluno-evento",
+      "suspend_data": "progresso-revisao",
+      "total_session_time": ""
+    },
+    "root": 200,
+    "scorm_http": 200
+  },
+  "http_restaurado": {
+    "login": "ok",
+    "progresso": "aprovacao e bookmark preservados",
+    "root": 200,
+    "scorm": 200,
+    "servidor": "uvicorn",
+    "transporte": "HTTP loopback 127.0.0.1"
+  },
+  "isolamento": "ASGI local; conexoes de rede limitadas a loopback numerico; credenciais ficticias; dotenv e email desabilitados",
+  "origem_preservada": true,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "restauracao": {
+    "duracao_segundos": 0.1661,
+    "fim_utc": "2026-12-02T17:50:13.659547+00:00",
+    "inicio_utc": "2026-12-02T17:50:13.493554+00:00",
+    "resultado": {
+      "database_counts": {
+        "course_sessions": 3,
+        "courses": 2,
+        "enrollments": 2,
+        "scorm_publications": 1,
+        "students": 3
+      },
+      "integrity": "ok",
+      "verified_files": 10
+    }
+  },
+  "revision": "c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b",
+  "script_sha256": "96f80f056e2d9d242b59727e4f5215ea9f23ffc0f84252fc419047c36afaee78",
+  "sha256_logos": {
+    "evento.svg": "8d9b4b794affc5daf4eafa12e0c6294ab31aaeed330886145676bd6b832e8b98"
+  },
+  "sha256_scorm": {
+    ".stage-curso-evento-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/.iaclube-publication": "3ba3f5f43b92602683c19aee62a20342b084dd5971ddd33808d81a328879a547",
+    ".stage-curso-evento-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/rascunho.txt": "b6ae9c5aef2ece9d17d296ef5d0a5d55949ce57ab3526af77341769e9b0042b8",
+    "curso-evento/imsmanifest.xml": "129bb7f0b96404e1c78214ce0afafe881707ff4812b9f987bbf35f22a76dc58f",
+    "curso-evento/scormdriver/indexAPI.html": "bfc613e23b7326d51e2573f2ae8f71c8be2eb088b13c5656d48aff1bfd2fa1a0",
+    "curso-evento/scormdriver/runtime.js": "13a9af077b1050e065e131c195e0e3be652a697d471bee24f6e17fe526818bb3",
+    "curso-padrao/imsmanifest.xml": "129bb7f0b96404e1c78214ce0afafe881707ff4812b9f987bbf35f22a76dc58f",
+    "curso-padrao/scormdriver/indexAPI.html": "bfc613e23b7326d51e2573f2ae8f71c8be2eb088b13c5656d48aff1bfd2fa1a0",
+    "curso-padrao/scormdriver/runtime.js": "13a9af077b1050e065e131c195e0e3be652a697d471bee24f6e17fe526818bb3"
+  },
+  "verificacao_snapshot": {
+    "duracao_segundos": 0.1177,
+    "fim_utc": "2026-12-02T17:50:13.493554+00:00",
+    "inicio_utc": "2026-12-02T17:50:13.375341+00:00",
+    "resultado": {
+      "database_counts": {
+        "course_sessions": 3,
+        "courses": 2,
+        "enrollments": 2,
+        "scorm_publications": 1,
+        "students": 3
+      },
+      "integrity": "ok",
+      "verified_files": 10
+    }
+  },
+  "versions": {
+    "fastapi": "0.136.3",
+    "httpx": "0.28.1",
+    "sqlalchemy": "2.0.50",
+    "sqlite": "3.49.1",
+    "uvicorn": "0.48.0"
+  }
+}

@@ -1,0 +1,19 @@
+test_failure_must_produce_nonzero_exit (__main__.backend_worker.<locals>.DeliberateFailure.test_failure_must_produce_nonzero_exit) ... FAIL
+
+======================================================================
+FAIL: test_failure_must_produce_nonzero_exit (__main__.backend_worker.<locals>.DeliberateFailure.test_failure_must_produce_nonzero_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\moise\Documents\scorm-monitor\tools\run_regressions.py", line 78, in test_failure_must_produce_nonzero_exit
+    self.assertEqual("valor alterado", "valor esperado")
+AssertionError: 'valor alterado' != 'valor esperado'
+- valor alterado
+?       ^^^
++ valor esperado
+?       ^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)

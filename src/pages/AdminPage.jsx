@@ -2468,6 +2468,15 @@ const inputStyle = {
   boxSizing: "border-box"
 }
 
+const labelStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px",
+  color: "#475569",
+  fontSize: "13px",
+  fontWeight: 600
+}
+
 const subsectionStyle = {
   background: "#f8fafc",
   border: "1px solid #e2e8f0",

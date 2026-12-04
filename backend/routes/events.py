@@ -2,6 +2,7 @@ from datetime import datetime
 import ftplib
 import os
 import re
+import ssl
 import uuid
 
 from fastapi import APIRouter, Depends, File, UploadFile
@@ -24,6 +25,8 @@ FTP_USER = "u124251760.lms.iaclube.help"
 FTP_PASS = os.getenv("FTP_PASSWORD")
 FTP_LOGO_DIR = "/public_html/event-logos"
 PUBLIC_LOGO_URL = "https://lms.iaclube.help/event-logos"
+FTP_PORT = 21
+FTP_TLS = False
 
 
 def _normalize_slug(value):
@@ -177,9 +180,11 @@ async def upload_event_logo(
     data = await file.read()
 
     try:
-        ftp = ftplib.FTP()
-        ftp.connect(FTP_HOST, 21, timeout=15)
+        ftp = ftplib.FTP_TLS(context=ssl.create_default_context()) if FTP_TLS else ftplib.FTP()
+        ftp.connect(FTP_HOST, FTP_PORT, timeout=15)
         ftp.login(FTP_USER, FTP_PASS)
+        if FTP_TLS:
+            ftp.prot_p()
         try:
             ftp.mkd(FTP_LOGO_DIR)
         except ftplib.error_perm:

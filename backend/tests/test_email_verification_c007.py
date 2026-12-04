@@ -371,6 +371,26 @@ class EmailVerificationC007Tests(unittest.TestCase):
         self.assertEqual(first.status_code, 200)
         self.assertEqual(blocked.status_code, 429)
 
+    def test_successful_resend_replaces_old_link_and_activates_account(self):
+        """Caminho de sucesso; falha de entrega continua em diagnostico separado."""
+        email = "legit@tests.invalid"
+        registered = self.client.post(
+            "/auth/register", json=self.registration_payload(email)
+        )
+        self.assertEqual(registered.status_code, 200, registered.text)
+        original = self._last_token(email)
+        resent = self.client.post(
+            "/auth/resend-email-verification", json={"email": email, "event_slug": "alpha"}
+        )
+        self.assertEqual(resent.status_code, 200, resent.text)
+        self.assertEqual(resent.json(), registered.json())
+        replacement = self._last_token(email)
+        self.assertNotEqual(original, replacement)
+        self.assertFalse(self._verify(original, "final-password").json()["success"])
+        verified = self._verify(replacement, "final-password")
+        self.assertTrue(verified.json()["success"], verified.text)
+        self.assertTrue(self._login(email, "final-password", "alpha").json()["success"])
+
     def test_each_event_requires_its_own_confirmation_even_for_shared_email(self):
         self._register_and_verify("multi@tests.invalid", "alpha", "multi-final-password")
         alpha_login = self._login("multi@tests.invalid", "multi-final-password", "alpha")

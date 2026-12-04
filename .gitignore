@@ -26,6 +26,8 @@ dist-ssr
 venv/
 .venv-c001/
 /tmp/fechamento-aud01/
+/tmp/npm-security-*/
+/tmp/node_modules-before-security-*/
 __pycache__/
 *.pyc
 scorm_monitor.db

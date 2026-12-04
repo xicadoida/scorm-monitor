@@ -3,6 +3,11 @@ from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+if os.getenv("LMS_STAGING_MODE") == "1":
+    import staging_config
+    if not staging_config.validated:
+        raise RuntimeError("Homologacao deve iniciar por staging_main:app, nao main:app.")
+
 from database import engine, Base, SessionLocal
 
 from models import *
@@ -35,7 +40,7 @@ app.include_router(insights_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
+    allow_origins=[os.environ["LMS_STAGING_ORIGIN"].rstrip("/")] if os.getenv("LMS_STAGING_MODE") == "1" else [
         "http://localhost:5173",
         "https://lms.iaclube.help",
         "https://iaclube.help",

@@ -4,12 +4,23 @@ import assert from 'node:assert/strict'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
 
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 const results = []
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const unexpectedRequests = []
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url())
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:') {
+      await route.continue()
+    } else {
+      unexpectedRequests.push(url.origin)
+      await route.abort()
+    }
+  })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   const baseUrl = process.argv[3] || 'http://127.0.0.1:5173'
@@ -56,9 +67,12 @@ try {
   await page.setViewportSize({ width: 320, height: 844 })
   await open('legacy')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
-  await mkdir('docs/evidencias/incidente-evento-login', { recursive: true })
-  await page.screenshot({ path: 'docs/evidencias/incidente-evento-login/login-320.png', fullPage: true })
+  if (process.env.LMS_BROWSER_SCREENSHOT) {
+    await mkdir(dirname(process.env.LMS_BROWSER_SCREENSHOT), { recursive: true })
+    await page.screenshot({ path: process.env.LMS_BROWSER_SCREENSHOT, fullPage: true })
+  }
   assert.deepEqual(errors, [])
+  assert.deepEqual(unexpectedRequests, [])
   results.push('PASS: layout de 320px sem transbordamento horizontal e sem erros JS')
   console.log(results.join('\n'))
   console.log(`TOTAL: ${results.length} cenários aprovados`)

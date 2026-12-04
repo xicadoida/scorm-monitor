@@ -129,6 +129,7 @@ function AdminPage({ API_URL, onBack }) {
   const [newStudentPassword, setNewStudentPassword] = useState("")
   const [confirmStudentPassword, setConfirmStudentPassword] = useState("")
   const [courses, setCourses] = useState([])
+  const [showArchivedCourses, setShowArchivedCourses] = useState(false)
   const [events, setEvents] = useState([])
   const [attendanceModules, setAttendanceModules] = useState([])
   const [attendanceModuleForm, setAttendanceModuleForm] = useState({
@@ -398,10 +399,11 @@ function AdminPage({ API_URL, onBack }) {
 
     if (!base) return ""
 
-    let candidate = base
+    let candidate = base.slice(0, 100)
     let suffix = 2
     while (courses.some(c => c.course_code === candidate)) {
-      candidate = `${base}-${suffix}`
+      const ending = `-${suffix}`
+      candidate = `${base.slice(0, 100 - ending.length)}${ending}`
       suffix++
     }
 
@@ -410,6 +412,15 @@ function AdminPage({ API_URL, onBack }) {
 
   async function createCourse(e) {
     e.preventDefault()
+
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(courseForm.course_code)) {
+      alert("Informe um código sem espaços, com até 100 letras, números, _ ou -. Você pode usar Gerar novo código.")
+      return
+    }
+    if (courses.some(course => course.course_code === courseForm.course_code)) {
+      alert("Esse código já está reservado por um curso, inclusive se estiver arquivado. O título pode se repetir; use Gerar novo código.")
+      return
+    }
 
     const formData = new FormData()
 
@@ -496,31 +507,36 @@ function AdminPage({ API_URL, onBack }) {
     alert(data.message)
   }
 
+  async function requestCourseChange(courseCode, method, payload) {
+    try {
+      const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseCode)}`, {
+        method,
+        headers: payload ? { "Content-Type": "application/json" } : undefined,
+        body: payload ? JSON.stringify(payload) : undefined
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !data.success) {
+        alert(data.detail || data.message || "Não foi possível alterar o curso.")
+        return null
+      }
+      return data
+    } catch {
+      alert("Não foi possível conectar ao servidor para alterar o curso.")
+      return null
+    }
+  }
+
   async function deleteCourse(course) {
     const confirmed = window.confirm(
-      `Tem certeza que quer excluir o curso "${course.title}"? Essa ação não pode ser desfeita e vai remover o acesso de todos os alunos matriculados.`
+      `Arquivar o curso "${course.title}"? Ele sairá do catálogo dos alunos. Matrículas e histórico serão preservados.`
     )
 
     if (!confirmed) return false
 
-    const response = await fetch(`${API_URL}/courses/${course.course_code}`, {
-      method: "DELETE"
-    })
-
-    const data = await response.json()
-
-    if (!data.success) {
-      alert(data.message || "Não foi possível excluir o curso.")
-      return false
-    }
-
-    if (data.ftp_warning) {
-      alert(
-        `Curso excluído do sistema, mas houve um problema ao remover os arquivos do servidor: ${data.ftp_warning}`
-      )
-    }
-
-    loadData()
+    const data = await requestCourseChange(course.course_code, "DELETE")
+    if (!data) return false
+    alert(data.message || "Curso arquivado e histórico preservado.")
+    await loadData()
     return true
   }
 
@@ -562,13 +578,10 @@ function AdminPage({ API_URL, onBack }) {
   }
 
   async function toggleCourseActive(course) {
-    await fetch(`${API_URL}/courses/${course.course_code}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ active: !course.active })
-    })
-
-    loadData()
+    const data = await requestCourseChange(course.course_code, "PUT", { active: !course.active })
+    if (!data) return
+    await loadData()
+    closeCourseDetail()
   }
 
   async function saveCourseEdits(e) {
@@ -586,18 +599,14 @@ function AdminPage({ API_URL, onBack }) {
       return
     }
 
-    await fetch(`${API_URL}/courses/${courseDetailCode}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const data = await requestCourseChange(courseDetailCode, "PUT", {
         title: courseEditForm.title,
         event_id: courseEditForm.event_id ? Number(courseEditForm.event_id) : 0,
         passing_score: score,
         tool: courseEditForm.tool.trim(),
         duration_hours: courseEditForm.duration_hours === "" ? null : Number(courseEditForm.duration_hours)
-      })
     })
-
+    if (!data) return
     await loadData()
     closeCourseDetail()
   }
@@ -1145,6 +1154,7 @@ function AdminPage({ API_URL, onBack }) {
   const standardStudents = students.filter(student => !studentEventAssociations(student).length)
 
   const filteredCourses = courses
+    .filter(course => showArchivedCourses || course.active)
     .filter(course => {
       const query = courseSearch.trim().toLowerCase()
       if (!query) return true
@@ -1365,8 +1375,13 @@ function AdminPage({ API_URL, onBack }) {
             style={{ ...inputStyle, marginBottom: "4px" }}
           />
           <p style={{ fontSize: "12px", color: "#94a3b8", marginTop: 0, marginBottom: "12px" }}>
-            Sugestão gerada a partir do título. Pode editar à vontade.
+            O título pode se repetir. Cada curso precisa de um código diferente, inclusive dos arquivados.
           </p>
+          <button type="button" disabled={!courseForm.title.trim()} onClick={() => {
+            const suggestion = suggestCourseCode(courseForm.title)
+            setCourseCodeSuggestion(suggestion)
+            setCourseForm({ ...courseForm, course_code: suggestion })
+          }} style={{ marginBottom: "12px" }}>Gerar novo código</button>
 
           <select
             value={courseForm.event_id}
@@ -1449,10 +1464,14 @@ function AdminPage({ API_URL, onBack }) {
             />
           </div>
 
+          <label style={{ display: "block", margin: "12px 0", color: "#374151" }}>
+            <input type="checkbox" checked={showArchivedCourses} onChange={e => setShowArchivedCourses(e.target.checked)} /> Mostrar arquivados
+          </label>
+
           {courses.length === 0 ? (
             <p style={{ color: "#64748b" }}>Nenhum curso cadastrado.</p>
           ) : filteredCourses.length === 0 ? (
-            <p style={{ color: "#64748b" }}>Nenhum curso encontrado para "{courseSearch}".</p>
+            <p style={{ color: "#64748b" }}>Nenhum curso encontrado nesta visualização. Use Mostrar arquivados para consultar o histórico.</p>
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "14px" }}>
               {filteredCourses.map(course => (
@@ -1465,11 +1484,12 @@ function AdminPage({ API_URL, onBack }) {
                   <span style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "8px" }}>
                     <strong style={{ fontSize: "15px", color: "#152A47" }}>{course.title}</strong>
                     <span
-                      title={course.active ? "Ativo" : "Inativo"}
+                      title={course.active ? "Ativo" : "Arquivado"}
                       style={{ width: "10px", height: "10px", marginTop: "4px", flexShrink: 0, borderRadius: "999px", background: course.active ? "#22c55e" : "#cbd5e1" }}
                     />
                   </span>
                   <span className="admin-event-badge">{eventNameFor(course.event_id)}</span>
+                  {!course.active && <span style={{ display: "block", color: "#64748b", marginTop: "6px" }}>Arquivado</span>}
                   <span style={{ display: "block", marginTop: "8px", color: "#94a3b8", fontSize: "12px" }}>{course.course_code}</span>
                 </button>
               ))}
@@ -1497,7 +1517,7 @@ function AdminPage({ API_URL, onBack }) {
 
                 <div style={{ display: "flex", gap: "10px", alignItems: "center", margin: "8px 0 20px" }}>
                   <span className="admin-event-badge" style={{ marginTop: 0 }}>{eventNameFor(course.event_id)}</span>
-                  <span style={{ fontSize: "12px", fontWeight: 700, color: course.active ? "#22c55e" : "#94a3b8" }}>{course.active ? "● Ativo" : "● Inativo"}</span>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: course.active ? "#22c55e" : "#94a3b8" }}>{course.active ? "● Ativo" : "● Arquivado"}</span>
                   <span style={{ fontSize: "12px", color: "#94a3b8" }}>{course.course_code}</span>
                 </div>
 
@@ -1569,12 +1589,13 @@ function AdminPage({ API_URL, onBack }) {
                   <button
                     type="button"
                     className="danger-action"
+                    disabled={!course.active}
                     onClick={async () => {
                       const deleted = await deleteCourse(course)
                       if (deleted) closeCourseDetail()
                     }}
                   >
-                    Excluir
+                    {course.active ? "Arquivar" : "Já arquivado"}
                   </button>
                 </div>
               </div>

@@ -326,7 +326,7 @@ def update_course(
         Course.course_code == course_code
     ).first()
 
-    if not course or not course.active:
+    if not course or (not course.active and data.active is not True):
         db.close()
         return {"success": False, "message": "Curso não encontrado."}
 
@@ -350,6 +350,10 @@ def update_course(
                 detail="Curso possui matrículas, sessões ou partes vinculadas; não altere seu evento.",
             )
         course.event_id = target_event_id
+
+    if data.active is True and not _has_active_event_reference(db, course.event_id):
+        db.close()
+        return {"success": False, "message": "Evento não encontrado ou inativo."}
 
     if data.color_primary is not None:
         course.color_primary = data.color_primary
@@ -412,9 +416,17 @@ def delete_course(course_code: str, _: CurrentUser = Depends(require_admin)):
         Course.course_code == course_code
     ).first()
 
-    if not course or not course.active:
+    if not course:
         db.close()
         return {"success": False, "message": "Curso não encontrado."}
+
+    if not course.active:
+        db.close()
+        return {
+            "success": True,
+            "already_archived": True,
+            "message": "Curso já está arquivado. O histórico foi preservado.",
+        }
 
     # O código do curso é uma chave lógica usada por sessões, matrículas e
     # partes da frequência. Arquivá-lo evita perda de histórico e também não

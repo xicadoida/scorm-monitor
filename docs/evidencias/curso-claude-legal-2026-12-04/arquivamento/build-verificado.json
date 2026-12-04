@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "api": "https://api.iaclube.help",
+  "bundles": [
+    {
+      "file": "index-Dy4DryYN.js",
+      "sha256": "865d21862ab3309ac5828e63a86c8fb90a33da1d13cf4903870cefe8b6ee079a"
+    }
+  ]
+}

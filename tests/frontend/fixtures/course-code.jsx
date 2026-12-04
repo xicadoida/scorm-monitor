@@ -1,0 +1,56 @@
+import { createRoot } from 'react-dom/client'
+import AdminPage from '/src/pages/AdminPage.jsx'
+import Dashboard from '/src/pages/Dashboard.jsx'
+
+const legacyCode = 'curso_ClaudeForLegalHO '
+const controlCode = 'curso_ClaudeForLegalHO'
+const courses = [
+  { id: 1, title: 'Curso legado com espaço final', course_code: legacyCode, scorm_path: '/fixture-content/legacy.html', active: true, passing_score: 80, tool: '', event_id: null },
+  { id: 2, title: 'Controle sem espaço', course_code: controlCode, scorm_path: '/fixture-content/control.html', active: true, passing_score: 80, tool: '', event_id: null },
+  { id: 3, title: 'Curso arquivado anteriormente', course_code: 'curso-arquivado-anteriormente', scorm_path: '/fixture-content/archived.html', active: false, archived_at: '2026-01-01T12:00:00', passing_score: 80, tool: '', event_id: null }
+]
+const noCourses = []
+const student = { student_code: 'fixture-student', email: 'fixture@tests.invalid', name: 'Conta fictícia' }
+const noop = () => {}
+const mode = new URLSearchParams(location.search).get('mode') || 'admin'
+
+// Nenhum pedido chega ao backend real. A URL normalizada reproduz a remoção
+// de espaços no fim de uma URL que ocorre antes de uma requisição do navegador.
+window.fixtureRequests = []
+window.fixtureCourses = courses
+window.fetch = async (resource, options = {}) => {
+  const url = new URL(resource, location.origin)
+  const method = options.method || 'GET'
+  const path = url.pathname
+  const courseCode = decodeURIComponent(path.split('/').at(-1))
+  window.fixtureRequests.push({ method, url: url.href, path, courseCode })
+  if (path.endsWith('/courses/public')) return Response.json({ courses: courses.filter(course => course.active) })
+  if (path.endsWith('/courses')) return Response.json(courses.map(course => ({ ...course })))
+  if (path.includes('/courses/') && ['PUT', 'DELETE'].includes(method)) {
+    const course = courses.find(item => item.course_code === courseCode)
+    if (!course) return Response.json({ success: false, message: 'Curso não encontrado.' })
+    if (method === 'DELETE') {
+      const alreadyArchived = !course.active
+      course.active = false
+      course.archived_at ||= '2026-01-02T12:00:00'
+      return Response.json({ success: true, message: alreadyArchived ? 'Curso já arquivado. Histórico preservado.' : 'Curso arquivado e histórico preservado.' })
+    }
+    else Object.assign(course, JSON.parse(options.body))
+    return Response.json({ success: true })
+  }
+  if (path.includes('/enroll/')) {
+    const course = courses.find(item => item.course_code === courseCode)
+    return Response.json({ success: Boolean(course), course_code: course?.course_code })
+  }
+  if (path.includes('/progress/')) {
+    return Response.json({ completed: false, sessions_count: 0, course_code: courseCode })
+  }
+  return Response.json([])
+}
+
+createRoot(document.getElementById('root')).render(mode === 'admin'
+  ? <AdminPage API_URL="/fixture-api" onBack={noop} />
+  : <Dashboard API_URL="/fixture-api" selectedStudent={student}
+    courses={mode === 'progress' ? courses.filter(course => course.active) : noCourses}
+    onOpenCourse={noop} onOpenReport={noop} onOpenAdmin={noop}
+    onLogout={noop} reloadCourses={noop} isAdmin={false} />)

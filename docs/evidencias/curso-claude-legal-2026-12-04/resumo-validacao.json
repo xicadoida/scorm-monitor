@@ -1,0 +1,137 @@
+{
+  "initial": {
+    "tests": 134,
+    "failed": 1,
+    "errors": 1,
+    "skipped": 0,
+    "course_identity": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "frontend_unit": {
+      "exit_code": 0,
+      "duration_seconds": 0.18,
+      "log": "frontend-unit.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+        "--test",
+        "--test-reporter=tap",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\accessSupport.test.mjs"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "browser": {
+      "exit_code": 1,
+      "status": "startup_failed",
+      "tests": 0,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 6,
+      "log": "frontend-browser.txt"
+    },
+    "build": {
+      "exit_code": 0,
+      "duration_seconds": 2.779,
+      "log": "build.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\vite\\bin\\vite.js",
+        "build"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+    },
+    "lint": {
+      "errors": 16,
+      "warnings": 11
+    }
+  },
+  "explicit_temp_inside_checkout": {
+    "tests": 134,
+    "failed": 5,
+    "errors": 0,
+    "skipped": 0,
+    "course_identity": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "frontend_unit": {
+      "exit_code": 0,
+      "duration_seconds": 0.165,
+      "log": "frontend-unit.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+        "--test",
+        "--test-reporter=tap",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\accessSupport.test.mjs"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "browser": {
+      "exit_code": 1,
+      "status": "startup_failed",
+      "tests": 0,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 6,
+      "log": "frontend-browser.txt"
+    },
+    "build": {
+      "exit_code": 0,
+      "duration_seconds": 1.867,
+      "log": "build.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\vite\\bin\\vite.js",
+        "build"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+    },
+    "lint": {
+      "errors": 16,
+      "warnings": 11
+    }
+  },
+  "c009_canonical_temp_rerun": {
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 12.031,
+    "log": "c009-caminho-canonico.txt"
+  },
+  "focused_browser": {
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "log": "browser-course-code.txt"
+  },
+  "single_full_green_run": false,
+  "production_bundle": [
+    {
+      "file": "index-DJgSMTmF.js",
+      "sha256": "f79156036e6ae1cac7470381b2f7d984e8225f62a6ff28ec9d9d05f1607dec19",
+      "production_api_verified": true
+    }
+  ]
+}

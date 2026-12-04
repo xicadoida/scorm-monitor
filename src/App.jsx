@@ -63,7 +63,7 @@ function App() {
     if (!student || !course) return
 
     const response = await fetch(
-      `${API_URL}/progress/${student}/${course}`
+      `${API_URL}/progress/${encodeURIComponent(student)}/${encodeURIComponent(course)}`
     )
 
     const data = await response.json()
@@ -329,7 +329,7 @@ function App() {
         // O link inscreve automaticamente somente se a API confirmar que este
         // curso ativo est\u00e1 dispon\u00edvel para a conta e para o evento dela.
         const enrollmentResponse = await fetch(
-          `${API_URL}/students/${selectedStudent.student_code}/enroll/${encodeURIComponent(pendingCourseCode)}`,
+          `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(pendingCourseCode)}`,
           { method: "POST" }
         )
         const enrollmentData = await enrollmentResponse.json()

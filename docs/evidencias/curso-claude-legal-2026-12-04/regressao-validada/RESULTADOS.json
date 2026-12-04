@@ -1,0 +1,251 @@
+{
+  "started_at_utc": "2026-12-04T21:37:42.865915+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "revision": "58c624455cabee12ae00b46eeaa96ed133f53389",
+  "evidence_directory": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\curso-claude-legal-2026-12-04\\regressao-validada",
+  "versions": {
+    "fastapi": "0.136.3",
+    "SQLAlchemy": "2.0.50",
+    "httpx": "0.28.1",
+    "pyftpdlib": "2.1.0",
+    "uvicorn": "0.48.0"
+  },
+  "input_sha256": {
+    "tools/run_regressions.py": "135efc740f36e5a67e9e62d6b8df525163d0a8cb7e7272809f41ec68e377f51a",
+    "tools/regression_sandbox/sitecustomize.py": "6dd482e6bc1179e0fc485a9d80a12701e8a7dd3f5de14311483c403c356abdc7",
+    "backend/tests/test_learning_cycle_c010.py": "252dc0255ffb77d4bfb0ab0193a1e0b70b64de3a20d794d292d1f237564f2ee0",
+    "backend/tests/test_email_verification_c007.py": "080b291552d76a7d8524b0b4b141dad184785d3726d4ee30f86592fb83ac9d92",
+    "backend/tests/test_email_delivery_diagnostics.py": "42c53954feb49682ab9bc7b1fdfccc891a61953eb1865a81551261ef83f9cbb1",
+    "tests/frontend/loginPage.browser.mjs": "234b37da9cb96c46830b6ab060d35a84792bea0f207835fb652eb2e2ab7f86bb"
+  },
+  "node": "v24.22.1",
+  "backend": {
+    "exit_code": 1,
+    "duration_seconds": 166.019,
+    "log": "backend.txt",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\run_regressions.py",
+      "--worker-backend",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\curso-claude-legal-2026-12-04\\regressao-validada\\backend-results.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "summary": {
+      "duration_seconds": 164.344,
+      "tests": 134,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "per_module": {
+        "test_auth_security": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_authorization_c007": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_course_code_identity": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_delivery_diagnostics": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_verification_c007": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_integrity_c006": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_learning_cycle_c010": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_api": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_ftp_local": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_manifest": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_package": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_publication": {
+          "total": 25,
+          "passed": 25,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_staging_c009": {
+          "total": 5,
+          "passed": 0,
+          "failed": 5,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_student_event_groups": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        }
+      },
+      "successful": false
+    }
+  },
+  "email_delivery_diagnostics": {
+    "tests_executed": 3,
+    "warning": "Testes de caracterizacao documentam falhas de entrega e limite de IP; aprova-los nao significa que esses problemas foram corrigidos."
+  },
+  "frontend_unit": {
+    "exit_code": 0,
+    "duration_seconds": 0.165,
+    "log": "frontend-unit.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\accessSupport.test.mjs"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "frontend_browser": {
+    "exit_code": 1,
+    "status": "startup_failed",
+    "tests": 0,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 6,
+    "log": "frontend-browser.txt"
+  },
+  "failure_probe": {
+    "exit_code": 1,
+    "duration_seconds": 0.264,
+    "log": "probe-falha-esperada.txt",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\run_regressions.py",
+      "--worker-probe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\curso-claude-legal-2026-12-04\\regressao-validada\\probe-results.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "detected": true
+  },
+  "lint": {
+    "exit_code": 1,
+    "duration_seconds": 5.62,
+    "log": "lint.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\eslint\\bin\\eslint.js",
+      "src",
+      "tests/frontend",
+      "vite.config.js",
+      "eslint.config.js",
+      "--format",
+      "json",
+      "--output-file",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\curso-claude-legal-2026-12-04\\regressao-validada\\lint.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+    "errors": 16,
+    "warnings": 11
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 1.867,
+    "log": "build.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin\\node.EXE",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\vite\\bin\\vite.js",
+      "build"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "finished_at_utc": "2026-12-04T21:42:29.002744+00:00",
+  "duration_seconds": 286.136,
+  "browser_coverage_complete": false,
+  "successful": false
+}

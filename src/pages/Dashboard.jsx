@@ -132,7 +132,7 @@ function Dashboard({
 
       for (const course of safeCourses) {
         const response = await fetch(
-          `${API_URL}/progress/${selectedStudent.student_code}/${course.course_code}`
+          `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
         )
 
         const data = await response.json()
@@ -254,7 +254,7 @@ function Dashboard({
     setEnrollingCode(course.course_code)
 
     const response = await fetch(
-      `${API_URL}/students/${selectedStudent.student_code}/enroll/${course.course_code}`,
+      `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(course.course_code)}`,
       { method: "POST" }
     )
 

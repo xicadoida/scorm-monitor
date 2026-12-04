@@ -1,0 +1,17 @@
+{
+  "data_de_referencia": "2026-12-04",
+  "consulta": "GET https://api.iaclube.help/catalog",
+  "entrada_observada": {
+    "title": "Claude For Legal - Hands On",
+    "url": "https://lms.iaclube.help/curso_ClaudeForLegalHO%20",
+    "status": "active",
+    "event": null,
+    "added_at": "2026-10-15"
+  },
+  "relato_operador": {
+    "estado_no_painel": "Ativo",
+    "codigo_visivel": "curso_ClaudeForLegalHO",
+    "mensagem_ao_excluir": "Curso não encontrado."
+  },
+  "limite": "O catálogo fornece a URL pública, não o course_code/scorm_path bruto do registro. A URL contém espaço final codificado; não houve consulta ao banco de produção."
+}

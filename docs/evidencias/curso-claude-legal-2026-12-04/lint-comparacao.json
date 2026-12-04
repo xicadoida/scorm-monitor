@@ -1,0 +1,96 @@
+{
+  "src/App.jsx": {
+    "HEAD": {
+      "errors": 10,
+      "warnings": 4,
+      "rules": [
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    "working": {
+      "errors": 10,
+      "warnings": 4,
+      "rules": [
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "no-unused-vars",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps"
+      ]
+    }
+  },
+  "src/pages/AdminPage.jsx": {
+    "HEAD": {
+      "errors": 2,
+      "warnings": 3,
+      "rules": [
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps"
+      ]
+    },
+    "working": {
+      "errors": 2,
+      "warnings": 3,
+      "rules": [
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps"
+      ]
+    }
+  },
+  "src/pages/Dashboard.jsx": {
+    "HEAD": {
+      "errors": 3,
+      "warnings": 4,
+      "rules": [
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "no-unused-vars"
+      ]
+    },
+    "working": {
+      "errors": 3,
+      "warnings": 4,
+      "rules": [
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/exhaustive-deps",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/set-state-in-effect",
+        "react-hooks/exhaustive-deps",
+        "no-unused-vars"
+      ]
+    }
+  }
+}

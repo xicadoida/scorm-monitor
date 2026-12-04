@@ -1,0 +1,6 @@
+﻿PASS: exclusão conserva o espaço final e não arquiva o curso de controle
+PASS: edição mantém a identidade do curso legado
+PASS: desativação mantém a identidade do curso legado
+PASS: matrícula no Dashboard conserva o espaço final
+PASS: progresso distingue os códigos com e sem espaço final
+TOTAL: 5 cenários aprovados

@@ -1,0 +1,10 @@
+test_direct_production_entry_point_rejected_in_staging_mode (test_staging_c009.StagingTests.test_direct_production_entry_point_rejected_in_staging_mode) ... ok
+test_frontend_build_rejects_production_and_existing_output (test_staging_c009.StagingTests.test_frontend_build_rejects_production_and_existing_output) ... ok
+test_full_isolated_publication_and_logo (test_staging_c009.StagingTests.test_full_isolated_publication_and_logo) ... ok
+test_initializer_refuses_existing_destination (test_staging_c009.StagingTests.test_initializer_refuses_existing_destination) ... ok
+test_rejects_missing_unsafe_and_production_settings (test_staging_c009.StagingTests.test_rejects_missing_unsafe_and_production_settings) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.031s
+
+OK

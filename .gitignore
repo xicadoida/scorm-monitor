@@ -68,3 +68,4 @@ backups/
 *.tar.gz
 *.tgz
 *.7z
+*.private.json

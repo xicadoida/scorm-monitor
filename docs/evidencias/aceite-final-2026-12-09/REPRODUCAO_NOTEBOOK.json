@@ -1,0 +1,42 @@
+{
+  "checked_at_utc": "2026-12-09T03:52:07.494171+00:00",
+  "scope": "PACKAGING_ONLY",
+  "base_head": "31eb54aac467c1f1077d65289edd35121baa231f",
+  "snapshot_source": "Git index candidato ao commit",
+  "input_blobs": {
+    "package.json": "9a07e7d895b7d44b1c8c032300754b260defddeb",
+    "ops/hml/aceite-hml.sh": "c4dfcdbe6248ea3e8222ec4c9a04b0570050f8f0",
+    "ops/hml/aceite_hml.py": "d843584d610047b456b508312c3d4a0e460e571a",
+    "ops/hml/aceite_publicacao.py": "93ebea72df55ec8ae8c4cd1d1b1875327ba78066",
+    "ops/hml/aceite_browser.mjs": "d3eef1fe799d4abed48b52eaf9d7629a8415eb12",
+    "ops/hml/README_ACEITE.md": "16e46d0cb77c1c77b343d4ecbff834235ba0c3dc",
+    "ops/hml/fixtures/manifest-a.xml": "b580b0d468fd681026d76930bb86ece0a76d70ba",
+    "ops/hml/fixtures/manifest-b.xml": "e530f13c5b66947b256831b77e10622c203ffcb9",
+    "ops/hml/fixtures/index-a.html": "1b7531452bdc86ef9f029e04f47c699c5d9c5469",
+    "ops/hml/fixtures/nested-a.html": "a7eafee09abbf6f8b308fe1d24746b54b2762a2d",
+    "ops/hml/fixtures/index-b.html": "50787c52a4541a7049d9fe6fcb1d51f0cabe91a2",
+    "src/utils/scormIsolation.js": "795c3bb6f60fcf4bb1c21f638dbbbc7cc23fb962",
+    "docs/evidencias/CRITERIOS_FINAIS_C001_C002_2026_12_09.md": "7d4037257258a2c3fc3900236966b399f28ad89b",
+    "ops/hml/preparar_aceite.py": "54700b1f2cd8f490a5ce35606089f3ecbc8ac26f"
+  },
+  "whitelist_files": 13,
+  "archive_members": 15,
+  "generation_from_fresh_snapshot": true,
+  "all_members_hashes_verified": true,
+  "source_bytes_from_index_preserved": true,
+  "stdlib_python_and_git_only_for_generation": true,
+  "old_tmp_snapshots_or_artifacts_used_as_inputs": false,
+  "package_sha256_in_this_check": "fe19e10371b0205b3ec4641507d227e264bbd5a4f8528035774c44589c16358d",
+  "package_hash_is_reproducible_bit_for_bit": false,
+  "standalone_browser_helper_import_exit_code": 0,
+  "existing_output_refused_and_preserved": true,
+  "previously_tested_runtime_sources_unchanged": true,
+  "extensive_tests_executed": false,
+  "browser_scenarios_executed": false,
+  "hml_or_vps_access": false,
+  "deploy": false,
+  "secret_scan": {
+    "private_operational_secrets_found": 0,
+    "reviewed_findings": "Somente senhas sinteticas e URLs user:pass em testes negativos; sem valores exportados"
+  }
+}

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8" /></head><body>
+<p id="result">Aguardando API</p>
+<script>
+  const api = window.parent.API_1484_11
+  const init = api.Initialize('')
+  const resume = api.GetValue('cmi.suspend_data')
+  const resumeLocation = api.GetValue('cmi.location')
+  api.SetValue('cmi.location', 'aceite-b')
+  api.SetValue('cmi.suspend_data', 'fixture-2004-updated')
+  api.SetValue('cmi.score.raw', '85')
+  api.SetValue('cmi.success_status', 'passed')
+  api.SetValue('cmi.completion_status', 'completed')
+  const commit = api.Commit('')
+  const finish = api.Terminate('')
+  document.getElementById('result').textContent = JSON.stringify({ init, resume, location: resumeLocation, commit, finish, referrer: document.referrer })
+</script></body></html>

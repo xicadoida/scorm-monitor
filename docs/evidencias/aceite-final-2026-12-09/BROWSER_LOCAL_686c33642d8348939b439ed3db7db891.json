@@ -1,0 +1,75 @@
+{
+  "temporary_private_work": "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-aceite-browser-m4z5yy16",
+  "exit_code": 1,
+  "browser_result": {
+    "schema": 1,
+    "run_id": "686c33642d8348939b439ed3db7db891",
+    "context_sha256": "f145f5d149680a1259972a7c10789f0833b6853cba7561445f30af9f7063b221",
+    "environment": "LOCAL_FIXTURE",
+    "started_at": "2026-12-09T03:21:07.976Z",
+    "checks": [
+      {
+        "id": "B01_SCORM12",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "nested_frame": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B02_SCORM2004",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B03_ORIGENS",
+        "status": "PASS",
+        "exclusive_launch_origins": true
+      },
+      {
+        "id": "B04_SESSAO_COOKIES",
+        "status": "PASS",
+        "bearer_and_lms_dom_denied": true,
+        "host_only_httponly_secure_cookie": true
+      },
+      {
+        "id": "B05_RECURSOS_ENTRE_CURSOS",
+        "status": "FAIL",
+        "reason": "ASSERTION_OR_RUNTIME_FAILURE",
+        "step": "B05_RECURSOS_ENTRE_CURSOS"
+      },
+      {
+        "id": "B06_BRIDGE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B07_REPLAY_REVOGACAO",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B08_REDE_RESTRITA",
+        "status": "NOT_RUN"
+      }
+    ],
+    "successful": false,
+    "finished_at": "2026-12-09T03:21:17.484Z"
+  }
+}

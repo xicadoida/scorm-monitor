@@ -1,0 +1,75 @@
+{
+  "temporary_private_work": "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-aceite-browser-zfjtvu0z",
+  "exit_code": 1,
+  "browser_result": {
+    "schema": 1,
+    "run_id": "6871c628bf72411d818880e5a9efad72",
+    "context_sha256": "fc5d9a380df2c1ffd2a2818bf6a72af7d2653314f136c440127a7b965fa8703b",
+    "environment": "LOCAL_FIXTURE",
+    "started_at": "2026-12-09T03:22:14.968Z",
+    "checks": [
+      {
+        "id": "B01_SCORM12",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "nested_frame": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B02_SCORM2004",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B03_ORIGENS",
+        "status": "PASS",
+        "exclusive_launch_origins": true
+      },
+      {
+        "id": "B04_SESSAO_COOKIES",
+        "status": "PASS",
+        "bearer_and_lms_dom_denied": true,
+        "host_only_httponly_secure_cookie": true
+      },
+      {
+        "id": "B05_RECURSOS_ENTRE_CURSOS",
+        "status": "FAIL",
+        "reason": "ASSERTION_OR_RUNTIME_FAILURE",
+        "step": "CROSS_FETCH_BROWSER"
+      },
+      {
+        "id": "B06_BRIDGE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B07_REPLAY_REVOGACAO",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B08_REDE_RESTRITA",
+        "status": "NOT_RUN"
+      }
+    ],
+    "successful": false,
+    "finished_at": "2026-12-09T03:22:24.123Z"
+  }
+}

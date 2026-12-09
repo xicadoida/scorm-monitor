@@ -1,0 +1,48 @@
+{
+  "temporary_private_work": "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-aceite-browser-zo5p3u2t",
+  "exit_code": 1,
+  "browser_result": {
+    "schema": 1,
+    "run_id": "e9f1bb944afe46e994ae044f938d9093",
+    "context_sha256": "55981cdb80a8eadbb4d1039723b67f10363c232fdcc44fa955281c906b7f67ce",
+    "environment": "LOCAL_FIXTURE",
+    "started_at": "2026-12-09T03:19:33.024Z",
+    "checks": [
+      {
+        "id": "B01_SCORM12",
+        "status": "FAIL",
+        "reason": "ASSERTION_OR_RUNTIME_FAILURE"
+      },
+      {
+        "id": "B02_SCORM2004",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B03_ORIGENS",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B04_SESSAO_COOKIES",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B05_RECURSOS_ENTRE_CURSOS",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B06_BRIDGE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B07_REPLAY_REVOGACAO",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "B08_REDE_RESTRITA",
+        "status": "NOT_RUN"
+      }
+    ],
+    "successful": false,
+    "finished_at": "2026-12-09T03:19:41.958Z"
+  }
+}

@@ -1,0 +1,3 @@
+sudo bash ops/hml/aceite-hml.sh --check
+sudo bash ops/hml/aceite-hml.sh --run [--with-recovery]
+sudo bash ops/hml/aceite-hml.sh --finish --run-dir DIRETORIO --browser-result RESULTADO

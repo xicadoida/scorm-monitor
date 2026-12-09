@@ -1,0 +1,99 @@
+{
+  "temporary_private_work": "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-aceite-browser-u05a0mji",
+  "exit_code": 1,
+  "browser_result": {
+    "schema": 1,
+    "run_id": "b330491928e54b798bc672211c979600",
+    "context_sha256": "d9a04b45c099fa2d5691da22cf6b0af3832af41b918cdb81f994d1351a19c177",
+    "environment": "LOCAL_FIXTURE",
+    "started_at": "2026-12-09T03:22:59.062Z",
+    "checks": [
+      {
+        "id": "B01_SCORM12",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "nested_frame": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B02_SCORM2004",
+        "status": "PASS",
+        "protocol_result": {
+          "initialize": true,
+          "commit": true,
+          "terminate": true,
+          "resume_match": true,
+          "location_match": true,
+          "referrer_empty": true
+        },
+        "initialized": true,
+        "committed": true,
+        "progress_persisted": true
+      },
+      {
+        "id": "B03_ORIGENS",
+        "status": "PASS",
+        "exclusive_launch_origins": true
+      },
+      {
+        "id": "B04_SESSAO_COOKIES",
+        "status": "PASS",
+        "bearer_and_lms_dom_denied": true,
+        "host_only_httponly_secure_cookie": true
+      },
+      {
+        "id": "B05_RECURSOS_ENTRE_CURSOS",
+        "status": "PASS",
+        "observed_cross_statuses": [
+          {
+            "kind": "fetch",
+            "status": 403,
+            "cors_allow_origin_present": false
+          },
+          {
+            "kind": "script",
+            "status": 403,
+            "cors_allow_origin_present": false
+          },
+          {
+            "kind": "fetch",
+            "status": 403,
+            "cors_allow_origin_present": false
+          }
+        ],
+        "own_resource_ok": true,
+        "cross_path_denied": true,
+        "cross_origin_fetch_and_script_server_status": 403,
+        "anonymous_direct_status": 403,
+        "gateway_headers_present": true,
+        "server_response_observed_with_browser_request_headers": true
+      },
+      {
+        "id": "B06_BRIDGE",
+        "status": "PASS",
+        "wrong_origin_source_document_channel_scope_operation_denied": true
+      },
+      {
+        "id": "B07_REPLAY_REVOGACAO",
+        "status": "FAIL",
+        "reason": "ASSERTION_OR_RUNTIME_FAILURE",
+        "step": "B07_REPLAY_REVOGACAO"
+      },
+      {
+        "id": "B08_REDE_RESTRITA",
+        "status": "NOT_RUN"
+      }
+    ],
+    "successful": false,
+    "finished_at": "2026-12-09T03:23:08.957Z"
+  }
+}

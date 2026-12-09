@@ -1,0 +1,14 @@
+{
+  "package": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tmp\\fechamento-aud01\\releases\\aceite-final-20261209\\r3\\iaclube-aceite-final-20261209.tar.gz",
+  "sha256": "2974306d11e9a0cac3540384b0e243fa2361019e4a0c0058e097e142cab1c293",
+  "bytes": 35067,
+  "regular_members": 15,
+  "all_members_sha256_verified": true,
+  "current_tested_script_bytes_preserved": true,
+  "application_inputs_changed": [],
+  "private_configuration_database_backup_real_scorm_included": false,
+  "standalone_browser_import_outside_clone_exit_code": 0,
+  "final_packaging_generator_sha256": "976cda2eadedd83ce498958aa095cdfeccf81b023cacac795d52f6b1c0dc1149",
+  "hml_executed": false,
+  "remote_connection": false
+}

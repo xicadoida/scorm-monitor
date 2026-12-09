@@ -1,0 +1,23 @@
+test_failed_worker_is_never_recorded_as_recovery_pass (test_aceite_publicacao.PublicationAcceptanceTests.test_failed_worker_is_never_recorded_as_recovery_pass) ... C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:267: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course = Course(course_code=code, active=True, created_at=datetime.utcnow(), **metadata)
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+C:\Users\Usuário\Documents\scorm-monitor\ops\hml\test_aceite_publicacao.py:62: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  status='passed', completed=True, ended_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:13: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state.updated_at = datetime.utcnow()
+ok
+test_guard_refuses_missing_staging_before_importing_database (test_aceite_publicacao.PublicationAcceptanceTests.test_guard_refuses_missing_staging_before_importing_database) ... ok
+test_mismatched_original_zip_cannot_replace_existing_bytes (test_aceite_publicacao.PublicationAcceptanceTests.test_mismatched_original_zip_cannot_replace_existing_bytes) ... ok
+test_nonreserved_course_is_rejected_before_ftp (test_aceite_publicacao.PublicationAcceptanceTests.test_nonreserved_course_is_rejected_before_ftp) ... ok
+test_package_outside_private_work_is_rejected (test_aceite_publicacao.PublicationAcceptanceTests.test_package_outside_private_work_is_rejected) ... ok
+test_replacement_loss_and_recovery_restore_only_synthetic_fixture (test_aceite_publicacao.PublicationAcceptanceTests.test_replacement_loss_and_recovery_restore_only_synthetic_fixture) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.667s
+
+OK

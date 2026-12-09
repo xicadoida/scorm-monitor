@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--check",
+        "ops/hml/aceite_browser.mjs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--test",
+        "ops/hml/test_aceite_browser.mjs"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "ops/hml/aceite_browser.mjs": "c6b8dbeafe3a6cf7aa789f4039844b6844290662d287adac8b8a9ae9e4ad74e1",
+    "ops/hml/test_aceite_browser.mjs": "977a144615bc818ae1d5b081b22fd2c751c6879aea33d8a1c284a64eb3d7b80d"
+  },
+  "unit_tests": 5,
+  "failures": 0,
+  "remote_access": false,
+  "hml_run": false,
+  "successful": true
+}

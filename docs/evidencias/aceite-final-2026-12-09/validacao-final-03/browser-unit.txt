@@ -1,0 +1,14 @@
+✔ aceita somente as tres origens HML e dados sinteticos desta execucao (4.7586ms)
+✔ fixture explicita continua confinada a loopback e nunca autoriza producao (0.3704ms)
+✔ guarda da rede compara origem exata e label wildcard sem credencial (0.359ms)
+✔ resultado inicial nao aprova testes ausentes nem inclui credenciais (1.7664ms)
+{"environment":"HML","successful":false,"passed":0,"failed":1,"not_run":7}
+✔ dependencia ausente reprova sem rede, preserva NOT_RUN e nao sobrescreve evidencia (20.1791ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.3886

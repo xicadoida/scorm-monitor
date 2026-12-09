@@ -1,0 +1,145 @@
+{
+  "scope": "LOCAL_ONLY",
+  "checks": [
+    {
+      "name": "unit-guardas",
+      "command": [
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "ops/hml",
+        "-p",
+        "test_aceite_hml.py",
+        "-v"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 1.468,
+      "unittest_count": 32
+    },
+    {
+      "name": "driver-http-asgi",
+      "command": [
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "ops/hml",
+        "-p",
+        "test_aceite_http.py",
+        "-v"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 4.203,
+      "unittest_count": 1
+    },
+    {
+      "name": "recovery-driver",
+      "command": [
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "ops/hml",
+        "-p",
+        "test_aceite_publicacao.py",
+        "-v"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 3.422,
+      "unittest_count": 6
+    },
+    {
+      "name": "browser-unit",
+      "command": [
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--test",
+        "ops/hml/test_aceite_browser.mjs"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 0.203,
+      "unittest_count": null
+    },
+    {
+      "name": "browser-syntax",
+      "command": [
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--check",
+        "ops/hml/aceite_browser.mjs"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 0.063,
+      "unittest_count": null
+    },
+    {
+      "name": "bash-syntax",
+      "command": [
+        "C:\\Program Files\\Git\\bin\\bash.exe",
+        "-n",
+        "ops/hml/aceite-hml.sh"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 0.031,
+      "unittest_count": null
+    },
+    {
+      "name": "bash-help",
+      "command": [
+        "C:\\Program Files\\Git\\bin\\bash.exe",
+        "ops/hml/aceite-hml.sh",
+        "--help"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "exit_code": 0,
+      "duration_seconds": 0.047,
+      "unittest_count": null
+    }
+  ],
+  "source_sha256": {
+    "ops/hml/aceite-hml.sh": "ec9d50083842a7c5e0e388ccfe60422b80e9ebf090a158d9327b54be0df222de",
+    "ops/hml/aceite_browser.mjs": "c6b8dbeafe3a6cf7aa789f4039844b6844290662d287adac8b8a9ae9e4ad74e1",
+    "ops/hml/aceite_hml.py": "9eafb81dddac2a5a4e65d770fc934025c5cba03810ee9fdab7b0a9942b001ead",
+    "ops/hml/aceite_publicacao.py": "72ca6bfc328089437828bd144055d0c3a20fb257c1b36ff70ac939c2ccb24301",
+    "ops/hml/preparar_aceite.py": "ca6d9358d59d9bc2fe365013975d0e729c7390c93619840f80a2a0018f376cba",
+    "ops/hml/README_ACEITE.md": "3a4e1d1d3dd89cc920a543f28ac6dcaa30eafa0c140630fd9e03664ba2ee97e0",
+    "ops/hml/test_aceite_browser.mjs": "977a144615bc818ae1d5b081b22fd2c751c6879aea33d8a1c284a64eb3d7b80d",
+    "ops/hml/test_aceite_hml.py": "a495b69fca449127ee61569ced671b7c8210868d1287893fb5d937ab97f16668",
+    "ops/hml/test_aceite_http.py": "8309eb67fa712dabf1ca5dde28b71c52dc83608f1877658e54f981671ce81933",
+    "ops/hml/test_aceite_publicacao.py": "6f6a8776442ea23b16db62497ccfecb5d3817e2a80b34a27ee82b3092ca89577",
+    "ops/hml/fixtures/index-a.html": "d343cf21196b9db056d6f3f5ec77f2d0795d67bc9656d8c26f59e8382d537049",
+    "ops/hml/fixtures/index-b.html": "7e105c8a26209dccf98d406b9a316d30e788c806e3560b93663df43f50162dec",
+    "ops/hml/fixtures/manifest-a.xml": "fc0b70c0a1f487e4c4c806b7bb8205489479da8cc9212c33db24927a8740b0ba",
+    "ops/hml/fixtures/manifest-b.xml": "2567f34d76a67987814152f43542ff2e7839312f6dc8085b950a9b633fa363ee",
+    "ops/hml/fixtures/nested-a.html": "521260e4b4ce39c038939dfe6f23a3f1ab5ce4712504f405deb7dd4bde9df921"
+  },
+  "compiled_python": [
+    "ops/hml/aceite_hml.py",
+    "ops/hml/aceite_publicacao.py",
+    "ops/hml/preparar_aceite.py",
+    "ops/hml/test_aceite_hml.py",
+    "ops/hml/test_aceite_http.py",
+    "ops/hml/test_aceite_publicacao.py"
+  ],
+  "prior_application_input_files": 130,
+  "application_inputs_changed": [],
+  "hml_executed": false,
+  "ssh_agent_available": false,
+  "remote_access": false,
+  "new_full_regression_executed": false,
+  "successful": true
+}

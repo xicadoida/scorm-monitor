@@ -1,0 +1,45 @@
+{
+  "started_at_utc": "2026-12-09T03:24:37.126681+00:00",
+  "command": [
+    "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "ops/hml",
+    "-p",
+    "test_aceite_hml.py",
+    "-v"
+  ],
+  "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+  "exit_code": 0,
+  "duration_seconds": 1.422,
+  "tests": 27,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "network_hml": false,
+  "services_real": false,
+  "scope": "Filesystem e SQLite descartaveis reais; rede/servicos/identidade root simulados conforme o teste.",
+  "prior_attempts": [
+    {
+      "tests": 19,
+      "failures": 6,
+      "errors": 0,
+      "note": "Subcasos expuseram decisao indevida com browser incompleto/NOT_RUN e H11 FAIL; corrigidos no runner."
+    },
+    {
+      "tests": 26,
+      "failures": 1,
+      "errors": 1,
+      "note": "Fixtures dos testes precisaram dos IDs browser completos e mock crash_write; corrigidas."
+    }
+  ],
+  "sha256": {
+    "ops/hml/aceite_hml.py": "c5f24d663b3cffe91ecc6ee41d1d6d20aeade4aae909ac624a17653be9517602",
+    "ops/hml/test_aceite_hml.py": "32e21f0c8eb9b6b152979b7e1cdb363e4bd54b154ed628f27f3738a9d740efe4"
+  },
+  "source_hashes_unchanged_during_tests": true
+}

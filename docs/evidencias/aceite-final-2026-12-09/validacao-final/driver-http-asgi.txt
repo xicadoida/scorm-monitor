@@ -1,0 +1,6 @@
+test_driver_against_real_asgi_sqlite_and_loopback_ftp (test_aceite_http.HttpDriverTests.test_driver_against_real_asgi_sqlite_and_loopback_ftp) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.158s
+
+OK

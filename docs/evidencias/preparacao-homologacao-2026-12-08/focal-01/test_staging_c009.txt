@@ -1,0 +1,44 @@
+test_combined_private_publication_replacement_and_recovery (test_staging_c009.StagingTests.test_combined_private_publication_replacement_and_recovery) ... FAIL
+test_direct_production_entry_point_rejected_in_staging_mode (test_staging_c009.StagingTests.test_direct_production_entry_point_rejected_in_staging_mode) ... ok
+test_frontend_build_rejects_production_and_existing_output (test_staging_c009.StagingTests.test_frontend_build_rejects_production_and_existing_output) ... ok
+test_full_isolated_publication_and_logo (test_staging_c009.StagingTests.test_full_isolated_publication_and_logo) ... ok
+test_gateway_validates_before_database_import (test_staging_c009.StagingTests.test_gateway_validates_before_database_import) ... ok
+test_initializer_refuses_existing_destination (test_staging_c009.StagingTests.test_initializer_refuses_existing_destination) ... ok
+test_private_build_refuses_mixed_or_production_origins_before_output (test_staging_c009.StagingTests.test_private_build_refuses_mixed_or_production_origins_before_output) ... ok
+test_private_gateway_rejects_production_and_unconfined_roots (test_staging_c009.StagingTests.test_private_gateway_rejects_production_and_unconfined_roots) ... ok
+test_rejects_missing_unsafe_and_production_settings (test_staging_c009.StagingTests.test_rejects_missing_unsafe_and_production_settings) ... ok
+
+======================================================================
+FAIL: test_combined_private_publication_replacement_and_recovery (test_staging_c009.StagingTests.test_combined_private_publication_replacement_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_staging_c009.py", line 251, in test_combined_private_publication_replacement_and_recovery
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 1 != 0 : OK: backup SQLite sintetico antes de migracoes selecionadas; repeticao preserva contas
+C:\Users\Usuário\Documents\scorm-monitor\backend\tests\staging_scorm_worker.py:46: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  password_hash=hash_password('synthetic-password-only'), email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\backend\tests\staging_scorm_worker.py:48: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  email_verified_at=datetime.utcnow(), active=True))
+C:\Users\Usuário\Documents\scorm-monitor\backend\tests\staging_scorm_worker.py:83: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  status='passed', completed=True, ended_at=datetime.utcnow()))
+Traceback (most recent call last):
+  File "C:\Users\Usuário\Documents\scorm-monitor\backend\tests\staging_scorm_worker.py", line 82, in <module>
+    db.add(CourseSession(student_id='learner-hml', course_id='course-a', score=77,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 4, in __init__
+  File "C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\orm\state.py", line 596, in _initialize_instance
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\orm\state.py", line 594, in _initialize_instance
+    manager.original_init(*mixed[1:], **kwargs)
+  File "C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\orm\decl_base.py", line 2179, in _declarative_constructor
+    raise TypeError(
+TypeError: 'score' is an invalid keyword argument for CourseSession
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 24.424s
+
+FAILED (failures=1)

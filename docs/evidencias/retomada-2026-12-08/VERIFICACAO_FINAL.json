@@ -1,0 +1,19 @@
+{
+  "git_diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'backend/tests/test_course_code_identity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/courseCode.browser.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/fixtures/course-code.jsx', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "missing_report_links": [],
+  "changed_tested_inputs": [],
+  "report_sha256": "4f36daa872520f051143dc838e2a4357717edd0cfc2c1413c505339b1b8c3094",
+  "all_required_regressions_passed": true,
+  "deployed": false,
+  "committed": false,
+  "pushed": false
+}

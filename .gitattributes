@@ -1,0 +1,6 @@
+# Preservar hashes dos novos scripts/metadados operacionais entre computadores.
+ops/hml/** -text
+# Patch historico e dado de evidencia: preservar seus finais de linha originais.
+docs/evidencias/preparacao-homologacao-2026-12-08/diff-inicial.patch -text
+# Bash enviado ao Ubuntu deve usar LF, inclusive em checkout Windows.
+*.sh text eol=lf

@@ -1,0 +1,19 @@
+test_list_permission_error_preserves_old_version_and_journal (test_scorm_ftp_legacy.LegacyLocalFtpTests.test_list_permission_error_preserves_old_version_and_journal) ... C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:267: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course = Course(course_code=code, active=True, created_at=datetime.utcnow(), **metadata)
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+ok
+test_real_ftp_recovery_after_process_exit (test_scorm_ftp_legacy.LegacyLocalFtpTests.test_real_ftp_recovery_after_process_exit) ... ok
+test_real_ftp_rollback_after_injected_swap_response_loss (test_scorm_ftp_legacy.LegacyLocalFtpTests.test_real_ftp_rollback_after_injected_swap_response_loss) ... ok
+test_real_ftp_upload_and_replace (test_scorm_ftp_legacy.LegacyLocalFtpTests.test_real_ftp_upload_and_replace) ... C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:13: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state.updated_at = datetime.utcnow()
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.871s
+
+OK

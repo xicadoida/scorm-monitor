@@ -1,0 +1,16 @@
+127.0.0.1 - - [08/Dec/2026 15:26:53] "GET /tests/frontend/fixtures/login.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:54] "GET /tests/frontend/fixtures/login.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:55] "GET /tests/frontend/fixtures/login.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /tests/frontend/fixtures/scorm-gateway.html?gatewayOrigin=http%3A%2F%2Fscorm.localhost%3A60788 HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/gateway-CKJA6nSm.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/modulepreload-polyfill-P2Xu9kJm.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/scormIsolation-CtEb4Vkc.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/theme-DmUymH87.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/LoginPage-DfoPoimW.css HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/Dashboard-BVy2JBq2.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/jsx-runtime-B0u2xK3v.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/LoginPage-BQDmSlEk.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/AdminPage-BEenka52.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /assets/App-COOVWio5.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:26:58] code 404, message File not found
+127.0.0.1 - - [08/Dec/2026 15:26:58] "GET /logo-iaclube.png HTTP/1.1" 404 -

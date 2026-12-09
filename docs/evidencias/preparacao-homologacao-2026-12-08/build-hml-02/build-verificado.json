@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "csp_wildcard": true,
+    "wrapper_exists": true,
+    "api_hml": true,
+    "gateway_hml": true,
+    "no_production_api": true,
+    "no_local_api": true,
+    "no_public_courses_or_htaccess": true
+  },
+  "sha256": {
+    "favicon.svg": "39aea719969866c40abc9fa7766b18cc9ae6ea888adedf7db2180742c6e07e2d",
+    "footer-ccom.png": "593be75d16f3c271c752a44a05954e879def347cd59e0fe1b79853b282935287",
+    "footer-nmi.png": "c62c1878abe7341e914808c86c154225cd73a42b759a49d3bc2cf15920243f09",
+    "footer-unb.png": "16713c2469162f7706e85f1e86cfca0bfd77f84aba575243667da681550f4fff",
+    "icons.svg": "7ca2d67c9c3aebf50cdc8709ee8aacf8cdb8cc7ea6325ea94939caef5da1c53d",
+    "index.html": "04547f956753aedcd80c508a46c02d09da015db9aa8c56a7043965cfaf2ef23e",
+    "logo-iaclube.png": "e0538658ef59d89b9f0b49e17a5c2096256219f24443f6cc95ba8e4c79fc8fd2",
+    "scorm-player.html": "0b137cc589380a393a2f608c75e8d7f56290a4a921c4d56cc3b15d158b607231",
+    "assets/app-CyRICVmD.js": "ee6f469d47289e8a71a57e9137df6c4011ba28ceb4f4b061d2a7f83567f48002",
+    "assets/app-DfoPoimW.css": "4aa434f0b9912d1ccc53bcbb6bb31ff1c66abc77d67f0b73f6b0ce5147eb2c17",
+    "assets/scormIsolation-CR8N8zfx.js": "6d7f9ebb0037d8770c422f4233fff488a50394a2573cacf25eec86aecc7d24c2",
+    "assets/scormPlayer-H-77R64B.js": "22ff241040dd1c4b54f5494ba94bf35e6b94262df9d664764320515a0e03c71e"
+  },
+  "note": "Artefato temporario ficticio, removido ao encerrar; nenhum upload."
+}

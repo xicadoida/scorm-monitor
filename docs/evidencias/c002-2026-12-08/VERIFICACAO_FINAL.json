@@ -1,0 +1,17 @@
+{
+  "head": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc",
+  "all_required_regressions_passed": true,
+  "changed_tested_inputs": [],
+  "unexpected_changes_to_previous_files": [],
+  "public_scorm_or_htaccess_changed": [],
+  "missing_links": [],
+  "git_diff_check": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'backend/tests/test_course_code_identity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/courseCode.browser.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/fixtures/course-code.jsx', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "report_sha256": "fd38774f046b6bf96f4e8134b42e73da6b2cb411516e98dfba5e7608a09a99f9",
+  "no_production_access": true,
+  "public_documentation_research": true,
+  "no_real_migration_commit_push_deploy": true
+}

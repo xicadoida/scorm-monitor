@@ -1,0 +1,1486 @@
+diff --git a/README.md b/README.md
+index 44efad9..99f8d7c 100644
+--- a/README.md
++++ b/README.md
+@@ -32,10 +32,16 @@ Para executar em conjunto a regressão backend, frontend e navegador, use Python
+ & ./.venv-c001/Scripts/python.exe tools/run_regressions.py --playwright-core "C:\caminho\playwright-core\index.mjs"
+ ```
+ 
+-O argumento pode ser omitido se `node_modules/playwright-core/index.mjs` existir. Cada execução cria uma pasta nova em `docs/evidencias/c010/`, com logs e contagens; não modifica evidências anteriores. O backend usa banco temporário, e-mail desativado e conexão Python restrita a loopback. `--skip-browser` registra explicitamente a ausência dessa cobertura. A opção `--quality` acrescenta lint de `src`, `tests/frontend` e configurações Vite/ESLint, além do build; seu resultado fica reprovado enquanto o lint apresentar erros. Veja o [fechamento C0-10](docs/evidencias/FECHAMENTO_C010.md) para versões, cobertura, limitações e diagnóstico dos erros preexistentes.
++O argumento pode ser omitido se `node_modules/playwright-core/index.mjs` existir. Cada execução cria uma pasta nova em `docs/evidencias/c010/`, com comandos, logs, contagens e hashes do código testado; não modifica evidências anteriores. O backend usa banco temporário, e-mail desativado e conexão Python restrita a loopback. O navegador testa login, identidade/arquivamento de cursos e filtros administrativos com API fictícia e fixtures compilados, servidos somente em loopback. Não depende de iniciar Vite em modo de desenvolvimento nem serve os pacotes de `public/scorm/`.
++
++`--skip-browser` registra a cobertura ausente e retorna falha na avaliação global. A opção `--quality` acrescenta o mesmo lint de `npm run lint` (`eslint .`, ignorando pacotes SCORM, ambientes Python e artefatos temporários), build e verificação da URL da API no bundle. A rotina também testa suas proteções e demonstra a detecção de uma falha deliberada. Veja a [retomada de 08/12](docs/evidencias/RETOMADA_2026_12_08.md) para resultados atuais e o [registro histórico C0-10](docs/evidencias/FECHAMENTO_C010.md) para a entrega de 02/12 e seus limites.
+ 
+ Os testes de `test_email_delivery_diagnostics.py` caracterizam problemas conhecidos de entrega de e-mail e limite por IP. Passarem não significa que esses problemas foram corrigidos.
+ 
++O [modo opcional de SCORM em origem separada](docs/SCORM_ISOLAMENTO.md) usa `VITE_SCORM_PLAYER_ORIGIN` e `VITE_SCORM_LMS_ORIGIN`, wrapper próprio e comunicação restrita. Sem configuração, permanece o player legado. Ativar exige hospedagem e políticas de resposta verificadas; uma origem compartilhada de cursos ainda não atende integralmente à C0-02. O build também gera `dist/scorm-player.html`, destinado à origem de conteúdo quando essa topologia estiver autorizada. A [reavaliação C0-10/C0-02](docs/evidencias/REAVALIACAO_C010_C002_2026_12_08.md) distingue resultados locais, recomendação e pendências operacionais.
++
++O [gateway privado C0-02](docs/SCORM_GATEWAY_PRIVADO.md) acrescenta `VITE_SCORM_GATEWAY_ORIGIN`, concessões por sessão/curso, host exclusivo por lançamento e arquivos autenticados fora do webroot. Requer migração explícita `migrate_add_scorm_content_grants.py`, serviço `scorm_content_app:app`, DNS/TLS wildcard e retirada das cópias públicas. `SCORM_CONTENT_ENABLED=0` e ausência da variável VITE mantêm o recurso desativado por padrão. Não combinar o modo estático e o gateway. [Avanço e testes](docs/evidencias/AVANCO_C002_2026_12_08.md).
++
+ A atualização C0-01 exige a tabela scorm_publications. Após revisar backup/apontamento, executar em backend/: `python migrate_add_scorm_publications.py` com o Python do venv, antes do restart da API. A criação automática de schema é desabilitada por padrão. Não usar create_all como migração nem executar todos os scripts indiscriminadamente.
+ 
+ - [Publicação SCORM e recuperação offline](docs/SCORM_PUBLICACAO_RECUPERACAO.md).
+diff --git a/backend/.env.example b/backend/.env.example
+index bbe873b..756bfd0 100644
+--- a/backend/.env.example
++++ b/backend/.env.example
+@@ -53,3 +53,13 @@ SCORM_MAX_FILE_BYTES=104857600
+ SCORM_MAX_ENTRIES=10000
+ SCORM_MAX_EXPANSION_RATIO=200
+ SCORM_MAX_MANIFEST_BYTES=2097152
++
++# C0-02: somente habilitar após migração, armazenamento privado e DNS/TLS.
++# O gateway usa o mesmo DATABASE_URL e AUTH_SECRET da API, em serviço separado.
++SCORM_CONTENT_ENABLED=0
++# SCORM_CONTENT_BASE_ORIGIN=https://scorm-files.seu-dominio.com
++# SCORM_CONTENT_LMS_ORIGIN=https://lms.seu-dominio.com
++# SCORM_PRIVATE_ROOT=/srv/lms-private/scorm
++# SCORM_PLAYER_BUILD_ROOT=/srv/lms-content-player
++SCORM_CONTENT_TTL_SECONDS=3600
++# SCORM_CONTENT_INSECURE_LOCAL_TEST=1 é exclusivo dos hosts .localhost dos testes.
+diff --git a/backend/auth_utils.py b/backend/auth_utils.py
+index 4b2f17b..5b524af 100644
+--- a/backend/auth_utils.py
++++ b/backend/auth_utils.py
+@@ -29,6 +29,7 @@ class CurrentUser:
+     # O contexto do evento e assinado no token, mas continua sendo conferido
+     # no banco a cada requisicao para que uma revogacao tenha efeito imediato.
+     active_event_id: int | None = None
++    expires_at: int | None = None
+ 
+ 
+ @dataclass(frozen=True)
+@@ -244,6 +245,7 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
+             email=student.email,
+             is_admin=is_admin,
+             active_event_id=active_event_id,
++            expires_at=int(payload['exp']),
+         )
+     finally:
+         db.close()
+diff --git a/backend/main.py b/backend/main.py
+index fec85b6..218b035 100644
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -23,6 +23,7 @@ from routes.events import router as events_router
+ from routes.attendance import router as attendance_router
+ from routes.catalog import router as catalog_router
+ from routes.insights import router as insights_router
++from routes.scorm_access import router as scorm_access_router
+ 
+ 
+ app = FastAPI()
+@@ -37,6 +38,7 @@ app.include_router(events_router)
+ app.include_router(attendance_router)
+ app.include_router(catalog_router)
+ app.include_router(insights_router)
++app.include_router(scorm_access_router)
+ 
+ app.add_middleware(
+     CORSMiddleware,
+diff --git a/backend/models.py b/backend/models.py
+index 1f408f8..8cbb750 100644
+--- a/backend/models.py
++++ b/backend/models.py
+@@ -78,6 +78,27 @@ class ScormPublication(Base):
+     target_key = Column(String(64), nullable=False)
+     had_previous = Column(Boolean, nullable=True)
+     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
++
++
++class ScormContentGrant(Base):
++    """Acesso curto de um lançamento; nunca contém o bearer do LMS."""
++    __tablename__ = 'scorm_content_grants'
++
++    id = Column(String(32), primary_key=True)
++    session_id = Column(Integer, nullable=False, index=True)
++    student_code = Column(String(100), nullable=False)
++    course_code = Column(String(100), nullable=False)
++    auth_version = Column(Integer, nullable=False)
++    auth_epoch = Column(String(64), nullable=False)
++    active_event_id = Column(Integer, nullable=True)
++    auth_expires_at = Column(Integer, nullable=False)
++    expires_at = Column(Integer, nullable=False, index=True)
++    ticket_expires_at = Column(Integer, nullable=False)
++    ticket_hash = Column(String(64), nullable=True, unique=True)
++    cookie_hash = Column(String(64), nullable=True)
++    redeemed_at = Column(DateTime, nullable=True)
++    revoked_at = Column(DateTime, nullable=True)
++    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+ 
+ 
+ class Event(Base):
+diff --git a/backend/routes/courses.py b/backend/routes/courses.py
+index 6b07ae7..a010325 100644
+--- a/backend/routes/courses.py
++++ b/backend/routes/courses.py
+@@ -21,7 +21,7 @@ from scorm_package import InvalidPackage, prepare_package, validate_course_code
+ import ftplib
+ import tempfile
+ from starlette.concurrency import run_in_threadpool
+-from sqlalchemy.exc import SQLAlchemyError
++from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+ from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course
+ 
+ router = APIRouter()
+@@ -186,6 +186,12 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
+     if db.get(ScormPublication, data.course_code) is not None:
+         db.close()
+         raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
++    if db.query(Course.id).filter(Course.course_code == data.course_code).first():
++        db.close()
++        raise HTTPException(
++            status_code=409,
++            detail="Código de curso já utilizado, inclusive por curso arquivado. Use um código novo; o título pode se repetir.",
++        )
+ 
+     course = Course(
+         title=data.title,
+@@ -204,11 +210,21 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
+         created_at=datetime.utcnow()
+     )
+ 
+-    db.add(course)
+-    touch_catalog(db)
+-    db.commit()
+-    db.refresh(course)
+-    db.close()
++    try:
++        db.add(course)
++        touch_catalog(db)
++        db.commit()
++        db.refresh(course)
++    except IntegrityError as error:
++        # A restrição única também protege duas criações concorrentes, mesmo
++        # quando ambas passam pela consulta anterior. Nunca reciclar a chave.
++        db.rollback()
++        raise HTTPException(status_code=409, detail="Conflito de cadastro. Verifique o código do curso e use um código novo.") from error
++    except Exception:
++        db.rollback()
++        raise
++    finally:
++        db.close()
+ 
+     return {
+         "id": course.id,
+diff --git a/backend/routes/sessions.py b/backend/routes/sessions.py
+index 346a50e..a3017d5 100644
+--- a/backend/routes/sessions.py
++++ b/backend/routes/sessions.py
+@@ -1,6 +1,6 @@
+ from datetime import datetime
+ 
+-from fastapi import APIRouter, Depends, HTTPException
++from fastapi import APIRouter, Depends, HTTPException, Header
+ 
+ from database import SessionLocal
+ from models import CourseSession, Student, Course, Enrollment, Event
+@@ -100,6 +100,7 @@ def update_session(
+     session_id: int,
+     data: SessionUpdateRequest,
+     current_user: CurrentUser = Depends(get_current_user),
++    x_scorm_grant: str | None = Header(default=None),
+ ):
+     db = SessionLocal()
+ 
+@@ -109,6 +110,18 @@ def update_session(
+         db.close()
+         return {"error": "Session not found"}
+ 
++    if x_scorm_grant is not None:
++        from models import ScormContentGrant
++        from scorm_content import authorize_grant, deny
++        grant = db.get(ScormContentGrant, x_scorm_grant)
++        try:
++            if not grant or grant.session_id != session_id or grant.student_code != current_user.student_code:
++                deny()
++            authorize_grant(db, grant)
++        except Exception:
++            db.close()
++            raise
++
+     if not current_user.is_admin and current_user.student_code != session.student_id:
+         db.close()
+         raise HTTPException(status_code=403, detail="Você não pode alterar esta sessão.")
+diff --git a/backend/tests/test_course_code_identity.py b/backend/tests/test_course_code_identity.py
+index 6eb270c..3dcb9a6 100644
+--- a/backend/tests/test_course_code_identity.py
++++ b/backend/tests/test_course_code_identity.py
+@@ -8,7 +8,7 @@ import os
+ import unittest
+ from datetime import datetime
+ from unittest.mock import patch
+-from urllib.parse import quote
++from urllib.parse import quote, unquote, urlsplit
+ 
+ from fastapi import FastAPI
+ from fastapi.testclient import TestClient
+@@ -19,8 +19,10 @@ from sqlalchemy.pool import StaticPool
+ import auth_utils
+ from database import Base
+ from models import Course, CourseSession, Enrollment, Event, Student
++from routes import catalog as catalog_routes
+ from routes import courses as courses_routes
+ from routes import enrollments as enrollments_routes
++from routes import sessions as sessions_routes
+ 
+ 
+ class CourseCodeIdentityTests(unittest.TestCase):
+@@ -32,6 +34,8 @@ class CourseCodeIdentityTests(unittest.TestCase):
+             "AUTH_SECRET": "course-identity-test-secret-with-more-than-32-characters",
+             "AUTH_TOKEN_TTL_SECONDS": "300",
+             "ADMIN_EMAILS": "operator@tests.invalid",
++            "PUBLIC_APP_URL": "https://lms.tests.invalid",
++            "EMAIL_PROVIDER": "",
+         })
+         environment.start()
+         self.addCleanup(environment.stop)
+@@ -42,13 +46,15 @@ class CourseCodeIdentityTests(unittest.TestCase):
+         self.addCleanup(self.engine.dispose)
+         Base.metadata.create_all(self.engine)
+         self.sessions = sessionmaker(bind=self.engine)
+-        for module in (auth_utils, courses_routes, enrollments_routes):
++        for module in (auth_utils, courses_routes, enrollments_routes, catalog_routes, sessions_routes):
+             database_patch = patch.object(module, "SessionLocal", self.sessions)
+             database_patch.start()
+             self.addCleanup(database_patch.stop)
+         app = FastAPI()
+         app.include_router(courses_routes.router)
+         app.include_router(enrollments_routes.router)
++        app.include_router(catalog_routes.router)
++        app.include_router(sessions_routes.router)
+         self.client = TestClient(app)
+         self.addCleanup(self.client.close)
+         with self.sessions() as db:
+@@ -71,6 +77,32 @@ class CourseCodeIdentityTests(unittest.TestCase):
+             student = db.query(Student).filter_by(student_code=student_code).one()
+             return {"Authorization": f"Bearer {auth_utils.create_access_token(student)}"}
+ 
++    def catalog_codes(self):
++        response = self.client.get("/catalog")
++        self.assertEqual(response.status_code, 200, response.text)
++        return {
++            unquote(urlsplit(course["url"]).path.rsplit("/", 1)[-1])
++            for course in response.json()["courses"]
++        }
++
++    def student_listing_codes(self):
++        headers = self.bearer("student")
++        public = self.client.get("/courses/public?email=student%40tests.invalid", headers=headers)
++        enrolled = self.client.get("/students/student/courses", headers=headers)
++        self.assertEqual(public.status_code, 200, public.text)
++        self.assertEqual(enrolled.status_code, 200, enrolled.text)
++        return (
++            {course["course_code"] for course in public.json()["courses"]},
++            {course["course_code"] for course in enrolled.json()},
++        )
++
++    def create_payload(self, code):
++        return {
++            "title": "Mesmo titulo sintetico",
++            "course_code": code,
++            "scorm_path": f"https://courses.tests.invalid/{quote(code, safe='')}/index.html",
++        }
++
+     def test_encoded_archive_targets_exact_course_and_preserves_history(self):
+         with self.sessions() as db:
+             db.add(Enrollment(student_code="student", course_code=self.legacy_code))
+@@ -119,13 +151,21 @@ class CourseCodeIdentityTests(unittest.TestCase):
+     def test_explicit_reactivation_preserves_course_identity_and_control(self):
+         encoded = quote(self.legacy_code, safe="")
+         headers = self.bearer("operator")
++        with self.sessions() as db:
++            db.add(Enrollment(student_code="student", course_code=self.legacy_code))
++            db.commit()
+         archived = self.client.delete(f"/courses/{encoded}", headers=headers)
+         self.assertTrue(archived.json()["success"], archived.text)
++        self.assertNotIn(self.legacy_code, self.catalog_codes())
++        self.assertNotIn(self.legacy_code, self.student_listing_codes()[0])
+         with self.sessions() as db:
+             course_id = db.query(Course).filter_by(course_code=self.legacy_code).one().id
+         response = self.client.put(f"/courses/{encoded}", headers=headers, json={"active": True})
+         self.assertEqual(response.status_code, 200, response.text)
+         self.assertTrue(response.json()["success"], response.text)
++        self.assertEqual(self.catalog_codes(), {self.legacy_code, self.similar_code})
++        self.assertEqual(self.student_listing_codes(),
++                         ({self.legacy_code, self.similar_code}, {self.legacy_code}))
+         with self.sessions() as db:
+             courses = {course.course_code: course for course in db.query(Course).all()}
+             self.assertEqual(courses[self.legacy_code].id, course_id)
+@@ -202,6 +242,120 @@ class CourseCodeIdentityTests(unittest.TestCase):
+         with self.sessions() as db:
+             self.assertTrue(all(course.active for course in db.query(Course).all()))
+ 
++    def test_archive_leaves_student_lists_catalog_and_access_but_keeps_admin_history(self):
++        with self.sessions() as db:
++            for code in (self.legacy_code, self.similar_code):
++                db.add(Enrollment(student_code="student", course_code=code))
++            db.add(CourseSession(
++                student_id="student", course_id=self.legacy_code,
++                status="passed", completed=True, score_raw=95,
++            ))
++            db.commit()
++            original_ids = {course.course_code: course.id for course in db.query(Course).all()}
++            session_id = db.query(CourseSession).one().id
++        expected_before = {self.legacy_code, self.similar_code}
++        self.assertEqual(self.catalog_codes(), expected_before)
++        self.assertEqual(self.student_listing_codes(), (expected_before, expected_before))
++        archived = self.client.delete(
++            f"/courses/{quote(self.legacy_code, safe='')}", headers=self.bearer("operator"),
++        )
++        self.assertTrue(archived.json()["success"], archived.text)
++        expected_after = {self.similar_code}
++        self.assertEqual(self.catalog_codes(), expected_after)
++        self.assertEqual(self.student_listing_codes(), (expected_after, expected_after))
++        denied = self.client.get(
++            f"/progress/student/{quote(self.legacy_code, safe='')}", headers=self.bearer("student"),
++        )
++        self.assertEqual(denied.status_code, 403, denied.text)
++        admin_courses = self.client.get("/courses", headers=self.bearer("operator"))
++        self.assertEqual(admin_courses.status_code, 200, admin_courses.text)
++        records = {course["course_code"]: course for course in admin_courses.json()}
++        self.assertEqual({code: course["id"] for code, course in records.items()}, original_ids)
++        self.assertFalse(records[self.legacy_code]["active"])
++        self.assertIsNotNone(records[self.legacy_code]["archived_at"])
++        history = self.client.get("/sessions", headers=self.bearer("operator"))
++        self.assertEqual(history.status_code, 200, history.text)
++        self.assertTrue(any(session["id"] == session_id for session in history.json()))
++        with self.sessions() as db:
++            self.assertEqual(db.query(Enrollment).count(), 2)
++            self.assertEqual(db.query(CourseSession).one().course_id, self.legacy_code)
++
++    def test_same_title_with_new_code_creates_new_identity_without_reassigning_history(self):
++        with self.sessions() as db:
++            db.add(Enrollment(student_code="student", course_code=self.legacy_code))
++            db.add(CourseSession(
++                student_id="student", course_id=self.legacy_code,
++                status="passed", completed=True, score_raw=95,
++            ))
++            db.commit()
++            original_ids = {course.course_code: course.id for course in db.query(Course).all()}
++            enrollment_id = db.query(Enrollment).one().id
++            session_id = db.query(CourseSession).one().id
++        archived = self.client.delete(
++            f"/courses/{quote(self.legacy_code, safe='')}", headers=self.bearer("operator"),
++        )
++        self.assertTrue(archived.json()["success"], archived.text)
++        new_code = "novo-curso-mesmo-titulo"
++        response = self.client.post(
++            "/courses", headers=self.bearer("operator"), json=self.create_payload(new_code),
++        )
++        self.assertEqual(response.status_code, 200, response.text)
++        created = response.json()
++        self.assertEqual(created["course_code"], new_code)
++        self.assertEqual(created["title"], "Mesmo titulo sintetico")
++        self.assertNotIn(created["id"], original_ids.values())
++        self.assertEqual(self.catalog_codes(), {self.similar_code, new_code})
++        public_codes, enrolled_codes = self.student_listing_codes()
++        self.assertEqual(public_codes, {self.similar_code, new_code})
++        self.assertEqual(enrolled_codes, set())
++        with self.sessions() as db:
++            courses = {course.course_code: course for course in db.query(Course).all()}
++            self.assertEqual(len(courses), 3)
++            for code, original_id in original_ids.items():
++                self.assertEqual(courses[code].id, original_id)
++                self.assertEqual(courses[code].course_code, code)
++            self.assertFalse(courses[self.legacy_code].active)
++            self.assertTrue(courses[new_code].active)
++            self.assertEqual(courses[new_code].title, courses[self.legacy_code].title)
++            enrollment = db.query(Enrollment).one()
++            self.assertEqual((enrollment.id, enrollment.course_code), (enrollment_id, self.legacy_code))
++            session = db.query(CourseSession).one()
++            self.assertEqual((session.id, session.course_id, session.completed, session.score_raw),
++                             (session_id, self.legacy_code, True, 95))
++
++    def test_create_refuses_code_reserved_by_active_course_without_changing_record(self):
++        with self.sessions() as db:
++            original = db.query(Course).filter_by(course_code=self.similar_code).one()
++            original_values = (original.id, original.title, original.scorm_path)
++        payload = self.create_payload(self.similar_code)
++        payload["title"] = "Nao deve substituir o curso ativo"
++        response = self.client.post("/courses", headers=self.bearer("operator"), json=payload)
++        self.assertEqual(response.status_code, 409, response.text)
++        with self.sessions() as db:
++            self.assertEqual(db.query(Course).count(), 2)
++            original = db.query(Course).filter_by(course_code=self.similar_code).one()
++            self.assertEqual((original.id, original.title, original.scorm_path), original_values)
++            self.assertTrue(original.active)
++
++    def test_create_refuses_archived_code_and_keeps_timestamp_and_history_reserved(self):
++        archived = self.client.delete(
++            f"/courses/{quote(self.legacy_code, safe='')}", headers=self.bearer("operator"),
++        )
++        self.assertTrue(archived.json()["success"], archived.text)
++        with self.sessions() as db:
++            original = db.query(Course).filter_by(course_code=self.legacy_code).one()
++            original_values = (original.id, original.archived_at, original.scorm_path)
++        payload = self.create_payload(self.legacy_code)
++        payload["title"] = "Nao deve substituir o historico"
++        response = self.client.post("/courses", headers=self.bearer("operator"), json=payload)
++        self.assertEqual(response.status_code, 409, response.text)
++        with self.sessions() as db:
++            self.assertEqual(db.query(Course).count(), 2)
++            original = db.query(Course).filter_by(course_code=self.legacy_code).one()
++            self.assertEqual((original.id, original.archived_at, original.scorm_path), original_values)
++            self.assertEqual(original.title, "Mesmo titulo sintetico")
++            self.assertFalse(original.active)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/backend/tests/test_scorm_publication.py b/backend/tests/test_scorm_publication.py
+index 8758250..d1b1939 100644
+--- a/backend/tests/test_scorm_publication.py
++++ b/backend/tests/test_scorm_publication.py
+@@ -1,5 +1,6 @@
+ import unittest
+ from concurrent.futures import ThreadPoolExecutor
++from datetime import datetime
+ import threading
+ from unittest.mock import patch
+ 
+@@ -167,6 +168,68 @@ class PublicationTests(PublicationFixture, unittest.TestCase):
+         self.assertEqual(self.remote.events, [])
+         self.assert_old()
+ 
++    def test_new_scorm_code_can_reuse_archived_title_without_reassigning_history(self):
++        self.previous()
++        archived_at = datetime(2026, 1, 1, 12, 0)
++        with self.sessions() as db:
++            course = db.get(Course, self.course_id)
++            course.active = False
++            course.archived_at = archived_at
++            db.add(Enrollment(student_code='synthetic', course_code='course'))
++            db.add(CourseSession(
++                student_id='synthetic', course_id='course', status='passed',
++                completed=True, score_raw=95,
++            ))
++            db.commit()
++            enrollment_id = db.query(Enrollment).one().id
++            session_id = db.query(CourseSession).one().id
++        original_files = dict(self.remote.nodes)
++        result = publish_course(
++            self.package, 'course-new', {'title': 'Original', 'passing_score': 80},
++            self.sessions, self.remote_factory,
++        )
++        self.assertNotEqual(result['id'], self.course_id)
++        self.assertFalse(result['recovery_pending'])
++        for path, content in original_files.items():
++            self.assertEqual(self.remote.nodes[path], content)
++        self.assertEqual(self.remote.nodes['/scorm/course-new/scormdriver/indexAPI.html'], b'new content')
++        with self.sessions() as db:
++            self.assertEqual(db.query(Course).count(), 2)
++            original = db.get(Course, self.course_id)
++            new = db.get(Course, result['id'])
++            self.assertEqual((original.course_code, original.title, original.scorm_path),
++                             ('course', 'Original', 'old-url'))
++            self.assertFalse(original.active)
++            self.assertEqual(original.archived_at, archived_at)
++            self.assertEqual((new.course_code, new.title, new.active), ('course-new', 'Original', True))
++            enrollment = db.query(Enrollment).one()
++            self.assertEqual((enrollment.id, enrollment.course_code), (enrollment_id, 'course'))
++            session = db.query(CourseSession).one()
++            self.assertEqual((session.id, session.course_id, session.completed, session.score_raw),
++                             (session_id, 'course', True, 95))
++            self.assertEqual(db.query(ScormPublication).count(), 0)
++
++    def test_archived_code_remains_reserved_before_any_ftp_connection(self):
++        self.previous()
++        archived_at = datetime(2026, 1, 1, 12, 0)
++        with self.sessions() as db:
++            course = db.get(Course, self.course_id)
++            course.active = False
++            course.archived_at = archived_at
++            db.commit()
++        original_files = dict(self.remote.nodes)
++        with patch.object(self, 'remote_factory', wraps=self.remote_factory) as remote_factory:
++            with self.assertRaisesRegex(PublicationError, 'Código de curso já cadastrado'):
++                self.publish({'title': 'Original'})
++            remote_factory.assert_not_called()
++        self.assertEqual(self.remote.nodes, original_files)
++        self.assertEqual(self.remote.events, [])
++        self.assert_old()
++        with self.sessions() as db:
++            original = db.get(Course, self.course_id)
++            self.assertFalse(original.active)
++            self.assertEqual(original.archived_at, archived_at)
++
+     def test_database_failure_rolls_back_remote(self):
+         self.previous()
+ 
+diff --git a/docs/evidencias/FECHAMENTO_C010.md b/docs/evidencias/FECHAMENTO_C010.md
+index 521aaf2..46d9103 100644
+--- a/docs/evidencias/FECHAMENTO_C010.md
++++ b/docs/evidencias/FECHAMENTO_C010.md
+@@ -1,5 +1,9 @@
+ # C0-10 — automação de verificações do sistema
+ 
++> **Reavaliação posterior em 08/12/2026: recomenda-se Concluído pelo critério oficial.** A execução local e a detecção de regressões estão demonstradas; C0-01/C0-08 continuam pendentes em seus próprios critérios e não são impedimento atual do executor. A fundamentação e os resultados atuais estão em [REAVALIACAO_C010_C002_2026_12_08.md](REAVALIACAO_C010_C002_2026_12_08.md). Esta recomendação supera o “Em andamento” histórico abaixo, sem alterar os resultados anteriores ou afirmar homologação/aprovação pedagógica.
++
++> Atualização de 08/12/2026: este arquivo preserva a execução histórica de 02/12. A rotina, as contagens, o lint e a análise das dependências foram revistos em [RETOMADA_2026_12_08.md](RETOMADA_2026_12_08.md). Não usar as falhas e contagens abaixo como resultado do checkout atual.
++
+ **Data:** 02/12/2026. **Critério oficial:** “Suíte roda localmente e identifica regressões antes de deploy.”
+ 
+ **Status recomendado: Em andamento.** A rotina local foi implementada e demonstrou a execução conjunta e a detecção de uma falha deliberada. Porém, a homologação de C0-01 permanece pendente, a regra pedagógica de C0-08 não foi aprovada e o lint do código existente ainda reprova. Essas pendências impedem recomendar o fechamento formal sem alterar os critérios ou presumir decisões externas.
+diff --git a/eslint.config.js b/eslint.config.js
+index ea36dd3..6ba8c44 100644
+--- a/eslint.config.js
++++ b/eslint.config.js
+@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
+ import { defineConfig, globalIgnores } from 'eslint/config'
+ 
+ export default defineConfig([
+-  globalIgnores(['dist']),
++  // Pacotes publicados e diretórios de ferramentas locais não são código do
++  // aplicativo. Não analisar bundles SCORM de terceiros nem ambientes Python.
++  globalIgnores(['dist/**', 'public/scorm/**', 'tmp/**', '.venv-c001/**', 'venv/**']),
+   {
+     files: ['**/*.{js,jsx}'],
+     extends: [
+diff --git a/src/App.jsx b/src/App.jsx
+index 1d6e7f8..95b5d8a 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,24 +1,28 @@
+-import { useCallback, useEffect, useRef, useState } from 'react'
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+ import { Scorm12API, Scorm2004API } from 'scorm-again'
+ import Dashboard from './pages/Dashboard'
+ import ReportPage from './pages/ReportPage'
+ import LoginPage from './pages/LoginPage'
+ import AdminPage from './pages/AdminPage'
+ import RegisterPage from './pages/RegisterPage'
++import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
+ 
+ function getVerificationTokenFromLocation() {
+   const fragment = window.location.hash.replace(/^#/, "")
+   return new URLSearchParams(fragment).get("verify_token")
+ }
+ 
+-function App() {
++function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '', scormGatewayOrigin = import.meta.env.VITE_SCORM_GATEWAY_ORIGIN || '' } = {}) {
+   const [currentPage, setCurrentPage] = useState("dashboard")
+   const [courses, setCourses] = useState([])
+   const [selectedCourse, setSelectedCourse] = useState(null)
+-  const [students, setStudents] = useState([])
+   const [selectedStudent, setSelectedStudent] = useState(null)
+   
+   const iframeRef = useRef(null)
++  const progressRequestRef = useRef(Promise.resolve())
++  const progressGenerationRef = useRef(0)
++  const [playerError, setPlayerError] = useState('')
++  const [protectedLaunch, setProtectedLaunch] = useState(null)
+   const savedProgressRef = useRef({
+     suspend_data: "",
+     lesson_location: ""
+@@ -27,9 +31,7 @@ function App() {
+   const studentId = selectedStudent?.student_code || ""
+   const courseId = selectedCourse?.course_code || ""
+   
+-  const [records, setRecords] = useState([])
+-  
+-  const [trackingData, setTrackingData] = useState({
++  const [, setTrackingData] = useState({
+     status: "-",
+     completed: false,
+     sessionTime: "-",
+@@ -40,7 +42,7 @@ function App() {
+   const [sessionId, setSessionId] = useState(null)
+   const [loggedStudent, setLoggedStudent] = useState(null)
+   const [landingEvent, setLandingEvent] = useState(null)
+-  const [pendingCourseCode, setPendingCourseCode] = useState(null)
++  const [pendingCourseCode, setPendingCourseCode] = useState(() => new URLSearchParams(window.location.search).get("curso"))
+   const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("reset_token"))
+   // O token de confirmação fica no fragmento para não ser enviado em logs de
+   // servidor, Referer ou requisições de recursos estáticos.
+@@ -50,6 +52,24 @@ function App() {
+   const API_URL =
+     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+ 
++  const scormLaunch = useMemo(() => {
++    if (!selectedCourse) return null
++    try {
++      if (scormGatewayOrigin) {
++        gatewayFrameSource(scormGatewayOrigin, window.location.href, API_URL)
++        return { mode: 'gateway', src: 'about:blank' }
++      }
++      return resolveScormLaunch({
++        scormPath: selectedCourse.scorm_path,
++        appUrl: window.location.href,
++        apiUrl: API_URL,
++        playerOrigin: scormPlayerOrigin,
++      })
++    } catch (error) {
++      return { mode: 'blocked', error: error.message }
++    }
++  }, [selectedCourse, API_URL, scormPlayerOrigin, scormGatewayOrigin])
++
+ 
+   async function finishBackendSession(id) {
+     if (!id) return
+@@ -59,20 +79,26 @@ function App() {
+     })
+   }
+ 
+-  async function loadStudentProgress(student, course) {
++  async function loadStudentProgress(student, course, isCurrent) {
+     if (!student || !course) return
+ 
+     const response = await fetch(
+       `${API_URL}/progress/${encodeURIComponent(student)}/${encodeURIComponent(course)}`
+     )
+ 
++    if (!response.ok) throw new Error('Não foi possível recuperar o progresso deste curso.')
++
+     const data = await response.json()
+ 
+-    savedProgressRef.current = {
++    const snapshot = {
+       suspend_data: data.suspend_data || "",
+       lesson_location: data.lesson_location || ""
+     }
+ 
++    // Uma resposta de outro curso/abertura não pode substituir a retomada atual.
++    if (!isCurrent()) return snapshot
++    savedProgressRef.current = snapshot
++
+     setTrackingData(prev => ({
+       ...prev,
+       status: data.last_status,
+@@ -83,22 +109,9 @@ function App() {
+         : "-",
+       sessionsCount: data.sessions_count || 0
+     }))
++    return snapshot
+   }
+   
+-  function loadRecords() {
+-    const saved = []
+-
+-    for (let i = 0; i < localStorage.length; i++) {
+-      const key = localStorage.key(i)
+-
+-      if (key.startsWith("completion_")) {
+-        saved.push(JSON.parse(localStorage.getItem(key)))
+-      }
+-    }
+-
+-    setRecords(saved)
+-  }
+-
+   function saveCompletion(status) {
+     const record = {
+       studentId,
+@@ -112,18 +125,6 @@ function App() {
+       `completion_${studentId}_${courseId}`,
+       JSON.stringify(record)
+     )
+-
+-    loadRecords()
+-  }
+-
+-  function clearRecords() {
+-    Object.keys(localStorage).forEach(key => {
+-      if (key.startsWith("completion_")) {
+-        localStorage.removeItem(key)
+-      }
+-    })
+-
+-    setRecords([])
+   }
+   async function startBackendSession() {
+     const response = await fetch(`${API_URL}/sessions/start`, {
+@@ -137,22 +138,24 @@ function App() {
+       })
+     })
+ 
++    if (!response.ok) throw new Error('Não foi possível iniciar a sessão do curso.')
+     const data = await response.json()
+-    setSessionId(data.session_id)
+-
++    if (!Number.isInteger(data.session_id) || data.session_id < 1) throw new Error('Sessão SCORM inválida.')
+     return data.session_id
+   }
+ 
+-  async function updateBackendSession(id, payload) {
++  async function updateBackendSession(id, payload, grantId) {
+     if (!id) return
+ 
+-    await fetch(`${API_URL}/sessions/${id}/update`, {
++    const response = await fetch(`${API_URL}/sessions/${id}/update`, {
+       method: "POST",
+       headers: {
+-        "Content-Type": "application/json"
++        "Content-Type": "application/json",
++        ...(grantId ? { 'X-Scorm-Grant': grantId } : {}),
+       },
+       body: JSON.stringify(payload)
+     })
++    if (!response.ok) throw new Error('Não foi possível gravar o progresso.')
+   }
+   
+   useEffect(() => {
+@@ -287,19 +290,21 @@ function App() {
+   }, [sessionId])
+ 
+   useEffect(() => {
+-    if (selectedCourse) {
+-      loadStudentProgress(studentId, selectedCourse.course_code)
++    const generation = ++progressGenerationRef.current
++    let cancelled = false
++    if (selectedCourse && currentPage === 'player') {
++      savedProgressRef.current = { suspend_data: '', lesson_location: '' }
++      // A escrita de estado ocorre apos a resposta externa de progresso.
++      progressRequestRef.current = loadStudentProgress(studentId, selectedCourse.course_code,
++        () => !cancelled && generation === progressGenerationRef.current)
++      // O player isolado aguarda esta mesma leitura antes de abrir o SCO.
++      // O catch evita rejeição não tratada no modo legado; não converte falha
++      // de leitura em progresso vazio no modo isolado.
++      progressRequestRef.current.catch(() => {})
+     }
+-  }, [studentId, selectedCourse])
+-
+-  useEffect(() => {
+-    const params = new URLSearchParams(window.location.search)
+-    const cursoParam = params.get("curso")
++    return () => { cancelled = true }
++  }, [studentId, selectedCourse, currentPage])
+ 
+-    if (cursoParam) {
+-      setPendingCourseCode(cursoParam)
+-    }
+-  }, [])
+   const reloadCourses = useCallback(async () => {
+     if (!selectedStudent) return
+ 
+@@ -346,6 +351,8 @@ function App() {
+       }
+ 
+       if (targetCourse) {
++        setPlayerError('')
++        setProtectedLaunch(null)
+         setSelectedCourse(targetCourse)
+         setCurrentPage("player")
+       } else {
+@@ -358,18 +365,17 @@ function App() {
+   }, [selectedStudent, pendingCourseCode, API_URL])
+ 
+   useEffect(() => {
++    // Recarrega dados externos; os setters estao nas respostas da API.
++    // eslint-disable-next-line react-hooks/set-state-in-effect
+     reloadCourses()
+   }, [reloadCourses])
+ 
+   useEffect(() => {
+-    loadRecords()
+-  }, [])
+-
+-  useEffect(() => {
+-    if (!selectedCourse || !selectedStudent || currentPage !== "player") return
++    if (!selectedCourse || !selectedStudent || currentPage !== "player" || scormLaunch?.mode === 'blocked') return
+ 
+     let currentSessionId = null
+     let cancelled = false
++    let contentGrantId = null
+     let pendingSessionUpdate = {}
+     const interactionResults = new Map()
+     let completionTimer = null
+@@ -379,7 +385,9 @@ function App() {
+     // aprovação, reprovação ou progresso nesse intervalo.
+     const sendSessionUpdate = (payload) => {
+       if (currentSessionId) {
+-        updateBackendSession(currentSessionId, payload)
++        updateBackendSession(currentSessionId, payload, contentGrantId).catch(() => {
++          if (!cancelled) setPlayerError('Acesso expirado ou progresso indisponível. Volte aos cursos.')
++        })
+       } else {
+         pendingSessionUpdate = { ...pendingSessionUpdate, ...payload }
+       }
+@@ -404,14 +412,26 @@ function App() {
+       console.info("[SCORM] Resposta capturada:", match[1], normalizedResult)
+     }
+ 
+-    startBackendSession().then(id => {
++    // A sessao e criada no servidor; setSessionId ocorre apos esse POST.
++    const sessionReady = scormLaunch.mode === 'legacy' ? startBackendSession() : progressRequestRef.current.then(() => {
++      if (cancelled) throw new Error('Abertura cancelada.')
++      return startBackendSession()
++    })
++    sessionReady.then(id => {
+       if (!cancelled) {
+         currentSessionId = id
++        setSessionId(id)
+         if (Object.keys(pendingSessionUpdate).length > 0) {
+-          updateBackendSession(id, pendingSessionUpdate)
++          updateBackendSession(id, pendingSessionUpdate, contentGrantId).catch(() => {
++            if (!cancelled) setPlayerError('Não foi possível gravar o progresso.')
++          })
+           pendingSessionUpdate = {}
+         }
++      } else {
++        finishBackendSession(id).catch(() => {})
+       }
++    }).catch(() => {
++      if (!cancelled) setPlayerError('Não foi possível iniciar a sessão do curso. Volte aos cursos e tente novamente.')
+     })
+ 
+     const api = new Scorm12API({
+@@ -582,20 +602,62 @@ function App() {
+       return originalSetValue2004(key, value)
+     }
+ 
+-    window.API = api
+-    window.API_1484_11 = api2004
+-
+     const iframe = iframeRef.current
+-
+-    if (iframe) {
+-      iframe.onload = () => {
+-        iframe.contentWindow.API = api
+-        iframe.contentWindow.API_1484_11 = api2004
++    let disconnectBridge = () => {}
++    const revokeGrant = id => fetch(`${API_URL}/scorm/launches/${id}/revoke`, { method: 'POST', keepalive: true }).catch(() => {})
++    if (scormLaunch.mode === 'gateway' && iframe) {
++      const resumeRequest = progressRequestRef.current
++      sessionReady.then(async id => {
++        if (cancelled) return
++        const response = await fetch(`${API_URL}/scorm/launches`, {
++          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: id }),
++        })
++        if (!response.ok) throw new Error('Conteúdo protegido indisponível.')
++        const data = await response.json()
++        const launch = resolveProtectedLaunch(data, { gatewayOrigin: scormGatewayOrigin,
++          appUrl: window.location.href, apiUrl: API_URL, courseCode: courseId })
++        contentGrantId = data.grant_id
++        if (cancelled) { revokeGrant(contentGrantId); return }
++        disconnectBridge = connectScormBridge({ iframe, launch, api12: api, api2004,
++          getResume: () => resumeRequest,
++          onError: () => { revokeGrant(contentGrantId); setPlayerError('Acesso ao conteúdo expirado ou indisponível. Reabra o curso.') },
++        })
++        setProtectedLaunch({ courseCode: courseId, launch })
++      }).catch(() => {
++        if (!cancelled) setPlayerError('Não foi possível autorizar o conteúdo protegido. Volte aos cursos.')
++      })
++    } else if (scormLaunch.mode === 'isolated' && iframe) {
++      const resumeRequest = progressRequestRef.current
++      disconnectBridge = connectScormBridge({
++        iframe, launch: scormLaunch, api12: api, api2004,
++        getResume: async () => {
++          await sessionReady
++          return await resumeRequest
++        },
++        onError: () => setPlayerError('Não foi possível iniciar a comunicação SCORM isolada. Volte aos cursos e tente novamente.'),
++      })
++    } else {
++      // Compatibilidade legada. Este ramo não oferece isolamento da origem
++      // do LMS e permanece até o operador disponibilizar a origem separada.
++      window.API = api
++      window.API_1484_11 = api2004
++      if (iframe) {
++        iframe.onload = () => {
++          try {
++            iframe.contentWindow.API = api
++            iframe.contentWindow.API_1484_11 = api2004
++          } catch {
++            // Uma origem externa não permite injeção; requer o player isolado.
++            setPlayerError('O conteúdo usa outra origem. Configure o player SCORM isolado para este ambiente.')
++          }
++        }
+       }
+     }
+ 
+     return () => {
+       cancelled = true
++      disconnectBridge()
++      if (contentGrantId) revokeGrant(contentGrantId)
+       clearTimeout(completionTimer)
+ 
+       if (iframe) {
+@@ -609,7 +671,7 @@ function App() {
+         window.API_1484_11 = undefined
+       }
+     }
+-  }, [studentId, selectedCourse, currentPage])
++  }, [studentId, selectedCourse, currentPage, scormLaunch, scormGatewayOrigin, courseId, API_URL])
+ 
+   if (currentPage === "report" && isAdmin) {
+     return (
+@@ -709,6 +771,8 @@ function App() {
+             }
+           }}
+           onOpenCourse={(course) => {
++            setPlayerError('')
++            setProtectedLaunch(null)
+             setSelectedCourse(course)
+             setCurrentPage("player")
+           }}
+@@ -735,10 +799,14 @@ function App() {
+       </button>
+ 
+       <div style={{ flex: 1 }}>
+-        {selectedCourse ? (
++        {scormLaunch?.mode === 'blocked' || playerError ? (
++          <p role="alert" style={{ padding: '40px' }}>{scormLaunch?.error || playerError}</p>
++        ) : selectedCourse ? (
+           <iframe
+             ref={iframeRef}
+-            src={selectedCourse.scorm_path}
++            src={scormLaunch.mode === 'gateway' ? (protectedLaunch?.courseCode === courseId ? protectedLaunch.launch.src : 'about:blank') : scormLaunch.src}
++            sandbox={scormLaunch.mode !== 'legacy' ? 'allow-scripts allow-same-origin allow-forms allow-downloads' : undefined}
++            referrerPolicy="no-referrer"
+             width="100%"
+             height="100%"
+             title="SCORM"
+diff --git a/src/main.jsx b/src/main.jsx
+index dbce06b..4b9b3c7 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -1,33 +1,23 @@
+-import React from 'react'
+ import ReactDOM from 'react-dom/client'
+ import App from './App.jsx'
++import { createAuthenticatedFetch } from './utils/authenticatedFetch'
+ 
+ // Todas as chamadas ao backend recebem a sessão atual automaticamente. Assim
+ // componentes não precisam duplicar o cabeçalho Authorization em cada fetch.
+ const nativeFetch = window.fetch.bind(window)
+ const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+ 
+-window.fetch = (resource, options = {}) => {
+-  const url = typeof resource === 'string' ? resource : resource?.url
+-  const token = localStorage.getItem('accessToken')
+-
+-  if (!token || !url?.startsWith(apiBaseUrl)) {
+-    return nativeFetch(resource, options)
+-  }
+-
+-  const headers = new Headers(options.headers || (resource instanceof Request ? resource.headers : undefined))
+-  headers.set('Authorization', `Bearer ${token}`)
+-  return nativeFetch(resource, { ...options, headers }).then(response => {
+-    // Sess\u00e3o expirada ou invalidada: nunca deixar a interface tentar usar a
+-    // resposta de erro como se fosse uma lista de cursos.
+-    if (response.status === 401) {
+-      localStorage.removeItem('loggedStudent')
+-      localStorage.removeItem('accessToken')
+-      window.dispatchEvent(new Event('lms-session-expired'))
+-    }
+-    return response
+-  })
+-}
++window.fetch = createAuthenticatedFetch({
++  nativeFetch,
++  apiBaseUrl,
++  baseUrl: document.baseURI,
++  getAccessToken: () => localStorage.getItem('accessToken'),
++  onUnauthorized: () => {
++    localStorage.removeItem('loggedStudent')
++    localStorage.removeItem('accessToken')
++    window.dispatchEvent(new Event('lms-session-expired'))
++  },
++})
+ 
+ ReactDOM.createRoot(document.getElementById('root')).render(
+     <App />
+diff --git a/src/pages/AdminPage.jsx b/src/pages/AdminPage.jsx
+index 985d1ae..bdd85d6 100644
+--- a/src/pages/AdminPage.jsx
++++ b/src/pages/AdminPage.jsx
+@@ -258,6 +258,8 @@ function AdminPage({ API_URL, onBack }) {
+   }
+ 
+   useEffect(() => {
++    // Sincroniza listas externas; os setters seguem as respostas HTTP.
++    // eslint-disable-next-line react-hooks/set-state-in-effect
+     loadData()
+   }, [])
+ 
+@@ -295,6 +297,8 @@ function AdminPage({ API_URL, onBack }) {
+   }
+ 
+   useEffect(() => {
++    // O indicador de carregamento acompanha uma requisicao externa ao abrir a aba.
++    // eslint-disable-next-line react-hooks/set-state-in-effect
+     if (activeTab === "acessos") loadInsights()
+   }, [activeTab])
+   useEffect(() => {
+diff --git a/src/pages/Dashboard.jsx b/src/pages/Dashboard.jsx
+index 9e4cb7c..5f2148e 100644
+--- a/src/pages/Dashboard.jsx
++++ b/src/pages/Dashboard.jsx
+@@ -70,7 +70,7 @@ function Dashboard({
+   event,
+   reloadCourses
+ }) {
+-  const safeCourses = Array.isArray(courses) ? courses : []
++  const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
+   const [activeTab, setActiveTab] = useState("todos-cursos")
+   const [progressData, setProgressData] = useState({})
+   const [attendance, setAttendance] = useState(null)
+@@ -85,15 +85,15 @@ function Dashboard({
+ 
+   useEffect(() => {
+     function handleResize() {
+-      setCoursesPerPage(getCoursesPerPage())
++      const nextSize = getCoursesPerPage()
++      if (nextSize !== coursesPerPage) {
++        setCoursesPerPage(nextSize)
++        setPublicPage(1)
++      }
+     }
+ 
+     window.addEventListener("resize", handleResize)
+     return () => window.removeEventListener("resize", handleResize)
+-  }, [])
+-
+-  useEffect(() => {
+-    setPublicPage(1)
+   }, [coursesPerPage])
+ 
+   const [passwordForm, setPasswordForm] = useState({
+@@ -190,10 +190,6 @@ function Dashboard({
+     loadPublicCourses()
+   }, [activeTab, selectedStudent, API_URL])
+ 
+-  useEffect(() => {
+-    setPublicPage(1)
+-  }, [publicSearch, activeTab])
+-
+   const enrolledCodes = useMemo(
+     () => new Set(safeCourses.map(c => c.course_code)),
+     [safeCourses]
+@@ -224,15 +220,13 @@ function Dashboard({
+   // "Todos cursos" agora mostra tudo, mas os já inscritos perdem prioridade
+   // na ordenação: primeiro o que ainda não tem acesso, depois o que já está
+   // em andamento, e por último o que já foi concluído.
+-  function getPublicPriority(course) {
+-    const progress = progressData[course.course_code]
+-
+-    if (progress?.completed) return 2
+-    if (enrolledCodes.has(course.course_code)) return 1
+-    return 0
+-  }
+-
+   const availablePublicCourses = useMemo(() => {
++    function getPublicPriority(course) {
++      const progress = progressData[course.course_code]
++      if (progress?.completed) return 2
++      if (enrolledCodes.has(course.course_code)) return 1
++      return 0
++    }
+     return publicCourses
+       .filter(course =>
+         course.title.toLowerCase().includes(publicSearch.toLowerCase())
+@@ -534,7 +528,7 @@ function Dashboard({
+ 
+           <input
+             value={publicSearch}
+-            onChange={e => setPublicSearch(e.target.value)}
++            onChange={e => { setPublicSearch(e.target.value); setPublicPage(1) }}
+             placeholder={`Pesquise o ${itemSingularLower}`}
+             style={searchInput}
+           />
+@@ -697,7 +691,7 @@ function Dashboard({
+               </div>
+               {attendance.modules.length === 0 ? <p style={{ color: "#718096", margin: "8px 0" }}>Nenhuma chamada disponível ainda.</p> : attendance.modules.map((module, index) => <div key={module.id} style={{ display: "grid", gridTemplateColumns: "92px minmax(0, 1fr) 48px", gap: "14px", alignItems: "center", padding: "12px 0" }}>
+                 <div><strong style={{ fontSize: "14px" }}>{module.name || `M${index + 1}`}</strong></div>
+-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>{module.parts.map((part, partIndex) => { const partStatus = attendanceStatuses[part.status] || attendanceStatuses.a_realizar; return <div key={part.id} title={part.label} style={{ width: "94px", minHeight: "46px", borderRadius: "8px", border: `1px solid ${partStatus.color}`, background: partStatus.background, color: partStatus.color, textAlign: "center", padding: "5px 3px 0", boxSizing: "border-box" }}><strong style={{ display: "block", lineHeight: 1, fontSize: "10px" }}>{partStatus.symbol}</strong><span style={{ fontSize: "10px" }}>{formatAttendanceDate(part.date)}</span></div> })}</div>
++                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>{module.parts.map(part => { const partStatus = attendanceStatuses[part.status] || attendanceStatuses.a_realizar; return <div key={part.id} title={part.label} style={{ width: "94px", minHeight: "46px", borderRadius: "8px", border: `1px solid ${partStatus.color}`, background: partStatus.background, color: partStatus.color, textAlign: "center", padding: "5px 3px 0", boxSizing: "border-box" }}><strong style={{ display: "block", lineHeight: 1, fontSize: "10px" }}>{partStatus.symbol}</strong><span style={{ fontSize: "10px" }}>{formatAttendanceDate(part.date)}</span></div> })}</div>
+                 <strong style={{ color: module.percent == null ? "#718096" : module.percent >= 75 ? "#22B95E" : "#E34B4B", textAlign: "right", fontSize: "12px" }}>{module.percent == null ? "—" : `${module.percent}%`}</strong>
+               </div>)}
+             </div>
+@@ -712,7 +706,7 @@ function Dashboard({
+     <div style={pageBackground}>
+       <Navbar
+         activeTab={activeTab}
+-        onTabChange={setActiveTab}
++        onTabChange={tab => { setActiveTab(tab); if (tab !== activeTab) setPublicPage(1) }}
+         logoUrl={event?.logo_url}
+         tabLabels={tabLabels}
+         onLogout={() => {
+diff --git a/tests/frontend/courseCode.browser.mjs b/tests/frontend/courseCode.browser.mjs
+index 656232e..04123a0 100644
+--- a/tests/frontend/courseCode.browser.mjs
++++ b/tests/frontend/courseCode.browser.mjs
+@@ -1,6 +1,7 @@
+ // Executar com servidor local do fixture e playwright-core como primeiro argumento.
+ // Nunca acessa API, arquivos de curso ou dados reais.
+ import assert from 'node:assert/strict'
++import { Buffer } from 'node:buffer'
+ import process from 'node:process'
+ import { pathToFileURL } from 'node:url'
+ 
+@@ -12,9 +13,10 @@ const passed = []
+ try {
+   const page = await browser.newPage()
+   const errors = []
++  const dialogs = []
+   const unexpectedRequests = []
+   page.on('pageerror', error => errors.push(error.message))
+-  page.on('dialog', dialog => dialog.accept())
++  page.on('dialog', dialog => { dialogs.push(dialog.message()); return dialog.accept() })
+   await page.route('**/*', async route => {
+     const url = new URL(route.request().url())
+     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:') await route.continue()
+@@ -108,6 +110,29 @@ try {
+   assert.equal(reserved.active, false)
+   assert.equal(reserved.title, 'Curso arquivado anteriormente')
+   passed.push('PASS: título pode se repetir com código novo sem reutilizar o arquivado')
++
++  for (const code of [controlCode, 'curso-arquivado-anteriormente']) {
++    await codeInput.fill(code)
++    await page.getByRole('button', { name: 'Criar curso', exact: true }).click()
++    assert.match(dialogs.at(-1), /código já está reservado/)
++  }
++  assert.equal(await page.evaluate(() => window.fixtureRequests.filter(request => request.method === 'POST').length), 0)
++  passed.push('PASS: interface recusa código ativo ou arquivado antes de enviar cadastro')
++
++  await page.getByRole('button', { name: /^(Gerar novo código|Novo código)$/ }).click()
++  // Arquivo fictício: este fixture testa a interface; o validador ZIP real é
++  // exercitado pela suíte backend, não por este fetch simulado.
++  await page.locator('input[type=file]').setInputFiles({ name: 'synthetic.zip', mimeType: 'application/zip', buffer: Buffer.from('synthetic-only') })
++  await page.getByRole('button', { name: 'Criar curso', exact: true }).click()
++  await page.waitForFunction(() => window.fixtureCourses.some(course => course.course_code === 'curso-arquivado-anteriormente-2'))
++  const afterCreate = await page.evaluate(() => window.fixtureCourses)
++  const oldCourse = afterCreate.find(course => course.course_code === 'curso-arquivado-anteriormente')
++  const newCourse = afterCreate.find(course => course.course_code === 'curso-arquivado-anteriormente-2')
++  assert.equal(newCourse.title, oldCourse.title)
++  assert.notEqual(newCourse.id, oldCourse.id)
++  assert.equal(newCourse.active, true)
++  assert.deepEqual(oldCourse, archivedSnapshot.course)
++  passed.push('PASS: cadastro com título repetido cria identidade nova e conserva o registro arquivado')
+   assert.deepEqual(errors, [])
+   assert.deepEqual(unexpectedRequests, [])
+   console.log(passed.join('\n'))
+diff --git a/tests/frontend/fixtures/course-code.jsx b/tests/frontend/fixtures/course-code.jsx
+index 5c93593..cc057df 100644
+--- a/tests/frontend/fixtures/course-code.jsx
++++ b/tests/frontend/fixtures/course-code.jsx
+@@ -24,6 +24,18 @@ window.fetch = async (resource, options = {}) => {
+   const path = url.pathname
+   const courseCode = decodeURIComponent(path.split('/').at(-1))
+   window.fixtureRequests.push({ method, url: url.href, path, courseCode })
++  if (path.endsWith('/courses/upload') && method === 'POST') {
++    const code = options.body.get('course_code')
++    if (courses.some(course => course.course_code === code)) {
++      return Response.json({ detail: 'Código já reservado.' }, { status: 409 })
++    }
++    courses.push({
++      id: Math.max(...courses.map(course => course.id)) + 1,
++      title: options.body.get('title'), course_code: code,
++      scorm_path: '/fixture-content/new.html', active: true, event_id: null,
++    })
++    return Response.json({ success: true })
++  }
+   if (path.endsWith('/courses/public')) return Response.json({ courses: courses.filter(course => course.active) })
+   if (path.endsWith('/courses')) return Response.json(courses.map(course => ({ ...course })))
+   if (path.includes('/courses/') && ['PUT', 'DELETE'].includes(method)) {
+diff --git a/tools/run_regressions.py b/tools/run_regressions.py
+index 62b2fd1..a23f8d2 100644
+--- a/tools/run_regressions.py
++++ b/tools/run_regressions.py
+@@ -5,6 +5,7 @@ Opcao explicita --skip-browser registra que a cobertura do navegador faltou.
+ Os logs sao gravados em uma nova pasta de docs/evidencias/c010/ por execucao.
+ """
+ import argparse
++from contextlib import ExitStack
+ import hashlib
+ import importlib.metadata
+ import json
+@@ -26,6 +27,8 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[1]
+ BACKEND = ROOT / "backend"
+ GUARD = ROOT / "tools" / "regression_sandbox"
++BROWSER_CASES = (("loginPage.browser.mjs", 6), ("courseCode.browser.mjs", 10), ("adminAccess.browser.mjs", 1), ("scormIsolation.browser.mjs", 12), ("scormGateway.browser.mjs", 10))
++BROWSER_TOTAL = sum(count for _, count in BROWSER_CASES)
+ 
+ 
+ class PerModuleResult(unittest.TextTestResult):
+@@ -66,12 +69,18 @@ class PerModuleResult(unittest.TextTestResult):
+ def backend_worker(output, probe=False):
+     sys.path.insert(0, str(BACKEND))
+     sys.path.insert(0, str(BACKEND / "tests"))
+-    # Confirma que sitecustomize foi efetivamente aplicado antes de importar a
+-    # aplicacao. Nao envia trafego: a chamada deve ser recusada no proprio DNS.
++    # Confirmar a identidade antes de chamar DNS evita aceitar um erro natural
++    # de .invalid como falsa prova do guard. Sem o guard, falhar sem trafego.
++    guard = sys.modules.get("sitecustomize")
++    if (guard is None or Path(guard.__file__).resolve() != GUARD / "sitecustomize.py" or
++            socket.getaddrinfo is not getattr(guard, "_guarded_getaddrinfo", None) or
++            socket.socket.connect is not getattr(guard, "_guarded_connect", None)):
++        raise RuntimeError("Bloqueio de rede dos testes nao foi carregado")
+     try:
+         socket.getaddrinfo("fora-do-teste.invalid", 443)
+-    except OSError:
+-        pass
++    except OSError as error:
++        if str(error) != "Resolucao externa bloqueada para testes de regressao":
++            raise RuntimeError("Recusa de rede inesperada; guard nao comprovado") from error
+     else:
+         raise RuntimeError("Bloqueio de rede dos testes nao foi carregado")
+     if probe:
+@@ -108,6 +117,10 @@ def safe_env(workdir):
+     keys = ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)")
+     env = {key: os.environ[key] for key in keys if key in os.environ}
+     env.update({
++        # Windows pode fornecer TEMP em 8.3. Os scripts de staging comparam
++        # caminhos canônicos e recusam raízes dentro do checkout.
++        "TEMP": str(workdir.resolve()),
++        "TMP": str(workdir.resolve()),
+         "PYTHONIOENCODING": "utf-8",
+         "PYTHON_DOTENV_DISABLED": "1",
+         "PYTHONPATH": os.pathsep.join((str(GUARD), str(BACKEND))),
+@@ -141,49 +154,100 @@ def execute(label, command, cwd, env, destination, timeout=300):
+     return {"exit_code": code, "duration_seconds": round(time.perf_counter() - start, 3), "log": f"{label}.txt", "command": list(map(str, command)), "cwd": str(cwd)}
+ 
+ 
+-def browser_suite(node, playwright, env, destination):
++def production_bundle():
++    files = [ROOT / "dist/index.html", ROOT / "dist/scorm-player.html", *sorted((ROOT / "dist/assets").glob("*.js")), *sorted((ROOT / "dist/assets").glob("*.css"))]
++    scripts = [file for file in files if file.suffix == ".js"]
++    content = "\n".join(file.read_text(encoding="utf-8") for file in scripts)
++    api = "https://api.iaclube.help"
++    configured = re.search(r"^VITE_API_URL=https://api\.iaclube\.help\s*$", (ROOT / ".env.production").read_text(encoding="utf-8"), re.MULTILINE) is not None
++    local_api = any(url in content for url in ("http://127.0.0.1:8000", "http://localhost:8000"))
++    return {
++        "verified": configured and bool(scripts) and api in content and not local_api and files[0].is_file() and files[1].is_file(),
++        "production_env_matches": configured,
++        "production_api_present": api in content,
++        "local_api_present": local_api,
++        "sha256": {file.relative_to(ROOT).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest() for file in files if file.is_file()},
++    }
++
++
++def browser_suite(node, playwright, env, destination, workdir):
+     if playwright is None or not playwright.is_file():
+         (destination / "frontend-browser.txt").write_text("Playwright Core indisponivel. Informe --playwright-core ou use --skip-browser explicitamente.\n", encoding="utf-8")
+-        return {"exit_code": 1, "status": "dependency_missing", "tests": 0, "passed": 0, "failed": 0, "skipped": 6, "log": "frontend-browser.txt"}
+-    with socket.socket() as sock:
+-        sock.bind(("127.0.0.1", 0))
+-        port = sock.getsockname()[1]
+-    vite = ROOT / "node_modules" / "vite" / "bin" / "vite.js"
+-    if not vite.is_file():
+-        return {"exit_code": 1, "status": "vite_missing", "tests": 0, "passed": 0, "failed": 0, "skipped": 6}
+-    with (destination / "vite.txt").open("w", encoding="utf-8") as log:
+-        process = subprocess.Popen([node, str(vite), "--host", "127.0.0.1", "--port", str(port), "--strictPort", "--mode", "test"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
++        return {"exit_code": 1, "status": "dependency_missing", "tests": 0, "passed": 0, "failed": 0, "skipped": BROWSER_TOTAL, "log": "frontend-browser.txt"}
++    with socket.socket() as first, socket.socket() as second, socket.socket() as third, socket.socket() as fourth:
++        first.bind(("127.0.0.1", 0))
++        second.bind(("127.0.0.1", 0))
++        port = first.getsockname()[1]
++        content_port = second.getsockname()[1]
++        third.bind(("127.0.0.1", 0))
++        fourth.bind(("127.0.0.1", 0))
++        api_port, gateway_port = third.getsockname()[1], fourth.getsockname()[1]
++    lms_origin = f"http://127.0.0.1:{port}"
++    content_origin = f"http://127.0.0.1:{content_port}"
++    site = workdir / "fixture-site"
++    gateway_lms_origin = f'http://lms.scorm.localhost:{port}'
++    build_env = dict(env, VITE_SCORM_LMS_ORIGIN=lms_origin, VITE_SCORM_TEST_LMS_ORIGIN=gateway_lms_origin)
++    build = execute("fixture-build", [node, str(ROOT / "tools/regression_frontend_build.mjs"), str(site)], ROOT, build_env, destination, timeout=120)
++    if build["exit_code"] != 0:
++        return {"exit_code": 1, "status": "fixture_build_failed", "tests": 0, "passed": 0, "failed": 0, "skipped": BROWSER_TOTAL, "build": build}
++    # Servir fixtures compilados evita depender do scanner/HMR do Vite. O
++    # servidor só expõe arquivos fictícios, nunca public/ ou a raiz do projeto.
++    with ExitStack() as stack:
++        processes = []
++        commands = []
+         try:
++            for role, listen_port in (("lms", port), ("content", content_port)):
++                log = stack.enter_context((destination / f"fixture-server-{role}.txt").open("w", encoding="utf-8"))
++                command = [sys.executable, str(ROOT / "tools/regression_fixture_server.py"), "--port", str(listen_port), "--directory", str(site), "--role", role, "--lms-origin", lms_origin, "--content-origin", content_origin]
++                commands.append(command)
++                processes.append(subprocess.Popen(command, cwd=workdir, env=env, stdout=log, stderr=subprocess.STDOUT))
++            gateway_root = workdir / 'private-gateway'
++            gateway_command = [sys.executable, str(ROOT / 'tools/scorm_gateway_test_server.py'), '--root', str(gateway_root), '--site', str(site), '--lms-origin', gateway_lms_origin, '--api-port', str(api_port), '--content-port', str(gateway_port)]
++            commands.append(gateway_command)
++            gateway_log = stack.enter_context((destination / 'fixture-gateway.txt').open('w', encoding='utf-8'))
++            processes.append(subprocess.Popen(gateway_command, cwd=workdir, env=env, stdout=gateway_log, stderr=subprocess.STDOUT))
+             for attempt in range(100):
+-                if process.poll() is not None:
+-                    raise RuntimeError(f"Vite encerrou com codigo {process.returncode}")
++                if any(process.poll() is not None for process in processes):
++                    raise RuntimeError("Servidor de fixtures encerrou antes dos testes")
+                 try:
+                     with urllib.request.urlopen(f"http://127.0.0.1:{port}/tests/frontend/fixtures/login.html", timeout=1) as response:
+-                        if response.status == 200:
++                        with urllib.request.urlopen(content_origin + "/scorm-player.html", timeout=1) as content:
++                            ready = response.status == 200 and content.status == 200
++                        with urllib.request.urlopen(f'http://127.0.0.1:{api_port}/__fixture/ready', timeout=1) as api_ready:
++                            ready = ready and api_ready.status == 200
++                        if ready:
+                             break
+                 except (urllib.error.URLError, TimeoutError):
+                     if attempt == 99:
+-                        raise RuntimeError("Vite local nao inicializou")
++                        raise RuntimeError("Servidor de fixtures nao inicializou")
+                     time.sleep(0.1)
+-            browser_env = dict(env, LMS_BROWSER_SCREENSHOT=str(destination / "login-320.png"))
+-            result = execute("frontend-browser", [node, str(ROOT / "tests/frontend/loginPage.browser.mjs"), str(playwright), f"http://127.0.0.1:{port}"], ROOT, browser_env, destination, timeout=120)
+-            output = (destination / "frontend-browser.txt").read_text(encoding="utf-8")
+-            passed = len(re.findall(r"^PASS:", output, re.MULTILINE))
+-            failed = 0 if result["exit_code"] == 0 and passed == 6 else 1
+-            result.update({"status": "passed" if not failed else "failed", "tests": passed + failed, "passed": passed, "failed": failed, "skipped": max(0, 6 - passed - failed)})
+-            if failed:
+-                result["exit_code"] = 1
+-            return result
++            browser_env = dict(env, LMS_BROWSER_SCREENSHOT=str(destination / "login-320.png"),
++                               LMS_GATEWAY_CONFIG=str(gateway_root / 'browser-config.json'), LMS_TEST_PYTHON=sys.executable)
++            suites = {}
++            for script, expected in BROWSER_CASES:
++                label = "browser-" + script.split(".")[0]
++                result = execute(label, [node, str(ROOT / "tests/frontend" / script), str(playwright), lms_origin, content_origin], ROOT, browser_env, destination, timeout=120)
++                output = (destination / f"{label}.txt").read_text(encoding="utf-8")
++                passed = len(re.findall(r"^PASS:", output, re.MULTILINE))
++                failed = 0 if result["exit_code"] == 0 and passed == expected else 1
++                result.update({"status": "passed" if not failed else "failed", "tests": passed + failed, "passed": passed, "failed": failed, "skipped": max(0, expected - passed - failed)})
++                if failed:
++                    result["exit_code"] = 1
++                suites[script] = result
++            passed = sum(item["passed"] for item in suites.values())
++            failed = sum(item["failed"] for item in suites.values())
++            return {"exit_code": 1 if failed else 0, "status": "failed" if failed else "passed", "tests": passed + failed, "passed": passed, "failed": failed, "skipped": sum(item["skipped"] for item in suites.values()), "suites": suites, "build": build, "server_commands": commands}
+         except (OSError, RuntimeError) as error:
+             (destination / "frontend-browser.txt").write_text(f"Erro de preparacao: {error}\n", encoding="utf-8")
+-            return {"exit_code": 1, "status": "startup_failed", "tests": 0, "passed": 0, "failed": 1, "skipped": 6, "log": "frontend-browser.txt"}
++            return {"exit_code": 1, "status": "startup_failed", "tests": 0, "passed": 0, "failed": 0, "skipped": BROWSER_TOTAL, "log": "frontend-browser.txt", "build": build}
+         finally:
+-            process.terminate()
+-            try:
+-                process.wait(timeout=10)
+-            except subprocess.TimeoutExpired:
+-                process.kill()
+-                process.wait()
++            for process in processes:
++                process.terminate()
++                try:
++                    process.wait(timeout=10)
++                except subprocess.TimeoutExpired:
++                    process.kill()
++                    process.wait()
+ 
+ 
+ def main():
+@@ -211,6 +275,8 @@ def main():
+     elapsed_start = time.perf_counter()
+     revision = subprocess.run(["git", "-c", f"safe.directory={ROOT.as_posix()}", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+     result = {"started_at_utc": start.isoformat(), "python": platform.python_version(), "platform": platform.platform(), "revision": revision.stdout.strip() if revision.returncode == 0 else None, "evidence_directory": str(destination)}
++    state = subprocess.run(["git", "status", "--short"], cwd=ROOT, capture_output=True, text=True)
++    result["working_tree_status"] = state.stdout.splitlines()
+     result["versions"] = {}
+     for package in ("fastapi", "SQLAlchemy", "httpx", "pyftpdlib", "uvicorn"):
+         try:
+@@ -218,10 +284,15 @@ def main():
+         except importlib.metadata.PackageNotFoundError:
+             result["versions"][package] = "missing"
+     result["input_sha256"] = {}
+-    for file in (Path(__file__), GUARD / "sitecustomize.py", BACKEND / "tests" / "test_learning_cycle_c010.py", BACKEND / "tests" / "test_email_verification_c007.py", BACKEND / "tests" / "test_email_delivery_diagnostics.py", ROOT / "tests" / "frontend" / "loginPage.browser.mjs"):
++    # Identifica o conteúdo efetivamente testado, inclusive alterações ainda
++    # sem commit. Não coleta .env, bancos, pacotes ou arquivos de produção.
++    inputs = {Path(__file__), GUARD / "sitecustomize.py", ROOT / "tools/regression_frontend_build.mjs", ROOT / "tools/regression_fixture_server.py", ROOT / 'tools/scorm_gateway_test_server.py', ROOT / "scorm-player.html", ROOT / "eslint.config.js", ROOT / "package.json", ROOT / "package-lock.json", ROOT / "vite.config.js"}
++    for directory in (BACKEND, ROOT / "src", ROOT / "tests/frontend", ROOT / "tools/tests"):
++        inputs.update(file for file in directory.rglob("*") if file.is_file() and file.suffix in {".py", ".js", ".jsx", ".mjs", ".css", ".html"} and "__pycache__" not in file.parts)
++    for file in sorted(inputs):
+         if file.is_file():
+             result["input_sha256"][file.relative_to(ROOT).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+-    with tempfile.TemporaryDirectory(prefix="lms-c010-") as temporary:
++    with tempfile.TemporaryDirectory(prefix="lms-c010-", dir=Path(tempfile.gettempdir()).resolve()) as temporary:
+         env = safe_env(Path(temporary))
+         version = subprocess.run([node, "--version"], capture_output=True, text=True, check=True, env=env)
+         result["node"] = version.stdout.strip()
+@@ -229,6 +300,7 @@ def main():
+         backend = execute("backend", [sys.executable, __file__, "--worker-backend", str(worker)], BACKEND, env, destination)
+         backend["summary"] = json.loads(worker.read_text(encoding="utf-8")) if worker.exists() else None
+         result["backend"] = backend
++        result["runner_unit"] = execute("runner-unit", [sys.executable, "-m", "unittest", "discover", "-s", "tools/tests", "-v"], ROOT, env, destination)
+         diagnostic = (backend["summary"] or {}).get("per_module", {}).get("test_email_delivery_diagnostics", {})
+         result["email_delivery_diagnostics"] = {
+             "tests_executed": diagnostic.get("total", 0),
+@@ -248,10 +320,10 @@ def main():
+             unit["exit_code"] = 1
+         result["frontend_unit"] = unit
+         if args.skip_browser:
+-            result["frontend_browser"] = {"exit_code": 0, "status": "explicitly_skipped", "tests": 0, "passed": 0, "failed": 0, "skipped": 6}
++            result["frontend_browser"] = {"exit_code": 0, "status": "explicitly_skipped", "tests": 0, "passed": 0, "failed": 0, "skipped": BROWSER_TOTAL}
+         else:
+             playwright = args.playwright_core or ROOT / "node_modules" / "playwright-core" / "index.mjs"
+-            result["frontend_browser"] = browser_suite(node, playwright.resolve(), env, destination)
++            result["frontend_browser"] = browser_suite(node, playwright.resolve(), env, destination, Path(temporary))
+         # Uma falha sintetica comprova que o mesmo worker transforma falhas em
+         # exit 1, sem modificar arquivos da aplicacao nem evidencias antigas.
+         probe_file = destination / "probe-results.json"
+@@ -261,19 +333,20 @@ def main():
+         result["failure_probe"] = probe
+         if args.quality:
+             lint_json = destination / "lint.json"
+-            lint = execute("lint", [node, str(ROOT / "node_modules/eslint/bin/eslint.js"), "src", "tests/frontend", "vite.config.js", "eslint.config.js", "--format", "json", "--output-file", str(lint_json)], ROOT, env, destination)
++            lint = execute("lint", [node, str(ROOT / "node_modules/eslint/bin/eslint.js"), ".", "--format", "json", "--output-file", str(lint_json)], ROOT, env, destination)
+             if lint_json.exists():
+                 lint_data = json.loads(lint_json.read_text(encoding="utf-8-sig"))
+                 lint["errors"] = sum(item["errorCount"] for item in lint_data)
+                 lint["warnings"] = sum(item["warningCount"] for item in lint_data)
+             result["lint"] = lint
+             result["build"] = execute("build", [node, str(ROOT / "node_modules/vite/bin/vite.js"), "build"], ROOT, env, destination)
++            result["production_bundle"] = production_bundle() if result["build"]["exit_code"] == 0 else {"verified": False}
+     result["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+     result["duration_seconds"] = round(time.perf_counter() - elapsed_start, 3)
+     result["browser_coverage_complete"] = not args.skip_browser and result["frontend_browser"]["status"] == "passed"
+-    result["successful"] = all(result[key]["exit_code"] == 0 for key in ("backend", "frontend_unit", "frontend_browser")) and result["failure_probe"]["detected"]
++    result["successful"] = all(result[key]["exit_code"] == 0 for key in ("backend", "runner_unit", "frontend_unit", "frontend_browser")) and result["failure_probe"]["detected"] and result["browser_coverage_complete"]
+     if args.quality:
+-        result["successful"] = result["successful"] and result["lint"]["exit_code"] == 0 and result["build"]["exit_code"] == 0
++        result["successful"] = result["successful"] and result["lint"]["exit_code"] == 0 and result["build"]["exit_code"] == 0 and result["production_bundle"]["verified"]
+     (destination / "RESULTADOS.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+     print(f"Evidencias: {destination}")
+     print("Regressao aprovada" if result["successful"] else "Regressao encontrou falhas ou dependencias ausentes")
+diff --git a/vite.config.js b/vite.config.js
+index 1fd96ef..ff03445 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -1,11 +1,42 @@
+-import { defineConfig } from 'vite'
++import { defineConfig, loadEnv } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import process from 'node:process'
++import { resolveScormLaunch, gatewayFrameSource } from './src/utils/scormIsolation.js'
+ 
+ // https://vite.dev/config/
+-export default defineConfig({
+-  plugins: [react()],
++export default defineConfig(({ mode }) => {
++  const staging = process.env.LMS_STAGING_BUILD === '1'
++  const envDir = staging ? process.env.LMS_STAGING_ENV_DIR : undefined
++  const env = { ...loadEnv(mode, envDir || process.cwd(), 'VITE_'), ...process.env }
++  if (env.VITE_SCORM_GATEWAY_ORIGIN && env.VITE_SCORM_PLAYER_ORIGIN) throw new Error('Escolha gateway privado ou player estático, sem combinar os modos.')
++  const gatewaySource = env.VITE_SCORM_GATEWAY_ORIGIN ? gatewayFrameSource(env.VITE_SCORM_GATEWAY_ORIGIN,
++    env.VITE_SCORM_LMS_ORIGIN || 'https://lms.iaclube.help', env.VITE_API_URL || 'http://127.0.0.1:8000') : null
++  const player = env.VITE_SCORM_PLAYER_ORIGIN ? resolveScormLaunch({
++    scormPath: '/scorm/configuration-check/index.html',
++    appUrl: env.VITE_SCORM_LMS_ORIGIN || 'https://lms.iaclube.help',
++    apiUrl: env.VITE_API_URL || 'http://127.0.0.1:8000',
++    playerOrigin: env.VITE_SCORM_PLAYER_ORIGIN,
++  }) : null
++  return {
++  plugins: [react(), {
++    name: 'scorm-frame-origin-policy',
++    transformIndexHtml: {
++      order: 'post',
++      handler(_html, context) {
++        if ((!player && !gatewaySource) || context.path !== '/index.html') return []
++        // Não permitir 'self': um SCO B não pode navegar o wrapper de volta
++        // para sua cópia estática ainda existente na origem A do LMS.
++        return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: `frame-src ${gatewaySource || player.playerOrigin}; object-src 'none'; base-uri 'self'` }, injectTo: 'head-prepend' }]
++      },
++    },
++  }],
+   // Homologacao nunca incorpora public/scorm nem arquivos .env locais.
+-  publicDir: process.env.LMS_STAGING_BUILD === '1' ? false : 'public',
+-  envDir: process.env.LMS_STAGING_BUILD === '1' ? process.env.LMS_STAGING_ENV_DIR : undefined,
++  publicDir: staging ? false : 'public',
++  envDir,
++  build: {
++    rolldownOptions: {
++      input: { app: 'index.html', scormPlayer: 'scorm-player.html' },
++    },
++  },
++  }
+ })

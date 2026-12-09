@@ -1,0 +1,12 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+frame.waitForFunction: Timeout 30000ms exceeded.
+    at result (C:\Users\Usuário\Documents\scorm-monitor\tests\frontend\scormIsolation.browser.mjs:36:17)
+    at C:\Users\Usuário\Documents\scorm-monitor\tests\frontend\scormIsolation.browser.mjs:47:26 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

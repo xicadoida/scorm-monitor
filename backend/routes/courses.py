@@ -21,8 +21,8 @@ from scorm_package import InvalidPackage, prepare_package, validate_course_code
 import ftplib
 import tempfile
 from starlette.concurrency import run_in_threadpool
-from sqlalchemy.exc import SQLAlchemyError
-from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course, Remote
 
 router = APIRouter()
 
@@ -53,28 +53,9 @@ def _course_has_linked_records(db, course_code):
     ))
 
 def remove_dir_ftp(ftp, remote_dir):
-    try:
-        items = ftp.nlst(remote_dir)
-    except ftplib.error_perm:
-        return
-
-    for item in items:
-        name = item.split("/")[-1]
-
-        if name in (".", ".."):
-            continue
-
-        item_path = f"{remote_dir}/{name}"
-
-        try:
-            ftp.delete(item_path)
-        except ftplib.error_perm:
-            remove_dir_ftp(ftp, item_path)
-
-    try:
-        ftp.rmd(remote_dir)
-    except ftplib.error_perm:
-        pass
+    # Auxiliar legado: usar a mesma classificacao segura do publicador atual.
+    # A rota DELETE atual arquiva no banco; nao chama este auxiliar.
+    Remote(ftp).remove(remote_dir)
 
 
 def upload_dir_ftp(ftp, local_dir, remote_dir):
@@ -186,6 +167,12 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
     if db.get(ScormPublication, data.course_code) is not None:
         db.close()
         raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
+    if db.query(Course.id).filter(Course.course_code == data.course_code).first():
+        db.close()
+        raise HTTPException(
+            status_code=409,
+            detail="Código de curso já utilizado, inclusive por curso arquivado. Use um código novo; o título pode se repetir.",
+        )
 
     course = Course(
         title=data.title,
@@ -204,11 +191,21 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
         created_at=datetime.utcnow()
     )
 
-    db.add(course)
-    touch_catalog(db)
-    db.commit()
-    db.refresh(course)
-    db.close()
+    try:
+        db.add(course)
+        touch_catalog(db)
+        db.commit()
+        db.refresh(course)
+    except IntegrityError as error:
+        # A restrição única também protege duas criações concorrentes, mesmo
+        # quando ambas passam pela consulta anterior. Nunca reciclar a chave.
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Conflito de cadastro. Verifique o código do curso e use um código novo.") from error
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
     return {
         "id": course.id,

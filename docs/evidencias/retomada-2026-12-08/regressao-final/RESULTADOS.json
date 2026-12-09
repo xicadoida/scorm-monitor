@@ -1,0 +1,454 @@
+{
+  "started_at_utc": "2026-12-08T17:13:26.076472+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "revision": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc",
+  "evidence_directory": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\retomada-2026-12-08\\regressao-final",
+  "working_tree_status": [
+    " M backend/routes/courses.py",
+    " M backend/tests/test_course_code_identity.py",
+    " M backend/tests/test_scorm_publication.py",
+    " M eslint.config.js",
+    " M src/App.jsx",
+    " M src/main.jsx",
+    " M src/pages/AdminPage.jsx",
+    " M src/pages/Dashboard.jsx",
+    " M tests/frontend/courseCode.browser.mjs",
+    " M tests/frontend/fixtures/course-code.jsx",
+    " M tools/run_regressions.py",
+    "?? docs/evidencias/RETOMADA_2026_12_01.md",
+    "?? docs/evidencias/retomada-2026-12-01/",
+    "?? docs/evidencias/retomada-2026-12-08/",
+    "?? tmp/frontend-dashboard-qa/",
+    "?? tools/regression_frontend_build.mjs",
+    "?? tools/tests/"
+  ],
+  "versions": {
+    "fastapi": "0.136.3",
+    "SQLAlchemy": "2.0.50",
+    "httpx": "0.28.1",
+    "pyftpdlib": "2.1.0",
+    "uvicorn": "0.48.0"
+  },
+  "input_sha256": {
+    "backend/auth_utils.py": "132c628b1bb5c44fb74bacc4f36e0d12c2eaedd934fdd466dabbc33d61140730",
+    "backend/catalog_utils.py": "78b25a7ea5132abeecea415ed294df6c0ed1dc88a328bbef93f119ddd93b6154",
+    "backend/database.py": "120980b756890e86abf429971466881126a152c6d1c3935aaac2deb297ee937d",
+    "backend/email_service.py": "ab73386d37e774739ca0c5914c25f2d18bb189030cba914e3dedc4872d04f1af",
+    "backend/event_utils.py": "06fe3cd827bcd17f49ca518568458605ea6760825fb50515c011dbc96bdcc3b7",
+    "backend/main.py": "ca69f500026eeccf7137feabe52b14242b8c5e4d9469cfb0348e342364909672",
+    "backend/migrate_add_access_events.py": "5ad15c048537bff9a377e1afb18e76db3a16b34e6b0131207f09b079ca59b51f",
+    "backend/migrate_add_auth_security.py": "dfbe1907cbf14137294903b2277c4478f6f9165d8fb693e0dacf9c1d30948f70",
+    "backend/migrate_add_catalog_fields.py": "1103dbed964f609a412f703cd7f951abdbdbc8cf37d15d1772bf80c0ee4825e4",
+    "backend/migrate_add_course_color.py": "3e75725cbde4cbe72aa4a08e023ec1981f77fcd67422589dd3ab15b1be4877b2",
+    "backend/migrate_add_email_verification.py": "6d76239d4e2f321199801aa28409f85b71f7f2371255727df59feba9ff541924",
+    "backend/migrate_add_event_id.py": "3312108fb907004f981a4aff5ce2935d16944c3b39718e2d3422912849b28a11",
+    "backend/migrate_add_event_slug.py": "319e94fc3abf329c44fc2ac30b328b3dab870a61430b375c5d0a5f8e0b92cb38",
+    "backend/migrate_add_integrity_states.py": "9ff045bee83f02fa87b3207fda1262a9412061ee6fce1f28abcdd2f39e220463",
+    "backend/migrate_add_password_reset_tokens.py": "cc64007f194157a61576d136838790b05329d9b5ca1977a15aa288f8c6e9acb1",
+    "backend/migrate_add_quiz_scores.py": "c0a6a2e449ee1b32bf2fd1c4665fa095780785aa090317fad53efe5a3cdae5d5",
+    "backend/migrate_add_registration_profiles.py": "87d87b3aee689be7a052835e4aae4e2c05259763439ddebb19a63ec6e2b979c6",
+    "backend/migrate_add_scorm_publications.py": "f0995b56f1f8d87c813c1b1f45473985b6ffb481718e5b6c4b2255a91347c18a",
+    "backend/migrate_refresh_catalog_urls.py": "0450b52f44424e7f27992b27489eca2934dc795b6873ac06076fd6352b17da19",
+    "backend/models.py": "c184900aa1684c2bf91391156480732c0fc9ff22cd8de0e46f3b743bdcb46718",
+    "backend/privacy.py": "3f4836f514c6824ac03a7192902bb52530be2de1c9e20f4bf9fdeeda5a6eecc7",
+    "backend/recover_scorm_publication.py": "3dcde01c448e0ed4b89a19a3610a44fdd1f7ebe0e88df31cfdbd288f72444701",
+    "backend/routes/attendance.py": "468113c13505d38edf14133c62927a2d1d144a362c15cd381f140d80724b6fc4",
+    "backend/routes/auth.py": "a8a0eed1385888eb5eeec37a95a6855a3dab90f938f2519b0e80092e0c480d2a",
+    "backend/routes/catalog.py": "5b42885141444fd30ba2f3a88520c324253ff871f78fa3c0c3a1fbfd49cb636e",
+    "backend/routes/classes.py": "b1ae381cbfc86aaaaf37b66331b9fdaf28aec15a640a11159540182a55013f4f",
+    "backend/routes/courses.py": "7c2ae7548f7888ec316fd935347a9d50cb3c8e1745e24ecb0a3c78dd5a5ca694",
+    "backend/routes/enrollments.py": "3fb5ff9b8ddcb150b4c14fc7e22da63957828d31c092470a7360db68e15284d6",
+    "backend/routes/events.py": "97971719678cdbd21da2161b0aa2f49fc3378d4ba9a74c598d7c566eea402752",
+    "backend/routes/insights.py": "c48151f2001399fa8b4683a152a9c4400f53e5754923c8fe8e99db8cc51070a4",
+    "backend/routes/sessions.py": "35aeb071c206ad83e59e2653fd560348249e6f5393e9a32bb59e79f63f72b6d6",
+    "backend/routes/students.py": "f6d09683228d03d584c13a45956cb2b4e2ccbb24ae928b5da67c6b8f9cc42357",
+    "backend/schemas.py": "a27bc8bfa966725c697d85e249778bdcf13d47fe2271f1e5073c4c90217b6627",
+    "backend/scorm_manifest.py": "94ad6a88ab2806fd03314bd35943548dd5587016001af6470d84fdfd6818649b",
+    "backend/scorm_package.py": "3df8d4cf79e0519be0b3c2b388233dfafdfffa603e6cff8679fa619c6ae4c7cc",
+    "backend/scorm_publication.py": "245a89d18031a84c6cc4de6343936bec3aece2098758e91429cb5a5f4966ae97",
+    "backend/security.py": "378249a82785346796681638e83eb97016cf8a4553c6b54dbee947122013c3dd",
+    "backend/staging_config.py": "254298cefee6e586c9efe8885db6d037bc2435ead632bcc1488afda178306b9c",
+    "backend/staging_main.py": "31b9aa8fbe22e68bc613c6f230cb3517aefe8398378a747bf7c559276659baa1",
+    "backend/tests/publication_crash_worker.py": "741694635614f44614912fe5d39fac0e65e56f432ca3081be18fabe85b59f0fa",
+    "backend/tests/publication_fixtures.py": "f4dde729a781b4c94bb9b3371afe99153ec9e0843a94b4c2da4343cc089250bf",
+    "backend/tests/run_evidence.py": "6001a751a7f377a8757c4b0cce0553402ab6ddce5afe8cf172131f85da614b9e",
+    "backend/tests/scorm_fixtures.py": "8e4e299c73a98a6466c5eba9022e049fed26ec6ccd806d7e5ac4c939537bf4d7",
+    "backend/tests/staging_c009_worker.py": "b38cbde48a92a330393c32de05035d74ad7837658a028061a556b650a0e57a02",
+    "backend/tests/test_auth_security.py": "4154c00b465e326b617a888d2b6e6e081c0592a7fea83c13e4e30bf9d384bca2",
+    "backend/tests/test_authorization_c007.py": "c6a606846a8b5a8daa4011e0af3300840fe0dcaa21f00ea87bb687d63d130056",
+    "backend/tests/test_course_code_identity.py": "5fc61ab39b67c12a8517c4fa992dbc234f27f48bfc3211e72d25c547c11630ba",
+    "backend/tests/test_email_delivery_diagnostics.py": "42c53954feb49682ab9bc7b1fdfccc891a61953eb1865a81551261ef83f9cbb1",
+    "backend/tests/test_email_verification_c007.py": "080b291552d76a7d8524b0b4b141dad184785d3726d4ee30f86592fb83ac9d92",
+    "backend/tests/test_integrity_c006.py": "07cf40c99ada8934b3ee26698ffb8042e1d5f3c22525d7984a8c4096db46000c",
+    "backend/tests/test_learning_cycle_c010.py": "252dc0255ffb77d4bfb0ab0193a1e0b70b64de3a20d794d292d1f237564f2ee0",
+    "backend/tests/test_scorm_api.py": "a095bd1e018f710592b3c89574f956592b3ec6c1abd4001d850aba3da57db038",
+    "backend/tests/test_scorm_ftp_local.py": "52a4435c04294bdca884a1167b7f3da33d6107704145a4d674e79f2ef435b098",
+    "backend/tests/test_scorm_manifest.py": "04d93aeb66e4a3fee936c9d3d016877617226131550c6f7c26d05d0297b65f84",
+    "backend/tests/test_scorm_package.py": "333bfb79e4160195c0e42518065de8b7aeede7d65177a3c684c31d1bdd8a3a92",
+    "backend/tests/test_scorm_publication.py": "59e323043600fe55c472e2559342ad37dc8183daf04ee08cc5562ad305fa5f68",
+    "backend/tests/test_staging_c009.py": "58f7f8ed51c4a70e11f5538f7f8546df91ab08a841266d944ca2f2079d01b5fa",
+    "backend/tests/test_student_event_groups.py": "e9b3a960a8cd0354c5a6b03f59ba30f059afb484e8d368a4b2788d8923909461",
+    "eslint.config.js": "c0848ab9db978aa01e17bb89fcccca5c34ccdf5ca7cd25bb279c2a9278ca35e4",
+    "package-lock.json": "079f8af3bb90740c4207706df7198e3ea2a559fed90a64050a8afacee679179c",
+    "package.json": "df81a44f61aad792437b43c052b8b24bbca72331d3e3afcc12b24ebf90db60a2",
+    "src/App.css": "c2571ce7245629994b8adc84f6c48e1920f047a4e7e29c89a4aeb51eeb1b5433",
+    "src/App.jsx": "29d6e478950762d59ee6aef250c19c54c14b7adf3260d2fa1db6b2c1c50ecce0",
+    "src/components/CourseCard.jsx": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/components/Footer.jsx": "c07d6c562d98d0e8abdd737f0992fa27096aed89337572ab9eca63304978fcb2",
+    "src/components/Navbar.jsx": "e1ddecbf970f7430cde2441054ce812f70d9ec80e78589a9c33a41402b7c8f51",
+    "src/components/ProgressCard.jsx": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/components/Sidebar.jsx": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/index.css": "bb7bd2803d47660e0c691a311c99e04126653b6ad77bdd24d6a5151352fcd852",
+    "src/main.jsx": "9e87d8b4ca88896d1a085ccd358989975c908ab9a108801df1c91ce5f00cbc0d",
+    "src/pages/AdminPage.jsx": "48bb492a609f7a6d8c940002143c181f69981eb312589e912f4865a4eca200e2",
+    "src/pages/CoursePlayer.jsx": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/pages/Dashboard.jsx": "704bc690214ba37bdbb92a7b11c71b9776269845a7737b4b0d3a90d9cd246db6",
+    "src/pages/LoginPage.css": "4cf9a54eb86ff1ceac85807222f0de4788b8b3ec9a20581d1f4dc3ddefc66db1",
+    "src/pages/LoginPage.jsx": "2adbf2fe9ea5bddb29d4ac92bf68b584bae51dc0e07849790b7f33c7fea41905",
+    "src/pages/RegisterPage.jsx": "7b35dac3177befca70407122c25cb8e12c08145c9bd5ec1d6ad41dec1c083638",
+    "src/pages/ReportPage.jsx": "37d7584705a91ae43fd64a10bf65a40e405dd844d2741e60fa83e5593bc6ac0b",
+    "src/scorm.js": "807fbfbd32497a51fcdc82e4afc32acf3e22c7e03215fb2fd0d564c930322585",
+    "src/styles/theme.js": "c42d9f47ecd0706298e4246386897b9fa054ec9fbee9ade7ae32914c24c3a369",
+    "src/utils/accessSupport.js": "3c0ea5b1505e1cc362b425c7dc443a31b90ee0bffea5cfd442a992a07985e60e",
+    "tests/frontend/accessSupport.test.mjs": "145bcc74de1af3740dae8cb8f4bfa9d1a5c42f9a98cf4f56988a6adc157f11d6",
+    "tests/frontend/adminAccess.browser.mjs": "5b612f36f0b6827bc80d3a48885999ca2c6d6c6eb3ff3148f92d64f76a558d0b",
+    "tests/frontend/courseCode.browser.mjs": "155ba400251f658b5a12b69986da3d4d42a6b11c98e0699c3514385b0ece53a2",
+    "tests/frontend/fixtures/admin-access.html": "97b17323ac42e7155728830484f403955b3bac9403056d287c935dbd1f32ede6",
+    "tests/frontend/fixtures/admin-access.jsx": "ef669d3386bb2f53fc09a6a6a2588a1320c2fea24d25205efc1b95765f2d59fc",
+    "tests/frontend/fixtures/course-code.html": "c791f8c4b029b0cc128a1ad93dcc86076ff8e2a9c4c2649b95c0128afeb12cef",
+    "tests/frontend/fixtures/course-code.jsx": "437f382c385c6f582039a642d7d4cef96bb3531f4dc4f37aca620352d9d731cd",
+    "tests/frontend/fixtures/login.html": "40f504d00c7b292a95c9dc072757cc92813a7ab3e2b49afbb9dc8977c04db79c",
+    "tests/frontend/fixtures/login.jsx": "8ad30ad2399214e73ab279a56c30568b39f436db8ddd181e3d764bcb23eb9286",
+    "tests/frontend/loginPage.browser.mjs": "234b37da9cb96c46830b6ab060d35a84792bea0f207835fb652eb2e2ab7f86bb",
+    "tools/regression_frontend_build.mjs": "6403951d4593f34bef7cd517ed4f6b635a0c014b5d14b27e41ca5220c889478d",
+    "tools/regression_sandbox/sitecustomize.py": "6dd482e6bc1179e0fc485a9d80a12701e8a7dd3f5de14311483c403c356abdc7",
+    "tools/run_regressions.py": "26f6dee58475284cc06ab9b9dfca7d9a9c66acd08f6e0a02a3f6b46c4753b0be",
+    "vite.config.js": "23cab56946fdba98008f2ecb046c0fe51b8462efed54c7137eedca22f76660f7"
+  },
+  "node": "v24.22.1",
+  "backend": {
+    "exit_code": 0,
+    "duration_seconds": 92.669,
+    "log": "backend.txt",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\run_regressions.py",
+      "--worker-backend",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\retomada-2026-12-08\\regressao-final\\backend-results.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "summary": {
+      "duration_seconds": 91.092,
+      "tests": 144,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "per_module": {
+        "test_auth_security": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_authorization_c007": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_course_code_identity": {
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_delivery_diagnostics": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_email_verification_c007": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_integrity_c006": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_learning_cycle_c010": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_api": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_ftp_local": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_manifest": {
+          "total": 14,
+          "passed": 14,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_package": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_scorm_publication": {
+          "total": 27,
+          "passed": 27,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_staging_c009": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        },
+        "test_student_event_groups": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "error": 0,
+          "skipped": 0,
+          "expected_failure": 0,
+          "unexpected_success": 0
+        }
+      },
+      "successful": true
+    }
+  },
+  "runner_unit": {
+    "exit_code": 0,
+    "duration_seconds": 0.355,
+    "log": "runner-unit.txt",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "email_delivery_diagnostics": {
+    "tests_executed": 3,
+    "warning": "Testes de caracterizacao documentam falhas de entrega e limite de IP; aprova-los nao significa que esses problemas foram corrigidos."
+  },
+  "frontend_unit": {
+    "exit_code": 0,
+    "duration_seconds": 0.163,
+    "log": "frontend-unit.txt",
+    "command": [
+      "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\accessSupport.test.mjs"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "frontend_browser": {
+    "exit_code": 0,
+    "status": "passed",
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "loginPage.browser.mjs": {
+        "exit_code": 0,
+        "duration_seconds": 3.102,
+        "log": "browser-loginPage.txt",
+        "command": [
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+          "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\loginPage.browser.mjs",
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+          "http://127.0.0.1:63201"
+        ],
+        "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+        "status": "passed",
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "courseCode.browser.mjs": {
+        "exit_code": 0,
+        "duration_seconds": 3.419,
+        "log": "browser-courseCode.txt",
+        "command": [
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+          "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\courseCode.browser.mjs",
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+          "http://127.0.0.1:63201"
+        ],
+        "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+        "status": "passed",
+        "tests": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "adminAccess.browser.mjs": {
+        "exit_code": 0,
+        "duration_seconds": 2.113,
+        "log": "browser-adminAccess.txt",
+        "command": [
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+          "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\adminAccess.browser.mjs",
+          "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+          "http://127.0.0.1:63201"
+        ],
+        "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+        "status": "passed",
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "build": {
+      "exit_code": 0,
+      "duration_seconds": 0.405,
+      "log": "fixture-build.txt",
+      "command": [
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+        "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c010-otpf78_e\\fixture-site"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+    },
+    "server_command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-m",
+      "http.server",
+      "63201",
+      "--bind",
+      "127.0.0.1",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c010-otpf78_e\\fixture-site"
+    ]
+  },
+  "failure_probe": {
+    "exit_code": 1,
+    "duration_seconds": 0.243,
+    "log": "probe-falha-esperada.txt",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\run_regressions.py",
+      "--worker-probe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\retomada-2026-12-08\\regressao-final\\probe-results.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "detected": true
+  },
+  "lint": {
+    "exit_code": 0,
+    "duration_seconds": 5.927,
+    "log": "lint.txt",
+    "command": [
+      "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\eslint\\bin\\eslint.js",
+      ".",
+      "--format",
+      "json",
+      "--output-file",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\retomada-2026-12-08\\regressao-final\\lint.json"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+    "errors": 0,
+    "warnings": 7
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 1.675,
+    "log": "build.txt",
+    "command": [
+      "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\node_modules\\vite\\bin\\vite.js",
+      "build"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "production_bundle": {
+    "verified": true,
+    "production_env_matches": true,
+    "production_api_present": true,
+    "local_api_present": false,
+    "sha256": {
+      "dist/index.html": "ead41b8b2b5f8b799474654377ddec36f01d48f1dc5fcd390e4d017afc918f61",
+      "dist/assets/index-Dw1XcyaS.js": "936c7da45a6c1bbbe374ba13a57f1a89fd97b9c490b4d383c9d9d1177f31e368",
+      "dist/assets/index-DfoPoimW.css": "4aa434f0b9912d1ccc53bcbb6bb31ff1c66abc77d67f0b73f6b0ce5147eb2c17"
+    }
+  },
+  "finished_at_utc": "2026-12-08T17:15:17.258387+00:00",
+  "duration_seconds": 111.181,
+  "browser_coverage_complete": true,
+  "successful": true
+}

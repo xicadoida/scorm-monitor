@@ -1,0 +1,13 @@
+LIMIT: outro curso público no MESMO host de conteúdo continua legível; C0-02 não está integralmente atendida
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+frame.evaluate: SecurityError: Failed to set the 'href' property on 'Location': The current window does not have permission to navigate the target frame to 'http://127.0.0.1:57025/scorm/synthetic-hostile/legacy-copy.html'.
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at C:\Users\Usuário\Documents\scorm-monitor\tests\frontend\scormIsolation.browser.mjs:88:17 {
+  log: []
+}
+
+Node.js v24.22.1

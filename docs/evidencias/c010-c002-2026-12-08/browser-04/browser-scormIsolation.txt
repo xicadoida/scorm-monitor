@@ -1,0 +1,10 @@
+LIMIT: outro curso público no MESMO host de conteúdo continua legível; C0-02 não está integralmente atendida
+PASS: SCORM 1.2 com frame aninhado retoma e grava progresso/nota pela bridge
+PASS: SCORM 2004 retoma e encaminha localização/nota/conclusão sem bearer no SCO
+PASS: origem separada nega acesso ao token/DOM/fetch do LMS
+PASS: mensagem forjada pelo SCO não escolhe sessão, URL ou operação do LMS
+PASS: CSP dos servidores fictícios bloqueia cópia LMS aninhada sob o conteúdo
+PASS: frame-src exclusivo da origem de conteúdo bloqueia retorno do wrapper ao LMS
+PASS: desmontar o player revoga mensagens do lançamento anterior
+PASS: modo legado sem configuração continua executando o curso sem alterações
+TOTAL: 8 cenários aprovados

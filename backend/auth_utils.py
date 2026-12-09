@@ -29,6 +29,7 @@ class CurrentUser:
     # O contexto do evento e assinado no token, mas continua sendo conferido
     # no banco a cada requisicao para que uma revogacao tenha efeito imediato.
     active_event_id: int | None = None
+    expires_at: int | None = None
 
 
 @dataclass(frozen=True)
@@ -244,6 +245,7 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
             email=student.email,
             is_admin=is_admin,
             active_event_id=active_event_id,
+            expires_at=int(payload['exp']),
         )
     finally:
         db.close()

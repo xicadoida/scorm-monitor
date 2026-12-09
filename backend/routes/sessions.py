@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 
 from database import SessionLocal
 from models import CourseSession, Student, Course, Enrollment, Event
@@ -100,6 +100,7 @@ def update_session(
     session_id: int,
     data: SessionUpdateRequest,
     current_user: CurrentUser = Depends(get_current_user),
+    x_scorm_grant: str | None = Header(default=None),
 ):
     db = SessionLocal()
 
@@ -108,6 +109,18 @@ def update_session(
     if not session:
         db.close()
         return {"error": "Session not found"}
+
+    if x_scorm_grant is not None:
+        from models import ScormContentGrant
+        from scorm_content import authorize_grant, deny
+        grant = db.get(ScormContentGrant, x_scorm_grant)
+        try:
+            if not grant or grant.session_id != session_id or grant.student_code != current_user.student_code:
+                deny()
+            authorize_grant(db, grant)
+        except Exception:
+            db.close()
+            raise
 
     if not current_user.is_admin and current_user.student_code != session.student_id:
         db.close()

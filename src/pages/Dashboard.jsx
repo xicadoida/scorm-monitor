@@ -70,7 +70,7 @@ function Dashboard({
   event,
   reloadCourses
 }) {
-  const safeCourses = Array.isArray(courses) ? courses : []
+  const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
   const [activeTab, setActiveTab] = useState("todos-cursos")
   const [progressData, setProgressData] = useState({})
   const [attendance, setAttendance] = useState(null)
@@ -85,15 +85,15 @@ function Dashboard({
 
   useEffect(() => {
     function handleResize() {
-      setCoursesPerPage(getCoursesPerPage())
+      const nextSize = getCoursesPerPage()
+      if (nextSize !== coursesPerPage) {
+        setCoursesPerPage(nextSize)
+        setPublicPage(1)
+      }
     }
 
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
-  }, [])
-
-  useEffect(() => {
-    setPublicPage(1)
   }, [coursesPerPage])
 
   const [passwordForm, setPasswordForm] = useState({
@@ -190,10 +190,6 @@ function Dashboard({
     loadPublicCourses()
   }, [activeTab, selectedStudent, API_URL])
 
-  useEffect(() => {
-    setPublicPage(1)
-  }, [publicSearch, activeTab])
-
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
     [safeCourses]
@@ -224,15 +220,13 @@ function Dashboard({
   // "Todos cursos" agora mostra tudo, mas os já inscritos perdem prioridade
   // na ordenação: primeiro o que ainda não tem acesso, depois o que já está
   // em andamento, e por último o que já foi concluído.
-  function getPublicPriority(course) {
-    const progress = progressData[course.course_code]
-
-    if (progress?.completed) return 2
-    if (enrolledCodes.has(course.course_code)) return 1
-    return 0
-  }
-
   const availablePublicCourses = useMemo(() => {
+    function getPublicPriority(course) {
+      const progress = progressData[course.course_code]
+      if (progress?.completed) return 2
+      if (enrolledCodes.has(course.course_code)) return 1
+      return 0
+    }
     return publicCourses
       .filter(course =>
         course.title.toLowerCase().includes(publicSearch.toLowerCase())
@@ -534,7 +528,7 @@ function Dashboard({
 
           <input
             value={publicSearch}
-            onChange={e => setPublicSearch(e.target.value)}
+            onChange={e => { setPublicSearch(e.target.value); setPublicPage(1) }}
             placeholder={`Pesquise o ${itemSingularLower}`}
             style={searchInput}
           />
@@ -697,7 +691,7 @@ function Dashboard({
               </div>
               {attendance.modules.length === 0 ? <p style={{ color: "#718096", margin: "8px 0" }}>Nenhuma chamada disponível ainda.</p> : attendance.modules.map((module, index) => <div key={module.id} style={{ display: "grid", gridTemplateColumns: "92px minmax(0, 1fr) 48px", gap: "14px", alignItems: "center", padding: "12px 0" }}>
                 <div><strong style={{ fontSize: "14px" }}>{module.name || `M${index + 1}`}</strong></div>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>{module.parts.map((part, partIndex) => { const partStatus = attendanceStatuses[part.status] || attendanceStatuses.a_realizar; return <div key={part.id} title={part.label} style={{ width: "94px", minHeight: "46px", borderRadius: "8px", border: `1px solid ${partStatus.color}`, background: partStatus.background, color: partStatus.color, textAlign: "center", padding: "5px 3px 0", boxSizing: "border-box" }}><strong style={{ display: "block", lineHeight: 1, fontSize: "10px" }}>{partStatus.symbol}</strong><span style={{ fontSize: "10px" }}>{formatAttendanceDate(part.date)}</span></div> })}</div>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>{module.parts.map(part => { const partStatus = attendanceStatuses[part.status] || attendanceStatuses.a_realizar; return <div key={part.id} title={part.label} style={{ width: "94px", minHeight: "46px", borderRadius: "8px", border: `1px solid ${partStatus.color}`, background: partStatus.background, color: partStatus.color, textAlign: "center", padding: "5px 3px 0", boxSizing: "border-box" }}><strong style={{ display: "block", lineHeight: 1, fontSize: "10px" }}>{partStatus.symbol}</strong><span style={{ fontSize: "10px" }}>{formatAttendanceDate(part.date)}</span></div> })}</div>
                 <strong style={{ color: module.percent == null ? "#718096" : module.percent >= 75 ? "#22B95E" : "#E34B4B", textAlign: "right", fontSize: "12px" }}>{module.percent == null ? "—" : `${module.percent}%`}</strong>
               </div>)}
             </div>
@@ -712,7 +706,7 @@ function Dashboard({
     <div style={pageBackground}>
       <Navbar
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={tab => { setActiveTab(tab); if (tab !== activeTab) setPublicPage(1) }}
         logoUrl={event?.logo_url}
         tabLabels={tabLabels}
         onLogout={() => {

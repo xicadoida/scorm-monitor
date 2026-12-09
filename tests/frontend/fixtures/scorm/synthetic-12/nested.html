@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8" /></head><body>
+<p id="result">Aguardando API</p>
+<script>
+  // Busca síncrona legada por ancestrais, sem alteração do pacote.
+  let target = window; let api
+  for (let i = 0; i < 5; i++) { if (target.API) { api = target.API; break } target = target.parent }
+  const init = api.LMSInitialize('')
+  const resume = api.LMSGetValue('cmi.suspend_data')
+  const resumeLocation = api.LMSGetValue('cmi.core.lesson_location')
+  api.LMSSetValue('cmi.core.lesson_location', 'pagina-3')
+  api.LMSSetValue('cmi.suspend_data', 'fixture-updated')
+  api.LMSSetValue('cmi.core.score.raw', '90')
+  api.LMSSetValue('cmi.core.lesson_status', 'passed')
+  const commit = api.LMSCommit('')
+  const finish = api.LMSFinish('')
+  document.getElementById('result').textContent = JSON.stringify({ init, resume, location: resumeLocation, commit, finish, referrer: document.referrer })
+</script></body></html>

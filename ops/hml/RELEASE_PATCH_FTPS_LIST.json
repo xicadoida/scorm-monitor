@@ -1,0 +1,45 @@
+{
+  "patch_id": "iaclube-hml-ftps-list-20261208",
+  "git_head": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc",
+  "base_release_info_sha256": "813620d5df8cf2a702cfdc0990a2e36ddb9e3e978582162ddc73306b815b8732",
+  "base_global_manifest_sha256": "13470de504ddf17280587458d2869b9aafc67f3f648045932682058bbbd7fc00",
+  "regression_result_sha256": "62af77f85660b3569eb925dca6b77ec79e69ee119cf8b47f4927b5e9ed2fc480",
+  "source_updates": [
+    {
+      "path": "backend/scorm_publication.py",
+      "before_sha256": "245a89d18031a84c6cc4de6343936bec3aece2098758e91429cb5a5f4966ae97",
+      "after_sha256": "092fcdaeaf2136d4750f7d000d54c3c3ea8423f830efcfb3de052b365d0fb2a0"
+    },
+    {
+      "path": "backend/routes/courses.py",
+      "before_sha256": "7c2ae7548f7888ec316fd935347a9d50cb3c8e1745e24ecb0a3c78dd5a5ca694",
+      "after_sha256": "a0b08f130bfb8160cfc19bc80b8a4921ad45cb17f28d55f6c2e37dee3fdf9ece"
+    },
+    {
+      "path": "backend/ftp_storage.py",
+      "before_sha256": null,
+      "after_sha256": "fafb8e072abc7810edbac8a70090d5e37936454bca28874e2d8088fe8dbf37d7"
+    },
+    {
+      "path": "backend/tests/test_ftp_storage.py",
+      "before_sha256": null,
+      "after_sha256": "a996bce934a4e43a754ea205872d76ec0fb310754dea63cfeb1fdfe2dfc749e3"
+    },
+    {
+      "path": "backend/tests/ftp_legacy_fixtures.py",
+      "before_sha256": null,
+      "after_sha256": "eca3042b1258689d3a608182b8507df9b5b41e38e4d37c216e440db6b8631861"
+    },
+    {
+      "path": "backend/tests/test_scorm_publication_legacy.py",
+      "before_sha256": null,
+      "after_sha256": "df76497b6f554ac972f9adac6dbfb0f7b2b75808c9c232f4d20b6ec0bda13e4c"
+    },
+    {
+      "path": "backend/tests/test_scorm_ftp_legacy.py",
+      "before_sha256": null,
+      "after_sha256": "e6d51fa071d1a8d0c273738fc9acc119e98279d3c651a17578cf803a0d6d474a"
+    }
+  ],
+  "original_release_info_preserved": true
+}

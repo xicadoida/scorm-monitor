@@ -1,0 +1,54 @@
+{
+  "reference_date": "2026-12-01",
+  "backend": {
+    "executed": 119,
+    "passed": 119,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 74.528,
+    "exit_code": 0,
+    "executed_modules": {
+      "test_auth_security.py": 14,
+      "test_authorization_c007.py": 11,
+      "test_email_delivery_diagnostics.py": 2,
+      "test_email_verification_c007.py": 9,
+      "test_integrity_c006.py": 10,
+      "test_scorm_api.py": 9,
+      "test_scorm_ftp_local.py": 3,
+      "test_scorm_manifest.py": 14,
+      "test_scorm_package.py": 16,
+      "test_scorm_publication.py": 25,
+      "test_student_event_groups.py": 6
+    }
+  },
+  "frontend_unit": {
+    "executed": 4,
+    "passed": 4,
+    "failures": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "executed_this_run": false,
+    "historical_scenarios": 6,
+    "source": "docs/evidencias/incidente-evento-login/browser-tests.txt"
+  },
+  "lint": {
+    "errors": 21,
+    "warnings": 11,
+    "exit_code": 1,
+    "preexisting": true
+  },
+  "build": {
+    "exit_code": 0,
+    "bundles": [
+      {
+        "path": "dist\\assets\\index-BPO2Gw6m.js",
+        "sha256": "37e2c952dbd68ce02cc774da3d72f371913ce487d0d37dbf537feddaf3326288",
+        "production_api": true,
+        "loopback_api": false
+      }
+    ]
+  },
+  "remote_actions_executed": false
+}

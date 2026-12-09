@@ -1,0 +1,17 @@
+[36mvite v8.4.1 [32mbuilding client environment for test...[36m[39m
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/tests/frontend/fixtures/admin-access.html    0.41 kB │ gzip:  0.26 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/tests/frontend/fixtures/course-code.html     0.54 kB │ gzip:  0.32 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/tests/frontend/fixtures/login.html           0.57 kB │ gzip:  0.34 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/login-DfoPoimW.css                    1.30 kB │ gzip:  0.49 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/admin-CbeRgFeN.js                     0.88 kB │ gzip:  0.49 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/theme-DmUymH87.js                     3.95 kB │ gzip:  1.26 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/login-U6bAWUm7.js                     8.63 kB │ gzip:  2.98 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/courses-DTiq18wh.js                  17.82 kB │ gzip:  6.05 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/AdminPage-BFL4ep_T.js                68.09 kB │ gzip: 14.72 kB
+../../AppData/Local/Temp/lms-c010-otpf78_e/fixture-site/assets/jsx-runtime-yZH35ZZl.js             190.16 kB │ gzip: 59.99 kB
+
+[32m✓ built in 147ms[39m

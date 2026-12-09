@@ -1,0 +1,31 @@
+[
+  {
+    "name": "build-privado",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\staging_build.py",
+      "--api-url",
+      "https://api.hml.tests.invalid",
+      "--lms-origin",
+      "https://lms.hml.tests.invalid",
+      "--gateway-origin",
+      "https://content.hml.tests.invalid",
+      "--output",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\iaclube-hml-proof-l24rhh0c\\staging-build",
+      "--direct-vite"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+    "exit_code": 0
+  },
+  {
+    "name": "artifact_checks",
+    "exit_code": 0,
+    "csp_wildcard": true,
+    "wrapper_exists": true,
+    "api_hml": true,
+    "gateway_hml": true,
+    "no_production_api": true,
+    "no_local_api": true,
+    "no_public_courses_or_htaccess": true
+  }
+]

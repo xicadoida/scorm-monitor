@@ -1,0 +1,10 @@
+Executando synthetic...
+test_execute_preserves_failure_exit_code_and_output (test_run_regressions.RegressionRunnerTests.test_execute_preserves_failure_exit_code_and_output) ... ok
+test_guard_from_another_location_is_not_accepted (test_run_regressions.RegressionRunnerTests.test_guard_from_another_location_is_not_accepted) ... ok
+test_missing_guard_fails_before_any_dns_or_test_discovery (test_run_regressions.RegressionRunnerTests.test_missing_guard_fails_before_any_dns_or_test_discovery) ... ok
+test_safe_env_discards_credentials_and_uses_canonical_test_destinations (test_run_regressions.RegressionRunnerTests.test_safe_env_discards_credentials_and_uses_canonical_test_destinations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.075s
+
+OK

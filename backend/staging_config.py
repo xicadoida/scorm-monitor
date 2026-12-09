@@ -29,7 +29,7 @@ def url(name, origin_only=False):
     value = urlsplit(raw)
     if (value.scheme not in {"http", "https"} or not value.hostname or
             value.username or value.password or value.query or value.fragment or
-            value.hostname.lower() in PRODUCTION_HOSTS or
+            value.hostname.lower().rstrip(".") in PRODUCTION_HOSTS or
             (value.scheme != "https" and not loopback(value.hostname)) or
             (origin_only and value.path not in {"", "/"})):
         raise RuntimeError(f"Homologacao: URL invalida em {name}.")
@@ -46,6 +46,18 @@ def ftp_path(name):
     return path
 
 
+def isolated_directory(name, root):
+    path = Path(required(name))
+    if not path.is_absolute() or not path.is_dir():
+        raise RuntimeError(f"Homologacao: diretorio inexistente em {name}.")
+    if any(item.is_symlink() or item.is_junction() for item in (path, *path.parents)):
+        raise RuntimeError(f"Homologacao: links nao permitidos em {name}.")
+    resolved = path.resolve()
+    if root not in resolved.parents:
+        raise RuntimeError(f"Homologacao: {name} deve estar dentro da raiz isolada.")
+    return resolved
+
+
 def validate():
     global validated
     validated = False
@@ -56,11 +68,15 @@ def validate():
     if os.getenv("AUTO_CREATE_SCHEMA", "").lower() in {"1", "true", "yes", "sim"}:
         raise RuntimeError("Homologacao: criacao automatica de schema desabilitada.")
     root = Path(required("LMS_STAGING_ROOT"))
-    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+    if (not root.is_absolute() or not root.is_dir() or
+            any(item.is_symlink() or item.is_junction() for item in (root, *root.parents))):
         raise RuntimeError("Homologacao: raiz absoluta de homologacao inexistente ou invalida.")
     root = root.resolve()
+    repo = Path(__file__).resolve().parents[1]
+    if root == repo or repo in root.parents:
+        raise RuntimeError("Homologacao: raiz deve ficar fora do checkout.")
     for item in (root / ".lms-staging", root / "database.sqlite"):
-        if item.is_symlink() or not item.is_file():
+        if item.is_symlink() or item.is_junction() or not item.is_file():
             raise RuntimeError("Homologacao: marcador ou banco isolado ausente.")
     if (root / ".lms-staging").read_text(encoding="utf-8") != MARKER:
         raise RuntimeError("Homologacao: marcador invalido.")
@@ -77,7 +93,7 @@ def validate():
     if url("SCORM_PUBLIC_BASE_URL") != frontend + "/scorm" or url("LMS_LOGO_PUBLIC_BASE_URL") != frontend + "/event-logos":
         raise RuntimeError("Homologacao: URLs de arquivos devem pertencer ao frontend isolado.")
     host = required("SCORM_FTP_HOST").lower()
-    if host in PRODUCTION_HOSTS or any(c in host for c in "/\\@ \r\n"):
+    if host.rstrip(".") in PRODUCTION_HOSTS or any(c in host for c in "/\\@ \r\n"):
         raise RuntimeError("Homologacao: host FTP invalido ou de producao.")
     try:
         port = int(required("SCORM_FTP_PORT"))
@@ -94,5 +110,38 @@ def validate():
     logos = ftp_path("LMS_LOGO_FTP_BASE_DIR")
     if scorm == logos or scorm in logos.parents or logos in scorm.parents:
         raise RuntimeError("Homologacao: diretorios SCORM e logos devem ser distintos.")
+    enabled = os.getenv("SCORM_CONTENT_ENABLED", "0")
+    if enabled not in {"0", "1"}:
+        raise RuntimeError("Homologacao: SCORM_CONTENT_ENABLED deve ser 0 ou 1.")
+    if enabled == "1":
+        # Guardar antes de importar banco/modelos. Nao basta validar a API:
+        # o processo do gateway tambem precisa recusar destinos de producao.
+        if os.getenv("SCORM_CONTENT_INSECURE_LOCAL_TEST", "0") != "0":
+            raise RuntimeError("Homologacao: gateway exige HTTPS, sem excecao HTTP de fixture.")
+        api = url("LMS_STAGING_API_ORIGIN", origin_only=True)
+        base = url("SCORM_CONTENT_BASE_ORIGIN", origin_only=True)
+        lms = url("SCORM_CONTENT_LMS_ORIGIN", origin_only=True)
+        origins = [urlsplit(value) for value in (frontend, api, base)]
+        hosts = [value.hostname.lower() for value in origins]
+        if (lms != frontend or len(set(hosts)) != 3 or
+                any(value.scheme != "https" for value in origins) or
+                any(host.endswith("." + hosts[2]) for host in hosts[:2])):
+            raise RuntimeError("Homologacao: origens HTTPS exclusivas para LMS, API e gateway obrigatorias.")
+        try:
+            ipaddress.ip_address(hosts[2])
+        except ValueError:
+            pass
+        else:
+            raise RuntimeError("Homologacao: gateway exige hostname para DNS wildcard.")
+        private = isolated_directory("SCORM_PRIVATE_ROOT", root)
+        player = isolated_directory("SCORM_PLAYER_BUILD_ROOT", root)
+        if private == player or private in player.parents or player in private.parents:
+            raise RuntimeError("Homologacao: pacotes privados e build do player devem ser separados.")
+        try:
+            ttl = int(required("SCORM_CONTENT_TTL_SECONDS"))
+        except ValueError as exc:
+            raise RuntimeError("Homologacao: TTL invalido.") from exc
+        if not 60 <= ttl <= 28800:
+            raise RuntimeError("Homologacao: TTL fora dos limites do gateway.")
     validated = True
     return {"host": host, "port": port, "tls": tls == "true", "logo_dir": str(logos)}

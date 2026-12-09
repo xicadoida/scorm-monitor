@@ -80,6 +80,27 @@ class ScormPublication(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class ScormContentGrant(Base):
+    """Acesso curto de um lançamento; nunca contém o bearer do LMS."""
+    __tablename__ = 'scorm_content_grants'
+
+    id = Column(String(32), primary_key=True)
+    session_id = Column(Integer, nullable=False, index=True)
+    student_code = Column(String(100), nullable=False)
+    course_code = Column(String(100), nullable=False)
+    auth_version = Column(Integer, nullable=False)
+    auth_epoch = Column(String(64), nullable=False)
+    active_event_id = Column(Integer, nullable=True)
+    auth_expires_at = Column(Integer, nullable=False)
+    expires_at = Column(Integer, nullable=False, index=True)
+    ticket_expires_at = Column(Integer, nullable=False)
+    ticket_hash = Column(String(64), nullable=True, unique=True)
+    cookie_hash = Column(String(64), nullable=True)
+    redeemed_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class Event(Base):
     __tablename__ = "events"
 

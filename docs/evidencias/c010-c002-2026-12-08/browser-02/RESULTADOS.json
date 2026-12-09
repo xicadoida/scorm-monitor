@@ -1,0 +1,69 @@
+{
+  "exit_code": 1,
+  "status": "failed",
+  "tests": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 7,
+  "suites": {
+    "scormIsolation.browser.mjs": {
+      "exit_code": 1,
+      "duration_seconds": 3.011,
+      "log": "browser-scormIsolation.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\scormIsolation.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:57025",
+        "http://127.0.0.1:57026"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "failed",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 7
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 0.429,
+    "log": "fixture-build.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-mzjacxj_\\fixture-site"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "server_commands": [
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "57025",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-mzjacxj_\\fixture-site",
+      "--role",
+      "lms",
+      "--lms-origin",
+      "http://127.0.0.1:57025",
+      "--content-origin",
+      "http://127.0.0.1:57026"
+    ],
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "57026",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-mzjacxj_\\fixture-site",
+      "--role",
+      "content",
+      "--lms-origin",
+      "http://127.0.0.1:57025",
+      "--content-origin",
+      "http://127.0.0.1:57026"
+    ]
+  ]
+}

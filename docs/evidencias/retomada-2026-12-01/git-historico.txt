@@ -1,0 +1,50 @@
+Reference: 2026-12-01; local Git only. origin/main is a cached reference.
+$ git status --branch --short
+## main...origin/main
+?? docs/evidencias/retomada-2026-12-01/
+
+$ git log -1 --format=%H%n%aI%n%cI%n%s
+c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b
+2026-12-01T20:33:02-03:00
+2026-12-01T20:33:02-03:00
+remove pacotes antigos de release do frontend
+
+$ git log --since=2026-11-18T00:00:00-03:00 --date=iso-strict --format=%h %aI %cI %s
+c6a4ae8 2026-12-01T20:33:02-03:00 2026-12-01T20:33:02-03:00 remove pacotes antigos de release do frontend
+a939ad8 2026-12-01T20:32:50-03:00 2026-12-01T20:32:50-03:00 corrige confirmacao e contagem de alunos por evento
+f2c6bfd 2026-11-18T17:46:10-03:00 2026-11-18T17:46:10-03:00 corrige retorno de falha no upload
+4e2cab7 2026-11-18T16:04:56-03:00 2026-11-18T16:04:56-03:00 corrige links de confirmação por email
+3b4618f 2026-11-18T15:17:34-03:00 2026-11-18T15:17:34-03:00 conclui integridade C0-06 e libera admin sem confirmação
+
+$ git rev-list --left-right --count HEAD...origin/main
+0	0
+
+$ git diff --name-status 3b4618f..HEAD
+A	.env.production
+M	AGENTS.md
+M	README.md
+M	backend/main.py
+M	backend/routes/auth.py
+M	backend/routes/students.py
+M	backend/tests/test_auth_security.py
+A	backend/tests/test_email_delivery_diagnostics.py
+M	backend/tests/test_email_verification_c007.py
+A	backend/tests/test_student_event_groups.py
+A	docs/evidencias/DIAGNOSTICO_EVENTO_CONFIRMACAO_2026-11-24.md
+A	docs/evidencias/incidente-evento-login/backend-tests.txt
+A	docs/evidencias/incidente-evento-login/browser-tests.txt
+A	docs/evidencias/incidente-evento-login/lint-comparacao.txt
+A	docs/evidencias/incidente-evento-login/login-320.png
+A	docs/evidencias/incidente-evento-login/publicado.json
+D	frontend-release-v2.zip
+D	frontend-release.zip
+M	src/App.jsx
+M	src/pages/AdminPage.jsx
+A	src/pages/LoginPage.css
+M	src/pages/LoginPage.jsx
+A	src/utils/accessSupport.js
+A	tests/frontend/accessSupport.test.mjs
+A	tests/frontend/fixtures/login.html
+A	tests/frontend/fixtures/login.jsx
+A	tests/frontend/loginPage.browser.mjs
+

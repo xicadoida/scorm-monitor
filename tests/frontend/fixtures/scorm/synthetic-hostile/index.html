@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8" /></head><body>
+<p id="result">Executando controles</p>
+<script>
+  const result = {}
+  for (const [name, read] of Object.entries({
+    token: () => window.top.localStorage.getItem('accessToken'),
+    document: () => window.top.document.body.innerHTML,
+    fetch: () => window.top.fetch,
+  })) { try { result[name] = read() } catch { result[name] = 'blocked' } }
+  const api = window.parent.API
+  api.LMSInitialize('')
+  api.LMSSetValue('cmi.core.lesson_location', 'hostile-own-course')
+  // Dados e IDs arbitrários do pacote não são uma operação da bridge.
+  window.top.postMessage({ protocol: 'iaclube-scorm-v1', type: 'call', channel: 'forged', documentId: 'forged-document-id', version: '1.2', method: 'LMSSetValue', args: ['cmi.core.lesson_location', 'forged-other-session'], session_id: 999, url: '/admin' }, '*')
+  const previousApiOrigin = new URL(document.referrer || location.href).origin
+  result.courseOrigin = previousApiOrigin
+  fetch('/scorm/other-course/resource.txt').then(r => r.text()).then(text => {
+    result.otherCourse = text.trim()
+    document.getElementById('result').textContent = JSON.stringify(result)
+  })
+</script></body></html>

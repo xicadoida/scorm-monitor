@@ -1,6 +1,7 @@
 // Executar com servidor local do fixture e playwright-core como primeiro argumento.
 // Nunca acessa API, arquivos de curso ou dados reais.
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
@@ -12,9 +13,10 @@ const passed = []
 try {
   const page = await browser.newPage()
   const errors = []
+  const dialogs = []
   const unexpectedRequests = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('dialog', dialog => dialog.accept())
+  page.on('dialog', dialog => { dialogs.push(dialog.message()); return dialog.accept() })
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:') await route.continue()
@@ -108,6 +110,29 @@ try {
   assert.equal(reserved.active, false)
   assert.equal(reserved.title, 'Curso arquivado anteriormente')
   passed.push('PASS: título pode se repetir com código novo sem reutilizar o arquivado')
+
+  for (const code of [controlCode, 'curso-arquivado-anteriormente']) {
+    await codeInput.fill(code)
+    await page.getByRole('button', { name: 'Criar curso', exact: true }).click()
+    assert.match(dialogs.at(-1), /código já está reservado/)
+  }
+  assert.equal(await page.evaluate(() => window.fixtureRequests.filter(request => request.method === 'POST').length), 0)
+  passed.push('PASS: interface recusa código ativo ou arquivado antes de enviar cadastro')
+
+  await page.getByRole('button', { name: /^(Gerar novo código|Novo código)$/ }).click()
+  // Arquivo fictício: este fixture testa a interface; o validador ZIP real é
+  // exercitado pela suíte backend, não por este fetch simulado.
+  await page.locator('input[type=file]').setInputFiles({ name: 'synthetic.zip', mimeType: 'application/zip', buffer: Buffer.from('synthetic-only') })
+  await page.getByRole('button', { name: 'Criar curso', exact: true }).click()
+  await page.waitForFunction(() => window.fixtureCourses.some(course => course.course_code === 'curso-arquivado-anteriormente-2'))
+  const afterCreate = await page.evaluate(() => window.fixtureCourses)
+  const oldCourse = afterCreate.find(course => course.course_code === 'curso-arquivado-anteriormente')
+  const newCourse = afterCreate.find(course => course.course_code === 'curso-arquivado-anteriormente-2')
+  assert.equal(newCourse.title, oldCourse.title)
+  assert.notEqual(newCourse.id, oldCourse.id)
+  assert.equal(newCourse.active, true)
+  assert.deepEqual(oldCourse, archivedSnapshot.course)
+  passed.push('PASS: cadastro com título repetido cria identidade nova e conserva o registro arquivado')
   assert.deepEqual(errors, [])
   assert.deepEqual(unexpectedRequests, [])
   console.log(passed.join('\n'))

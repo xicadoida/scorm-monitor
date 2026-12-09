@@ -1,0 +1,31 @@
+LIMIT: outro curso público no MESMO host de conteúdo continua legível; C0-02 não está integralmente atendida
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'http://127.0.0.1:8000',
++   'http://127.0.0.1:8000',
++   'http://127.0.0.1:8000',
++   'http://127.0.0.1:8000'
++ ]
+- []
+
+    at file:///C:/Users/Usu%C3%A1rio/Documents/scorm-monitor/tests/frontend/scormIsolation.browser.mjs:126:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'http://127.0.0.1:8000',
+    'http://127.0.0.1:8000',
+    'http://127.0.0.1:8000',
+    'http://127.0.0.1:8000'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

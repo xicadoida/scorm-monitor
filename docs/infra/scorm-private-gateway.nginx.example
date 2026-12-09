@@ -1,0 +1,24 @@
+# EXEMPLO PARA REVISÃO; NÃO INSTALADO NEM VALIDADO COM nginx -t.
+# Substituir hosts, porta e certificado. Não copiar para um vhost existente.
+# Certificado precisa cobrir *.scorm-files.example.invalid.
+# NÃO existir root/alias/try_files para SCORM ou assets neste virtual host.
+# TODA requisição vai à autorização Python, inclusive Range, HEAD e assets.
+log_format scorm_without_query '$remote_addr $request_method $uri $status';
+server {
+    listen 443 ssl;
+    server_name *.scorm-files.example.invalid;
+    ssl_certificate /SUBSTITUIR/certificado-wildcard.pem;
+    ssl_certificate_key /SUBSTITUIR/chave-privada.pem;
+    access_log /SUBSTITUIR/log-scorm-sem-query.log scorm_without_query;
+    location / {
+        proxy_pass http://127.0.0.1:SUBSTITUIR_PORTA_GATEWAY;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header Authorization "";
+        proxy_cache off;
+        proxy_no_cache 1;
+    }
+    # Não aplicar X-Frame-Options SAMEORIGIN neste vhost: bloquearia LMS->SCO.
+    # Preservar CSP, Cache-Control, CORP, Set-Cookie e Referrer-Policy da API.
+}

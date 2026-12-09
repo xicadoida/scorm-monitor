@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Pacotes publicados e diretórios de ferramentas locais não são código do
+  // aplicativo. Não analisar bundles SCORM de terceiros nem ambientes Python.
+  globalIgnores(['dist/**', 'public/scorm/**', 'tmp/**', '.venv-c001/**', 'venv/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

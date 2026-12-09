@@ -1,0 +1,123 @@
+{
+  "exit_code": 1,
+  "status": "failed",
+  "tests": 18,
+  "passed": 17,
+  "failed": 1,
+  "skipped": 7,
+  "suites": {
+    "loginPage.browser.mjs": {
+      "exit_code": 0,
+      "duration_seconds": 3.816,
+      "log": "browser-loginPage.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\loginPage.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:58018",
+        "http://127.0.0.1:58019"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "courseCode.browser.mjs": {
+      "exit_code": 0,
+      "duration_seconds": 3.708,
+      "log": "browser-courseCode.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\courseCode.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:58018",
+        "http://127.0.0.1:58019"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "adminAccess.browser.mjs": {
+      "exit_code": 0,
+      "duration_seconds": 2.69,
+      "log": "browser-adminAccess.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\adminAccess.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:58018",
+        "http://127.0.0.1:58019"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "passed",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "scormIsolation.browser.mjs": {
+      "exit_code": 1,
+      "duration_seconds": 31.978,
+      "log": "browser-scormIsolation.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\scormIsolation.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:58018",
+        "http://127.0.0.1:58019"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "failed",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 7
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 0.7,
+    "log": "fixture-build.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-xsktka2c\\fixture-site"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "server_commands": [
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "58018",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-xsktka2c\\fixture-site",
+      "--role",
+      "lms",
+      "--lms-origin",
+      "http://127.0.0.1:58018",
+      "--content-origin",
+      "http://127.0.0.1:58019"
+    ],
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "58019",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-xsktka2c\\fixture-site",
+      "--role",
+      "content",
+      "--lms-origin",
+      "http://127.0.0.1:58018",
+      "--content-origin",
+      "http://127.0.0.1:58019"
+    ]
+  ]
+}

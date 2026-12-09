@@ -1,0 +1,20 @@
+{
+  "proof_is_historical": "2026-12-02",
+  "rerun_performed": false,
+  "reference_revision": "c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b",
+  "script_sha256_raw": "1fcf6bd26788887bc35e5e5e2b9d7d34383378fd7079ffac2998025d60f8bbde",
+  "script_sha256_lf": "96f80f056e2d9d242b59727e4f5215ea9f23ffc0f84252fc419047c36afaee78",
+  "script_reference_sha256": "96f80f056e2d9d242b59727e4f5215ea9f23ffc0f84252fc419047c36afaee78",
+  "script_matches_normalized": true,
+  "snapshot_tool_sha256": "04f06c6dd6e9e1e92b9503cf7c708b1a6b1da252298ec0f78793d8a4d04c8912",
+  "snapshot_tool_matches_document": true,
+  "tables": 18,
+  "orphan_checks": 23,
+  "orphan_total": 0,
+  "functional_comparison": "igual",
+  "durations_seconds": {
+    "backup": 0.2147,
+    "restauracao": 0.1661,
+    "verificacao_snapshot": 0.1177
+  }
+}

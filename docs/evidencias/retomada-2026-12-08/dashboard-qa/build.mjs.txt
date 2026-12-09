@@ -1,0 +1,2 @@
+import {build} from 'vite'; import react from '@vitejs/plugin-react'; import {resolve} from 'node:path';
+await build({root:process.cwd(),configFile:false,plugins:[react()],publicDir:false,envDir:resolve('tmp/frontend-dashboard-qa'),build:{outDir:resolve('tmp/frontend-dashboard-qa/output'),emptyOutDir:true,rolldownOptions:{input:resolve('tmp/frontend-dashboard-qa/index.html')}}})

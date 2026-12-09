@@ -1,0 +1,22 @@
+test_cwd_denied_is_not_an_empty_directory (test_ftp_storage.ListingTests.test_cwd_denied_is_not_an_empty_directory) ... ok
+test_duplicate_mlsd_and_list_names_rejected (test_ftp_storage.ListingTests.test_duplicate_mlsd_and_list_names_rejected) ... ok
+test_explicit_502_not_implemented_can_use_legacy_profile (test_ftp_storage.ListingTests.test_explicit_502_not_implemented_can_use_legacy_profile) ... ok
+test_failure_restoring_pwd_prevents_returning_data (test_ftp_storage.ListingTests.test_failure_restoring_pwd_prevents_returning_data) ... ok
+test_invalid_paths_rejected_before_any_command (test_ftp_storage.ListingTests.test_invalid_paths_rejected_before_any_command) ... ok
+test_leading_and_trailing_filename_spaces_are_not_stripped (test_ftp_storage.ListingTests.test_leading_and_trailing_filename_spaces_are_not_stripped) ... ok
+test_legacy_course_removal_never_guesses_file_after_permission_failure (test_ftp_storage.ListingTests.test_legacy_course_removal_never_guesses_file_after_permission_failure) ... ok
+test_list_permission_failure_propagates_and_restores_cwd (test_ftp_storage.ListingTests.test_list_permission_failure_propagates_and_restores_cwd) ... ok
+test_malformed_list_and_failed_restore_close_connection (test_ftp_storage.ListingTests.test_malformed_list_and_failed_restore_close_connection) ... ok
+test_mlsd_preferred_without_legacy_commands (test_ftp_storage.ListingTests.test_mlsd_preferred_without_legacy_commands) ... ok
+test_partially_yielded_mlsd_is_not_replaced_by_a_different_listing (test_ftp_storage.ListingTests.test_partially_yielded_mlsd_is_not_replaced_by_a_different_listing) ... ok
+test_permission_tls_connection_and_unrelated_500_errors_never_fallback (test_ftp_storage.ListingTests.test_permission_tls_connection_and_unrelated_500_errors_never_fallback) ... ok
+test_pwd_must_confirm_requested_directory (test_ftp_storage.ListingTests.test_pwd_must_confirm_requested_directory) ... ok
+test_remote_wraps_ambiguous_types_as_recovery_required (test_ftp_storage.ListingTests.test_remote_wraps_ambiguous_types_as_recovery_required) ... ok
+test_symlink_special_file_dos_and_malformed_rows_are_rejected (test_ftp_storage.ListingTests.test_symlink_special_file_dos_and_malformed_rows_are_rejected) ... ok
+test_unknown_mlsd_uses_unix_types_hidden_files_and_names_with_spaces (test_ftp_storage.ListingTests.test_unknown_mlsd_uses_unix_types_hidden_files_and_names_with_spaces) ... ok
+test_unknown_server_format_not_guessed (test_ftp_storage.ListingTests.test_unknown_server_format_not_guessed) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.010s
+
+OK

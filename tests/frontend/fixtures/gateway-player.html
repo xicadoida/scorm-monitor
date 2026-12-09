@@ -1,0 +1,5 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<title>Runtime protegido fictício</title></head><body><p id="scorm-status">Aguardando LMS</p><main id="scorm-content"></main>
+<script type="module">import { bootIsolatedRuntime } from '/src/scorm/isolatedRuntime.js'; bootIsolatedRuntime({ lmsOrigin: import.meta.env.VITE_SCORM_TEST_LMS_ORIGIN })</script>
+</body></html>

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "node_modules/vite/bin/vite.js",
+    "build",
+    "--outDir",
+    "tmp\\fechamento-aud01\\c002-private-gateway-build"
+  ],
+  "exit_code": 0,
+  "frame_src_wildcard_exclusive": true,
+  "no_scorm_copied": true,
+  "player_exists": true,
+  "index_sha256": "1dfb11b91e2b915074b579e979f3414cab6ab151ad4387f390d47ef8a7925c47"
+}

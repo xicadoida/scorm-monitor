@@ -1,5 +1,9 @@
 # C0-10 — automação de verificações do sistema
 
+> **Reavaliação posterior em 08/12/2026: recomenda-se Concluído pelo critério oficial.** A execução local e a detecção de regressões estão demonstradas; C0-01/C0-08 continuam pendentes em seus próprios critérios e não são impedimento atual do executor. A fundamentação e os resultados atuais estão em [REAVALIACAO_C010_C002_2026_12_08.md](REAVALIACAO_C010_C002_2026_12_08.md). Esta recomendação supera o “Em andamento” histórico abaixo, sem alterar os resultados anteriores ou afirmar homologação/aprovação pedagógica.
+
+> Atualização de 08/12/2026: este arquivo preserva a execução histórica de 02/12. A rotina, as contagens, o lint e a análise das dependências foram revistos em [RETOMADA_2026_12_08.md](RETOMADA_2026_12_08.md). Não usar as falhas e contagens abaixo como resultado do checkout atual.
+
 **Data:** 02/12/2026. **Critério oficial:** “Suíte roda localmente e identifica regressões antes de deploy.”
 
 **Status recomendado: Em andamento.** A rotina local foi implementada e demonstrou a execução conjunta e a detecção de uma falha deliberada. Porém, a homologação de C0-01 permanece pendente, a regra pedagógica de C0-08 não foi aprovada e o lint do código existente ainda reprova. Essas pendências impedem recomendar o fechamento formal sem alterar os critérios ou presumir decisões externas.

@@ -21,6 +21,7 @@ from database import SessionLocal
 from models import Course, Event, ScormPublication
 from scorm_manifest import validate_manifest
 from scorm_package import validate_course_code
+from ftp_storage import list_directory, UnsafeListing
 
 MARKER = '.iaclube-publication'
 
@@ -76,15 +77,10 @@ class Remote:
         self.ftp = ftp
 
     def listing(self, path):
-        result = {}
-        for name, facts in self.ftp.mlsd(path):
-            kind = facts.get('type')
-            if kind in {'cdir', 'pdir'}:
-                continue
-            if name in {'.', '..'} or '/' in name or '\\' in name or any(ord(c) < 32 for c in name) or kind not in {'file', 'dir'}:
-                raise RecoveryRequired('Listagem FTP incompatível ou insegura.')
-            result[name] = kind
-        return result
+        try:
+            return list_directory(self.ftp, path)
+        except UnsafeListing as error:
+            raise RecoveryRequired('Listagem FTP incompatível ou insegura.') from error
 
     def exists(self, path):
         return posixpath.basename(path) in self.listing(posixpath.dirname(path))

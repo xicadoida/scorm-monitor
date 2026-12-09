@@ -1,0 +1,12 @@
+﻿✔ confirmação pendente funciona com API atual e mensagem da API anterior (3.9427ms)
+✔ aluna de vários eventos entra em todas as contagens sem duplicar convites (0.3416ms)
+✔ convite pendente é associação administrativa e não acesso confirmado (3.0002ms)
+✔ lista vazia prevalece sobre campo antigo e API legada tem compatibilidade (0.178ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.9353

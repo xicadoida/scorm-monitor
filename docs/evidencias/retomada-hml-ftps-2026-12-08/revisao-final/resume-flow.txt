@@ -1,0 +1,10 @@
+test_https_failure_restores_sources_and_previous_nginx (test_resume_flow.ResumeFlowTests.test_https_failure_restores_sources_and_previous_nginx) ... ok
+test_invalid_nginx_config_detaches_only_hml_without_reload (test_resume_flow.ResumeFlowTests.test_invalid_nginx_config_detaches_only_hml_without_reload) ... ok
+test_partial_reload_failure_retests_and_reloads_previous_config (test_resume_flow.ResumeFlowTests.test_partial_reload_failure_retests_and_reloads_previous_config) ... ok
+test_smoke_failure_rolls_back_before_nginx (test_resume_flow.ResumeFlowTests.test_smoke_failure_rolls_back_before_nginx) ... ok
+test_success_enables_only_three_services_after_smoke_and_https (test_resume_flow.ResumeFlowTests.test_success_enables_only_three_services_after_smoke_and_https) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.267s
+
+OK

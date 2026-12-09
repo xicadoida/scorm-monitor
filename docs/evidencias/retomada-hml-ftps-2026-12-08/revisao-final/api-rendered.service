@@ -1,0 +1,49 @@
+# IACLUBE-HML provision v1
+[Unit]
+Description=IACLUBE homologacao isolada
+After=network.target iaclube-hml-ftps.service
+Requires=iaclube-hml-ftps.service
+[Service]
+Type=simple
+User=iaclube-hml
+Group=iaclube-hml
+SupplementaryGroups=iaclube-hml-files
+WorkingDirectory=/srv/iaclube-hml/release/backend
+EnvironmentFile=/etc/iaclube-hml/homologacao.env
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy PYTHONPATH PYTHONHOME LD_PRELOAD LD_LIBRARY_PATH SSLKEYLOGFILE
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RootDirectory=/srv/iaclube-hml/service-root
+MountAPIVFS=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+UMask=0077
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+BindReadOnlyPaths=/usr /etc/ssl/certs
+BindReadOnlyPaths=/etc/resolv.conf:/etc/resolv.conf
+BindReadOnlyPaths=-/etc/ssl/openssl.cnf
+BindReadOnlyPaths=-/run/systemd/journal/socket -/run/systemd/journal/stdout -/dev/log
+IPAddressDeny=any
+IPAddressAllow=localhost
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=4096
+TasksMax=128
+MemoryMax=1G
+CPUQuota=100%
+TimeoutStopSec=30
+BindReadOnlyPaths=/srv/iaclube-hml/release /srv/iaclube-hml/venv /etc/iaclube-hml/smoke.py
+BindPaths=/srv/iaclube-hml/runtime
+ReadWritePaths=/srv/iaclube-hml/runtime
+ExecStart=/srv/iaclube-hml/venv/bin/python -m uvicorn staging_main:app --host 127.0.0.1 --port 8001 --no-access-log
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

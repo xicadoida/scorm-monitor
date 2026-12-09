@@ -1,0 +1,3 @@
+Uso: sudo bash provisionar-hml.sh --check
+     sudo bash provisionar-hml.sh --apply --admin-email EMAIL
+Somente primeira instalacao HML. Nao sobrescreve runtime, unidades ou vhosts existentes.

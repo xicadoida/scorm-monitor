@@ -1,0 +1,147 @@
+{
+  "duration_seconds": 119.384,
+  "tests": 167,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "per_module": {
+    "test_auth_security": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_authorization_c007": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_course_code_identity": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_email_delivery_diagnostics": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_email_verification_c007": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_integrity_c006": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_learning_cycle_c010": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_api": {
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_content": {
+      "total": 23,
+      "passed": 23,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_ftp_local": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_manifest": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_package": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_scorm_publication": {
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_staging_c009": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "test_student_event_groups": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    }
+  },
+  "successful": true
+}

@@ -1,0 +1,19 @@
+OK: backup SQLite sintetico antes de migracoes selecionadas; repeticao preserva contas
+OK: upload ZIP 1.2/2004 -> FTP privado real -> sessao -> ticket -> bytes; anonimo/outro curso/URL antiga negados
+OK: substituicao/ZIP invalido; interrupcao real FTP -> acesso negado -> recuperacao em novo processo idempotente; IDs/matricula/historico preservados
+OK: revogacao/expiracao negam bytes e reabertura usa outra origem
+OK: combined private staging C009 + C002 + C001; sentinela externa preservada; nenhum destino remoto
+test_combined_private_publication_replacement_and_recovery (test_staging_c009.StagingTests.test_combined_private_publication_replacement_and_recovery) ... ok
+test_direct_production_entry_point_rejected_in_staging_mode (test_staging_c009.StagingTests.test_direct_production_entry_point_rejected_in_staging_mode) ... ok
+test_frontend_build_rejects_production_and_existing_output (test_staging_c009.StagingTests.test_frontend_build_rejects_production_and_existing_output) ... ok
+test_full_isolated_publication_and_logo (test_staging_c009.StagingTests.test_full_isolated_publication_and_logo) ... ok
+test_gateway_validates_before_database_import (test_staging_c009.StagingTests.test_gateway_validates_before_database_import) ... ok
+test_initializer_refuses_existing_destination (test_staging_c009.StagingTests.test_initializer_refuses_existing_destination) ... ok
+test_private_build_refuses_mixed_or_production_origins_before_output (test_staging_c009.StagingTests.test_private_build_refuses_mixed_or_production_origins_before_output) ... ok
+test_private_gateway_rejects_production_and_unconfined_roots (test_staging_c009.StagingTests.test_private_gateway_rejects_production_and_unconfined_roots) ... ok
+test_rejects_missing_unsafe_and_production_settings (test_staging_c009.StagingTests.test_rejects_missing_unsafe_and_production_settings) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 81.414s
+
+OK

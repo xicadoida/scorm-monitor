@@ -1,5 +1,7 @@
 # LMS IACLUBE — SCORM Monitor
 
+Continuidade atual para troca de computador: [CONTINUIDADE_2026_12_09.md](docs/evidencias/CONTINUIDADE_2026_12_09.md), na branch de desenvolvimento `dev`.
+
 React/Vite no frontend, FastAPI/SQLAlchemy no backend, SQLite local por padrão e pacotes SCORM publicados via FTP. [Arquitetura e mapa de API](docs/ARQUITETURA_EXECUCAO_LOCAL.md).
 
 ## Instalar e executar
@@ -32,9 +34,15 @@ Para executar em conjunto a regressão backend, frontend e navegador, use Python
 & ./.venv-c001/Scripts/python.exe tools/run_regressions.py --playwright-core "C:\caminho\playwright-core\index.mjs"
 ```
 
-O argumento pode ser omitido se `node_modules/playwright-core/index.mjs` existir. Cada execução cria uma pasta nova em `docs/evidencias/c010/`, com logs e contagens; não modifica evidências anteriores. O backend usa banco temporário, e-mail desativado e conexão Python restrita a loopback. `--skip-browser` registra explicitamente a ausência dessa cobertura. A opção `--quality` acrescenta lint de `src`, `tests/frontend` e configurações Vite/ESLint, além do build; seu resultado fica reprovado enquanto o lint apresentar erros. Veja o [fechamento C0-10](docs/evidencias/FECHAMENTO_C010.md) para versões, cobertura, limitações e diagnóstico dos erros preexistentes.
+O argumento pode ser omitido se `node_modules/playwright-core/index.mjs` existir. Cada execução cria uma pasta nova em `docs/evidencias/c010/`, com comandos, logs, contagens e hashes do código testado; não modifica evidências anteriores. O backend usa banco temporário, e-mail desativado e conexão Python restrita a loopback. O navegador testa login, identidade/arquivamento de cursos e filtros administrativos com API fictícia e fixtures compilados, servidos somente em loopback. Não depende de iniciar Vite em modo de desenvolvimento nem serve os pacotes de `public/scorm/`.
+
+`--skip-browser` registra a cobertura ausente e retorna falha na avaliação global. A opção `--quality` acrescenta o mesmo lint de `npm run lint` (`eslint .`, ignorando pacotes SCORM, ambientes Python e artefatos temporários), build e verificação da URL da API no bundle. A rotina também testa suas proteções e demonstra a detecção de uma falha deliberada. Veja a [retomada de 08/12](docs/evidencias/RETOMADA_2026_12_08.md) para resultados atuais e o [registro histórico C0-10](docs/evidencias/FECHAMENTO_C010.md) para a entrega de 02/12 e seus limites.
 
 Os testes de `test_email_delivery_diagnostics.py` caracterizam problemas conhecidos de entrega de e-mail e limite por IP. Passarem não significa que esses problemas foram corrigidos.
+
+O [modo opcional de SCORM em origem separada](docs/SCORM_ISOLAMENTO.md) usa `VITE_SCORM_PLAYER_ORIGIN` e `VITE_SCORM_LMS_ORIGIN`, wrapper próprio e comunicação restrita. Sem configuração, permanece o player legado. Ativar exige hospedagem e políticas de resposta verificadas; uma origem compartilhada de cursos ainda não atende integralmente à C0-02. O build também gera `dist/scorm-player.html`, destinado à origem de conteúdo quando essa topologia estiver autorizada. A [reavaliação C0-10/C0-02](docs/evidencias/REAVALIACAO_C010_C002_2026_12_08.md) distingue resultados locais, recomendação e pendências operacionais.
+
+O [gateway privado C0-02](docs/SCORM_GATEWAY_PRIVADO.md) acrescenta `VITE_SCORM_GATEWAY_ORIGIN`, concessões por sessão/curso, host exclusivo por lançamento e arquivos autenticados fora do webroot. Requer migração explícita `migrate_add_scorm_content_grants.py`, serviço `scorm_content_app:app`, DNS/TLS wildcard e retirada das cópias públicas. `SCORM_CONTENT_ENABLED=0` e ausência da variável VITE mantêm o recurso desativado por padrão. Não combinar o modo estático e o gateway. [Avanço e testes](docs/evidencias/AVANCO_C002_2026_12_08.md).
 
 A atualização C0-01 exige a tabela scorm_publications. Após revisar backup/apontamento, executar em backend/: `python migrate_add_scorm_publications.py` com o Python do venv, antes do restart da API. A criação automática de schema é desabilitada por padrão. Não usar create_all como migração nem executar todos os scripts indiscriminadamente.
 

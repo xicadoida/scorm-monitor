@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: confirmação pendente funciona com API atual e mensagem da API anterior
+ok 1 - confirmação pendente funciona com API atual e mensagem da API anterior
+  ---
+  duration_ms: 1.1268
+  type: 'test'
+  ...
+# Subtest: aluna de vários eventos entra em todas as contagens sem duplicar convites
+ok 2 - aluna de vários eventos entra em todas as contagens sem duplicar convites
+  ---
+  duration_ms: 0.2716
+  type: 'test'
+  ...
+# Subtest: convite pendente é associação administrativa e não acesso confirmado
+ok 3 - convite pendente é associação administrativa e não acesso confirmado
+  ---
+  duration_ms: 1.5906
+  type: 'test'
+  ...
+# Subtest: lista vazia prevalece sobre campo antigo e API legada tem compatibilidade
+ok 4 - lista vazia prevalece sobre campo antigo e API legada tem compatibilidade
+  ---
+  duration_ms: 0.1913
+  type: 'test'
+  ...
+# Subtest: hosts parecidos, userinfo, protocolo e porta distintos nao recebem o bearer local
+ok 5 - hosts parecidos, userinfo, protocolo e porta distintos nao recebem o bearer local
+  ---
+  duration_ms: 28.02
+  type: 'test'
+  ...
+# Subtest: base com subcaminho exige fronteira e nao aceita prefixos ou traversal normalizado
+ok 6 - base com subcaminho exige fronteira e nao aceita prefixos ou traversal normalizado
+  ---
+  duration_ms: 1.0642
+  type: 'test'
+  ...
+# Subtest: string da API recebe bearer sem alterar metodo, corpo, sinal ou recurso
+ok 7 - string da API recebe bearer sem alterar metodo, corpo, sinal ou recurso
+  ---
+  duration_ms: 0.6516
+  type: 'test'
+  ...
+# Subtest: Request conserva headers e corpo originais quando init nao substitui headers
+ok 8 - Request conserva headers e corpo originais quando init nao substitui headers
+  ---
+  duration_ms: 2.888
+  type: 'test'
+  ...
+# Subtest: headers explicitos do init substituem os do Request sem serem mutados
+ok 9 - headers explicitos do init substituem os do Request sem serem mutados
+  ---
+  duration_ms: 0.5818
+  type: 'test'
+  ...
+# Subtest: objeto URL da API e normalizado e recebe o bearer
+ok 10 - objeto URL da API e normalizado e recebe o bearer
+  ---
+  duration_ms: 0.2501
+  type: 'test'
+  ...
+# Subtest: URLs relativas usam a base do documento e respeitam o subcaminho da API
+ok 11 - URLs relativas usam a base do documento e respeitam o subcaminho da API
+  ---
+  duration_ms: 0.3307
+  type: 'test'
+  ...
+# Subtest: URL relativa do frontend nao recebe credencial da API em outra origem
+ok 12 - URL relativa do frontend nao recebe credencial da API em outra origem
+  ---
+  duration_ms: 0.1588
+  type: 'test'
+  ...
+# Subtest: sem token local encaminha opcoes intactas e nao invalida sessao por 401
+ok 13 - sem token local encaminha opcoes intactas e nao invalida sessao por 401
+  ---
+  duration_ms: 0.2365
+  type: 'test'
+  ...
+# Subtest: 401 da API autenticada invalida a sessao e preserva a resposta
+ok 14 - 401 da API autenticada invalida a sessao e preserva a resposta
+  ---
+  duration_ms: 0.3356
+  type: 'test'
+  ...
+# Subtest: 401 de origem ou caminho fora da API nao invalida sessao nem altera headers explicitos
+ok 15 - 401 de origem ou caminho fora da API nao invalida sessao nem altera headers explicitos
+  ---
+  duration_ms: 0.2161
+  type: 'test'
+  ...
+# Subtest: URL malformada continua sob responsabilidade do fetch nativo sem injetar credencial
+ok 16 - URL malformada continua sob responsabilidade do fetch nativo sem injetar credencial
+  ---
+  duration_ms: 0.1893
+  type: 'test'
+  ...
+# Subtest: configuracao de API invalida ou com credencial embutida nao injeta bearer
+ok 17 - configuracao de API invalida ou com credencial embutida nao injeta bearer
+  ---
+  duration_ms: 0.2045
+  type: 'test'
+  ...
+# Subtest: falha de rede e propagada sem ser confundida com sessao expirada
+ok 18 - falha de rede e propagada sem ser confundida com sessao expirada
+  ---
+  duration_ms: 1.344
+  type: 'test'
+  ...
+# Subtest: legado mantém URL HTTP(S) e rejeita esquemas executáveis ou credenciais
+ok 19 - legado mantém URL HTTP(S) e rejeita esquemas executáveis ou credenciais
+  ---
+  duration_ms: 2.8698
+  type: 'test'
+  ...
+# Subtest: modo isolado preserva caminho codificado, query e fragmento na origem exclusiva
+ok 20 - modo isolado preserva caminho codificado, query e fragmento na origem exclusiva
+  ---
+  duration_ms: 0.4937
+  type: 'test'
+  ...
+# Subtest: configuração isolada inválida falha sem fallback para LMS ou API
+ok 21 - configuração isolada inválida falha sem fallback para LMS ou API
+  ---
+  duration_ms: 0.5546
+  type: 'test'
+  ...
+# Subtest: chamadas aceitam somente versões, métodos e campos SCORM persistidos com tamanho limitado
+ok 22 - chamadas aceitam somente versões, métodos e campos SCORM persistidos com tamanho limitado
+  ---
+  duration_ms: 0.428
+  type: 'test'
+  ...
+# Subtest: handshake exige frame e origem exatos e transmite apenas progresso selecionado
+ok 23 - handshake exige frame e origem exatos e transmite apenas progresso selecionado
+  ---
+  duration_ms: 1.1648
+  type: 'test'
+  ...
+# Subtest: ponte recusa chamada antes do init e origem, fonte, canal, documento ou método forjados
+ok 24 - ponte recusa chamada antes do init e origem, fonte, canal, documento ou método forjados
+  ---
+  duration_ms: 0.647
+  type: 'test'
+  ...
+# Subtest: dispose impede mensagens, novo hello e envio pendente de progresso
+ok 25 - dispose impede mensagens, novo hello e envio pendente de progresso
+  ---
+  duration_ms: 0.3689
+  type: 'test'
+  ...
+# Subtest: falha ou progresso incompatível impede init e informa erro controlado
+ok 26 - falha ou progresso incompatível impede init e informa erro controlado
+  ---
+  duration_ms: 0.5262
+  type: 'test'
+  ...
+# Subtest: somente o último ready pode concluir init mesmo se documentId anterior for repetido
+ok 27 - somente o último ready pode concluir init mesmo se documentId anterior for repetido
+  ---
+  duration_ms: 0.4823
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.7329

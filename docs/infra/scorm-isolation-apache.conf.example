@@ -1,0 +1,55 @@
+# EXEMPLO APACHE 2.4 — NÃO INSTALADO.
+# Integrar às VirtualHost reais de homologação após substituir hosts, raízes
+# e configuração TLS. Não aplicar este arquivo inteiro como .htaccess.
+# mod_headers é obrigatório: não envolver Header em IfModule que possa omitir
+# silenciosamente as proteções. Conferir apachectl -t e respostas reais.
+# Os caminhos/hosts abaixo são fictícios. TLS/certificados pertencem ao operador.
+
+# A: interface no MODO ISOLADO. A política frame-src NÃO inclui 'self'.
+<VirtualHost *:443>
+    ServerName lms-homologacao.example.invalid
+    DocumentRoot "/SUBSTITUIR/WEBROOT_LMS_A"
+
+    # Inserir a configuração TLS autorizada do virtual host existente.
+    # Aplicação em todas as respostas inclui HTML de /scorm, erros e fallback.
+    # Revisar/intercalar quaisquer CSP já existentes; políticas se intersectam.
+    Header always set Content-Security-Policy "frame-ancestors 'self'; frame-src https://scorm-homologacao.example.invalid"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "no-referrer"
+
+    # Preservar regras existentes de arquivos/fallback/SCORM: não substituí-las
+    # por este exemplo. As cópias antigas em A ainda exigem migração/negação
+    # de execução direta; cabeçalhos de iframe não eliminam esse acesso.
+</VirtualHost>
+
+# B: wrapper e conteúdo. NÃO aplicar este bloco à interface A.
+<VirtualHost *:443>
+    ServerName scorm-homologacao.example.invalid
+    DocumentRoot "/SUBSTITUIR/WEBROOT_SCORM_B"
+
+    # Inserir a configuração TLS autorizada do virtual host existente.
+    # A e B são permitidos na cadeia: A -> wrapper B -> curso/frames B.
+    # frame-src limita também os HTML dos cursos, não só scorm-player.html.
+    Header always set Content-Security-Policy "frame-ancestors https://lms-homologacao.example.invalid https://scorm-homologacao.example.invalid; frame-src 'self'"
+    Header always set Referrer-Policy "no-referrer"
+
+    # X-Frame-Options SAMEORIGIN herdado impediria A -> B em clientes que o
+    # aplicam. A política de ancestrais acima fornece a lista exata permitida.
+    Header onsuccess unset X-Frame-Options
+    Header always unset X-Frame-Options
+
+    # Não acrescentar Access-Control-Allow-Origin:* com credenciais, não
+    # liberar origem null e não tornar B uma origem autorizada da API privada.
+    # Não adicionar script-src global aqui: avaliar cursos legados primeiro.
+    # Sem fallback React para arquivo SCORM ausente.
+</VirtualHost>
+
+# MODO LEGADO: não ativar o par acima nem VITE_SCORM_PLAYER_ORIGIN enquanto a
+# infraestrutura não estiver pronta. Uma política A com frame-ancestors 'self'
+# preserva A -> A; frame-src 'self' também permite o iframe legado, mas NÃO
+# protege o modo isolado contra B navegar seu próprio frame para HTML de A.
+# Não combinar as variantes para anunciar proteção que não existe.
+#
+# Recursos/frames externos de cursos precisam de homologação e decisão
+# específica. Não copiar a CSP estrita de scripts do wrapper a todos os pacotes.
+# Uma B compartilhada ainda não isola recursos entre cursos: ver SCORM_ISOLAMENTO.md.

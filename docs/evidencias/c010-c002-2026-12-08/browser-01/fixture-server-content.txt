@@ -1,0 +1,7 @@
+127.0.0.1 - - [08/Dec/2026 14:44:20] "GET /scorm-player.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:31] "GET /scorm-player.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:31] "GET /assets/scormPlayer-CDtFMNbi.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:31] "GET /assets/modulepreload-polyfill-P2Xu9kJm.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:31] "GET /assets/scormIsolation-CKaWxbSR.js HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:32] "GET /scorm/synthetic-12/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 14:44:32] "GET /scorm/synthetic-12/nested.html HTTP/1.1" 200 -

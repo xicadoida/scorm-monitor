@@ -1,0 +1,13 @@
+test_already_installed_file_is_idempotent (test_resume_files.FileUpdateTests.test_already_installed_file_is_idempotent) ... ok
+test_change_after_inspection_refused (test_resume_files.FileUpdateTests.test_change_after_inspection_refused) ... ok
+test_install_and_rollback_preserve_bytes_and_database (test_resume_files.FileUpdateTests.test_install_and_rollback_preserve_bytes_and_database) ... ok
+test_missing_original_refused (test_resume_files.FileUpdateTests.test_missing_original_refused) ... ok
+test_new_file_and_rollback_only_remove_our_file (test_resume_files.FileUpdateTests.test_new_file_and_rollback_only_remove_our_file) ... ok
+test_path_traversal_refused (test_resume_files.FileUpdateTests.test_path_traversal_refused) ... ok
+test_rollback_does_not_overwrite_third_party_change (test_resume_files.FileUpdateTests.test_rollback_does_not_overwrite_third_party_change) ... ok
+test_unknown_local_change_refused_without_backup_or_write (test_resume_files.FileUpdateTests.test_unknown_local_change_refused_without_backup_or_write) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.046s
+
+OK

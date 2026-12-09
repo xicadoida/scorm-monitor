@@ -1,5 +1,7 @@
 # C0-09 — Preparação de homologação isolada
 
+**Integração privada atualizada em 08/12/2026:** seguir [PREPARACAO_HOMOLOGACAO_2026_12_08.md](PREPARACAO_HOMOLOGACAO_2026_12_08.md) para o próximo passo C0-09/C0-02/C0-01. A topologia estática abaixo é histórica e não atende ao isolamento entre cursos: no modo privado, `/scorm/` na origem LMS deve ser negado, os bytes passam pelo gateway por lançamento e FTP mapeia armazenamento privado. O novo relatório contém os guardas dos dois serviços, build dedicado, migrações após backup e protocolo de aceite. Não houve ativação remota.
+
 **Status recomendado: em andamento.** A configuração e a prova local não constituem implantação nem aceite da equipe de conteúdo. Critério oficial pendente: a equipe testar um pacote no ambiente segregado sem afetar produção.
 
 ## Contexto e arquitetura

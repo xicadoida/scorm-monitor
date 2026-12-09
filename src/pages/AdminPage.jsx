@@ -258,6 +258,8 @@ function AdminPage({ API_URL, onBack }) {
   }
 
   useEffect(() => {
+    // Sincroniza listas externas; os setters seguem as respostas HTTP.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData()
   }, [])
 
@@ -295,6 +297,8 @@ function AdminPage({ API_URL, onBack }) {
   }
 
   useEffect(() => {
+    // O indicador de carregamento acompanha uma requisicao externa ao abrir a aba.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (activeTab === "acessos") loadInsights()
   }, [activeTab])
   useEffect(() => {

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "test_staging_c009",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_staging_c009.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "exit_code": 1
+  },
+  {
+    "name": "test_scorm_content",
+    "command": [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_scorm_content.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor\\backend",
+    "exit_code": 0
+  }
+]

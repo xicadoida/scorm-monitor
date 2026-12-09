@@ -159,3 +159,100 @@ class StagingTests(unittest.TestCase):
         rejected = subprocess.run([sys.executable, build, "--api-url", "http://127.0.0.1:19000", "--output", str(output)], capture_output=True)
         self.assertNotEqual(rejected.returncode, 0)
         self.assertEqual(sentinel.read_bytes(), b"unchanged")
+
+    def private_environment(self):
+        private = self.root / 'files' / 'scorm'
+        player = self.root / 'player'
+        private.mkdir(parents=True)
+        player.mkdir()
+        return {**self.env, 'LMS_STAGING_ORIGIN': 'https://lms.hml.tests.invalid',
+                'PUBLIC_APP_URL': 'https://lms.hml.tests.invalid',
+                'SCORM_PUBLIC_BASE_URL': 'https://lms.hml.tests.invalid/scorm',
+                'LMS_LOGO_PUBLIC_BASE_URL': 'https://lms.hml.tests.invalid/event-logos',
+                'LMS_STAGING_API_ORIGIN': 'https://api.hml.tests.invalid',
+                'SCORM_CONTENT_ENABLED': '1', 'SCORM_CONTENT_INSECURE_LOCAL_TEST': '0',
+                'SCORM_CONTENT_BASE_ORIGIN': 'https://content.hml.tests.invalid',
+                'SCORM_CONTENT_LMS_ORIGIN': 'https://lms.hml.tests.invalid',
+                'SCORM_PRIVATE_ROOT': str(private), 'SCORM_PLAYER_BUILD_ROOT': str(player),
+                'SCORM_CONTENT_TTL_SECONDS': '300'}
+
+    def test_private_gateway_rejects_production_and_unconfined_roots(self):
+        env = self.private_environment()
+        cases = [
+            ('SCORM_PRIVATE_ROOT', str(self.ftp_root)),
+            ('SCORM_PLAYER_BUILD_ROOT', env['SCORM_PRIVATE_ROOT']),
+            ('SCORM_CONTENT_LMS_ORIGIN', 'https://lms.iaclube.help'),
+            ('SCORM_CONTENT_LMS_ORIGIN', 'https://other.tests.invalid'),
+            ('SCORM_CONTENT_BASE_ORIGIN', 'https://api.iaclube.help.'),
+            ('SCORM_CONTENT_BASE_ORIGIN', env['LMS_STAGING_ORIGIN']),
+            ('LMS_STAGING_API_ORIGIN', 'https://api.iaclube.help'),
+            ('LMS_STAGING_API_ORIGIN', 'https://a.content.hml.tests.invalid'),
+            ('SCORM_CONTENT_BASE_ORIGIN', 'https://127.0.0.1'),
+            ('SCORM_CONTENT_INSECURE_LOCAL_TEST', '1'),
+            ('SCORM_CONTENT_ENABLED', 'true'),
+            ('SCORM_CONTENT_TTL_SECONDS', '0'),
+        ]
+        for name, value in cases:
+            with self.subTest(name=name, value=value), patch.dict(os.environ, {**env, name: value}, clear=True):
+                with self.assertRaises(RuntimeError):
+                    validate()
+        with patch.dict(os.environ, env, clear=True):
+            self.assertEqual(validate()['host'], '127.0.0.1')
+
+    def test_gateway_validates_before_database_import(self):
+        env = self.private_environment()
+        env['DATABASE_URL'] = 'sqlite:///forbidden-fallback.sqlite'
+        env['PYTHONPATH'] = str(REPO / 'backend') + os.pathsep + os.environ.get('PYTHONPATH', '')
+        code = ('import sys\ntry:\n import scorm_content_app\nexcept RuntimeError as error:\n'
+                ' assert "database" not in sys.modules\n print("OK: refused before database import:", error)\n'
+                'else:\n raise AssertionError("gateway bypassed staging guards")')
+        run = subprocess.run([sys.executable, '-c', code], env=env, cwd=REPO / 'backend', capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn('OK: refused', run.stdout)
+
+    def test_private_build_refuses_mixed_or_production_origins_before_output(self):
+        build = str(REPO / 'tools/staging_build.py')
+        output = Path(self.tmp.name) / 'private-build'
+        cases = [
+            ['--gateway-origin', 'https://content.hml.tests.invalid'],
+            ['--lms-origin', 'https://lms.iaclube.help', '--gateway-origin', 'https://content.hml.tests.invalid'],
+            ['--lms-origin', 'https://lms.hml.tests.invalid', '--gateway-origin', 'https://api.iaclube.help'],
+            ['--lms-origin', 'https://lms.hml.tests.invalid', '--gateway-origin', 'https://api.hml.tests.invalid'],
+        ]
+        for args in cases:
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, build, '--api-url', 'https://api.hml.tests.invalid',
+                                      '--output', str(output), *args], capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertFalse(output.exists())
+
+    def test_combined_private_publication_replacement_and_recovery(self):
+        env = self.private_environment()
+        # FTP real em loopback: /scorm aponta exatamente ao storage privado.
+        # O servidor HTTP legado da fixture nao tem acesso a essa arvore.
+        self.stop_ftp()
+        (self.root / 'files' / 'event-logos').mkdir()
+        authorizer = DummyAuthorizer()
+        authorizer.add_user('synthetic', 'synthetic-only', str(self.root / 'files'), perm='elradfmwMT')
+        class Handler(FTPHandler):
+            pass
+        Handler.authorizer = authorizer
+        self.ftp = FTPServer(('127.0.0.1', 0), Handler)
+        self.ftp_thread = threading.Thread(target=self.ftp.serve_forever, kwargs={'timeout': 0.05, 'handle_exit': False}, daemon=True)
+        self.ftp_thread.start()
+        env['SCORM_FTP_PORT'] = str(self.ftp.socket.getsockname()[1])
+        safe = {key: value for key, value in os.environ.items() if key in {
+            'SYSTEMROOT', 'WINDIR', 'PATH', 'TEMP', 'TMP', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA', 'PYTHONPATH'}}
+        safe.update(env)
+        safe['PYTHONPATH'] = str(REPO / 'backend') + os.pathsep + safe.get('PYTHONPATH', '')
+        worker = Path(__file__).with_name('staging_scorm_worker.py')
+        result = subprocess.run([sys.executable, '-X', 'utf8', str(worker)], env=safe, cwd=REPO / 'backend',
+                                capture_output=True, text=True, encoding='utf-8', timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(result.stdout.strip())
+        self.assertIn('OK: combined private staging', result.stdout)
+        # Nem o servidor estatico legado local consegue achar os bytes privados.
+        from urllib.error import HTTPError
+        with self.assertRaises(HTTPError) as denied:
+            urlopen(self.origin + '/scorm/course-a/scormdriver/indexAPI.html', timeout=3)
+        self.assertEqual(denied.exception.code, 404)

@@ -1,0 +1,49 @@
+{
+  "sha256": "04f82825722436313fa35ba4dc1c923dea905b726f610835e8bfd1b67a044343",
+  "archive_bytes": 86003,
+  "regular_members": 21,
+  "all_member_sha256_verified": true,
+  "no_secret_database_or_course_extensions": true,
+  "git_head": {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc\n",
+    "stderr": ""
+  },
+  "git_status": {
+    "command": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "exit_code": 0,
+    "stdout": " M README.md\n M backend/.env.example\n M backend/auth_utils.py\n M backend/main.py\n M backend/models.py\n M backend/routes/courses.py\n M backend/routes/sessions.py\n M backend/scorm_publication.py\n M backend/staging_config.py\n M backend/tests/test_course_code_identity.py\n M backend/tests/test_scorm_publication.py\n M backend/tests/test_staging_c009.py\n M docs/evidencias/C009_PREPARACAO_AMBIENTE.md\n M docs/evidencias/FECHAMENTO_C010.md\n M docs/homologacao.env.example\n M eslint.config.js\n M src/App.jsx\n M src/main.jsx\n M src/pages/AdminPage.jsx\n M src/pages/Dashboard.jsx\n M tests/frontend/courseCode.browser.mjs\n M tests/frontend/fixtures/course-code.jsx\n M tools/run_regressions.py\n M tools/staging_build.py\n M tools/staging_run.py\n M vite.config.js\n?? backend/ftp_storage.py\n?? backend/migrate_add_scorm_content_grants.py\n?? backend/routes/scorm_access.py\n?? backend/scorm_content.py\n?? backend/scorm_content_app.py\n?? backend/tests/ftp_legacy_fixtures.py\n?? backend/tests/staging_scorm_worker.py\n?? backend/tests/test_ftp_storage.py\n?? backend/tests/test_scorm_content.py\n?? backend/tests/test_scorm_ftp_legacy.py\n?? backend/tests/test_scorm_publication_legacy.py\n?? docs/ROTEIRO_OPERACIONAL_HOMOLOGACAO.md\n?? docs/SCORM_GATEWAY_PRIVADO.md\n?? docs/SCORM_ISOLAMENTO.md\n?? docs/evidencias/AVANCO_C002_2026_12_08.md\n?? docs/evidencias/PREPARACAO_HOMOLOGACAO_2026_12_08.md\n?? docs/evidencias/REAVALIACAO_C010_C002_2026_12_08.md\n?? docs/evidencias/RETOMADA_2026_12_01.md\n?? docs/evidencias/RETOMADA_2026_12_08.md\n?? docs/evidencias/RETOMADA_HML_FTPS_2026_12_08.md\n?? docs/evidencias/c002-2026-12-08/\n?? docs/evidencias/c010-c002-2026-12-08/\n?? docs/evidencias/preparacao-homologacao-2026-12-08/\n?? docs/evidencias/provisionamento-hml-2026-12-08/\n?? docs/evidencias/retomada-2026-12-01/\n?? docs/evidencias/retomada-2026-12-08/\n?? docs/evidencias/retomada-hml-ftps-2026-12-08/\n?? docs/infra/\n?? ops/\n?? scorm-player.html\n?? src/scorm/\n?? src/utils/authenticatedFetch.js\n?? src/utils/scormIsolation.js\n?? tests/frontend/authenticatedFetch.test.mjs\n?? tests/frontend/fixtures/gateway-player.html\n?? tests/frontend/fixtures/scorm-gateway.html\n?? tests/frontend/fixtures/scorm-gateway.jsx\n?? tests/frontend/fixtures/scorm-isolation.html\n?? tests/frontend/fixtures/scorm-isolation.jsx\n?? tests/frontend/fixtures/scorm/\n?? tests/frontend/scormGateway.browser.mjs\n?? tests/frontend/scormIsolation.browser.mjs\n?? tests/frontend/scormIsolation.test.mjs\n?? tools/regression_fixture_server.py\n?? tools/regression_frontend_build.mjs\n?? tools/scorm_gateway_test_server.py\n?? tools/tests/\n",
+    "stderr": ""
+  },
+  "diff_check_default": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 2,
+    "stdout": "backend/routes/courses.py:25: trailing whitespace.\n+from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course, Remote\r\nbackend/routes/courses.py:56: trailing whitespace.\n+    # Auxiliar legado: usar a mesma classificacao segura do publicador atual.\r\nbackend/routes/courses.py:57: trailing whitespace.\n+    # A rota DELETE atual arquiva no banco; nao chama este auxiliar.\r\nbackend/routes/courses.py:58: trailing whitespace.\n+    Remote(ftp).remove(remote_dir)\r\n",
+    "stderr": "warning: in the working copy of 'backend/tests/test_course_code_identity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/courseCode.browser.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/fixtures/course-code.jsx', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "diff_check_crlf": {
+    "command": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'backend/tests/test_course_code_identity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/courseCode.browser.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/fixtures/course-code.jsx', LF will be replaced by CRLF the next time Git touches it\n"
+  }
+}

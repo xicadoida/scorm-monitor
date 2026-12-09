@@ -1,24 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Scorm12API, Scorm2004API } from 'scorm-again'
 import Dashboard from './pages/Dashboard'
 import ReportPage from './pages/ReportPage'
 import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
 import RegisterPage from './pages/RegisterPage'
+import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
   return new URLSearchParams(fragment).get("verify_token")
 }
 
-function App() {
+function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '', scormGatewayOrigin = import.meta.env.VITE_SCORM_GATEWAY_ORIGIN || '' } = {}) {
   const [currentPage, setCurrentPage] = useState("dashboard")
   const [courses, setCourses] = useState([])
   const [selectedCourse, setSelectedCourse] = useState(null)
-  const [students, setStudents] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
   
   const iframeRef = useRef(null)
+  const progressRequestRef = useRef(Promise.resolve())
+  const progressGenerationRef = useRef(0)
+  const [playerError, setPlayerError] = useState('')
+  const [protectedLaunch, setProtectedLaunch] = useState(null)
   const savedProgressRef = useRef({
     suspend_data: "",
     lesson_location: ""
@@ -27,9 +31,7 @@ function App() {
   const studentId = selectedStudent?.student_code || ""
   const courseId = selectedCourse?.course_code || ""
   
-  const [records, setRecords] = useState([])
-  
-  const [trackingData, setTrackingData] = useState({
+  const [, setTrackingData] = useState({
     status: "-",
     completed: false,
     sessionTime: "-",
@@ -40,7 +42,7 @@ function App() {
   const [sessionId, setSessionId] = useState(null)
   const [loggedStudent, setLoggedStudent] = useState(null)
   const [landingEvent, setLandingEvent] = useState(null)
-  const [pendingCourseCode, setPendingCourseCode] = useState(null)
+  const [pendingCourseCode, setPendingCourseCode] = useState(() => new URLSearchParams(window.location.search).get("curso"))
   const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("reset_token"))
   // O token de confirmação fica no fragmento para não ser enviado em logs de
   // servidor, Referer ou requisições de recursos estáticos.
@@ -49,6 +51,24 @@ function App() {
   const isAdmin = Boolean(loggedStudent?.is_admin)
   const API_URL =
     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+
+  const scormLaunch = useMemo(() => {
+    if (!selectedCourse) return null
+    try {
+      if (scormGatewayOrigin) {
+        gatewayFrameSource(scormGatewayOrigin, window.location.href, API_URL)
+        return { mode: 'gateway', src: 'about:blank' }
+      }
+      return resolveScormLaunch({
+        scormPath: selectedCourse.scorm_path,
+        appUrl: window.location.href,
+        apiUrl: API_URL,
+        playerOrigin: scormPlayerOrigin,
+      })
+    } catch (error) {
+      return { mode: 'blocked', error: error.message }
+    }
+  }, [selectedCourse, API_URL, scormPlayerOrigin, scormGatewayOrigin])
 
 
   async function finishBackendSession(id) {
@@ -59,19 +79,25 @@ function App() {
     })
   }
 
-  async function loadStudentProgress(student, course) {
+  async function loadStudentProgress(student, course, isCurrent) {
     if (!student || !course) return
 
     const response = await fetch(
       `${API_URL}/progress/${encodeURIComponent(student)}/${encodeURIComponent(course)}`
     )
 
+    if (!response.ok) throw new Error('Não foi possível recuperar o progresso deste curso.')
+
     const data = await response.json()
 
-    savedProgressRef.current = {
+    const snapshot = {
       suspend_data: data.suspend_data || "",
       lesson_location: data.lesson_location || ""
     }
+
+    // Uma resposta de outro curso/abertura não pode substituir a retomada atual.
+    if (!isCurrent()) return snapshot
+    savedProgressRef.current = snapshot
 
     setTrackingData(prev => ({
       ...prev,
@@ -83,22 +109,9 @@ function App() {
         : "-",
       sessionsCount: data.sessions_count || 0
     }))
+    return snapshot
   }
   
-  function loadRecords() {
-    const saved = []
-
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-
-      if (key.startsWith("completion_")) {
-        saved.push(JSON.parse(localStorage.getItem(key)))
-      }
-    }
-
-    setRecords(saved)
-  }
-
   function saveCompletion(status) {
     const record = {
       studentId,
@@ -112,18 +125,6 @@ function App() {
       `completion_${studentId}_${courseId}`,
       JSON.stringify(record)
     )
-
-    loadRecords()
-  }
-
-  function clearRecords() {
-    Object.keys(localStorage).forEach(key => {
-      if (key.startsWith("completion_")) {
-        localStorage.removeItem(key)
-      }
-    })
-
-    setRecords([])
   }
   async function startBackendSession() {
     const response = await fetch(`${API_URL}/sessions/start`, {
@@ -137,22 +138,24 @@ function App() {
       })
     })
 
+    if (!response.ok) throw new Error('Não foi possível iniciar a sessão do curso.')
     const data = await response.json()
-    setSessionId(data.session_id)
-
+    if (!Number.isInteger(data.session_id) || data.session_id < 1) throw new Error('Sessão SCORM inválida.')
     return data.session_id
   }
 
-  async function updateBackendSession(id, payload) {
+  async function updateBackendSession(id, payload, grantId) {
     if (!id) return
 
-    await fetch(`${API_URL}/sessions/${id}/update`, {
+    const response = await fetch(`${API_URL}/sessions/${id}/update`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...(grantId ? { 'X-Scorm-Grant': grantId } : {}),
       },
       body: JSON.stringify(payload)
     })
+    if (!response.ok) throw new Error('Não foi possível gravar o progresso.')
   }
   
   useEffect(() => {
@@ -287,19 +290,21 @@ function App() {
   }, [sessionId])
 
   useEffect(() => {
-    if (selectedCourse) {
-      loadStudentProgress(studentId, selectedCourse.course_code)
+    const generation = ++progressGenerationRef.current
+    let cancelled = false
+    if (selectedCourse && currentPage === 'player') {
+      savedProgressRef.current = { suspend_data: '', lesson_location: '' }
+      // A escrita de estado ocorre apos a resposta externa de progresso.
+      progressRequestRef.current = loadStudentProgress(studentId, selectedCourse.course_code,
+        () => !cancelled && generation === progressGenerationRef.current)
+      // O player isolado aguarda esta mesma leitura antes de abrir o SCO.
+      // O catch evita rejeição não tratada no modo legado; não converte falha
+      // de leitura em progresso vazio no modo isolado.
+      progressRequestRef.current.catch(() => {})
     }
-  }, [studentId, selectedCourse])
+    return () => { cancelled = true }
+  }, [studentId, selectedCourse, currentPage])
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const cursoParam = params.get("curso")
-
-    if (cursoParam) {
-      setPendingCourseCode(cursoParam)
-    }
-  }, [])
   const reloadCourses = useCallback(async () => {
     if (!selectedStudent) return
 
@@ -346,6 +351,8 @@ function App() {
       }
 
       if (targetCourse) {
+        setPlayerError('')
+        setProtectedLaunch(null)
         setSelectedCourse(targetCourse)
         setCurrentPage("player")
       } else {
@@ -358,18 +365,17 @@ function App() {
   }, [selectedStudent, pendingCourseCode, API_URL])
 
   useEffect(() => {
+    // Recarrega dados externos; os setters estao nas respostas da API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     reloadCourses()
   }, [reloadCourses])
 
   useEffect(() => {
-    loadRecords()
-  }, [])
-
-  useEffect(() => {
-    if (!selectedCourse || !selectedStudent || currentPage !== "player") return
+    if (!selectedCourse || !selectedStudent || currentPage !== "player" || scormLaunch?.mode === 'blocked') return
 
     let currentSessionId = null
     let cancelled = false
+    let contentGrantId = null
     let pendingSessionUpdate = {}
     const interactionResults = new Map()
     let completionTimer = null
@@ -379,7 +385,9 @@ function App() {
     // aprovação, reprovação ou progresso nesse intervalo.
     const sendSessionUpdate = (payload) => {
       if (currentSessionId) {
-        updateBackendSession(currentSessionId, payload)
+        updateBackendSession(currentSessionId, payload, contentGrantId).catch(() => {
+          if (!cancelled) setPlayerError('Acesso expirado ou progresso indisponível. Volte aos cursos.')
+        })
       } else {
         pendingSessionUpdate = { ...pendingSessionUpdate, ...payload }
       }
@@ -404,14 +412,26 @@ function App() {
       console.info("[SCORM] Resposta capturada:", match[1], normalizedResult)
     }
 
-    startBackendSession().then(id => {
+    // A sessao e criada no servidor; setSessionId ocorre apos esse POST.
+    const sessionReady = scormLaunch.mode === 'legacy' ? startBackendSession() : progressRequestRef.current.then(() => {
+      if (cancelled) throw new Error('Abertura cancelada.')
+      return startBackendSession()
+    })
+    sessionReady.then(id => {
       if (!cancelled) {
         currentSessionId = id
+        setSessionId(id)
         if (Object.keys(pendingSessionUpdate).length > 0) {
-          updateBackendSession(id, pendingSessionUpdate)
+          updateBackendSession(id, pendingSessionUpdate, contentGrantId).catch(() => {
+            if (!cancelled) setPlayerError('Não foi possível gravar o progresso.')
+          })
           pendingSessionUpdate = {}
         }
+      } else {
+        finishBackendSession(id).catch(() => {})
       }
+    }).catch(() => {
+      if (!cancelled) setPlayerError('Não foi possível iniciar a sessão do curso. Volte aos cursos e tente novamente.')
     })
 
     const api = new Scorm12API({
@@ -582,20 +602,62 @@ function App() {
       return originalSetValue2004(key, value)
     }
 
-    window.API = api
-    window.API_1484_11 = api2004
-
     const iframe = iframeRef.current
-
-    if (iframe) {
-      iframe.onload = () => {
-        iframe.contentWindow.API = api
-        iframe.contentWindow.API_1484_11 = api2004
+    let disconnectBridge = () => {}
+    const revokeGrant = id => fetch(`${API_URL}/scorm/launches/${id}/revoke`, { method: 'POST', keepalive: true }).catch(() => {})
+    if (scormLaunch.mode === 'gateway' && iframe) {
+      const resumeRequest = progressRequestRef.current
+      sessionReady.then(async id => {
+        if (cancelled) return
+        const response = await fetch(`${API_URL}/scorm/launches`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: id }),
+        })
+        if (!response.ok) throw new Error('Conteúdo protegido indisponível.')
+        const data = await response.json()
+        const launch = resolveProtectedLaunch(data, { gatewayOrigin: scormGatewayOrigin,
+          appUrl: window.location.href, apiUrl: API_URL, courseCode: courseId })
+        contentGrantId = data.grant_id
+        if (cancelled) { revokeGrant(contentGrantId); return }
+        disconnectBridge = connectScormBridge({ iframe, launch, api12: api, api2004,
+          getResume: () => resumeRequest,
+          onError: () => { revokeGrant(contentGrantId); setPlayerError('Acesso ao conteúdo expirado ou indisponível. Reabra o curso.') },
+        })
+        setProtectedLaunch({ courseCode: courseId, launch })
+      }).catch(() => {
+        if (!cancelled) setPlayerError('Não foi possível autorizar o conteúdo protegido. Volte aos cursos.')
+      })
+    } else if (scormLaunch.mode === 'isolated' && iframe) {
+      const resumeRequest = progressRequestRef.current
+      disconnectBridge = connectScormBridge({
+        iframe, launch: scormLaunch, api12: api, api2004,
+        getResume: async () => {
+          await sessionReady
+          return await resumeRequest
+        },
+        onError: () => setPlayerError('Não foi possível iniciar a comunicação SCORM isolada. Volte aos cursos e tente novamente.'),
+      })
+    } else {
+      // Compatibilidade legada. Este ramo não oferece isolamento da origem
+      // do LMS e permanece até o operador disponibilizar a origem separada.
+      window.API = api
+      window.API_1484_11 = api2004
+      if (iframe) {
+        iframe.onload = () => {
+          try {
+            iframe.contentWindow.API = api
+            iframe.contentWindow.API_1484_11 = api2004
+          } catch {
+            // Uma origem externa não permite injeção; requer o player isolado.
+            setPlayerError('O conteúdo usa outra origem. Configure o player SCORM isolado para este ambiente.')
+          }
+        }
       }
     }
 
     return () => {
       cancelled = true
+      disconnectBridge()
+      if (contentGrantId) revokeGrant(contentGrantId)
       clearTimeout(completionTimer)
 
       if (iframe) {
@@ -609,7 +671,7 @@ function App() {
         window.API_1484_11 = undefined
       }
     }
-  }, [studentId, selectedCourse, currentPage])
+  }, [studentId, selectedCourse, currentPage, scormLaunch, scormGatewayOrigin, courseId, API_URL])
 
   if (currentPage === "report" && isAdmin) {
     return (
@@ -709,6 +771,8 @@ function App() {
             }
           }}
           onOpenCourse={(course) => {
+            setPlayerError('')
+            setProtectedLaunch(null)
             setSelectedCourse(course)
             setCurrentPage("player")
           }}
@@ -735,10 +799,14 @@ function App() {
       </button>
 
       <div style={{ flex: 1 }}>
-        {selectedCourse ? (
+        {scormLaunch?.mode === 'blocked' || playerError ? (
+          <p role="alert" style={{ padding: '40px' }}>{scormLaunch?.error || playerError}</p>
+        ) : selectedCourse ? (
           <iframe
             ref={iframeRef}
-            src={selectedCourse.scorm_path}
+            src={scormLaunch.mode === 'gateway' ? (protectedLaunch?.courseCode === courseId ? protectedLaunch.launch.src : 'about:blank') : scormLaunch.src}
+            sandbox={scormLaunch.mode !== 'legacy' ? 'allow-scripts allow-same-origin allow-forms allow-downloads' : undefined}
+            referrerPolicy="no-referrer"
             width="100%"
             height="100%"
             title="SCORM"

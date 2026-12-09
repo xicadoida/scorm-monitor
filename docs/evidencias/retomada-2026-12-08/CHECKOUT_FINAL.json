@@ -1,0 +1,32 @@
+{
+  "checked_date": "2026-12-08",
+  "reference_revision": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc",
+  "modified_after_final_test_hashed_inputs": [],
+  "hashes_of_modified_sources": {
+    "README.md": "682e5161f2b45aed0a2d0772c2b444985f395f134624d3eff00dc57b3895ae95",
+    "backend/routes/courses.py": "7c2ae7548f7888ec316fd935347a9d50cb3c8e1745e24ecb0a3c78dd5a5ca694",
+    "backend/tests/test_course_code_identity.py": "5fc61ab39b67c12a8517c4fa992dbc234f27f48bfc3211e72d25c547c11630ba",
+    "backend/tests/test_scorm_publication.py": "59e323043600fe55c472e2559342ad37dc8183daf04ee08cc5562ad305fa5f68",
+    "docs/evidencias/FECHAMENTO_C010.md": "c190908beac6a94085c92f903af74a9b2ad994776c4ec86851474b1ca1d1b415",
+    "eslint.config.js": "c0848ab9db978aa01e17bb89fcccca5c34ccdf5ca7cd25bb279c2a9278ca35e4",
+    "src/App.jsx": "29d6e478950762d59ee6aef250c19c54c14b7adf3260d2fa1db6b2c1c50ecce0",
+    "src/main.jsx": "9e87d8b4ca88896d1a085ccd358989975c908ab9a108801df1c91ce5f00cbc0d",
+    "src/pages/AdminPage.jsx": "48bb492a609f7a6d8c940002143c181f69981eb312589e912f4865a4eca200e2",
+    "src/pages/Dashboard.jsx": "704bc690214ba37bdbb92a7b11c71b9776269845a7737b4b0d3a90d9cd246db6",
+    "tests/frontend/courseCode.browser.mjs": "155ba400251f658b5a12b69986da3d4d42a6b11c98e0699c3514385b0ece53a2",
+    "tests/frontend/fixtures/course-code.jsx": "437f382c385c6f582039a642d7d4cef96bb3531f4dc4f37aca620352d9d731cd",
+    "tools/run_regressions.py": "26f6dee58475284cc06ab9b9dfca7d9a9c66acd08f6e0a02a3f6b46c4753b0be",
+    "tools/regression_frontend_build.mjs": "6403951d4593f34bef7cd517ed4f6b635a0c014b5d14b27e41ca5220c889478d",
+    "tools/tests/test_run_regressions.py": "bc6f9cde68854c3a6faf4b1c4ea8aa2b5cfb39de9bd57bc1b14b3bb794ed22f4"
+  },
+  "previous_dec01_artifacts": {
+    "docs/evidencias/RETOMADA_2026_12_01.md": "82a9eaf943ad2c9cffb252360d3e33ffb75da6a19c70f6dc9cf43e602ca84379",
+    "docs/evidencias/retomada-2026-12-01/ambiente-inventario.json": "313cd0657a970701309b7e3f312a8c63200ffe101a4427da0cc54e6458cf8ce7",
+    "docs/evidencias/retomada-2026-12-01/backend-tests.txt": "a1189a73670ffab44ee9fa63768de681a25ed819cc22866eb5a3ba853f86dac0",
+    "docs/evidencias/retomada-2026-12-01/build.txt": "2385c69ad87bc7c54deb6da9db306fced7f02d570f46b3f5fbd1fd882410535f",
+    "docs/evidencias/retomada-2026-12-01/frontend-tests.txt": "a03303a50933ba4542c7b244f5587e8e2dc08c60f4603ad258337144bdef03a3",
+    "docs/evidencias/retomada-2026-12-01/git-historico.txt": "48c64bbf7db2f93b2418c01a0564bef54d631a6a820a8d9b01f0f6818db615a5",
+    "docs/evidencias/retomada-2026-12-01/lint.json": "ecff752ad1fde27eab8fc3da8efadc400434c2d5505537920941ec918425d01e",
+    "docs/evidencias/retomada-2026-12-01/resultados.json": "34ab86207f687f333ac0af3961fb1d203a5f065e00a6191f7bbd43a81033ab9d"
+  }
+}

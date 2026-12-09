@@ -1,0 +1,18 @@
+[36mvite v8.4.1 [32mbuilding client environment for staging...[36m[39m
+transforming...
+✓ 32 modules transformed.
+rendering chunks...
+computing gzip size...
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/index.html                           0.75 kB │ gzip:  0.47 kB
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/scorm-player.html                    0.96 kB │ gzip:  0.56 kB
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/assets/app-DfoPoimW.css              1.30 kB │ gzip:  0.49 kB
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/assets/scormPlayer-H-77R64B.js       4.19 kB │ gzip:  2.02 kB
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/assets/app-CyRICVmD.js             305.22 kB │ gzip: 87.11 kB
+../../AppData/Local/Temp/iaclube-hml-proof-l24rhh0c/staging-build/assets/scormIsolation-CR8N8zfx.js  340.45 kB │ gzip: 74.53 kB
+
+[32m✓ built in 214ms[39m
+Built isolated frontend in C:\Users\Usuário\AppData\Local\Temp\iaclube-hml-proof-l24rhh0c\staging-build
+[33m
+[1m(!)[22m outDir [37m[2mC:\Users\Usuário\AppData\Local\Temp\iaclube-hml-proof-l24rhh0c\staging-build[22m[33m is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+[39m

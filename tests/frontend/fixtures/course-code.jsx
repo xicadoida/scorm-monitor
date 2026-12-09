@@ -24,6 +24,18 @@ window.fetch = async (resource, options = {}) => {
   const path = url.pathname
   const courseCode = decodeURIComponent(path.split('/').at(-1))
   window.fixtureRequests.push({ method, url: url.href, path, courseCode })
+  if (path.endsWith('/courses/upload') && method === 'POST') {
+    const code = options.body.get('course_code')
+    if (courses.some(course => course.course_code === code)) {
+      return Response.json({ detail: 'Código já reservado.' }, { status: 409 })
+    }
+    courses.push({
+      id: Math.max(...courses.map(course => course.id)) + 1,
+      title: options.body.get('title'), course_code: code,
+      scorm_path: '/fixture-content/new.html', active: true, event_id: null,
+    })
+    return Response.json({ success: true })
+  }
   if (path.endsWith('/courses/public')) return Response.json({ courses: courses.filter(course => course.active) })
   if (path.endsWith('/courses')) return Response.json(courses.map(course => ({ ...course })))
   if (path.includes('/courses/') && ['PUT', 'DELETE'].includes(method)) {

@@ -1,0 +1,41 @@
+test_ambiguous_database_commit_keeps_committed_version (test_scorm_publication_legacy.LegacyPublicationTests.test_ambiguous_database_commit_keeps_committed_version) ... C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+ok
+test_ambiguous_swap_applied_then_connection_lost (test_scorm_publication_legacy.LegacyPublicationTests.test_ambiguous_swap_applied_then_connection_lost) ... ok
+test_archived_code_remains_reserved_before_any_ftp_connection (test_scorm_publication_legacy.LegacyPublicationTests.test_archived_code_remains_reserved_before_any_ftp_connection) ... ok
+test_cleanup_failure_preserves_committed_state (test_scorm_publication_legacy.LegacyPublicationTests.test_cleanup_failure_preserves_committed_state) ... ok
+test_complete_upload (test_scorm_publication_legacy.LegacyPublicationTests.test_complete_upload) ... C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:267: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course = Course(course_code=code, active=True, created_at=datetime.utcnow(), **metadata)
+ok
+test_database_failure_rolls_back_remote (test_scorm_publication_legacy.LegacyPublicationTests.test_database_failure_rolls_back_remote) ... ok
+test_duplicate_course_rejected_before_ftp (test_scorm_publication_legacy.LegacyPublicationTests.test_duplicate_course_rejected_before_ftp) ... ok
+test_event_archived_during_new_publication_is_rolled_back (test_scorm_publication_legacy.LegacyPublicationTests.test_event_archived_during_new_publication_is_rolled_back)
+A publicação não pode criar curso em evento desativado durante staging. ... ok
+test_failure_during_restore_preserves_journal_and_backup (test_scorm_publication_legacy.LegacyPublicationTests.test_failure_during_restore_preserves_journal_and_backup) ... ok
+test_failure_during_swap (test_scorm_publication_legacy.LegacyPublicationTests.test_failure_during_swap) ... ok
+test_failure_during_temporary_upload (test_scorm_publication_legacy.LegacyPublicationTests.test_failure_during_temporary_upload) ... ok
+test_missing_previous_folder (test_scorm_publication_legacy.LegacyPublicationTests.test_missing_previous_folder) ... ok
+test_new_scorm_code_can_reuse_archived_title_without_reassigning_history (test_scorm_publication_legacy.LegacyPublicationTests.test_new_scorm_code_can_reuse_archived_title_without_reassigning_history) ... ok
+test_pending_operation_blocks_another_publication (test_scorm_publication_legacy.LegacyPublicationTests.test_pending_operation_blocks_another_publication) ... ok
+test_permission_failure_not_mistaken_for_absence (test_scorm_publication_legacy.LegacyPublicationTests.test_permission_failure_not_mistaken_for_absence) ... ok
+test_recovery_refuses_changed_ftp_target (test_scorm_publication_legacy.LegacyPublicationTests.test_recovery_refuses_changed_ftp_target) ... ok
+test_rename_unsupported_does_not_touch_previous (test_scorm_publication_legacy.LegacyPublicationTests.test_rename_unsupported_does_not_touch_previous) ... ok
+test_replace_preserves_persisted_links (test_scorm_publication_legacy.LegacyPublicationTests.test_replace_preserves_persisted_links) ... ok
+test_restart_after_interrupted_publication (test_scorm_publication_legacy.LegacyPublicationTests.test_restart_after_interrupted_publication) ... ok
+test_restart_after_staging_directory_creation (test_scorm_publication_legacy.LegacyPublicationTests.test_restart_after_staging_directory_creation) ... ok
+test_restart_with_probe_interrupted (test_scorm_publication_legacy.LegacyPublicationTests.test_restart_with_probe_interrupted) ... ok
+test_restore_response_lost_is_idempotent_on_retry (test_scorm_publication_legacy.LegacyPublicationTests.test_restore_response_lost_is_idempotent_on_retry) ... ok
+test_simultaneous_publication_same_course_is_excluded (test_scorm_publication_legacy.LegacyPublicationTests.test_simultaneous_publication_same_course_is_excluded) ... ok
+test_staged_integrity_mismatch (test_scorm_publication_legacy.LegacyPublicationTests.test_staged_integrity_mismatch) ... ok
+test_successive_cleanup_failures_never_revert_committed_version (test_scorm_publication_legacy.LegacyPublicationTests.test_successive_cleanup_failures_never_revert_committed_version) ... ok
+test_successive_restore_failures_preserve_previous_and_journal (test_scorm_publication_legacy.LegacyPublicationTests.test_successive_restore_failures_preserve_previous_and_journal) ... ok
+test_upload_conflict_does_not_overwrite_folder (test_scorm_publication_legacy.LegacyPublicationTests.test_upload_conflict_does_not_overwrite_folder) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 12.834s
+
+OK

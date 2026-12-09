@@ -1,0 +1,47 @@
+{
+  "client_date": "2026-12-08",
+  "branch": {
+    "exit_code": 0,
+    "output": "main\n",
+    "stderr": ""
+  },
+  "head": {
+    "exit_code": 0,
+    "output": "c2f4f9f8dd19e966ea41c5df1b7540835bb3efbc\n",
+    "stderr": ""
+  },
+  "log": {
+    "exit_code": 0,
+    "output": "c2f4f9f corrige arquivamento e identificacao de cursos\n58c6244 consolida testes, homologacao e correcoes de seguranca\nc6a4ae8 remove pacotes antigos de release do frontend\na939ad8 corrige confirmacao e contagem de alunos por evento\nf2c6bfd corrige retorno de falha no upload\n4e2cab7 corrige links de confirmação por email\n",
+    "stderr": ""
+  },
+  "local_remote_relation_without_fetch": {
+    "exit_code": 0,
+    "output": "0\t0\n",
+    "stderr": ""
+  },
+  "initial_tracked_diff": "vazio conforme git diff --stat na inspeção inicial",
+  "initial_untracked_preserved": [
+    "docs/evidencias/RETOMADA_2026_12_01.md",
+    "docs/evidencias/retomada-2026-12-01/"
+  ],
+  "status_after_implementation": {
+    "exit_code": 0,
+    "output": " M README.md\n M backend/routes/courses.py\n M backend/tests/test_course_code_identity.py\n M backend/tests/test_scorm_publication.py\n M docs/evidencias/FECHAMENTO_C010.md\n M eslint.config.js\n M src/App.jsx\n M src/main.jsx\n M src/pages/AdminPage.jsx\n M src/pages/Dashboard.jsx\n M tests/frontend/courseCode.browser.mjs\n M tests/frontend/fixtures/course-code.jsx\n M tools/run_regressions.py\n?? docs/evidencias/RETOMADA_2026_12_01.md\n?? docs/evidencias/retomada-2026-12-01/\n?? docs/evidencias/retomada-2026-12-08/\n?? tmp/frontend-dashboard-qa/\n?? tools/regression_frontend_build.mjs\n?? tools/tests/\n",
+    "stderr": ""
+  },
+  "diff_stat": {
+    "exit_code": 0,
+    "output": " README.md                                  |   4 +-\n backend/routes/courses.py                  |  28 +++--\n backend/tests/test_course_code_identity.py | 158 ++++++++++++++++++++++++++++-\n backend/tests/test_scorm_publication.py    |  63 ++++++++++++\n docs/evidencias/FECHAMENTO_C010.md         |   2 +\n eslint.config.js                           |   4 +-\n src/App.jsx                                |  51 ++--------\n src/main.jsx                               |   1 -\n src/pages/AdminPage.jsx                    |   4 +\n src/pages/Dashboard.jsx                    |  36 +++----\n tests/frontend/courseCode.browser.mjs      |  27 ++++-\n tests/frontend/fixtures/course-code.jsx    |  12 +++\n tools/run_regressions.py                   | 105 +++++++++++++------\n 13 files changed, 390 insertions(+), 105 deletions(-)\n",
+    "stderr": "warning: in the working copy of 'backend/tests/test_course_code_identity.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/courseCode.browser.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/frontend/fixtures/course-code.jsx', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "agents_sha256": "da7e4fbf07fb615dbc7d6eba14d19ab894073a7167df68f3bae1c5bb818f5a7f",
+  "production_access_performed": false,
+  "git_fetch_pull_commit_push_performed": false,
+  "coverage_py_available": false,
+  "python_command": ".venv-c001/Scripts/python.exe --version",
+  "python_version": "3.12.14",
+  "node_on_inherited_path": false,
+  "node_used": "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+  "node_version": "v24.22.1"
+}

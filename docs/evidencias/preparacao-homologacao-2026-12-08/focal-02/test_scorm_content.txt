@@ -1,0 +1,167 @@
+test_archive_enrollment_revocation_and_finish_are_revalidated (test_scorm_content.ScormContentTests.test_archive_enrollment_revocation_and_finish_are_revalidated) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:209: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  if entity == 'session': row.ended_at = datetime.utcnow()
+ok
+test_authenticated_launch_serves_only_own_package_and_runtime (test_scorm_content.ScormContentTests.test_authenticated_launch_serves_only_own_package_and_runtime) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_configuration_is_disabled_by_default_and_insecure_external_hosts_fail (test_scorm_content.ScormContentTests.test_configuration_is_disabled_by_default_and_insecure_external_hosts_fail) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_cookie_cannot_extend_expired_grant (test_scorm_content.ScormContentTests.test_cookie_cannot_extend_expired_grant) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_direct_requests_without_cookie_or_with_lms_bearer_are_denied (test_scorm_content.ScormContentTests.test_direct_requests_without_cookie_or_with_lms_bearer_are_denied) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_event_membership_revocation_is_revalidated_for_each_file (test_scorm_content.ScormContentTests.test_event_membership_revocation_is_revalidated_for_each_file) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_explicit_revocation_is_immediate_and_idempotent (test_scorm_content.ScormContentTests.test_explicit_revocation_is_immediate_and_idempotent) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\scorm_access.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  grant.revoked_at = grant.revoked_at or datetime.utcnow()
+ok
+test_grant_cannot_outlive_authenticated_token (test_scorm_content.ScormContentTests.test_grant_cannot_outlive_authenticated_token) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_head_and_media_range_remain_supported (test_scorm_content.ScormContentTests.test_head_and_media_range_remain_supported) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_hidden_traversal_backslash_and_symlink_are_denied (test_scorm_content.ScormContentTests.test_hidden_traversal_backslash_and_symlink_are_denied) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_issuance_requires_login_lms_origin_owner_and_enrollment (test_scorm_content.ScormContentTests.test_issuance_requires_login_lms_origin_owner_and_enrollment) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_launch_preserves_query_fragment_and_normalizes_origin (test_scorm_content.ScormContentTests.test_launch_preserves_query_fragment_and_normalizes_origin) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_legacy_identifier_never_aliases_another_physical_directory (test_scorm_content.ScormContentTests.test_legacy_identifier_never_aliases_another_physical_directory) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_logout_token_version_revokes_content_access (test_scorm_content.ScormContentTests.test_logout_token_version_revokes_content_access) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_migration_is_idempotent_and_preserves_existing_tables (test_scorm_content.ScormContentTests.test_migration_is_idempotent_and_preserves_existing_tables) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_pending_publication_blocks_reads_and_writes_until_durable_decision (test_scorm_content.ScormContentTests.test_pending_publication_blocks_reads_and_writes_until_durable_decision) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_rotating_auth_secret_also_revokes_content_cookie (test_scorm_content.ScormContentTests.test_rotating_auth_secret_also_revokes_content_cookie) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_same_origin_cookie_cannot_read_another_course_directory (test_scorm_content.ScormContentTests.test_same_origin_cookie_cannot_read_another_course_directory) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_second_course_has_unique_origin_and_foreign_cookie_is_not_valid (test_scorm_content.ScormContentTests.test_second_course_has_unique_origin_and_foreign_cookie_is_not_valid) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_session_updates_require_matching_active_grant_when_supplied (test_scorm_content.ScormContentTests.test_session_updates_require_matching_active_grant_when_supplied) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:182: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  session.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\scorm_access.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  grant.revoked_at = grant.revoked_at or datetime.utcnow()
+ok
+test_ticket_expiry_and_launch_expiry_are_enforced (test_scorm_content.ScormContentTests.test_ticket_expiry_and_launch_expiry_are_enforced) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_ticket_is_single_use_and_cookie_not_ticket_is_required (test_scorm_content.ScormContentTests.test_ticket_is_single_use_and_cookie_not_ticket_is_required) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_unknown_host_missing_metadata_and_foreign_origins_are_denied (test_scorm_content.ScormContentTests.test_unknown_host_missing_metadata_and_foreign_origins_are_denied) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_wrapper_initial_iframe_navigation_and_resource_headers (test_scorm_content.ScormContentTests.test_wrapper_initial_iframe_navigation_and_resource_headers) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_scorm_content.py:72: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.456s
+
+OK

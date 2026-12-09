@@ -1,0 +1,69 @@
+{
+  "exit_code": 0,
+  "status": "passed",
+  "tests": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "suites": {
+    "scormIsolation.browser.mjs": {
+      "exit_code": 0,
+      "duration_seconds": 5.467,
+      "log": "browser-scormIsolation.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\scormIsolation.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:53417",
+        "http://127.0.0.1:53418"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 0.436,
+    "log": "fixture-build.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-etj2415u\\fixture-site"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "server_commands": [
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "53417",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-etj2415u\\fixture-site",
+      "--role",
+      "lms",
+      "--lms-origin",
+      "http://127.0.0.1:53417",
+      "--content-origin",
+      "http://127.0.0.1:53418"
+    ],
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "53418",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-etj2415u\\fixture-site",
+      "--role",
+      "content",
+      "--lms-origin",
+      "http://127.0.0.1:53417",
+      "--content-origin",
+      "http://127.0.0.1:53418"
+    ]
+  ]
+}

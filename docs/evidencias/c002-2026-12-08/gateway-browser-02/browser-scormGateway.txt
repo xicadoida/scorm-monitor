@@ -1,0 +1,17 @@
+GATEWAY DEBUG {"frames":["http://lms.scorm.localhost:62565/tests/frontend/fixtures/scorm-gateway.html","http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/scorm-player.html"],"responses":[[200,"http://lms.scorm.localhost:62565/assets/AdminPage-BEenka52.js"],[200,"http://lms.scorm.localhost:62565/assets/scormIsolation-CtEb4Vkc.js"],[404,"http://lms.scorm.localhost:62565/logo-iaclube.png"],[404,"http://127.0.0.1:62567/events/slug/tests"],[200,"http://127.0.0.1:62567/courses/public"],[200,"http://127.0.0.1:62567/students/gateway-student/courses"],[200,"http://127.0.0.1:62567/progress/gateway-student/synthetic-12"],[200,"http://127.0.0.1:62567/progress/gateway-student/synthetic-2004"],[200,"http://127.0.0.1:62567/progress/gateway-student/synthetic-hostile"],[200,"http://127.0.0.1:62567/progress/gateway-student/synthetic-12"],[200,"http://127.0.0.1:62567/sessions/start"],[200,"http://127.0.0.1:62567/scorm/launches"],[303,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/bootstrap"],[200,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/scorm-player.html"],[200,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/assets/modulepreload-polyfill-P2Xu9kJm.js"],[200,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/assets/isolatedRuntime-Bcb1SZrA.js"],[200,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/assets/gatewayPlayer-D0yVxrOG.js"],[200,"http://bec9115e5af7d712d35c50661b80e6e7.scorm.localhost:62568/assets/scormIsolation-CtEb4Vkc.js"]],"consoleErrors":["Failed to load resource: the server responded with a status of 404 (File not found)","Failed to load resource: the server responded with a status of 404 (Not Found)"],"errors":[],"cookies":[{"name":"__Host-scorm_access","domain":"bec9115e5af7d712d35c50661b80e6e7.scorm.localhost","sameSite":"None","secure":true}]}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Voltar para cursos
+    at open (file:///C:/Users/Usu%C3%A1rio/Documents/scorm-monitor/tests/frontend/scormGateway.browser.mjs:48:12)
+    at async file:///C:/Users/Usu%C3%A1rio/Documents/scorm-monitor/tests/frontend/scormGateway.browser.mjs:68:13 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

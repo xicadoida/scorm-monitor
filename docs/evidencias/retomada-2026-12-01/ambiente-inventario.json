@@ -1,0 +1,49 @@
+{
+  "reference_date": "2026-12-01",
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "fastapi": "0.136.3",
+    "SQLAlchemy": "2.0.50",
+    "pydantic": "2.13.4",
+    "starlette": "1.1.0",
+    "defusedxml": "0.7.1",
+    "httpx": "0.28.1",
+    "pyftpdlib": "2.1.0",
+    "uvicorn": "0.48.0",
+    "python-dotenv": "1.2.2",
+    "python-multipart": "0.0.29"
+  },
+  "test_methods_by_ast": {
+    "test_auth_security.py": 14,
+    "test_authorization_c007.py": 11,
+    "test_email_delivery_diagnostics.py": 2,
+    "test_email_verification_c007.py": 9,
+    "test_integrity_c006.py": 10,
+    "test_scorm_api.py": 9,
+    "test_scorm_ftp_local.py": 3,
+    "test_scorm_manifest.py": 14,
+    "test_scorm_package.py": 16,
+    "test_scorm_publication.py": 25,
+    "test_student_event_groups.py": 6
+  },
+  "static_total": 119,
+  "head": "c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b",
+  "baseline": {
+    "FECHAMENTO_C006_reported": 108,
+    "f2c6bfd_static": 111
+  },
+  "source_hashes": {
+    "backend\\tests\\test_auth_security.py": "4154c00b465e326b617a888d2b6e6e081c0592a7fea83c13e4e30bf9d384bca2",
+    "backend\\tests\\test_authorization_c007.py": "c6a606846a8b5a8daa4011e0af3300840fe0dcaa21f00ea87bb687d63d130056",
+    "backend\\tests\\test_email_delivery_diagnostics.py": "ef4849595bc03d828e0b61744896f3b75d34dc8f17acda99129406eeaf1e1ee6",
+    "backend\\tests\\test_email_verification_c007.py": "a4733ec78ca152721ccab29b35af52c30589bd916e76dcf4cdea6e6d5cd0f059",
+    "backend\\tests\\test_integrity_c006.py": "07cf40c99ada8934b3ee26698ffb8042e1d5f3c22525d7984a8c4096db46000c",
+    "backend\\tests\\test_scorm_api.py": "a095bd1e018f710592b3c89574f956592b3ec6c1abd4001d850aba3da57db038",
+    "backend\\tests\\test_scorm_ftp_local.py": "52a4435c04294bdca884a1167b7f3da33d6107704145a4d674e79f2ef435b098",
+    "backend\\tests\\test_scorm_manifest.py": "04d93aeb66e4a3fee936c9d3d016877617226131550c6f7c26d05d0297b65f84",
+    "backend\\tests\\test_scorm_package.py": "333bfb79e4160195c0e42518065de8b7aeede7d65177a3c684c31d1bdd8a3a92",
+    "backend\\tests\\test_scorm_publication.py": "14d6680b5f41194515589a22c08355bb2797389dee5abf1fb5b438de36f343cd",
+    "backend\\tests\\test_student_event_groups.py": "e9b3a960a8cd0354c5a6b03f59ba30f059afb484e8d368a4b2788d8923909461"
+  }
+}

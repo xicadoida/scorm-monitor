@@ -1,0 +1,9 @@
+{
+  "offline_build_only": true,
+  "index_frame_policy_exclusive": true,
+  "index_no_self_frame": true,
+  "wrapper_connect_none": true,
+  "wrapper_exists": true,
+  "no_scorm_content_copied": true,
+  "sha256_index": "ec325705daf20537de3cddf77b9b8af023b4fdaa2263faa9b0bbbee7df5ff89c"
+}

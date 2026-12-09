@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_ftp_storage.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\backend",
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_scorm_publication_legacy.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\backend",
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_scorm_ftp_legacy.py",
+      "-v"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\backend",
+    "exit_code": 0
+  }
+]

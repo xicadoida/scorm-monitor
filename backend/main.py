@@ -23,6 +23,7 @@ from routes.events import router as events_router
 from routes.attendance import router as attendance_router
 from routes.catalog import router as catalog_router
 from routes.insights import router as insights_router
+from routes.scorm_access import router as scorm_access_router
 
 
 app = FastAPI()
@@ -37,6 +38,7 @@ app.include_router(events_router)
 app.include_router(attendance_router)
 app.include_router(catalog_router)
 app.include_router(insights_router)
+app.include_router(scorm_access_router)
 
 app.add_middleware(
     CORSMiddleware,

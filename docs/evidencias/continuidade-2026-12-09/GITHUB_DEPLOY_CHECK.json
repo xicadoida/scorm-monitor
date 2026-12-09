@@ -1,0 +1,37 @@
+{
+  "authenticated": false,
+  "remote_access": "GitHub API only; no VPS/Hostinger",
+  "checks": {
+    "repository": {
+      "http_status": 200,
+      "summary": {
+        "full_name": "xicadoida/scorm-monitor",
+        "private": false,
+        "default_branch": "main",
+        "permissions": null
+      }
+    },
+    "workflows": {
+      "http_status": 200,
+      "summary": {
+        "total_count": 0,
+        "workflows": []
+      }
+    },
+    "hooks": {
+      "http_status": 401
+    },
+    "environments": {
+      "http_status": 200,
+      "summary": {
+        "total_count": 0,
+        "names": []
+      }
+    },
+    "deployments": {
+      "http_status": 200,
+      "summary": []
+    }
+  },
+  "operator_confirmation": "Publicacao manual, sem automacao, confirmada pelo operador nesta conversa."
+}

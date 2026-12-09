@@ -1,0 +1,83 @@
+{
+  "exit_code": 1,
+  "status": "failed",
+  "tests": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 9,
+  "suites": {
+    "scormGateway.browser.mjs": {
+      "exit_code": 1,
+      "duration_seconds": 9.391,
+      "log": "browser-scormGateway.txt",
+      "command": [
+        "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tests\\frontend\\scormGateway.browser.mjs",
+        "C:\\Users\\Usuário\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+        "http://127.0.0.1:60785",
+        "http://127.0.0.1:60786"
+      ],
+      "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor",
+      "status": "failed",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 9
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "duration_seconds": 1.059,
+    "log": "fixture-build.txt",
+    "command": [
+      "C:/Users/Usuário/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-yw8ywf7v\\fixture-site"
+    ],
+    "cwd": "C:\\Users\\Usuário\\Documents\\scorm-monitor"
+  },
+  "server_commands": [
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "60785",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-yw8ywf7v\\fixture-site",
+      "--role",
+      "lms",
+      "--lms-origin",
+      "http://127.0.0.1:60785",
+      "--content-origin",
+      "http://127.0.0.1:60786"
+    ],
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "60786",
+      "--directory",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-yw8ywf7v\\fixture-site",
+      "--role",
+      "content",
+      "--lms-origin",
+      "http://127.0.0.1:60785",
+      "--content-origin",
+      "http://127.0.0.1:60786"
+    ],
+    [
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\scorm_gateway_test_server.py",
+      "--root",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-yw8ywf7v\\private-gateway",
+      "--site",
+      "C:\\Users\\Usuário\\AppData\\Local\\Temp\\lms-c002-yw8ywf7v\\fixture-site",
+      "--lms-origin",
+      "http://lms.scorm.localhost:60785",
+      "--api-port",
+      "60787",
+      "--content-port",
+      "60788"
+    ]
+  ]
+}

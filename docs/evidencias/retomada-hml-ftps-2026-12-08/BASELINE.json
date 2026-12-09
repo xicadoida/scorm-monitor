@@ -1,0 +1,6 @@
+{
+  "provisioner_sha256": "9d30110f162e709e369b28e29b022cf09f1b6f9c6936837af5712c590f6adb3b",
+  "old_smoke_sha256": "0cd5dc33577798142097449bd256a7ed03dd5945fa4c2eaafcd59e3976ddd057",
+  "original_global_manifest_sha256": "13470de504ddf17280587458d2869b9aafc67f3f648045932682058bbbd7fc00",
+  "original_release_info_sha256": "813620d5df8cf2a702cfdc0990a2e36ddb9e3e978582162ddc73306b815b8732"
+}

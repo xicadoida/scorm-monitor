@@ -50,9 +50,9 @@ O tar de retomada fica na máquina de origem: `tmp/fechamento-aud01/releases/ret
 
 ## Verificação de deploy e envio Git
 
-Consulta remota confirmou ausência inicial de `dev`; GitHub API mostrou 0 workflows, 0 ambientes e nenhuma deployment registrada. Não havia hooks Git locais ativos. A API de webhooks privados retornou 401, por ausência de autenticação. **O operador confirmou: “A publicação é manual, sem automação”.** Essa confirmação e as verificações permitem enviar `dev` sem disparar deploy conhecido; nenhum acesso VPS/Hostinger foi realizado.
+Consulta remota confirmou ausência inicial de `dev`; GitHub API mostrou 0 workflows, 0 ambientes e nenhuma deployment registrada. Não havia hooks Git locais ativos. A primeira consulta de webhooks retornou 401; a consulta posterior autenticada pela conta `xicadoida` retornou **HTTP 200 e lista vazia**, resolvendo essa lacuna. **O operador confirmou: “A publicação é manual, sem automação”.** Essas verificações permitem enviar `dev` sem disparar deploy conhecido; nenhum acesso VPS/Hostinger foi realizado.
 
-O primeiro dry-run não interativo do push falhou por autenticação indisponível (`could not read Username ... terminal prompts disabled`). O resultado final deve ser conferido no GitHub e informado pela execução; este documento não é prova de push. Até a autenticação/envio, branch e commit são locais.
+O primeiro dry-run não interativo do push falhou sem nome de usuário (`could not read Username ... terminal prompts disabled`). O Gerenciador de Credenciais confirmou a conta `xicadoida` já cadastrada. Com `git -c credential.username=xicadoida push --dry-run origin dev`, o dry-run foi **aprovado**, sem novo login manual. A consulta GitHub autenticada está em `continuidade-2026-12-09/GITHUB_DEPLOY_CHECK.json`. Não há bloqueio de autenticação pendente identificado. O envio definitivo e a igualdade do hash remoto devem ser conferidos ao final; o dry-run sozinho não publica a branch.
 
 Produção: backend exige futuro deploy autorizado no VPS e restart da API; frontend exige upload manual de `dist/assets/` e depois `dist/index.html` na Hostinger. Preservar SCORM/.htaccess. Commit/push não publicam ambientes. Não houve deploy, merge, operação VPS ou mudança de planilha nesta preparação.
 

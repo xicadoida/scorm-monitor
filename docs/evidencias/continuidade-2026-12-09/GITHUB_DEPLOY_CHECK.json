@@ -1,5 +1,5 @@
 {
-  "authenticated": false,
+  "authenticated": true,
   "remote_access": "GitHub API only; no VPS/Hostinger",
   "checks": {
     "repository": {
@@ -8,7 +8,13 @@
         "full_name": "xicadoida/scorm-monitor",
         "private": false,
         "default_branch": "main",
-        "permissions": null
+        "permissions": {
+          "admin": true,
+          "maintain": true,
+          "push": true,
+          "triage": true,
+          "pull": true
+        }
       }
     },
     "workflows": {
@@ -19,7 +25,8 @@
       }
     },
     "hooks": {
-      "http_status": 401
+      "http_status": 200,
+      "summary": []
     },
     "environments": {
       "http_status": 200,
@@ -33,5 +40,7 @@
       "summary": []
     }
   },
-  "operator_confirmation": "Publicacao manual, sem automacao, confirmada pelo operador nesta conversa."
+  "operator_confirmation": "Publicacao manual, sem automacao, confirmada pelo operador nesta conversa.",
+  "initial_hooks_http_status": 401,
+  "authenticated_push_dry_run": "PASS com credential.username=xicadoida; nenhum push no dry-run"
 }

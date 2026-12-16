@@ -4,6 +4,12 @@
 
 **Recomendação: C0-05 = Concluída**, para o critério oficial, com base na restauração e execução funcional de uma instância representativa e isolada. Esta conclusão não afirma que um backup do VPS tenha sido restaurado ou que o tempo de recuperação operacional de produção esteja comprovado.
 
+## Conferência documental em 09/12/2026
+
+O critério registrado em [PLANILHA_REFERENCIA.json](auditoria-v3/PLANILHA_REFERENCIA.json) é “Relatório de restauração com verificações e duração”. A prova de 02/12, seus [resultados](c005/RESULTADOS.json), o [roteiro](c005/validar.py) e a [conferência anterior de 08/12](retomada-2026-12-08/c005-conferencia.json) atendem a esse critério. Nesta conferência, foram confirmados os 23 controles de vínculo sem inconsistências, 18 tabelas, resultados funcionais e hashes do roteiro normalizado e do utilitário. Não houve nova restauração nem acesso ao VPS.
+
+Mantém-se **C0-05 = Concluída** para o escopo do critério oficial. A prova é local, isolada e sintética: não valida backup ou restauração operacional de produção, FTP real, reconciliação remota do journal, sessão SCORM completa no navegador ou RTO de produção. As referências abaixo a arquivos ainda não commitados ou inexistentes descrevem o checkout da execução de 02/12, não necessariamente o checkout atual.
+
 ## Revisão e evidências
 
 - Aplicação e utilitário: commit `c6a4ae8f2eb4ff1d53dcb45d9ef02a0a6d38f20b`; checkout inicialmente limpo. A prova e este relatório são arquivos novos ainda não commitados e não alteram o código da aplicação.

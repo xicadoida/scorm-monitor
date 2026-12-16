@@ -1,5 +1,31 @@
 # C0-10 — automação de verificações do sistema
 
+## Atualização de planejamento — 09/12/2026
+
+**Decisão aprovada pelo responsável pelo planejamento:** a dependência C0-08 é **não bloqueante para o encerramento da C0-10**, exclusivamente quanto à automação de regressões sobre os comportamentos atualmente implementados. Com o critério técnico demonstrado e essa decisão aprovada, recomenda-se **C0-10 = Concluído**. Esta atualização prevalece sobre recomendações históricas diferentes registradas abaixo.
+
+A aprovação pedagógica da C0-08 é independente da capacidade de executar a suíte. A [referência do plano](auditoria-v3/PLANILHA_REFERENCIA.json) continua registrando C0-08 como dependência; nenhuma alteração da referência ou da planilha é presumida. A **C0-08 permanece Em análise, sem alteração de escopo**, e as regras pedagógicas que forem aprovadas futuramente deverão receber testes de regressão específicos. A suíte atual não representa aprovação dessas regras.
+
+**Registro preparado para a planilha oficial:** C0-10 = **Concluído** — regressão automatizada local do comportamento atualmente implementado, com detecção de falha demonstrada; C0-08 permanece Em análise e não bloqueia este encerramento por decisão aprovada pelo responsável pelo planejamento. Evidências e limitações constam abaixo. A planilha não foi alterada nesta atualização.
+
+### Evidências reaproveitadas
+
+Na [execução integrada documentada](retomada-hml-ftps-2026-12-08/regressao-final/RESULTADOS.json), iniciada em 08/12/2026 às 21:25 no horário de São Paulo (09/12 às 00:25 UTC), passaram **220 testes de backend, 29 testes de frontend e 39 cenários de navegador**, além dos testes do executor. A execução registrou sucesso; lint teve zero erros e sete avisos, e o build passou. A [falha deliberada](retomada-hml-ftps-2026-12-08/regressao-final/probe-falha-esperada.txt) foi detectada, com código de saída 1 e [resultado negativo registrado](retomada-hml-ftps-2026-12-08/regressao-final/probe-results.json).
+
+São evidências **históricas**, relativas ao código e ao ambiente daquela execução; não comprovam que o checkout atual foi testado nesta atualização, nem que todas as regressões possíveis serão detectadas. Os testes usam dados e serviços locais simulados: não substituem validação de integrações reais ou aprovação pedagógica. Testes de caracterização de falhas conhecidas não demonstram que elas tenham sido corrigidas.
+
+### Comando reproduzível antes de deploy
+
+Na raiz do projeto, com Python 3.12 e `backend/requirements-test.txt`, dependências frontend instaladas, Microsoft Edge e Playwright Core disponíveis:
+
+```powershell
+& ./.venv-c001/Scripts/python.exe tools/run_regressions.py `
+  --playwright-core "C:\caminho\playwright-core\index.mjs" `
+  --quality
+```
+
+Substituir o caminho do Playwright pelo da máquina. `--quality` inclui lint e build; `--skip-browser` não constitui execução completa aprovada. Esta atualização não executou testes, acessou produção, realizou deploy ou alterou a planilha.
+
 > **Reavaliação posterior em 08/12/2026: recomenda-se Concluído pelo critério oficial.** A execução local e a detecção de regressões estão demonstradas; C0-01/C0-08 continuam pendentes em seus próprios critérios e não são impedimento atual do executor. A fundamentação e os resultados atuais estão em [REAVALIACAO_C010_C002_2026_12_08.md](REAVALIACAO_C010_C002_2026_12_08.md). Esta recomendação supera o “Em andamento” histórico abaixo, sem alterar os resultados anteriores ou afirmar homologação/aprovação pedagógica.
 
 > Atualização de 08/12/2026: este arquivo preserva a execução histórica de 02/12. A rotina, as contagens, o lint e a análise das dependências foram revistos em [RETOMADA_2026_12_08.md](RETOMADA_2026_12_08.md). Não usar as falhas e contagens abaixo como resultado do checkout atual.

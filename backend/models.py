@@ -1,14 +1,17 @@
 from datetime import datetime
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Column,
     Date,
     DateTime,
+    ForeignKey,
     Index,
     Integer,
     String,
     UniqueConstraint,
     func,
+    true,
 )
 from database import Base
 
@@ -58,6 +61,94 @@ class Course(Base):
     short_description = Column(String(500), nullable=True)
     catalog_status = Column(String(30), default="active")
     updated_at = Column(DateTime, default=datetime.utcnow)
+
+
+class _LearningCatalogEntity:
+    """Identidade estável das entidades C1; nomes não são identificadores."""
+
+    id = Column(Integer, primary_key=True)
+    code = Column(String(100), nullable=False, unique=True)
+    name = Column(String(255), nullable=False)
+    active = Column(Boolean, nullable=False, default=True, server_default=true())
+
+
+def _learning_catalog_checks(table_name):
+    # SQLite não aplica o limite VARCHAR; as checks também protegem escrita SQL.
+    return (
+        CheckConstraint("length(trim(code)) > 0 AND length(code) <= 100", name=f"ck_{table_name}_code"),
+        CheckConstraint("length(name) <= 255", name=f"ck_{table_name}_name"),
+        CheckConstraint("active IN (false, true)", name=f"ck_{table_name}_active"),
+    )
+
+
+class Tool(_LearningCatalogEntity, Base):
+    __tablename__ = "tools"
+    __table_args__ = _learning_catalog_checks(__tablename__)
+
+
+class Track(_LearningCatalogEntity, Base):
+    __tablename__ = "tracks"
+    __table_args__ = _learning_catalog_checks(__tablename__)
+
+
+class LearningProfile(_LearningCatalogEntity, Base):
+    __tablename__ = "learning_profiles"
+    __table_args__ = _learning_catalog_checks(__tablename__)
+
+
+class KnowledgeArea(_LearningCatalogEntity, Base):
+    __tablename__ = "knowledge_areas"
+    __table_args__ = _learning_catalog_checks(__tablename__)
+
+
+class CourseTool(Base):
+    __tablename__ = "course_tools"
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="RESTRICT"), primary_key=True)
+    tool_id = Column(Integer, ForeignKey("tools.id", ondelete="RESTRICT"), primary_key=True)
+    __table_args__ = (Index("ix_course_tools_tool_id", "tool_id"),)
+
+
+class TrackCourse(Base):
+    __tablename__ = "track_courses"
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="RESTRICT"), primary_key=True)
+    position = Column(Integer, nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            "position IS NULL OR (position > 0 AND position = CAST(position AS INTEGER))",
+            name="ck_track_courses_position",
+        ),
+        UniqueConstraint("track_id", "position", name="uq_track_courses_track_position"),
+        Index("ix_track_courses_course_id", "course_id"),
+    )
+
+
+class CourseArea(Base):
+    __tablename__ = "course_areas"
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="RESTRICT"), primary_key=True)
+    area_id = Column(Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"), primary_key=True)
+    __table_args__ = (Index("ix_course_areas_area_id", "area_id"),)
+
+
+class CourseProfile(Base):
+    __tablename__ = "course_profiles"
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="RESTRICT"), primary_key=True)
+    profile_id = Column(Integer, ForeignKey("learning_profiles.id", ondelete="RESTRICT"), primary_key=True)
+    __table_args__ = (Index("ix_course_profiles_profile_id", "profile_id"),)
+
+
+class TrackProfile(Base):
+    __tablename__ = "track_profiles"
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    profile_id = Column(Integer, ForeignKey("learning_profiles.id", ondelete="RESTRICT"), primary_key=True)
+    __table_args__ = (Index("ix_track_profiles_profile_id", "profile_id"),)
+
+
+class StudentLearningProfile(Base):
+    __tablename__ = "student_learning_profiles"
+    student_id = Column(Integer, ForeignKey("students.id", ondelete="RESTRICT"), primary_key=True)
+    profile_id = Column(Integer, ForeignKey("learning_profiles.id", ondelete="RESTRICT"), primary_key=True)
+    __table_args__ = (Index("ix_student_learning_profiles_profile_id", "profile_id"),)
 
 
 class CatalogState(Base):

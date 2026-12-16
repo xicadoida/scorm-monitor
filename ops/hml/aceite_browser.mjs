@@ -62,6 +62,52 @@ export function newResult(config, raw, fixtureLocal) {
     checks: CHECK_IDS.map(id => ({ id, status: 'NOT_RUN' })), successful: false }
 }
 
+export function assertBridgePrivacy(messages, token, student, setStep, options = {}) {
+  setStep('BRIDGE_CAPTURE')
+  assert.ok(Array.isArray(messages) && messages.length > 0 && messages.every(message =>
+    message && typeof message === 'object' && !Array.isArray(message) && message.protocol === SCORM_PROTOCOL
+  ), 'captura da bridge ausente ou invalida')
+  const serialized = JSON.stringify(messages)
+  assert.equal(typeof serialized, 'string', 'captura da bridge nao serializavel')
+
+  setStep('BRIDGE_TOKEN_REFERENCE')
+  assert.ok(typeof token === 'string' && token.trim().length > 0, 'referencia do token ausente ou vazia')
+
+  setStep('BRIDGE_PRIVACY')
+  const items = JSON.parse(serialized).map(message => {
+    const raw = JSON.stringify(message)
+    const normalized = JSON.parse(raw)
+    // Na fixture o codigo do aluno e prefixo do codigo publico do curso.
+    // Excluir somente os trechos estruturais comprovadamente do curso esperado,
+    // sem dispensar token/email ou outros campos da verificacao.
+    if (normalized.scope?.courseCode === options.courseCode && options.courseCode) {
+      normalized.scope.courseCode = ''
+    }
+    if (normalized.type === 'init' && typeof options.launchUrl === 'string' &&
+        normalized.launchUrl === options.launchUrl && options.courseCode) {
+      const pathPrefix = `/scorm/${options.courseCode}/`
+      const url = new URL(normalized.launchUrl)
+      if (url.pathname.startsWith(pathPrefix)) {
+        normalized.launchUrl = normalized.launchUrl.replace(pathPrefix, '/scorm/[public-course]/')
+      }
+    }
+    const checked = JSON.stringify(normalized)
+    return {
+      type: ['ready', 'call', 'hello', 'init'].includes(message.type) ? message.type : 'other',
+      auth_token_match: raw.includes(token),
+      student_email_match: raw.includes(student.email),
+      student_code_match: raw.includes(student.student_code),
+      student_code_sensitive_match: checked.includes(student.student_code),
+    }
+  })
+  const diagnostic = { message_count: items.length, direction: options.direction || 'unknown',
+    source_role: options.sourceRole || 'unknown', destination_role: options.destinationRole || 'unknown',
+    scorm_accessible: 'unknown', messages: items }
+  if (options.onDiagnostic) options.onDiagnostic(diagnostic)
+  assert.ok(items.every(item => !item.auth_token_match && !item.student_email_match && !item.student_code_sensitive_match),
+    'bridge sem credenciais/identidade privada')
+}
+
 export async function runBrowser(config, result, chromium, options = {}) {
   const { courses } = validateContext(config, options.fixtureLocal)
   const browser = await chromium.launch({ headless: true,
@@ -213,8 +259,14 @@ export async function runBrowser(config, result, chromium, options = {}) {
       diagnosticStep = 'FIND_COURSE_FRAME'
       let frame
       for (let attempt = 0; attempt < 150; attempt++) {
-        frame = page.frames().find(candidate => insideCourse(candidate, course.course_code) &&
-          candidate.url().endsWith(course.version === '1.2' ? '/nested.html' : '/index.html'))
+        frame = page.frames().find(candidate =>
+          insideCourse(candidate, course.course_code) &&
+          new URL(candidate.url()).pathname.endsWith(
+            course.version === '1.2'
+              ? '/nested.html'
+              : '/scormdriver/indexAPI.html'
+          )
+        )
         if (frame) break
         await page.waitForTimeout(100)
       }
@@ -253,29 +305,70 @@ export async function runBrowser(config, result, chromium, options = {}) {
     assert.notEqual(a.grant.player_origin, config.api_origin, 'origem da API')
     pass('B03_ORIGENS', { exclusive_launch_origins: true })
 
-    phase('B04_SESSAO_COOKIES')
-    for (const opened of [a, b]) {
-      const cookie = (await context.cookies(opened.grant.player_origin)).find(item => item.name === '__Host-scorm_access')
-      assert.ok(cookie?.secure && cookie.httpOnly && cookie.sameSite === 'None', 'cookie protegido')
-      assert.equal(cookie.domain, new URL(opened.grant.player_origin).hostname, 'cookie host-only')
-      const privacy = await opened.frame.evaluate(() => {
-        const read = action => { try { action(); return 'readable' } catch { return 'blocked' } }
-        return { token: read(() => window.top.localStorage.getItem('accessToken')),
-          dom: read(() => window.top.document.body.innerHTML),
-          cookie: document.cookie.includes('scorm_access'), ownToken: localStorage.getItem('accessToken') }
-      })
-      assert.deepEqual(privacy, { token: 'blocked', dom: 'blocked', cookie: false, ownToken: null }, 'dados LMS inacessiveis')
-      const serialized = JSON.stringify(await opened.page.evaluate(() => window.__aceiteMessages))
-      assert.ok(!serialized.includes(token) && !serialized.includes(config.student.email) && !serialized.includes(config.student.student_code), 'bridge sem credenciais/identidade privada')
-      const wrapper = opened.page.frames().find(frame => {
-        try { return new URL(frame.url()).origin === opened.grant.player_origin && new URL(frame.url()).pathname === '/scorm-player.html' } catch { return false }
-      })
-      assert.ok(wrapper, 'wrapper autenticado')
-      const sent = JSON.stringify(await wrapper.evaluate(() => window.__aceitePrivateInit))
-      assert.ok(sent !== '[]' && !sent.includes(token) && !sent.includes(config.student.email) && !sent.includes(config.student.student_code), 'init ao conteudo sem sessao privada LMS')
-    }
-    pass('B04_SESSAO_COOKIES', { bearer_and_lms_dom_denied: true, host_only_httponly_secure_cookie: true })
+        phase('B04_SESSAO_COOKIES')
+        for (const [index, opened] of [a, b].entries()) {
+          const label = index === 0 ? 'SCORM12' : 'SCORM2004'
 
+          diagnosticStep = `B04_${label}_COOKIE`
+          const cookie = (await context.cookies(opened.grant.player_origin))
+            .find(item => item.name === '__Host-scorm_access')
+          assert.ok(cookie?.secure && cookie.httpOnly && cookie.sameSite === 'None', 'cookie protegido')
+
+          diagnosticStep = `B04_${label}_COOKIE_DOMAIN`
+          assert.equal(cookie.domain, new URL(opened.grant.player_origin).hostname, 'cookie host-only')
+
+          diagnosticStep = `B04_${label}_LMS_PRIVACY`
+          const privacy = await opened.frame.evaluate(() => {
+            const read = action => {
+              try { action(); return 'readable' }
+              catch { return 'blocked' }
+            }
+            return {
+              token: read(() => window.top.localStorage.getItem('accessToken')),
+              dom: read(() => window.top.document.body.innerHTML),
+              cookie: document.cookie.includes('scorm_access'),
+              ownToken: localStorage.getItem('accessToken')
+            }
+          })
+          assert.deepEqual(
+            privacy,
+            { token: 'blocked', dom: 'blocked', cookie: false, ownToken: null },
+            'dados LMS inacessiveis'
+          )
+
+          diagnosticStep = `B04_${label}_BRIDGE_CAPTURE`
+          const messages = await opened.page.evaluate(() => window.__aceiteMessages)
+          const recordDiagnostic = kind => diagnostic => {
+            const check = result.checks.find(item => item.id === 'B04_SESSAO_COOKIES')
+            check.bridge_diagnostics ||= {}
+            check.bridge_diagnostics[`${label}_${kind}`] = diagnostic
+          }
+          assertBridgePrivacy(messages, token, config.student, step => {
+            diagnosticStep = `B04_${label}_${step}`
+          }, { courseCode: opened.course.course_code, direction: 'to_lms', destinationRole: 'lms',
+            onDiagnostic: recordDiagnostic('received_by_lms') })
+
+          diagnosticStep = `B04_${label}_WRAPPER`
+          const wrapper = opened.page.frames().find(frame => {
+            try {
+              return new URL(frame.url()).origin === opened.grant.player_origin &&
+                new URL(frame.url()).pathname === '/scorm-player.html'
+            } catch { return false }
+          })
+          assert.ok(wrapper, 'wrapper autenticado')
+
+          diagnosticStep = `B04_${label}_PRIVATE_INIT`
+          const sent = await wrapper.evaluate(() => window.__aceitePrivateInit)
+          assertBridgePrivacy(sent, token, config.student, () => {}, {
+            courseCode: opened.course.course_code, launchUrl: opened.grant.launch_url,
+            direction: 'to_wrapper', sourceRole: 'lms_origin', destinationRole: 'wrapper',
+            onDiagnostic: recordDiagnostic('received_by_wrapper')
+          })
+        }
+        pass('B04_SESSAO_COOKIES', {
+          bearer_and_lms_dom_denied: true,
+          host_only_httponly_secure_cookie: true
+        })
     phase('B05_RECURSOS_ENTRE_CURSOS')
     const bPath = `/scorm/${b.course.course_code}/probe.txt`
     const own = await b.frame.evaluate(async path => {

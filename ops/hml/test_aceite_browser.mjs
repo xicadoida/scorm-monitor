@@ -3,7 +3,8 @@ import test from 'node:test'
 import { mkdtemp, readFile, writeFile, unlink, rmdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { validateContext, permittedUrl, newResult, main } from './aceite_browser.mjs'
+import { validateContext, permittedUrl, newResult, main, assertBridgePrivacy } from './aceite_browser.mjs'
+import { connectScormBridge } from '../../src/utils/scormIsolation.js'
 
 const runId = 'a'.repeat(32)
 const makeConfig = () => ({ schema: 1, run_id: runId,
@@ -60,6 +61,95 @@ test('resultado inicial nao aprova testes ausentes nem inclui credenciais', () =
   assert.equal(serialized.includes(config.student.email), false)
   assert.equal(serialized.includes(config.api_origin), false)
   assert.match(result.context_sha256, /^[a-f0-9]{64}$/)
+})
+
+test('bridge distingue codigo publico do curso e vazamento privado nos dois sentidos', () => {
+  const student = { email: `aceite-${runId}@tests.invalid`, student_code: `aceite-${runId}` }
+  const courseCode = `aceite-${runId}-a`
+  const launchUrl = `https://${'b'.repeat(32)}.scorm-hml.iaclube.help/scorm/${courseCode}/index.html`
+  const token = 'synthetic-bearer-token'
+  const message = type => ({ protocol: 'iaclube-scorm-v1', type, scope: { courseCode },
+    ...(type === 'init' ? { launchUrl, resume: { suspend_data: 'safe' } } : { args: ['safe'] }) })
+  const run = (value, overrides = {}) => {
+    let step
+    let diagnostic
+    const inspect = () => assertBridgePrivacy([value], token, student, current => { step = current }, {
+      courseCode, launchUrl, onDiagnostic: data => { diagnostic = data }, ...overrides,
+    })
+    return { inspect, state: () => ({ step, diagnostic }) }
+  }
+  for (const type of ['call', 'init']) {
+    const safe = run(message(type))
+    assert.doesNotThrow(safe.inspect)
+    const entry = safe.state().diagnostic.messages[0]
+    assert.equal(entry.student_code_match, true)
+    assert.equal(entry.student_code_sensitive_match, false)
+    assert.equal(entry.auth_token_match, false)
+    assert.equal(entry.student_email_match, false)
+    for (const secret of [token, student.email, student.student_code]) {
+      for (const field of ['extra', 'scope', 'value']) {
+        const leaked = message(type)
+        if (field === 'scope') leaked.scope.extra = secret
+        else if (field === 'value') leaked[type === 'init' ? 'resume' : 'args'] = `prefix-${secret}-suffix`
+        else leaked.extra = secret
+        const check = run(leaked)
+        assert.throws(check.inspect)
+        assert.equal(check.state().step, 'BRIDGE_PRIVACY')
+        const evidence = JSON.stringify(check.state().diagnostic)
+        for (const privateValue of [token, student.email, student.student_code, launchUrl]) {
+          assert.equal(evidence.includes(privateValue), false)
+        }
+      }
+    }
+  }
+  const wrongScope = run({ ...message('call'), scope: { courseCode: `${courseCode}-${student.student_code}` } })
+  assert.throws(wrongScope.inspect)
+  const wrongUrl = run({ ...message('init'), launchUrl: `${launchUrl}?value=${student.student_code}` })
+  assert.throws(wrongUrl.inspect)
+  const secretInUrl = run({ ...message('init'), launchUrl: `${launchUrl}?value=${student.student_code}` },
+    { launchUrl: `${launchUrl}?value=${student.student_code}` })
+  assert.throws(secretInUrl.inspect)
+})
+
+test('bridge reprova captura ausente ou token invalido sem passar na privacidade', () => {
+  const student = makeConfig().student
+  let step
+  const setStep = value => { step = value }
+  for (const invalid of [undefined, null, [], [{}]]) {
+    assert.throws(() => assertBridgePrivacy(invalid, 'fixture-token', student, setStep))
+    assert.equal(step, 'BRIDGE_CAPTURE')
+  }
+  for (const invalid of [undefined, '', '   ']) {
+    assert.throws(() => assertBridgePrivacy([{ protocol: 'iaclube-scorm-v1', type: 'call' }], invalid, student, setStep))
+    assert.equal(step, 'BRIDGE_TOKEN_REFERENCE')
+  }
+})
+
+test('init produzido pela bridge real passa apenas com retomada sem dados privados', async () => {
+  const student = { email: `aceite-${runId}@tests.invalid`, student_code: `aceite-${runId}` }
+  const courseCode = `aceite-${runId}-a`
+  const launchUrl = `https://${'b'.repeat(32)}.scorm-hml.iaclube.help/scorm/${courseCode}/index.html`
+  const token = 'synthetic-bearer-token'
+  for (const resumeValue of ['safe', token, student.email, student.student_code]) {
+    const sent = []
+    let receive
+    const wrapper = { postMessage: value => sent.push(value) }
+    const hostWindow = { crypto: { randomUUID: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' },
+      addEventListener: (_type, listener) => { receive = listener }, removeEventListener: () => {} }
+    const iframe = { contentWindow: wrapper, addEventListener: () => {}, removeEventListener: () => {} }
+    const playerOrigin = new URL(launchUrl).origin
+    const dispose = connectScormBridge({ iframe, hostWindow, api12: {}, api2004: {},
+      launch: { playerOrigin, launchUrl, scope: { launchId: 'b'.repeat(32), courseCode } },
+      getResume: async () => ({ suspend_data: resumeValue, lesson_location: '' }) })
+    await receive({ source: wrapper, origin: playerOrigin,
+      data: { protocol: 'iaclube-scorm-v1', type: 'ready', documentId: 'a'.repeat(32) } })
+    const init = sent.find(value => value.type === 'init')
+    assert.ok(init)
+    const check = () => assertBridgePrivacy([init], token, student, () => {}, { courseCode, launchUrl })
+    if (resumeValue === 'safe') assert.doesNotThrow(check)
+    else assert.throws(check)
+    dispose()
+  }
 })
 
 test('dependencia ausente reprova sem rede, preserva NOT_RUN e nao sobrescreve evidencia', async () => {

@@ -1,6 +1,6 @@
 # Bloco 06 · Fase 01: Acesso ao modo admin, descrição do problema e escolha pelo protótipo
 
-Status: pendente
+Status: decidida (estilo B8 Dock branca, ver decisao.md)
 
 > Esta fase **não altera o site**. Ela descreve o problema por inteiro e leva o dono a escolher, no protótipo, como o acesso ao modo admin deve ficar. O código só será planejado depois da escolha (registrada em `decisao.md`).
 

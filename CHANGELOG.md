@@ -5,8 +5,70 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 05 prototipo: filtros por Area e Perfil (D4), busca B5 e interruptor de etiquetas
+## 2026-12-22 · Bloco 08 planejado: Minha jornada, Meus Cursos e Minhas Trilhas
 **Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. Fases 01 a 05. A Fase 02 (rota da jornada com progresso por curso e por trilha) fica bloqueada por 6 perguntas ao dono; a Fase 03 (funções puras) pode começar antes. O protótipo tem 6 interruptores e a decisão cita 4: etiquetas e contagem de cursos ficam ligados por premissa. Não exige deploy nem upload.
+
+```
+git add _plan/Implementacao/Bloco_08/Fase_01.md _plan/Implementacao/Bloco_08/Fase_02.md _plan/Implementacao/Bloco_08/Fase_03.md _plan/Implementacao/Bloco_08/Fase_04.md _plan/Implementacao/Bloco_08/Fase_05.md
+git commit -m "docs: planeja o Bloco 08 (minha jornada, meus cursos e minhas trilhas)
+
+- Fase 01 descreve o problema e registra a escolha V2 N2, P3, T1, G2, D4 e B5
+- Fase 02 (backend) bloqueada por 6 perguntas ao dono
+- Fase 03: funcoes puras de status, resumo, ordenacao, filtro e busca
+- Fase 04: componentes anel, cartoes N2 e T1, abas, menu Situacao e painel
+- Fase 05: telas Minha jornada, Meus Cursos e Minhas Trilhas
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 07 planejado: Visão de Trilha (V4) e pop-up do curso
+**Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. Fases 01 a 05. As Fases 02 e 03 (backend) ficam bloqueadas por 7 perguntas ao dono: tema, público-alvo, pré-requisito, tipo e capítulos não existem no banco. Não exige deploy nem upload.
+
+```
+git add _plan/Implementacao/Bloco_07/Fase_01.md _plan/Implementacao/Bloco_07/Fase_02.md _plan/Implementacao/Bloco_07/Fase_03.md _plan/Implementacao/Bloco_07/Fase_04.md _plan/Implementacao/Bloco_07/Fase_05.md
+git commit -m "docs: planeja o Bloco 07 (visao de trilha V4 e pop-up do curso)
+
+- Fase 01 descreve o problema e registra a escolha V4
+- Fases 02 e 03 (backend) bloqueadas por 7 perguntas ao dono
+- Fase 04: pagina Trilhas de Aprendizagem com ficha e cursos
+- Fase 05: pop-up 7.1 com modal acessivel e Ir para o curso
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 06 planejado: dock do administrador (B8)
+**Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. Fases 02 a 04 do Bloco 06 (dados e regras do dock, componente AdminDock, troca no Dashboard) e Fase 01 marcada como decidida. Esta entrada também leva os três arquivos compartilhados (`indice.md`, `painel.csv`, `fila.csv`), que ganham as linhas dos Blocos 06, 07 e 08. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/indice.md _plan/painel.csv _plan/fila.csv _plan/Implementacao/Bloco_06/Fase_01.md _plan/Implementacao/Bloco_06/Fase_02.md _plan/Implementacao/Bloco_06/Fase_03.md _plan/Implementacao/Bloco_06/Fase_04.md
+git commit -m "docs: planeja o Bloco 06 (dock do administrador B8)
+
+- Fase 01 marcada como decidida
+- Fase 02: funcoes puras de dados do dock e mensagem de erro
+- Fase 03: componente AdminDock no estilo B8 Dock branca
+- Fase 04: troca do bloco admin do Dashboard pelo dock e testes de navegador
+- indice, painel e fila com as linhas dos Blocos 06, 07 e 08
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 05 prototipo: filtros por Area e Perfil (D4), busca B5 e interruptor de etiquetas
+**Estado:** commitado (cbf46c4)
 
 So o prototipo `catalogo.html` e o README do Bloco 05, sem codigo do site. Traz do Bloco 08 o menu D4 (agora Area e Perfil, ao lado da busca) e a busca B5 (lupa que abre), com dados reais copiados de `areas.json`, `trails.json` e `courses_merge.json` (80 cursos e 52 trilhas, embutidos no HTML). Ficam de fora, de proposito, os tres `.json` da raiz (untracked): o prototipo nao depende deles. As Fases 05 e 06 do plano nao mudam; area e perfil so entram no plano depois da escolha do dono. Nao exige deploy nem upload.
 

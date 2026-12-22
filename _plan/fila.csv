@@ -17,5 +17,10 @@
 16,03,03,⏳,"Frontend, botão Voltar do navegador dentro da plataforma",Aguardando: depende da fase 02 do bloco 03
 17,03,commit,⏸️,Commit do Bloco 03,Pausa: commitar tudo do bloco 03 antes de seguir para o bloco 04
 18,04,01,💡,"Login, descrição do problema e escolha pelo protótipo","Aguardando: decisão parcial em decisao.md (E3, interruptores ligados, link de confirmação em duas linhas). Faltam: confirmar ordem dos elementos, tela própria ou pop-up, aviso no admin ao salvar cor, mais variantes. Depois: planejador escreve as fases de código"
-19,05,01,⏸️,"Telas 4 e 5, descrição do problema e escolha pelo protótipo","Pausada: aguarda escolha do dono em decisao.md"
-20,06,01,⏸️,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo","Pausada: aguarda escolha do dono em decisao.md"
+19,05,01,✅,"Telas 4 e 5, descrição do problema e escolha pelo protótipo","Decisão tomada em decisao.md: estilo N2, ambiente IAClube, filtros desligados, paginação numerada ligada"
+20,05,02,⏳,"Backend, dados do catálogo em GET /courses/public",Aguardando: sem dependência
+21,05,03,⏳,"Backend, rota de trilhas (GET /tracks)",Aguardando: sem dependência
+22,05,04,⏳,"Frontend, cartão e grade do estilo N2 (componentes)",Aguardando: sem dependência
+23,05,05,⏳,"Frontend, aba Cursos no estilo N2 (IAClube e evento)","Aguardando: depende das fases 02 e 04 do bloco 05"
+24,05,06,⏳,"Frontend, nova aba Trilhas no estilo N2 (só IAClube)","Aguardando: depende das fases 03, 04 e 05 do bloco 05"
+25,06,01,⏸️,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo","Pausada: aguarda escolha do dono em decisao.md"

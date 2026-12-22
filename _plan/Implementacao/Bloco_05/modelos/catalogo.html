@@ -103,6 +103,27 @@ button, input { font-family: inherit; }
 .n2 .meta { display: flex; gap: 6px; flex-wrap: wrap; }
 .n2 .tag { font-size: 15px; background: var(--page); color: var(--c-navy); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
 
+/* N2 · cartão de trilha diferenciado do curso (4 propostas: T1 Caminho, T2 Pilha, T3 Degraus, T4 Mapa) */
+.n2 .capa.tv1, .n2 .capa.tv2, .n2 .capa.tv3, .n2 .capa.tv4 { position: relative; }
+.n2 .capa .qt { position: absolute; right: 12px; top: 12px; background: rgba(0,0,0,.28); color: var(--white); border-radius: 999px; padding: 2px 10px; font-size: 15px; font-weight: 800; }
+.n2 .capa .cam { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: center; }
+.n2 .capa .cam i { width: 14px; height: 14px; border-radius: 50%; background: var(--yellow); flex: none; }
+.n2 .capa .cam b { flex: 1; height: 3px; background: rgba(255,255,255,.65); min-width: 6px; }
+.n2 .capa .cam i:last-of-type { width: 22px; height: 22px; background: var(--white); border: 4px solid var(--yellow); }
+.n2 .capa.tv2 { background: linear-gradient(135deg, var(--c-navy), var(--c-red)); }
+.n2 .pv-pilha { position: relative; display: flex; flex-direction: column; padding-bottom: 14px; }
+.n2 .pv-pilha .pv-card { flex: 1; position: relative; z-index: 2; }
+.n2 .pv-pilha::before, .n2 .pv-pilha::after { content: ""; position: absolute; border-radius: 0 0 20px 20px; box-shadow: 0 2px 8px rgba(21,42,71,.12); }
+.n2 .pv-pilha::before { left: 20px; right: 20px; bottom: 0; height: 24px; background: #C9D2E1; z-index: 0; }
+.n2 .pv-pilha::after { left: 10px; right: 10px; bottom: 6px; height: 24px; background: #DDE3EE; z-index: 1; }
+.n2 .capa .deg { position: absolute; left: 18px; right: 18px; bottom: 0; height: 66px; display: flex; align-items: flex-end; gap: 6px; }
+.n2 .capa .deg i { flex: 1; background: rgba(255,255,255,.88); border-radius: 6px 6px 0 0; }
+.n2 .capa .deg i:last-child { background: var(--yellow); }
+.n2 .capa .mapa { position: absolute; left: 24px; right: 24px; top: 46px; bottom: 14px; }
+.n2 .capa .mapa svg { position: absolute; left: 0; top: 13px; width: 100%; height: calc(100% - 26px); overflow: visible; }
+.n2 .capa .mapa em { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--white); color: var(--c-navy); font-style: normal; font-weight: 800; font-size: 15px; line-height: 26px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.n2 .capa .mapa em.fim { background: var(--yellow); color: var(--navy); }
+
 /* N4 Ingresso: faixa colorida em cima, serrilha, rodapé com horas e botão; trilha mostra o caminho (um ponto por curso) */
 .n4 .pv-card { position: relative; background: var(--white); border-radius: 22px; box-shadow: 0 2px 12px rgba(21,42,71,.14); display: flex; flex-direction: column; color: var(--c-navy); }
 .n4 .fx { background: var(--c-navy); color: var(--white); border-radius: 22px 22px 0 0; padding: 16px 18px; display: flex; align-items: center; gap: 12px; min-height: 76px; }
@@ -227,14 +248,21 @@ var AMBS = [{ nome: 'IAClube', item: 'Curso', c1: '#152A47', c2: '#EF4923' }, { 
 var ESTILOS = { A0: ['Atual', 'Réplica do site hoje: cartão azul com botão na ponta, busca em pílula, setas de paginação.'], F1: ['Fiel ao Figma', 'Medidas, fonte (Montserrat), cabeçalho e logo copiados dos nós 44:1223, 950:3172 e 1019:4271. Sem filtros, como no desenho.'], N2: ['Cartão com capa', 'Cartão claro com imagem de capa, etiquetas de ferramenta e área. Usa thumbnail_url, que já existe no banco. Grade de 4 colunas (2 e 1 em telas menores) e 8 por página.'], N4: ['Ingresso', 'Cartão em forma de ingresso: faixa colorida com a ferramenta (ou o caminho da trilha, um ponto por curso), serrilha e rodapé com horas e botão.'], N5: ['Cartaz', 'Número gigante (horas ou nº de cursos), cartões em rodízio das cores da marca; o botão é uma bolinha com seta que abre em pílula ao passar o mouse.'] };
 var ITENS = ['Título', 'Busca', 'Filtros', 'Grade de cartões', 'Paginação'];
 var ORIGINAL = [0, 1, 2, 3, 4], N = 5;
-var CHAVES = [['figma', 'Cores do Figma (#0F3B6F / #E63616)'], ['filtros', 'Mostrar filtros (proposta minha, não está no Figma)'], ['pagnum', 'Paginação numerada (desligado = botão "Carregar mais")'], ['vazio', 'Simular busca sem resultado']];
-var est = { ordem: ORIGINAL.slice(), estilo: 'F1', tela: 0, amb: 0, sw: { figma: 1, filtros: 0, pagnum: 1, vazio: 0 }, aberto: true };
+var CHAVES = [['figma', 'Cores do Figma (#0F3B6F / #E63616)'], ['filtros', 'Mostrar filtros (proposta minha, não está no Figma)'], ['pagnum', 'Paginação numerada (desligado = botão "Carregar mais")'], ['vazio', 'Simular busca sem resultado'], ['num', 'Trilha com ordem (T3 e T4): degraus crescentes e paradas numeradas']];
+var TVS = [
+  ['T0 Igual ao curso', 'Como está no plano hoje: o cartão de trilha é igual ao de curso; só muda a etiqueta (código da trilha) e a tag "N cursos".'],
+  ['T1 Caminho', 'A capa mostra a rota da trilha: um ponto por curso ligados por uma linha, terminando numa bandeira (a mesma ideia do N4). O nº de pontos é o nº de cursos.'],
+  ['T2 Pilha', 'O cartão aparece com folhas empilhadas atrás: lembra um conjunto de cursos. O curso continua um cartão único e liso.'],
+  ['T3 Degraus', 'A capa tem uma escada de barras, uma por curso, crescendo até a última (amarela): passa a ideia de progressão e de nível.'],
+  ['T4 Mapa', 'A capa tem um percurso em zigue-zague com paradas numeradas e uma estrela no fim: mostra a ordem dos cursos.']
+];
+var est = { ordem: ORIGINAL.slice(), estilo: 'N2', tela: 1, tv: 1, amb: 0, sw: { figma: 1, filtros: 0, pagnum: 1, vazio: 0, num: 1 }, aberto: true };
 var busca = '', pagina = 1, filtro = '';
 
 /* ---- hash ---- */
 function gravar() {
   var s = CHAVES.map(function (c) { return est.sw[c[0]] ? 1 : 0; }).join('');
-  history.replaceState(null, '', '#' + est.ordem.join('') + '-' + est.estilo + '-t' + est.tela + '.a' + est.amb + '.s' + s + (est.aberto ? '' : '-f'));
+  history.replaceState(null, '', '#' + est.ordem.join('') + '-' + est.estilo + '-t' + est.tela + '.a' + est.amb + '.v' + est.tv + '.s' + s + (est.aberto ? '' : '-f'));
   var u = $('#url'); if (u) u.value = location.href;
 }
 function ler() {
@@ -242,9 +270,10 @@ function ler() {
   if (/^[0-4]{5}$/.test(p[0] || '') && new Set(p[0].split('')).size === 5) est.ordem = p[0].split('').map(Number);
   if (ESTILOS[p[1]]) est.estilo = p[1];
   (p[2] || '').split('.').forEach(function (t) {
-    var m = /^([tas])(.+)$/.exec(t); if (!m) return;
+    var m = /^([tasv])(.+)$/.exec(t); if (!m) return;
     if (m[1] === 't') est.tela = m[2] === '1' ? 1 : 0;
     if (m[1] === 'a') est.amb = m[2] === '1' ? 1 : 0;
+    if (m[1] === 'v' && /^[0-4]$/.test(m[2])) est.tv = +m[2];
     if (m[1] === 's') CHAVES.forEach(function (c, i) { if (i < m[2].length) est.sw[c[0]] = m[2][i] === '1' ? 1 : 0; });
   });
   if (p.indexOf('f') > 2) est.aberto = false;
@@ -272,12 +301,30 @@ function nav() {
     + abas.map(function (a, i) { return '<button type="button" class="pv-pill' + (i === ativo ? ' on' : '') + '" data-aba="' + i + '">' + a + '</button>'; }).join('')
     + '<button type="button" class="pv-sair" aria-label="Sair" data-fake="Sair (simulado)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></nav></header>';
 }
+function cardTrilhaN2(x, bt) {
+  var q = x.q, v = est.tv, i, d = '';
+  if (v === 1) d = '<div class="cam">' + new Array(q + 1).join('<i></i><b></b>').replace(/<b><\/b>$/, '') + '</div>';
+  if (v === 3) { d = '<div class="deg">'; for (i = 0; i < q; i++) d += '<i style="height:' + (est.sw.num ? Math.round(34 + 66 * i / (q - 1)) : 62) + '%"></i>'; d += '</div>'; }
+  if (v === 4) {
+    var pts = [], dots = '';
+    for (i = 0; i < q; i++) {
+      var px = Math.round(100 * i / (q - 1)), alto = i % 2 === 0;
+      pts.push(px + ',' + (alto ? 0 : 100));
+      dots += '<em' + (i === q - 1 ? ' class="fim"' : '') + ' style="left:calc(' + px + '% - 13px);top:' + (alto ? '0' : 'calc(100% - 26px)') + '">' + (i === q - 1 ? '\u2605' : est.sw.num ? i + 1 : '') + '</em>';
+    }
+    d = '<div class="mapa"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>' + dots + '</div>';
+  }
+  var c = '<div class="pv-card trilha"><div class="capa tv' + v + '"><span class="pv-badge">' + x.c + '</span><span class="qt">' + q + ' cursos</span>' + d + '</div>'
+    + '<div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span></div>' + bt + '</div></div>';
+  return v === 2 ? '<div class="pv-pilha">' + c + '</div>' : c;
+}
 function card(x, i) {
   var tr = est.tela === 1, e = est.estilo;
   var bt = tr ? '<button type="button" class="pv-bt bt" data-fake="Abrir trilha (simulado)">Acessar</button>' : '<button type="button" class="pv-bt bt" data-fake="Inscrição (simulada)">Inscrever</button>';
   var q = tr ? x.q + ' cursos' : x.h + 'h';
   if (e === 'N4') return '<div class="pv-card"><div class="fx">' + (tr ? '<span class="pv-badge">' + x.c + '</span><div class="rota">' + new Array(x.q + 1).join('<i></i><b></b>').replace(/<b><\/b>$/, '') + '</div>' : '<span class="ic">' + x.f.charAt(0) + '</span><span class="rot2">' + x.f + '</span>') + '</div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span></div></div><div class="rod"><span class="horas">' + (tr ? x.q + '<small>cursos</small>' : x.h + '<small>horas</small>') + '</span>' + bt + '</div></div>';
   if (e === 'N5') return '<div class="pv-card k' + ((i % 4) + Math.floor(i / 4)) % 4 + '">' + (tr ? '<span class="pv-badge">' + x.c + '</span>' : '') + '<div class="num">' + (tr ? x.q + '<small>cursos</small>' : (x.h < 10 ? '0' : '') + x.h + '<small>h</small>') + '</div><h3>' + x.n + '</h3><p class="sub">' + (tr ? x.a + ' · ' + x.p : x.f + ' · ' + x.a) + '</p><button type="button" class="bt" aria-label="' + (tr ? 'Acessar' : 'Inscrever') + ' ' + x.n.replace(/"/g, '') + '" data-fake="' + (tr ? 'Abrir trilha (simulado)' : 'Inscrição (simulada)') + '"><span class="lb">' + (tr ? 'Acessar' : 'Inscrever') + '</span><span aria-hidden="true">→</span></button></div>';
+  if (e === 'N2' && tr && est.tv > 0) return cardTrilhaN2(x, bt);
   if (e === 'N2') return '<div class="pv-card"><div class="capa"><span class="pv-badge">' + (tr ? x.c : x.f) + '</span></div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span><span class="tag">' + (tr ? x.q + ' cursos' : x.h + 'h') + '</span></div>' + bt + '</div></div>';
   if (e === 'F1') return tr
     ? '<div class="pv-card"><span class="pv-badge">' + x.c + '</span><h3>' + x.n + '</h3><p class="sub">' + x.a + '</p><p class="sub">' + x.p + '</p>' + bt + '</div>'
@@ -336,11 +383,13 @@ function montar() {
   $('#corpo').innerHTML =
     '<div class="rot">Tela</div><div class="linha" id="m-tela"><button type="button" data-t="0">4 · Todos os cursos</button><button type="button" data-t="1">5 · Todas as trilhas</button></div>'
   + '<div class="rot">Estilo</div><div class="linha" id="m-est"></div><div class="desc" id="m-desc"></div>'
+  + '<div class="rot">Cartão da trilha (só N2, tela 5)</div><div class="linha" id="m-tv"></div><div class="desc" id="m-tvd"></div>'
   + '<div class="rot">Ambiente</div><div class="linha" id="m-amb"></div>'
   + '<div class="rot">Ordem dos elementos</div><ol id="m-ordem"></ol><div class="linha" style="margin-top:6px"><button type="button" id="m-orig">Original</button><button type="button" id="m-inv">Inverter</button><button type="button" id="m-sort">Sortear</button></div>'
   + '<div class="rot">Interruptores</div><div id="m-sw"></div>'
   + '<div class="rot">URL do estado</div><input class="url" id="url" readonly><div class="linha" style="margin-top:6px"><button type="button" id="m-copiar">Copiar</button></div>';
   $('#m-est').innerHTML = Object.keys(ESTILOS).map(function (k) { return '<button type="button" data-e="' + k + '">' + k + ' · ' + ESTILOS[k][0] + '</button>'; }).join('');
+  $('#m-tv').innerHTML = TVS.map(function (t, i) { return '<button type="button" data-v="' + i + '">' + t[0] + '</button>'; }).join('');
   $('#m-amb').innerHTML = AMBS.map(function (a, i) { return '<button type="button" data-a="' + i + '">' + a.nome + ' (item: ' + a.item + ')</button>'; }).join('');
   $('#m-sw').innerHTML = CHAVES.map(function (k) { return '<button type="button" class="chave" role="switch" data-k="' + k[0] + '"><span class="trilho"></span><span>' + k[1] + '</span></button>'; }).join('');
   $('#abrir').addEventListener('click', function () { est.aberto = !est.aberto; menu(); gravar(); });
@@ -348,6 +397,7 @@ function montar() {
     var b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.t !== undefined) { est.tela = +b.dataset.t; pagina = 1; busca = ''; filtro = ''; tudo(); }
     else if (b.dataset.e) { est.estilo = b.dataset.e; pagina = 1; tudo(); }
+    else if (b.dataset.v !== undefined) { est.tv = +b.dataset.v; tudo(); }
     else if (b.dataset.a) { est.amb = +b.dataset.a; tudo(); }
     else if (b.dataset.k) { est.sw[b.dataset.k] = est.sw[b.dataset.k] ? 0 : 1; pagina = 1; tudo(); }
     else if (b.id === 'm-orig') { est.ordem = ORIGINAL.slice(); tudo(); }
@@ -371,8 +421,10 @@ function atualizarMenu() {
   $$('#m-tela button').forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.t === est.tela); });
   $$('#m-est button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.e === est.estilo); });
   $$('#m-amb button').forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.a === est.amb); });
+  $$('#m-tv button').forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.v === est.tv); x.disabled = est.estilo !== 'N2'; });
+  $('#m-tvd').textContent = est.estilo !== 'N2' ? 'Desabilitado: vale só no estilo N2.' : TVS[est.tv][1] + (est.tela === 0 ? ' (Vá para a tela 5 ou para a aba Trilhas para ver.)' : '');
   $('#m-desc').textContent = ESTILOS[est.estilo][0] + ': ' + ESTILOS[est.estilo][1];
-  $$('#m-sw .chave').forEach(function (x) { x.setAttribute('aria-checked', !!est.sw[x.dataset.k]); });
+  $$('#m-sw .chave').forEach(function (x) { x.setAttribute('aria-checked', !!est.sw[x.dataset.k]); if (x.dataset.k === 'num') { var vale = est.estilo === 'N2' && (est.tv === 3 || est.tv === 4); x.disabled = !vale; x.title = vale ? '' : 'Vale só no N2 com T3 ou T4'; } });
   $('#m-ordem').innerHTML = est.ordem.map(function (i, pos) { return '<li draggable="true" data-pos="' + pos + '"><span class="pos">' + (pos + 1) + '</span><span class="nome">' + ITENS[i] + '</span><button type="button" data-mv="1" data-p="' + pos + '" data-d="-1"' + (pos === 0 ? ' disabled' : '') + ' aria-label="Subir">▲</button><button type="button" data-mv="1" data-p="' + pos + '" data-d="1"' + (pos === N - 1 ? ' disabled' : '') + ' aria-label="Descer">▼</button></li>'; }).join('');
 }
 function tudo() { pintar(); atualizarMenu(); gravar(); }

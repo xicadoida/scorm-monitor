@@ -13,9 +13,10 @@ Origem: pedido de implementar as telas 4 e 5 de `_plan/figma_links.md` (6, 6.1, 
 | **Estilo** | **A0 Atual** (cartão azul, botão na ponta) · **F1 Fiel ao Figma** (medidas, cabeçalho, logo e fonte copiados do desenho; ver abaixo) · **N2 Cartão com capa** (grade preenchida de 4 colunas, 8 por página) · **N4 Ingresso** (faixa colorida com a ferramenta ou o caminho da trilha, serrilha e rodapé com horas) · **N5 Cartaz** (número gigante, cores da marca em diagonal, botão redondo que abre em pílula) |
 | **Ambiente** | IAClube (item "Curso") · evento (item "Módulo": muda título, busca e aba) |
 | **Ordem** | qualquer ordem dos 5 itens (Título, Busca, Filtros, Grade, Paginação): arrastar, ▲ ▼, Original, Inverter, Sortear |
+| **Cartão da trilha** (só N2, tela 5) | **T0** igual ao curso · **T1 Caminho** (pontos ligados por linha, um por curso, bandeira no fim) · **T2 Pilha** (folhas empilhadas atrás) · **T3 Degraus** (barras crescentes, uma por curso) · **T4 Mapa** (zigue-zague com paradas numeradas e estrela). Todas usam só o nº de cursos e o código da trilha, que já vêm de `GET /tracks`. Desabilitado fora do N2. O interruptor **Trilha com ordem** (ligado) vale para T3 e T4: desligado, os degraus do T3 ficam iguais e as paradas do T4 ficam sem número (a estrela do fim continua). O T1 não tem números. Pedido do dono: trilha é um conjunto de lugares a visitar, sem ordem obrigatória. |
 | **Interruptores** | cores do Figma · filtros (ferramenta, área, perfil) · paginação numerada ou "Carregar mais" · simular busca sem resultado |
 
-Busca, filtros e paginação funcionam sobre 14 cursos e 10 trilhas inventados. A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.a<ambiente>.s<fichas>[-f]`.
+Busca, filtros e paginação funcionam sobre 14 cursos e 10 trilhas inventados. A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.a<ambiente>.v<cartão da trilha>.s<fichas>[-f]`.
 
 ## Fora da prévia (decidir depois)
 - O menu flutuante não vai para o site. Nomes de cursos e trilhas, horas, áreas, perfis e capas são **fictícios**.
@@ -31,3 +32,5 @@ Busca, filtros e paginação funcionam sobre 14 cursos e 10 trilhas inventados. 
 - O interruptor de filtros começa **desligado**, porque o Figma não tem filtros.
 - Os botões não chamam API. Início, Minha jornada e Conta ficam fora da prévia.
 - Arrastar e soltar na ordem não foi testado por captura.
+
+- **Cartão da trilha (N2):** T1 a T4 foram pedidos pelo dono para diferenciar trilha de curso (inspirados no caminho de pontos do N4). Os desenhos são sugestão minha. O protótipo abre agora em N2, tela 5, T1. Nenhum precisa de dado novo além de `courses_count`; mostrar o nome dos cursos dentro do cartão exigiria estender `GET /tracks`.

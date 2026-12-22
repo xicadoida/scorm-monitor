@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { buildEnvironmentOptions } from '../utils/switchEvent'
 import {
   pageBackground,
   sectionTitle,
@@ -68,7 +69,8 @@ function Dashboard({
   isAdmin,
   API_URL,
   event,
-  reloadCourses
+  reloadCourses,
+  onSwitchEnvironment
 }) {
   const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
   const [activeTab, setActiveTab] = useState("todos-cursos")
@@ -82,6 +84,11 @@ function Dashboard({
   const [publicPage, setPublicPage] = useState(1)
   const [enrollingCode, setEnrollingCode] = useState(null)
   const [coursesPerPage, setCoursesPerPage] = useState(getCoursesPerPage)
+
+  // Seletor de ambiente (só administrador): eventos vêm de GET /events.
+  const [environmentEvents, setEnvironmentEvents] = useState([])
+  const [switchingEnvironment, setSwitchingEnvironment] = useState(false)
+  const [switchError, setSwitchError] = useState("")
 
   useEffect(() => {
     function handleResize() {
@@ -174,6 +181,41 @@ function Dashboard({
 
     loadAttendance()
   }, [selectedStudent, event?.id, API_URL])
+
+  useEffect(() => {
+    async function loadEnvironmentEvents() {
+      if (!isAdmin) return
+      try {
+        const response = await fetch(`${API_URL}/events`)
+        const data = response.ok ? await response.json() : []
+        setEnvironmentEvents(Array.isArray(data) ? data : [])
+      } catch {
+        // Sem a lista, o seletor ainda oferece a plataforma padrão e o ambiente atual.
+        setEnvironmentEvents([])
+      }
+    }
+
+    loadEnvironmentEvents()
+  }, [isAdmin, API_URL])
+
+  // O ambiente atual sempre aparece, mesmo que a lista ainda não tenha chegado.
+  const environmentOptions = buildEnvironmentOptions(environmentEvents)
+  if (event?.slug && !environmentOptions.some(option => option.value === event.slug)) {
+    environmentOptions.push({ value: event.slug, label: event.name || event.slug })
+  }
+
+  async function handleSwitchEnvironment(eventSlug) {
+    if (eventSlug === (event?.slug || "")) return
+    setSwitchError("")
+    setSwitchingEnvironment(true)
+    try {
+      await onSwitchEnvironment(eventSlug)
+    } catch (error) {
+      setSwitchError(error.message || "Não foi possível trocar de ambiente.")
+    } finally {
+      setSwitchingEnvironment(false)
+    }
+  }
 
   useEffect(() => {
     async function loadPublicCourses() {
@@ -716,7 +758,22 @@ function Dashboard({
       />
 
       {isAdmin && (
-        <div style={{ display: "flex", gap: "10px", marginBottom: "24px" }}>
+        <div style={{ display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap", alignItems: "center" }}>
+          <label style={{ display: "flex", gap: "8px", alignItems: "center", fontSize: "13px" }}>
+            Ambiente
+            <select
+              value={event?.slug || ""}
+              onChange={e => handleSwitchEnvironment(e.target.value)}
+              disabled={switchingEnvironment}
+              aria-label="Ambiente"
+              style={{ padding: "8px 12px", borderRadius: "10px", border: "1px solid #CBD5E0", fontSize: "13px" }}
+            >
+              {environmentOptions.map(option => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+
           <button
             type="button"
             onClick={onOpenReport}
@@ -749,6 +806,10 @@ function Dashboard({
             Painel admin
           </button>
         </div>
+      )}
+
+      {isAdmin && switchError && (
+        <p role="alert" style={{ ...errorMessage, marginBottom: "16px" }}>{switchError}</p>
       )}
 
       {activeTab === "meus-cursos" && renderMeusCursos()}

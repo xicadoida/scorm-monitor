@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
 import RegisterPage from './pages/RegisterPage'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
+import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -215,11 +216,16 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       if (saved && accessToken) {
         const student = JSON.parse(saved)
         // Contas de evento não podem continuar autenticadas na área padrão.
-        if (student.event) {
+        // O administrador é exceção: ele troca de ambiente sem novo login, então
+        // a sessão dele sobrevive e o endereço passa a acompanhar o ambiente.
+        if (student.event && !student.is_admin) {
           localStorage.removeItem("loggedStudent")
           localStorage.removeItem("accessToken")
           setCurrentPage("login")
           return
+        }
+        if (student.event?.slug && pathSegments.length === 0) {
+          window.history.replaceState({}, "", `/${encodeURIComponent(student.event.slug)}`)
         }
         setLoggedStudent(student)
         setSelectedStudent(student)
@@ -304,6 +310,19 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     }
     return () => { cancelled = true }
   }, [studentId, selectedCourse, currentPage])
+
+  // Troca o ambiente do administrador sem novo login nem recarregar a página.
+  // Lança Error com mensagem curta; o chamador (Dashboard) a exibe e o ambiente
+  // atual permanece intacto, porque nada é gravado antes da resposta ok.
+  async function switchEnvironment(eventSlug) {
+    const session = await requestEventSwitch({ fetchFn: window.fetch.bind(window), apiUrl: API_URL, eventSlug })
+    applyEventSession({ storage: localStorage, history: window.history, session })
+    // Zera a lista para não exibir, nem por um instante, cursos do ambiente anterior.
+    setCourses([])
+    setLandingEvent(session.student.event || null)
+    setLoggedStudent(session.student)
+    setSelectedStudent(session.student)
+  }
 
   const reloadCourses = useCallback(async () => {
     if (!selectedStudent) return
@@ -733,6 +752,12 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       <AdminPage
         API_URL={API_URL}
         onBack={() => setCurrentPage("dashboard")}
+        // Reaproveita a troca do seletor; a página só muda depois da resposta ok,
+        // então uma falha deixa o admin no painel com a mensagem de erro.
+        onViewEvent={async (event) => {
+          await switchEnvironment(event.slug)
+          setCurrentPage("dashboard")
+        }}
       />
     )
   }
@@ -756,6 +781,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           isAdmin={isAdmin}
           event={event}
           reloadCourses={reloadCourses}
+          onSwitchEnvironment={switchEnvironment}
           onOpenReport={() => setCurrentPage("report")}
           onLogout={async () => {
             try {

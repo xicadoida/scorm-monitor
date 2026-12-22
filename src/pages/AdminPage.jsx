@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { hasConfirmedEvent, studentEventAssociations } from '../utils/accessSupport'
+import { buildEnvironmentOptions } from '../utils/switchEvent'
 
 const TABS = [
   { key: "alunos", label: "Alunos" },
@@ -120,8 +121,29 @@ function SuggestInput({ value, onChange, options, placeholder, style }) {
   )
 }
 
-function AdminPage({ API_URL, onBack }) {
+/**
+ * Diz por que o evento não pode ser visualizado; devolve "" quando pode.
+ * A regra de quem pode é a do seletor de ambiente (buildEnvironmentOptions),
+ * para o botão e o seletor nunca discordarem.
+ */
+function viewEventBlockReason(event) {
+  if (buildEnvironmentOptions([event]).length > 1) return ""
+  if (event.archived_at) return "evento arquivado"
+  if (!event.active) return "evento inativo"
+  return "defina o endereço público para visualizar"
+}
+
+/**
+ * Painel do administrador (alunos, cursos, turmas, frequência, eventos, acessos).
+ * @param {object} props
+ * @param {string} props.API_URL base da API
+ * @param {Function} props.onBack volta ao dashboard
+ * @param {(event: object) => Promise<void>} props.onViewEvent troca para o ambiente do evento e abre o dashboard; rejeita com Error de mensagem curta
+ */
+function AdminPage({ API_URL, onBack, onViewEvent }) {
   const [activeTab, setActiveTab] = useState("alunos")
+  const [viewingEventId, setViewingEventId] = useState(null)
+  const [viewEventError, setViewEventError] = useState("")
   const [selectedEnrollmentClass, setSelectedEnrollmentClass] = useState("")
   const [selectedEnrollmentCourse, setSelectedEnrollmentCourse] = useState("")
   const [students, setStudents] = useState([])
@@ -778,6 +800,40 @@ function AdminPage({ API_URL, onBack }) {
     )
 
     setEventEmails(prev => prev.filter(e => e.email !== email))
+  }
+
+  async function viewEnvironment(event) {
+    setViewEventError("")
+    setViewingEventId(event.id)
+    try {
+      await onViewEvent(event)
+    } catch (error) {
+      setViewEventError(error.message || "Não foi possível abrir o ambiente.")
+    } finally {
+      setViewingEventId(null)
+    }
+  }
+
+  // O botão usa o evento gravado (lista `events`), nunca o formulário em edição:
+  // por isso o texto avisa que mudanças não salvas não aparecem.
+  function renderViewEventAction(event) {
+    const reason = viewEventBlockReason(event)
+    if (reason) {
+      return <span style={{ marginLeft: "8px", color: "#64748b", fontSize: "12px" }}>Visualizar indisponível: {reason}</span>
+    }
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => viewEnvironment(event)}
+          disabled={viewingEventId !== null}
+          style={{ marginLeft: "8px" }}
+        >
+          {viewingEventId === event.id ? "Abrindo..." : "Visualizar ambiente"}
+        </button>
+        <span style={{ marginLeft: "8px", color: "#64748b", fontSize: "12px" }}>mostra o que está salvo; alterações não salvas não aparecem</span>
+      </>
+    )
   }
 
   function selectEventForEditing(event) {
@@ -2189,6 +2245,10 @@ function AdminPage({ API_URL, onBack }) {
           </button>
         </form>
 
+        {viewEventError && (
+          <p role="alert" style={{ color: "#b91c1c", marginTop: "12px" }}>{viewEventError}</p>
+        )}
+
         {events.length > 0 && (
           <table style={{ ...tableStyle, marginTop: "20px" }}>
             <thead>
@@ -2228,6 +2288,7 @@ function AdminPage({ API_URL, onBack }) {
                     <button onClick={() => selectEventForEditing(ev)}>
                       Editar evento
                     </button>
+                    {renderViewEventAction(ev)}
                     <button
                       className="danger-action"
                       onClick={() => deleteEvent(ev.id)}
@@ -2246,6 +2307,10 @@ function AdminPage({ API_URL, onBack }) {
           <div style={{ marginTop: "20px" }}>
             {eventEditForm && <>
               <h3>Configurações de "{eventEditForm.name}"</h3>
+              {(() => {
+                const savedEvent = events.find(item => String(item.id) === selectedEventId)
+                return savedEvent && <p style={{ margin: "0 0 12px" }}>{renderViewEventAction(savedEvent)}</p>
+              })()}
               <form onSubmit={saveEventChanges} style={subsectionStyle}>
                 <input placeholder="Nome do evento" value={eventEditForm.name} onChange={e => setEventEditForm({ ...eventEditForm, name: e.target.value })} style={inputStyle} />
                 <input placeholder="Endereço público (ex.: arctel)" value={eventEditForm.slug} onChange={e => setEventEditForm({ ...eventEditForm, slug: e.target.value })} style={inputStyle} />

@@ -45,3 +45,7 @@
 44,09,03,⏳,"Frontend, regras da jornada (funções puras)","Aguardando: pode começar antes da Fase 02"
 45,09,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
 46,09,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
+47,10,01,⏳,"Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json","Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
+48,10,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon","Aguardando: depende da Fase 01"
+49,10,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha","Aguardando: depende da Fase 02"
+50,10,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha","Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08"

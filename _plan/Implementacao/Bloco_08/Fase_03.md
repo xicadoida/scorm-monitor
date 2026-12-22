@@ -7,7 +7,7 @@ Hoje `GET /tracks` lista trilhas (`id, code, name, courses_count, areas, profile
 
 ## Premissas
 - Nova rota `GET /tracks/{code}` em `backend/routes/` (mesmo router de `/tracks`), mesma autorização de `GET /tracks` (aluno logado; no ambiente de evento continua sem trilhas e devolve 404, como a lista devolve `[]`).
-- Resposta: `{ id, code, name, theme, target_audience: [perfis], prerequisite: {code, name} | null, exit_competency, courses: [...] }`; os quatro campos da ficha vêm da Fase 02 (vazios quando não há dado).
+- Resposta: `{ id, code, name, theme, target_audience: [perfis, cada um com `name` e `area` (nome da área; os dois servem ao ícone do Bloco 10)], prerequisite: {code, name} | null, exit_competency, courses: [...] }`; os quatro campos da ficha vêm da Fase 02 (vazios quando não há dado).
 - Cada item de `courses` em ordem de `TrackCourse.position`: `{ course_code, title, short_description, long_description, course_type ("theoretical"|"workshop"|null), duration_hours, thumbnail_url, chapters: [{position, title, minutes|null}] }`. Só cursos **ativos**; curso apagado/inativo é omitido sem quebrar a trilha.
 - `TrackCourse.course_id` é inteiro e matrículas/sessões usam `course_code` texto: a rota resolve a ponte (join com `Course`) e devolve só `course_code`.
 - Trilha inexistente ou inativa: 404 com mensagem em português.

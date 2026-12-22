@@ -7,6 +7,7 @@ Ao clicar em "Acessar" no cartão de uma trilha (aba Trilhas do IAClube), abrir 
 
 ## Premissas
 - **Decisão do dono** (`decisao.md`): título `<h1>` "Trilhas de Aprendizagem" (vermelho, 24 px/800); abaixo, chip com o **código** da trilha (ex.: "T2") e o **nome** (28 px/800), **sem** etiquetas de cursos/horas; **ficha** em cartão branco (raio 20) com grupos Tema, Público-alvo (chips), Pré-requisito (chip-botão que abre a trilha indicada) e Competência de saída (texto corrido), **em duas colunas** (`grid: 340px 1fr`, gap 56, uma coluna até 1024 px); **lista de cursos** como pílulas (borda 2 px azul `#152A47`, raio 32, mínimo 48 px de altura, 20 px/600, **sem fundo**, no hover fundo azul e letra branca) com botão **Acessar** vermelho (raio 22, mínimo 128 px) ao lado. **Sem numerar** os cursos. Ordem: Título, Ficha, Cursos. Cores do Figma ligadas (usar `theme.js`; nada de hexadecimal solto novo).
+- Chips de **Público-alvo**: montar de forma que o Bloco 10 (Fase 05) possa acrescentar o ícone do perfil antes do nome sem refazer o chip (o perfil chega com `name` e `area`). Nesta fase os chips mostram só o nome.
 - Grupo da ficha sem dado (Fase 02) é **omitido**, não mostra "—".
 - Texto de interface com **mínimo de 15 px**.
 - Clicar em um curso (pílula ou Acessar) abre o pop-up da Fase 05; nesta fase o clique só chama `onOpenCourseDetail(curso)` (recebido por props) e o teste usa um espião.

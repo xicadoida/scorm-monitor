@@ -35,7 +35,7 @@ Resumo das opções no admin, se escolhida a tinta automática ou a escada: a co
 
 ## Premissas
 
-- Decisão parcial do dono (rodada 2): ficam só A0 e E3; a cor do evento **nunca** é alterada pelo sistema (sem escada de tons nem tinta no fundo); sem placa branca atrás da logo (cabe ao usuário escolher logo que combine); sem logo = círculo branco (fundo escuro) ou preto (fundo claro) com a inicial no tom oposto; "Não recebeu a confirmação" e "Esqueci a senha" abrem pop-up centralizado com e-mail.
+- Decisão parcial do dono (rodada 2): ficam só A0 e E3; a cor do evento **nunca** é alterada pelo sistema (sem escada de tons nem tinta no fundo); sem placa branca atrás da logo (cabe ao usuário escolher logo que combine); sem logo = círculo branco (fundo escuro) ou preto (fundo claro) com a inicial no tom oposto; "Não recebeu a confirmação" e "Esqueci a senha" abrem **telas próprias** no mesmo cartão (não pop-up), com e-mail. Decisão fechada pelo dono em 2026-12-22: estilo E3, ordem original, interruptores ligados; o planejamento do código está nas Fases 02 a 05.
 
 - Estilo, ordem dos elementos e interruptores são decididos pelo dono no protótipo. Não há ordem fixa.
 - O login do IAClube usa a cor fixa da marca; só o evento varia.

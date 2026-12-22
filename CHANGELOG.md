@@ -5,8 +5,37 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 08 prototipo de Minha jornada (Meus Cursos e Minhas Trilhas)
+## 2026-12-22 · Bloco 04 implementado e verificado (login no estilo E3 e bolinha de ambientes)
 **Estado:** pendente
+
+Dois commits, planejamento primeiro e implementacao depois. O Bloco 04 teve a Fase 01 (decisao do dono: estilo E3) e as Fases 02 a 05 implementadas e verificadas (APROVADO COM RESSALVAS, sem FALHA em criterio). No commit de planejamento entram tambem `indice.md` e `fila.csv`, que carregam linhas dos Blocos 05, 07 e 08 deixadas de fora do commit do Bloco 08; essas linhas nao sao do Bloco 04. `painel.csv` so mudou nas linhas do Bloco 04 e vai no commit de implementacao. Fica de fora: `.gitignore`, `README.md` e `zLimpar.md`, se ainda estiverem sujos.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_04/Fase_01.md _plan/Implementacao/Bloco_04/Fase_02.md _plan/Implementacao/Bloco_04/Fase_03.md _plan/Implementacao/Bloco_04/Fase_04.md _plan/Implementacao/Bloco_04/Fase_05.md _plan/Implementacao/indice.md _plan/fila.csv
+git commit -m "docs: planeja o Bloco 04 (login no estilo E3 e bolinha de ambientes)
+
+- registra na Fase 01 a decisao do dono: estilo E3, telas proprias em vez de pop-up
+- planeja as Fases 02 a 05: regras de cor, cartao E3 com aviso de erro, telas de recuperacao e confirmacao, bolinha de ambientes
+- atualiza indice.md e fila.csv com as fases do Bloco 04
+- nao altera codigo do site"
+
+git add src/App.jsx src/pages/LoginPage.jsx src/pages/LoginPage.css src/components/EnvironmentSwitcher.jsx src/components/EnvironmentSwitcher.css src/utils/loginTheme.js src/utils/environmentSwitcher.js tests/frontend/loginTheme.test.mjs tests/frontend/loginPage.test.mjs tests/frontend/loginPage.browser.mjs tests/frontend/environmentSwitcher.test.mjs tests/frontend/fixtures/login.html tests/frontend/fixtures/login.jsx _plan/Retorno/Bloco_04 _plan/Verificacao/Bloco_04 _plan/painel.csv
+git commit -m "feat: refaz o login no estilo E3 e adiciona a bolinha de ambientes
+
+- adiciona regras de cor em loginTheme.js: contraste, cor do texto e circulo com inicial
+- refaz o cartao de login com faixa colorida, corpo branco e painel de erro com campos destacados
+- transforma Esqueci a senha, reenvio de confirmacao, nova senha e confirmar e-mail em telas proprias
+- adiciona a bolinha de ambientes com rodizio de 3 s e lista em cascata, no lugar do link Trocar de ambiente
+- cobre com testes Node e teste de navegador da fixture
+- exige upload manual de dist/assets e dist/index.html"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 08 prototipo de Minha jornada (Meus Cursos e Minhas Trilhas)
+**Estado:** commitado (7528a87)
 
 So a pasta nova `_plan/Implementacao/Bloco_08` (README e `modelos/jornada.html`). Prototipo apenas, sem fases; aguarda a escolha do dono. Nao altera codigo do site. Fica de fora, de proposito: `_plan/Implementacao/indice.md`, `fila.csv` e `painel.csv`, que misturam o planejamento do Bloco 04 (a linha e o paragrafo do Bloco 08 no `indice.md` entram quando esse planejamento for commitado), e tudo o que e do Bloco 04 em `src/`, `tests/` e `_plan/`.
 

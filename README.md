@@ -4,6 +4,69 @@ Continuidade atual para troca de computador: [CONTINUIDADE_2026_12_09.md](docs/e
 
 React/Vite no frontend, FastAPI/SQLAlchemy no backend, SQLite local por padrão e pacotes SCORM publicados via FTP. [Arquitetura e mapa de API](docs/ARQUITETURA_EXECUCAO_LOCAL.md).
 
+## Subir o servidor local (passo a passo)
+
+Marque cada item ao concluir. Comandos em PowerShell, na raiz do projeto, salvo indicação. Detalhes e motivos: [configuração isolada](docs/ARQUITETURA_EXECUCAO_LOCAL.md).
+
+**Preparação (uma vez por computador)**
+
+- [ ] Python 3.12 e Node 24 instalados e no PATH.
+- [ ] Criar o ambiente virtual: `python -m venv .venv-c001`
+- [ ] Instalar dependências do backend: `& ./.venv-c001/Scripts/python.exe -m pip install -r backend/requirements-test.txt`
+- [ ] Instalar dependências do frontend: `npm ci`
+
+**Terminal A: API**
+
+- [ ] Definir o banco descartável e as variáveis de ambiente (bloco abaixo). Feche o terminal e as variáveis somem: refaça o bloco.
+- [ ] Criar o banco novo e aplicar a migração (só na primeira vez, ou após apagar o banco).
+- [ ] Iniciar a API e deixar rodando.
+
+```powershell
+$localDb = [System.IO.Path]::GetFullPath('.venv-c001/local-dev.db')
+$env:ADMIN_EMAILS = 'admin@admin.com'
+$env:DATABASE_URL = 'sqlite:///' + $localDb.Replace('\', '/')
+$env:AUTO_CREATE_SCHEMA = 'false'
+$env:EMAIL_PROVIDER = ''
+$env:AUTH_SECRET = & ./.venv-c001/Scripts/python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+$env:SCORM_FTP_HOST = '127.0.0.1'
+$env:SCORM_FTP_PORT = '1'
+$env:SCORM_FTP_USER = 'local-only'
+$env:SCORM_FTP_BASE_DIR = '/local-only'
+$env:SCORM_PUBLIC_BASE_URL = 'http://127.0.0.1:5173/scorm'
+Push-Location backend
+& ../.venv-c001/Scripts/python.exe -c "from database import Base,engine; import models; Base.metadata.create_all(engine)"
+& ../.venv-c001/Scripts/python.exe migrate_add_scorm_publications.py
+& ../.venv-c001/Scripts/python.exe -m uvicorn main:app --reload
+```
+
+Não rode o `create_all` nem a migração de novo num banco que já tem dados. Para encerrar, use Ctrl+C e depois `Pop-Location`.
+
+**Terminal B: frontend**
+
+- [ ] Na raiz: `npm run dev`
+
+**Conferir que subiu**
+
+- [ ] http://localhost:5173 abre a tela inicial (login).
+- [ ] http://127.0.0.1:8000/docs abre a documentação da API.
+
+## Tornar um e-mail administrador
+
+Não existe coluna nem tela de perfil: é administrador quem tem o e-mail na variável `ADMIN_EMAILS` do processo da API (lista separada por vírgula, sem espaços obrigatórios; maiúsculas não importam). Vazia, ninguém é administrador.
+
+Local, no Terminal A, junto com as outras variáveis e **antes** de iniciar o `uvicorn`:
+
+```powershell
+$env:ADMIN_EMAILS = 'admin@exemplo.com'
+# vários: $env:ADMIN_EMAILS = 'voce@exemplo.com,outro@exemplo.com'
+```
+
+- A variável vale só para aquele terminal. Para mudar a lista, ajuste e reinicie a API (Ctrl+C e subir de novo). Tirar o e-mail da lista remove o poder na hora, em todas as rotas e no login.
+- **Crie a conta antes** (tela "Criar conta" ou cadastro normal). Com o e-mail já em `ADMIN_EMAILS`, o cadastro público é recusado para esse endereço. Se já ativou a lista, tire o e-mail, cadastre, e ponha de volta.
+- Administrador não precisa confirmar o e-mail, mas ainda entra com senha.
+- Na produção (VPS), a mesma variável fica no ambiente privado do serviço da API: edite lá e reinicie só a API. Não vai no build do frontend nem em arquivo versionado. Modelo em `backend/.env.example`.
+- Homologação: `tools/staging_admin.py` cria a conta administrativa nova (e-mail precisa estar em `ADMIN_EMAILS`).
+
 ## Instalar e executar
 
 Ambiente verificado: Python 3.12.14, Node 24.22.1 e npm 11.6.2. Na raiz:

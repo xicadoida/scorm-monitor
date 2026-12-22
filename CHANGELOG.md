@@ -5,8 +5,66 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-21 · Bloco 03 implementado e verificado (cabecalho recolhivel do curso e botao Voltar)
+## 2026-12-21 · Bloco 05 planejado (catalogo N2 e trilhas) com decisoes do dono
 **Estado:** pendente
+
+Terceiro commit, so de planejamento. Rode depois dos dois anteriores: o `indice.md` ja cita o Bloco 07. A pasta `_plan/Implementacao/Bloco_05` inteira e da tarefa (decisao.md, README, catalogo.html com as 4 propostas de cartao de trilha e as Fases 02 a 06). Nao altera codigo do site; nada foi implementado nem publicado. Fica de fora: `.gitignore` e `zLimpar.md`.
+
+```
+git add _plan/figma_links.md _plan/fila.csv _plan/painel.csv _plan/Implementacao/indice.md _plan/Implementacao/Bloco_05
+git commit -m "docs: planeja o Bloco 05 (catalogo N2) e registra as decisoes do dono
+
+- decisao.md: estilo N2, ambiente IAClube, filtros desligados, paginacao numerada
+- cria as Fases 02 a 06: dados do catalogo, rota GET /tracks, cartao N2, aba Cursos e aba Trilhas
+- catalogo.html ganha 4 propostas de cartao de trilha (T1 a T4) e o interruptor de ordem
+- atualiza indice, fila e painel, com a linha do Bloco 07
+- marca no figma_links.md o status das telas ja prototipadas
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-21 · Bloco 07 prototipo da visao de trilha e do pop-up do curso
+**Estado:** pendente
+
+Segundo commit: so a pasta nova `_plan/Implementacao/Bloco_07` (README e `modelos/trilha.html`). Prototipo apenas, sem fases; aguarda a escolha do dono. Nao altera codigo do site.
+
+```
+git add _plan/Implementacao/Bloco_07
+git commit -m "docs: adiciona prototipo da visao de trilha e do pop-up do curso (Bloco 07)
+
+- trilha.html autonomo com 3 estilos: fiel ao Figma, Percurso e Mural
+- usa o cabecalho do estilo N2 do Bloco 05 e ordem livre dos elementos
+- inclui o pop-up do curso (Figma 7.1) e o interruptor que tira a numeracao dos cursos
+- README do bloco; ainda sem fases, aguarda a escolha do dono"
+
+git push
+```
+
+---
+
+## 2026-12-21 · README: passo a passo do servidor local e como tornar um e-mail administrador
+**Estado:** pendente
+
+Primeiro commit, so `README.md` (e este `CHANGELOG.md`, que vai aqui por ser a entrada pendente mais antiga). Documentacao; nao altera codigo. Fica de fora: `.gitignore` e `zLimpar.md` (rascunho com comando de limpeza do banco local).
+
+```
+git add CHANGELOG.md README.md
+git commit -m "docs: adiciona passo a passo do servidor local e do e-mail admin
+
+- checklist para subir API e frontend locais com banco descartavel
+- explica ADMIN_EMAILS no local e na VPS e o cuidado de criar a conta antes
+- nao altera codigo"
+
+git push
+```
+
+---
+
+## 2026-12-21 · Bloco 03 implementado e verificado (cabecalho recolhivel do curso e botao Voltar)
+**Estado:** commitado (2ac0a6e)
 
 Um commit, so de frontend (Fases 01, 02 e 03). Entram tambem o Retorno e a Verificacao do bloco em `_plan/`. Fica de fora: `.gitignore`, `README.md`, `zLimpar.md`, `_plan/painel.csv` e `_plan/fila.csv` (tem linhas dos Blocos 05 e 07, de outro planejamento) e os arquivos dos Blocos 05 e 07. Se quiser as linhas do Bloco 03 no painel, comite o `painel.csv` junto com o planejamento dos outros blocos.
 

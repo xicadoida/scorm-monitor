@@ -76,6 +76,12 @@ class ChangePasswordRequest(BaseModel):
     new_password: str
 
 
+class SwitchEventRequest(BaseModel):
+    """Corpo de ``POST /auth/switch-event``; ``event_slug`` nulo volta ao ambiente padrao."""
+
+    event_slug: Optional[str] = None
+
+
 class DeleteAccountRequest(BaseModel):
     password: str
 

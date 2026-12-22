@@ -24,6 +24,7 @@ from auth_utils import (
     is_admin_email,
     login_principal,
     login_rate_limit,
+    require_admin,
 )
 from database import SessionLocal
 from email_service import send_email
@@ -46,7 +47,7 @@ from models import (
     Student,
 )
 from privacy import prune_expired_access_events, record_access_event, trusted_forwarded_ip_hash
-from schemas import ChangePasswordRequest
+from schemas import ChangePasswordRequest, SwitchEventRequest
 from security import hash_password, verify_password
 
 
@@ -485,6 +486,78 @@ def login(data: LoginRequest, request: Request):
             route="/auth/login",
         )
         prune_expired_access_events(db)
+        db.commit()
+        access_token = create_access_token(student, event["id"] if event else None)
+        return {
+            "success": True,
+            "access_token": access_token,
+            "token_type": "bearer",
+            "student": {
+                "id": student.id,
+                "student_code": student.student_code,
+                "name": student.name,
+                "email": student.email,
+                "event": event,
+                "is_admin": is_admin_email(student.email),
+            },
+        }
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+@router.post("/auth/switch-event")
+def switch_event(
+    data: SwitchEventRequest,
+    request: Request,
+    current_user: CurrentUser = Depends(require_admin),
+):
+    """Emite um novo token do administrador no ambiente escolhido.
+
+    ``event_slug`` nulo ou vazio volta ao ambiente padrao (token sem ``evt``).
+    Slug inexistente, evento inativo ou arquivado devolve 404 sem token novo.
+    O token anterior continua valido: a revogacao segue por ``auth_token_version``.
+    A resposta tem o mesmo formato do login.
+    """
+
+    db = SessionLocal()
+    try:
+        student = db.query(Student).filter(Student.student_code == current_user.student_code).first()
+        if not student:
+            raise HTTPException(status_code=401, detail="Sessao invalida ou expirada.")
+
+        event = None
+        if (data.event_slug or "").strip():
+            event_row = _event_for_request(db, data.event_slug)
+            # ``get_event_by_slug`` ja exige ``active``; ``archived_at`` fecha o
+            # caso de um evento arquivado que tenha ficado marcado como ativo.
+            if not event_row or event_row.archived_at is not None:
+                record_access_event(
+                    db,
+                    request,
+                    "switch_event",
+                    success=False,
+                    student_code=student.student_code,
+                    route="/auth/switch-event",
+                )
+                db.commit()
+                return JSONResponse(
+                    status_code=404,
+                    content={"success": False, "message": "Ambiente nao encontrado ou indisponivel."},
+                )
+            event = _event_dict(event_row)
+
+        record_access_event(
+            db,
+            request,
+            "switch_event",
+            success=True,
+            student_code=student.student_code,
+            event_id=event["id"] if event else None,
+            route="/auth/switch-event",
+        )
         db.commit()
         access_token = create_access_token(student, event["id"] if event else None)
         return {

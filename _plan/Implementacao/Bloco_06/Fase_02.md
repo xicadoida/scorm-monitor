@@ -10,7 +10,7 @@ Pôr no banco local, de forma repetível e segura, o que os JSONs trazem de áre
 ## Premissas
 - **Decisão do dono (Bloco 06, prioridade absoluta, 22/12/2026):** a carga pode ser temporária. Serve para validar o planejamento dos cartões antes dos blocos 07 a 09.
 - **Respostas adotadas** (recomendações da Fase 01, ainda não confirmadas pelo dono; ele pode corrigir):
-  1. Identidade do curso: `courses.course_code = lms_slug` (o link `lms_url` do curso termina nele). Fora desta carga: os **30 cursos de evento** (8 deles têm `lms_slug` codificado, fora do formato do `course_code`).
+  1. Identidade do curso: `courses.course_code = lms_slug` (o link `lms_url` do curso termina nele). **Provisório, só desta carga local:** no futuro a aplicação gera o próprio código e o link do curso, e os `lms_slug`/`lms_url` dos JSONs serão ignorados (decisão do dono, dúvida 5 em `_plan/_duvidas/Bloco_06_carga_dos_jsons.md`). Por isso o script não deve tratar o `lms_slug` como identidade definitiva. Fora desta carga: os **30 cursos de evento** (8 deles têm `lms_slug` codificado, fora do formato do `course_code`).
   2. Curso público `claude-desktop-para-engenharia` (sem `lms_slug`): carregar com `course_code = slug` e `catalog_status = coming_soon`.
   3. Ferramentas sem `slug` (`Cursor`, `LLMs`, `MCP`, `NotebookLM`, `Python`): código derivado do nome em minúsculas (`cursor`, `llms`, `mcp`, `notebooklm`, `python`). Conflitos `codex` (nome `ChatGPT`) e `claude-code` (nomes `Claude Code` e `Claude`): usar o primeiro nome que aparecer e listar o conflito no Retorno.
   4. `planned_courses`, logos (`logo.value`), `language`, `access`, `chapters`, `competencies`, `theme`, `summary`, `description`: **não carregar** (não há coluna ou a decisão é adiar).

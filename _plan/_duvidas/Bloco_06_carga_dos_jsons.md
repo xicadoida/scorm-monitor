@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 06 · Carga dos JSONs no catálogo
 
-Estado geral: **dúvidas 1 a 7 decididas (incluindo 5.1 e 5.2); 7.1 decidida; 8 e 10 em andamento; 9 e 11 abertas em 22/12/2026** (1 e 6 com o aval do dono; 2 a 4 pelo Claude, revisáveis). A Fase 02 pode ser retomada. As dúvidas 5 e 7 têm decisão e pendência futura; só importam para a produção e para o importador futuro.
+Estado geral (22/12/2026): **todas as dúvidas (1 a 12) decididas.** A Fase 02 pode ser retomada. O pagamento e a produção ficam para depois.
 
 <a id="indice"></a>
 ## Índice
@@ -18,10 +18,12 @@ Estado geral: **dúvidas 1 a 7 decididas (incluindo 5.1 e 5.2); 7.1 decidida; 8 
 | [7](#d7) | ✅ | O campo "acesso" controla visibilidade? |
 | ↳ [7.1](#d7-1) | ✅ | Que tipos de acesso um curso pode ter? |
 | ↳ [7.2](#d7-2) | ✅ | Curso fechado aparece para quem não pode entrar? |
-| [8](#d8) | 🟡 | Onde mora o estado do curso e da trilha? |
-| [9](#d9) | 🔴 | 14 cursos com evento e acesso aberto |
-| [10](#d10) | 🟡 | Ler o SCORM no envio e preencher o formulário |
-| [11](#d11) | 🔴 | Trilha também pode ser de evento? |
+| [8](#d8) | ✅ | Onde mora o estado do curso e da trilha? |
+| ↳ [8.6](#d8-6) | ✅ | Nome e lugar do "aguardando deploy" |
+| [9](#d9) | ✅ | 14 cursos com evento e acesso aberto |
+| [10](#d10) | ✅ | Ler o SCORM no envio e preencher o formulário |
+| [11](#d11) | ✅ | Trilha também pode ser de evento? |
+| [12](#d12) | ✅ | O que mudar no plano do Bloco 43 |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -321,37 +323,78 @@ Falta decidir o que o sistema mostra quando os dois se encontram. O caso difíci
 ---
 
 <a id="d8"></a>
-## 8 · 🟡 Onde mora o estado do curso e da trilha?
+## 8 · ✅ Onde mora o estado do curso e da trilha?
 
-**Contexto:** o dono quer estados para curso e trilha: planejado, aguardando deploy (só do sistema, visto só pelo administrador), oculto por escolha, manutenção e publicado. Hoje os contratos do `uv-data-structure` (`courses.md`, `trails.md`) não têm isso: o curso só tem `status` = `active`/`removed`, a trilha não tem estado, e `hidden`/`visible` é uma escolha **por curso dentro de cada trilha**. A "casca vazia" existe só como título em `planned_courses`; o dono autorizou listar esses títulos como cursos **planejados** quando o estado existir. 📦 Mudar os contratos exige subir a versão dos dois.
+**Contexto:** o dono quer estados para curso e trilha: planejado, aguardando deploy, oculto, manutenção e publicado. Antes de criar chaves, conferi o contrato (`uv-data-structure`, `courses.md` e `trails.md`). Parte disso já existe. Tabela completa em [chaves_estado_acesso.md](../Implementacao/Bloco_06/chaves_estado_acesso.md).
 
-- **A ⭐ Só na aplicação (LMS).** O importador começa tudo como "publicado" e o estado nasce no Bloco 19. 👍 Não mexe nos contratos nem nos JSONs. 👎 Quem preenche os JSONs não consegue marcar "planejado".
-- **B. Também nos JSONs.** Os contratos de cursos e trilhas ganham a chave de estado; o "aguardando deploy" continua só da aplicação. 👍 Uma fonte para tudo. 👎 Sobe a versão dos contratos e muda o `verify`.
-- **C. Híbrido.** Os JSONs ganham só planejado, oculto, manutenção e publicado (decisões de conteúdo); "aguardando deploy" e "arquivado" ficam na aplicação. 👍 Cada coisa mora onde nasce. 👎 Duas fontes para o mesmo conceito.
+**Já existe (não criar de novo):**
+- **Planejado:** `planned_courses` na trilha (títulos sem curso). O dono está certo: um título basta para ser o planejado.
+- **Arquivado:** `status: removed` no curso. O arquivo fica e sai do pacote do site.
+- **Oculto por trilha:** `courses[].status: hidden`.
+- **Evento:** `event` no curso, com aviso `event_closed`.
+- **Pago:** `access: paid` existe, sem uso.
+- **Publicado:** só `published_at`, que é a primeira publicação, não o estado atual.
 
-⭐ **Recomendação:** A agora, C se a estrutura de dados quiser planejar a partir dos JSONs.
+**Falta de verdade:**
+- Oculto global do curso. O `hidden` atual vale só dentro de uma trilha.
+- Manutenção.
+- Estado da trilha.
+- Acesso e evento da trilha.
 
-❓ **Pergunta:** A, B ou C?
+- **A ⭐ Criar só o que falta.** `publication` no curso (`hidden`, `maintenance`), com `planned_courses` como planejado. 👍 Nada duplicado. 👎 "Oculto" existe em dois níveis: por trilha e global.
+- **B. Planejado com objeto próprio.** Trocar `planned_courses` por objetos com estado. 👍 Planejado com chave estável. 👎 Muda o contrato de trilhas e o Pareador.
+- **C. Tudo novo, como na lista original.** 👍 Nada a conferir. 👎 Duplica `planned_courses`, `status` e `event`.
 
-📝 **Decisão (22/12/2026):** **o estado entra na estrutura de dados**, pelo caminho do dono: primeiro **definir bem o significado e a necessidade**, depois ter uma **lista de chaves possíveis**, e então ele mesmo faz a adição no repositório que gerencia a estrutura. Dono: "a gente precisa de uma lista de possíveis chaves... aí eu vou simplesmente ir até onde a gente organiza essa estrutura de dados e vou fazer essa adição."
-- Significados, necessidade e lista de chaves possíveis: [chaves_estado_acesso.md](../Implementacao/Bloco_06/chaves_estado_acesso.md).
-- "Aguardando deploy" e "arquivado" ficam só na aplicação (são do sistema e do administrador).
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C? As dúvidas abaixo detalham o que ficou em aberto.
+
+📝 **Decisão (22/12/2026, revisão):** o dono pediu a definição de significado e necessidade, depois uma lista de chaves possíveis, e ele mesmo faz a adição em `uv-data-structure`. Na revisão, ficaram **duas chaves novas**, ambas para existir desde já: `publication` no curso (uso imediato) e `access` na trilha (pouco uso no começo, preparada para trilha paga ou de evento). O resto é delimitar valores de chaves que já existem, ou derivar. "Aguardando deploy" fica só na aplicação.
+
+**Atualização (22/12/2026):** os valores de `publication` ficam **`published` e `hidden`**, no curso **e** na trilha, gravados de forma explícita. `maintenance` sai. Isso muda o plano do Bloco 43: ver [sugestoes_bloco_43.md](../Implementacao/Bloco_06/sugestoes_bloco_43.md), sugestões 1 e 2.
 
 📢 **Pendências:**
 
 | Nº | Estado | O que falta |
 |---|---|---|
-| 8.1 | 🟡 | O dono escolhe as chaves da seção 3 do documento e as adiciona em `uv-data-structure` |
-| 8.2 | ⏸️ | Definir se "manutenção" aparece com aviso ou some |
+| 8.1 | ✅ | A chave é **compartilhada**: entra no `uv-data-structure`, não é só daqui. Dono: "essa estrutura de dados é utilizada em vários lugares" |
+| 8.2 | ✅ | **Sem `maintenance`**: é redundante. O que não está publicado está oculto |
+| 8.3 | ✅ | A trilha **tem** estado próprio (`publication`), para poder ocultar. Dono: "eu realmente quero que tenha essa chave de estado" |
+| 8.4 | ✅ | **Basta.** Dono: "um nome é suficiente". O plano do Bloco 43 mantém o título como identidade |
+| 8.5 | ✅ | Valor **explícito** `published`. Vazio não vale como publicado |
+| 8.6 | ✅ | Terceiro valor de `publication`: `pending`, "Aguardando publicação". Ver [8.6](#d8-6) |
 
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
-<a id="d9"></a>
-## 9 · 🔴 14 cursos com evento e acesso aberto
+<a id="d8-6"></a>
+### 8.6 · ✅ Nome e lugar do "aguardando deploy"
 
-**Contexto:** no `courses_merge.json`, 14 cursos têm `event` preenchido e `access = open`. O contrato manda avisar nesse caso (`event_closed`), porque curso de evento deveria ser `closed`. Pela regra decidida na 7.2, um curso de evento nunca aparece fora do evento. Importado como está, esses 14 apareceriam no catálogo aberto. Os outros 16 de evento já são `closed`. 🔗 Depende da [4](#d4): os cursos de evento ficam fora da carga local.
+**Contexto:** o dono decidiu que inserir não basta: o curso entra, fica numa lista e só aparece depois que alguém dá o deploy. Falta dizer em que chave esse estado mora e que nome ele tem.
+
+- **A ⭐ Terceiro valor de `publication`: `pending`, mostrado na tela como "Aguardando publicação".** 👍 Uma chave só responde "aparece?"; qualquer consumidor trata tudo que não é `published` como não visível; o estado viaja junto com o dado. 👎 O contrato compartilhado passa a carregar um passo do fluxo de trabalho.
+- **B. Só na aplicação, em campo próprio do LMS.** 👍 Contrato fica só com conteúdo. 👎 Duas chaves para a mesma pergunta; nos JSONs o curso teria de vir como `hidden`, e outro lugar não saberia que ele espera publicação.
+- **C. Chave nova separada no contrato (ex.: `review`).** 👍 Separa visibilidade de fluxo. 👎 Mais uma chave e combinações sem sentido (`published` e aguardando).
+
+**Nome:** ⭐ "Aguardando publicação" (`pending`). Alternativas: "Em revisão" (`review`), "Rascunho" (`draft`, sugere incompleto, e isso já é o planejado).
+
+**Fluxo com A:** inserido → `pending` → deploy → `published` ou `hidden`.
+
+⭐ **Recomendação:** A. Substitui a recomendação anterior de deixar só na aplicação, pelo mesmo argumento do dono: o dado é usado em vários lugares.
+
+❓ **Pergunta:** A, B ou C, e o nome "Aguardando publicação" serve?
+
+📝 **Decisão (22/12/2026):** **A.** `publication` passa a ter três valores: `pending` ("Aguardando publicação"), `published` e `hidden`. Vale no contrato compartilhado, para curso e trilha. Dono: "A".
+
+[⬆️ Voltar a 8](#d8)
+
+---
+
+<a id="d9"></a>
+## 9 · ✅ 14 cursos com evento e acesso aberto
+
+**Contexto:** no `courses_merge.json`, 14 cursos têm `event` preenchido e `access = open`. O próprio contrato já avisa nesse caso (`event_closed`, em `courses.md`), porque curso de evento deveria ser `closed`. Pela regra decidida na 7.2, um curso de evento nunca aparece fora do evento. Importado como está, esses 14 apareceriam no catálogo aberto. Os outros 16 de evento já são `closed`. 🔗 Depende da [4](#d4): os cursos de evento ficam fora da carga local.
 
 - **A ⭐ Tratar os 14 como de evento na importação.** Pela regra da 7.1, quem decide é a **chave de evento**, não o `access`: com `event` preenchido, o curso já fica escondido fora do evento. 👍 Cumpre a regra da 7.2. 👎 Se algum for aberto de propósito, some do catálogo.
 - **B. Corrigir o JSON na origem (`uv-data-structure`).** 👍 O dado fica certo. 👎 Depende de mexer em outro repositório.
@@ -361,14 +404,14 @@ Falta decidir o que o sistema mostra quando os dois se encontram. O caso difíci
 
 ❓ **Pergunta:** os 14 cursos devem ser de evento (fechados)? E a correção é no JSON ou na importação?
 
-📝 **Decisão:** (aguardando)
+📝 **Decisão (22/12/2026):** os 14 cursos **passam a `closed`**, com a correção **na origem** (fase 43·05 do Bloco 43). Registrada como decisão do dono no `uv-data-structure/_plan/Implementacao/Bloco_43/Relatorio_do_plano.md`. Planejada, ainda não implementada.
 
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
 <a id="d10"></a>
-## 10 · 🟡 Ler o SCORM no envio e preencher o formulário
+## 10 · ✅ Ler o SCORM no envio e preencher o formulário
 
 **Contexto:** o dono quer que, ao enviar um `.zip` SCORM, a plataforma **leia o pacote na hora** e preencha sozinha o formulário do curso, deixando ao administrador só pequenas correções. Assim as informações não passam por várias etapas de carga. Já existe um leitor pronto em `C:\Users\Cadu\Documents\GitHub\Edicao_de_cursos` (`scripts/extrator_scorm`, função `servico.extrair`), que gera o `Cursos/registro-de-cursos.json` (105 cursos). 📦 Isso é do futuro admin (Bloco 19), mas o desenho dos dados do Bloco 06 já depende dele.
 
@@ -421,17 +464,17 @@ Ou seja: o pacote preenche o **conteúdo** do curso. O formulário ainda precisa
 
 | Nº | Estado | O que falta |
 |---|---|---|
-| 10.1 | ⏸️ | O que fazer com pacote que não é do Rise 360: recusar ou aceitar e pedir tudo à mão |
-| 10.2 | ⏸️ | Confirmar a lista de chaves necessárias da tabela acima |
+| 10.1 | ✅ | **Recusar com erro muito claro.** Texto base: "Temos um problema no seu arquivo SCORM. Ele não está no formato esperado. Contate imediatamente um administrador com mais privilégios no sistema." ⚠️ Hoje o sistema tem um só nível de administrador (`require_admin`); o nível superior é coisa do Bloco 19 |
+| 10.2 | ✅ | Lista de chaves **confirmada**. Dono: "Vai na fé. Depois qualquer coisa a gente volta e arruma" |
 
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
 <a id="d11"></a>
-## 11 · 🔴 Trilha também pode ser de evento?
+## 11 · ✅ Trilha também pode ser de evento?
 
-**Contexto:** o curso tem uma chave que diz a que evento ele pertence (`event`). A **trilha não tem** (nem `access` nem evento). O dono comentou que talvez a trilha precise de uma chave assim, para poder pertencer a um evento. Regra já decidida: o que é de evento só aparece no hall do evento, e o hall mostra só o que é do evento. Sem a chave, uma trilha de evento apareceria no catálogo geral. Hoje nenhuma trilha dos JSONs é de evento. 📦 Mexer nisso muda o contrato de trilhas do `uv-data-structure` e, depois, o banco.
+**Contexto:** o curso tem uma chave que diz a que evento ele pertence (`event`). A **trilha não tem** (nem `access` nem evento). O dono comentou que talvez a trilha precise de uma chave assim, para poder pertencer a um evento. Regra já decidida: o que é de evento só aparece no hall do evento, e o hall mostra só o que é do evento. Sem a chave, uma trilha de evento apareceria no catálogo geral. Hoje nenhuma trilha dos JSONs é de evento. **Evidência:** o curso já tem a chave `event` (texto), então a trilha pode derivar o evento dos seus cursos (opção B) sem chave nova. Ver a linha 9 da seção 2 de [chaves_estado_acesso.md](../Implementacao/Bloco_06/chaves_estado_acesso.md). 📦 Mexer nisso muda o contrato de trilhas do `uv-data-structure` e, depois, o banco.
 
 - **A ⭐ Não agora.** Anotar a necessidade e decidir quando o primeiro evento pedir uma trilha. 👍 Nada muda e nenhuma trilha atual é afetada. 👎 Se vier um pedido, o desenho fica para depois.
 - **B. Trilha herda o evento dos cursos.** Uma trilha cujos cursos são todos do mesmo evento passa a ser dele, sem chave nova. 👍 Sem mudar o contrato. 👎 Trilha mista ou vazia fica sem regra.
@@ -441,7 +484,31 @@ Ou seja: o pacote preenche o **conteúdo** do curso. O formulário ainda precisa
 
 ❓ **Pergunta:** A, B ou C?
 
-📝 **Decisão:** (aguardando; fica anotada como possível, sem prazo)
+📝 **Decisão (22/12/2026):** **C**, chave própria `event` na trilha, mesmo que vazia (`null` nas 54). Motivo: trilha vazia ou só com títulos não teria de onde derivar. O `verify` avisa quando o evento da trilha e o do curso divergem. Decisão do dono, no `uv-data-structure/_plan/Implementacao/Bloco_43/Relatorio_do_plano.md`. A recomendação A/derivar fica superada.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d12"></a>
+## 12 · ✅ O que mudar no plano do Bloco 43
+
+**Contexto:** o `uv-data-structure/_plan/Implementacao/Bloco_43/Relatorio_do_plano.md` planeja `publication` no curso, `access` e `event` na trilha, e os 14 cursos de evento como `closed`. No geral atende o importador daqui. Abaixo, o que o Claude recomendaria diferente, pensando na estrutura de dados servindo **vários consumidores**, não só o LMS.
+
+| Nº | Recomendação | Por quê | Peso |
+|---|---|---|---|
+| 1 | Dar `publication` também à **trilha**, com os mesmos valores, mesmo com pouco uso | O dono quer oculto e planejado para trilha; mesma forma do curso; evita mexer no contrato de novo | Alto |
+| 2 | Gravar `publication: "published"` de forma explícita; `null` = ficha incompleta, com aviso | Hoje `null` tem três sentidos. Com "vazio = publicado", um consumidor distraído ou uma ficha incompleta **publica** por engano | Alto |
+| 3 | Definir `closed` como "fechado", sem dizer o motivo; o evento vem só de `event` | A definição atual de `closed` no curso é "de evento"; na trilha e em "pago e afins" isso não vale | Médio |
+| 4 | Escrever no contrato: trilha **sem curso exibível** (ativo, `visible` e publicado) não é apresentada | Só "nenhum curso `visible`" deixa passar trilha com todos os cursos ocultos por `publication` | Médio |
+| 5 | Escrever no contrato: `access` **não é herdado**; o do curso decide a entrada no curso | Trilha `open` pode citar curso `paid`; cada consumidor decidiria de um jeito | Médio |
+| 6 | ⛔ Descartada: `courses.json` | É estrutura interna do `uv-data-structure`, não é usada em lugar nenhum | n/a |
+| 7 | No futuro, identificar o evento por código (`slug`), não pelo nome em texto | Um erro de digitação cria um evento novo | Baixo |
+| 8 | ⛔ Descartada: versão dos contratos | O motivo (validar lista de chaves) é assunto deste repositório, não da estrutura de dados | n/a |
+
+❓ **Pergunta:** quais itens entram no plano do Bloco 43?
+
+📝 **Decisão (22/12/2026):** **as sugestões 1 a 5 e 7 devem ser atendidas; 6 e 8 foram descartadas pelo dono**, assim como as respostas às perguntas do relatório. Dono: "eu gosto muito dessas sugestões... sugestões que deveriam ser atendidas". Reunidas em [sugestoes_bloco_43.md](../Implementacao/Bloco_06/sugestoes_bloco_43.md), para levar ao `uv-data-structure`.
 
 [⬆️ Voltar ao índice](#indice)
 

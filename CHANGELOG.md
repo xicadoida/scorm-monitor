@@ -5,8 +5,47 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 06: diagnóstico dos dados verificado e carga dos JSONs no banco local (Fase 02)
+## 2026-12-22 · Arquivos em aberto separados em 4 commits por assunto
 **Estado:** pendente
+
+Os arquivos que estavam em aberto no working tree foram agrupados por assunto, sem código do site. Cada bloco abaixo é um commit: sugestões externas do Bloco 06; ajustes do planejamento do Bloco 06 (com esta entrada e a marca de commitado no Bloco 06 anterior); planejamento do Bloco 10 (ícones), com as fases 03 e 04 do Bloco 08 que citam os ícones; e a mudança do Bloco 19 para o Bloco X, que fica em espera. Não exige deploy nem upload. Atenção: `_plan/Implementacao/Bloco_X/README.md` ainda tem o título "Bloco 19" e não foi corrigido.
+
+```
+git add _plan/Implementacao/Bloco_06/sugestoes_bloco_43.md
+git commit -m "docs: adiciona sugestoes para o Bloco 43 do uv-data-structure
+
+- documento de contexto externo, para levar ao outro repositorio
+- nada implementado neste repositorio"
+
+git add CHANGELOG.md _plan/Implementacao/Bloco_06/Fase_02.md _plan/Implementacao/Bloco_06/README.md _plan/Implementacao/Bloco_06/chaves_estado_acesso.md _plan/_duvidas/Bloco_06_carga_dos_jsons.md
+git commit -m "docs: ajusta planejamento da carga dos JSONs (Bloco 06)
+
+- Fase 02 usa Claude Code como nome da ferramenta e roda a migracao de eventos antes da carga
+- README do Bloco 06 lista os arquivos de contexto externo
+- chaves e documento de duvidas atualizados
+- CHANGELOG marca a entrada do Bloco 06 como commitada"
+
+git add _plan/Implementacao/Bloco_10 _plan/Implementacao/Bloco_08/Fase_03.md _plan/Implementacao/Bloco_08/Fase_04.md _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "docs: planeja o Bloco 10 (icones de areas e perfis)
+
+- 4 fases so de frontend, sem API nova
+- Bloco 08 fases 03 e 04 passam a trazer area e nome do perfil para os icones
+- indice, fila e painel seguem a nova numeracao"
+
+git add _plan/Implementacao/Bloco_19 _plan/Implementacao/Bloco_X
+git commit -m "docs: move glossario do Bloco 19 para o Bloco X (em espera)
+
+- Bloco 19 fica em espera; glossario e Fase 01 vao para o Bloco X
+- anota requisitos futuros do dono (estados do curso)
+- nao altera codigo"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 06: diagnóstico dos dados verificado e carga dos JSONs no banco local (Fase 02)
+**Estado:** commitado (8aa4dee, 7d737fc)
 
 Fase 01 (diagnóstico, só relatório) com Retorno e Verificação APROVADO COM RESSALVAS; produção não foi consultada. Fase 02 planejada e implementada: `backend/load_catalog_json_local.py` carrega áreas, perfis, trilhas, ferramentas e cursos dos JSONs da raiz **só em SQLite local**, usando as colunas que já existem; prévia por padrão (`--dry-run`), grava só com `--apply`, nunca apaga e recusa banco que não seja SQLite. Testes em `test_load_catalog_json_local.py` (backend inteiro: 323 testes passam; carga validada numa cópia do banco com 0 a criar na repetição). O banco local **não** foi carregado: `migrate_c1_02.py` recusou por colunas legadas ausentes em `events`. Fase 02 ainda sem Verificação. Inclui a tabela de implicações e o documento de dúvidas do dono (`_plan/_duvidas/`). Não exige deploy nem upload: o script não é caminho de produção.
 

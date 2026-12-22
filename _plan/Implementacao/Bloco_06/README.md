@@ -17,3 +17,12 @@ Origem: pedido do dono durante o planejamento do Bloco 07 ("revisar as estrutura
 | 02 | Carga dos JSONs no banco local (para os cartões do catálogo) | pendente |
 
 As fases seguintes **não estão planejadas**: dependem do relatório da Fase 01 e das respostas do dono. A **primeira delas deve ser a carga (temporária, se preciso) dos JSONs no banco local** para os cartões do Bloco 05 mostrarem dados reais; depois, ajuste do esquema e migração, importador e, no futuro, a tela de importação do admin (Bloco 19, em espera).
+
+## Arquivos de contexto externo (não geram implementação neste bloco)
+
+Organizados aqui por comodidade, para levar a **outro repositório** (`uv-data-structure`). Nenhuma fase do Bloco 06 os implementa, e o implementador não precisa lê-los.
+
+| Arquivo | O que é |
+|---|---|
+| [sugestoes_bloco_43.md](sugestoes_bloco_43.md) | Sugestões que deveriam ser atendidas no Bloco 43 da estrutura de dados |
+| [chaves_estado_acesso.md](chaves_estado_acesso.md) | Proposta que deu origem ao Bloco 43 (histórico; onde divergirem, vale o plano de lá) |

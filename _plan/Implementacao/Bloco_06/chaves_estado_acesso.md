@@ -1,63 +1,78 @@
-# Estado e acesso na estrutura de dados: significados e chaves possíveis
+# Estado e acesso: o que já existe no contrato e o que falta
 
-Para o dono levar ao repositório `uv-data-structure` (contratos de cursos `a0.1` e trilhas `a0.3`). **É proposta, não decisão final.** O dono decide o que entra e faz a adição lá. Origem: dúvida 8 de `_plan/_duvidas/Bloco_06_carga_dos_jsons.md`.
+Proposta para o dono levar ao repositório `uv-data-structure`. **Não é decisão final.** Revisado em 22/12/2026 contra `0_docs/4_contracts/courses.md` (cursos, `a0.1`) e `trails.md` (trilhas, `a0.3`). Dúvidas abertas em `_plan/_duvidas/Bloco_06_carga_dos_jsons.md`, D8.
 
-## 1. Para que serve cada estado (significado e necessidade)
+> **Atualização (22/12/2026):** a proposta virou o plano do Bloco 43 no `uv-data-structure` (`uv-data-structure/_plan/Implementacao/Bloco_43/Relatorio_do_plano.md`). Mudou em relação a este documento: a trilha terá chave `event` própria (não derivada). Onde divergirem, vale o relatório. Recomendações sobre ele: dúvida 12.
 
-| Estado | Significa | Por que precisamos dele | Vale para |
-|---|---|---|---|
-| Planejado | A ideia existe, mas ainda não há conteúdo | Reservar o lugar do curso numa trilha antes de ter o SCORM; trilha sem cursos | Curso e trilha |
-| Oculto | Está pronto, mas escondido de propósito | O dono quer segurar a publicação | Curso e trilha |
-| Manutenção | Já foi publicado e está fora do ar por um tempo | Tirar do ar sem arquivar | Curso e trilha |
-| Publicado | Está no catálogo, respeitando o acesso | É o estado normal | Curso e trilha |
-| Aguardando deploy | Recebeu o SCORM e espera conferência | Fila de trabalho do administrador | **Só a aplicação** |
-| Arquivado | Saiu de circulação, nada é apagado | Histórico e matrículas antigas | **Só a aplicação** (hoje é o `removed` da origem) |
+## 1. Conclusão
 
-Regras já decididas:
-- Quem não é administrador **não vê** planejado, oculto, manutenção nem aguardando deploy. *Manutenção: se aparece com aviso ou some, não foi definido.*
-- Para ser publicado, o curso passa antes por oculto.
-- Trilha sem nenhum curso fica planejada.
-- O estado é **separado do acesso** (quem pode entrar).
+- **Planejado já existe:** `planned_courses` da trilha, lista de **títulos** citados sem curso correspondente. Um título basta para ser o planejado. Não criar `planned` em curso.
+- **Arquivado já existe:** `status: removed` no curso. O arquivo fica e ele sai do pacote do site.
+- **Oculto por trilha já existe:** `courses[].status: hidden` dentro de cada trilha.
+- **Evento já existe:** `event` no curso. Se preenchido e `access` diferente de `closed`, o `verify` já avisa (`event_closed`).
+- **Pago já existe como valor:** `access: paid` no curso. Ainda ninguém usa.
+- **Publicado não existe como estado:** só `published_at`, que é a data da **primeira** publicação.
+- **Falta de verdade:** oculto global de um curso (o `hidden` atual vale só dentro de uma trilha), manutenção, estado da trilha, acesso e evento da trilha.
 
-## 2. O que já existe nos contratos
+**Chaves novas no total: duas, ambas para existir desde já.**
+- **`publication` no curso** (`hidden`, `maintenance`). Nenhuma chave existente expressa oculto global. Uso imediato.
+- **`access` na trilha** (`open`, `closed`, `paid`). Pouco uso no começo; fica preparada para quando houver trilha paga ou de evento.
+- O resto é **delimitar valores** de chaves que já existem (ver seção 3), ou **derivar**, sem chave nova (planejada de trilha, evento da trilha).
 
-| Onde | Chave | Valores | Observação |
-|---|---|---|---|
-| Curso | `status` | `active`, `removed` | Diz só se o curso ainda existe na origem. Não é visibilidade. |
-| Curso | `access` | `open`, `closed`, `paid`, vazio | Já tem `paid` (nenhum curso usa). |
-| Curso | `event` | texto ou vazio | Chave de evento. |
-| Curso | `published_at` | data ou vazio | Primeira publicação. |
-| Trilha | `courses[].status` | `visible`, `hidden` | Escolha da trilha sobre **um** curso. |
-| Trilha | `planned_courses` | lista de títulos | Cursos citados sem curso correspondente. |
-| Trilha | (nada) | | Sem estado, sem acesso e sem evento. |
+## 2. Equivalência de cada chave proposta
 
-## 3. Chaves possíveis (para o dono escolher)
+| # | Proposta | Já existe? | Onde | Veredito |
+|---|---|---|---|---|
+| 1 | Curso: `publication: planned` | Sim | `planned_courses` das trilhas (títulos) | **Não criar.** Usar `planned_courses` |
+| 2 | Curso: `publication: published` | Parcial | `published_at` (primeira vez); `courses_a0-1.json` leva só `status: active` | **Não criar.** Publicado é o padrão |
+| 3 | Curso: `publication: hidden` | Não | `hidden` existe só por trilha | **Criar** (falta oculto global) |
+| 4 | Curso: `publication: maintenance` | Não | nada | **Criar**, se o dono quiser (dúvida 8.2) |
+| 5 | Curso: `aguardando deploy` / `arquivado` | Sim (arquivado) | `status: removed` | **Não criar.** Aguardando deploy fica só na aplicação |
+| 6 | Trilha: `publication: planned` | Parcial | aviso `empty_trail` (trilha sem curso `visible`) | **Derivar**, não armazenar |
+| 7 | Trilha: `publication: hidden` / `maintenance` | Não | nada | Dúvida 8.3 |
+| 8 | Trilha: `access` | Não (o curso tem) | `courses.access` | **Criar já**, com uso baixo no início; mesmos valores do curso |
+| 9 | Trilha: `event` | Derivável | `courses.event` dos cursos da trilha | **Derivar** antes de criar chave (opção B da dúvida 11) |
+| 10 | `publication_note` | Não | nada | **Não criar.** Não é estado |
+| 11 | `planned` dentro de `status` | Nome ocupado | `status` é da **origem** (`active`/`removed`) | **Não usar** `status` para visibilidade |
 
-| # | Onde | Chave | Valores | Para quê | Observação |
-|---|---|---|---|---|---|
-| 1 | Curso | `publication` | `planned`, `hidden`, `maintenance`, `published` | Estado de visibilidade do curso | Chave **nova**, para não misturar com o `status` atual (`active`/`removed`) |
-| 2 | Trilha | `publication` | os mesmos quatro | Estado de visibilidade da trilha | Chave nova; hoje a trilha não tem nada parecido |
-| 3 | Trilha | `access` | `open`, `closed`, `paid` | Trilha aberta ou paga | Igual ao curso; pagamento é futuro |
-| 4 | Trilha | `event` | texto ou vazio | Trilha de evento | Ligada à dúvida 11; só se o dono decidir |
-| 5 | Curso | `publication_note` | texto curto ou vazio | Motivo do oculto ou da manutenção | Opcional; só informativo |
-| 6 | Curso | `status` | manter `active`/`removed` | Origem | Sem mudança; alternativa é somar `planned` aqui, mas mistura dois assuntos |
-| 7 | Trilha | `planned_courses` | manter | Títulos sem curso | Quando existir `publication`, esses títulos podem virar cursos com `publication: planned` (autorizado pelo dono) |
+## 3. Definição de cada valor
 
-Fica **fora** dos JSONs, só na aplicação: aguardando deploy e arquivado.
+### 3.1 Curso: `publication` (única chave nova no curso)
+- **Tipo:** texto ou `null`.
+- **Valores:** `hidden` (escondido de propósito) e `maintenance` (fora do ar por um tempo).
+- **`null`:** publicado. *Atenção: no contrato, `null` hoje significa "ainda não definido". Ver dúvida 8.5.*
+- **Quem escreve:** o responsável pelo curso. A extração do SCORM **não** escreve.
+- **Posição:** logo depois de `status`.
+- **Prevalência:** `status: removed` vence. Curso removido não é publicado, nem oculto, nem em manutenção.
+- **Efeito no pacote do site:** `courses_a0-1.json` leva só `publication` = `null`. O pacote de trilhas continua só com `visible`.
 
-## 4. Regras de integridade que a mudança pediria (sugestão para o `verify`)
+### 3.2 Trilha: `access` e `event`
+- **`access`** (chave nova, preparada): `open`, `closed`, `paid` ou `null`. Mesmo significado do curso (ver `courses.md`, §3.5). `null` = não definido. Hoje todas as trilhas ficam `open`; o valor só muda quando houver trilha paga ou de evento.
+- **`event`:** texto ou `null`. Só se a dúvida 11 pedir chave própria; antes, derivar dos cursos.
+
+### 3.3 Planejado (já existe): `planned_courses`
+- **Tipo:** lista de textos (títulos).
+- **Significado:** título de curso citado na trilha que **ainda não tem** curso em `courses`.
+- **Sai da lista** quando o par é feito (regra 1 do Pareador). Não tem estado próprio.
+- **Limite:** o título é a identidade. Se o título mudar, o planejado muda de identidade. Ver dúvida 8.4.
+
+### 3.4 Trilha planejada (derivada, não armazenada)
+- Trilha **sem nenhum** curso `visible`. Já é o aviso `empty_trail`.
+- Não se grava nada: calcula-se a partir de `courses`.
+
+## 4. Regras de integridade sugeridas
 
 | Regra | Tipo |
 |---|---|
-| `publication` só aceita os quatro valores | falha |
-| Trilha `published` precisa de ao menos um curso `published` | aviso |
-| Curso `published` não pode estar só em trilhas `planned` | aviso |
-| Curso com `event` preenchido não aparece fora do evento, qualquer que seja o `access` | regra do site |
-| Curso `planned` pode ter quase tudo vazio (só título e `slug`) | permitido |
+| `publication` só aceita `hidden`, `maintenance` ou `null` | falha |
+| Curso com `publication` preenchido e `status: removed` | aviso (removido prevalece) |
+| Curso `hidden` ou em `maintenance` citado numa trilha | aviso (sugere tirar da trilha) |
+| Curso com `event` preenchido e `access` diferente de `closed` | aviso `event_closed` (já existe) |
 
 ## 5. Impactos
 
-- Sobe a versão dos contratos de cursos (`a0.1`) e trilhas (`a0.3`).
-- O `verify` e o empacotamento do site precisam conhecer a chave nova. O pacote do site hoje só leva cursos `visible`.
-- Os JSONs atuais passam a ter `publication` vazio; o importador do Bloco 06 deve tratar vazio como **publicado**.
-- Nada disso é feito neste repositório; aqui só se **consome** o resultado.
+- Uma chave nova no curso (`publication`). Subir a versão ou não é decisão do dono: a estrutura já recebeu `type`, `access` e `sessions` sem subir versão.
+- O pacote do site (`courses_a0-1.json`) passa a filtrar `publication`.
+- O importador do Bloco 06 trata `publication` ausente ou `null` como publicado.
+- A regra "evento só aparece no hall do evento" é do **site**, não do contrato. O contrato só avisa.
+- Nada disso é feito neste repositório. Aqui só se **consome** o resultado.

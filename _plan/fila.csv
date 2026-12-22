@@ -1,30 +1,32 @@
 ﻿Ordem,Bloco,Fase,Status,Título,Observação
-1,01,01,⏳,"Backend, troca de ambiente do administrador",Aguardando: o usuário chamar
-2,01,02,⏳,"Frontend, seletor de ambiente para o administrador",Aguardando: depende da fase 01 do bloco 01
-3,01,03,⏳,"Painel admin, atalho Visualizar ambiente no evento",Aguardando: depende da fase 02 do bloco 01
-4,01,commit,⏸️,Commit do Bloco 01,Pausa: commitar tudo do bloco 01 antes de seguir para o bloco 02
-5,02,01,⏳,"Backend, dados da marca do evento",Aguardando: o usuário chamar
-6,02,02,⏳,"Backend, envio de imagens do evento (arquivo ou link)",Aguardando: depende da fase 01 do bloco 02
-7,02,03,⏳,"Admin, campos de imagem com dica, arquivo ou link",Aguardando: depende da fase 02 do bloco 02
-8,02,04,⏳,"Backend, lista pública de ambientes",Aguardando: depende da fase 01 do bloco 02
-9,02,05,⏳,"Frontend, tela de escolha de ambiente (Figma 1)",Aguardando: depende da fase 04 do bloco 02
-10,02,06,⏳,"Backend, último acesso e nota no progresso",Aguardando: sem dependência
-11,02,07,⏳,"Frontend, home do IAClube (Figma 3)",Aguardando: depende da fase 06 do bloco 02
-12,02,08,⏳,"Frontend, home de evento (Figma 9)","Aguardando: depende das fases 01, 06 e 07 do bloco 02"
-13,02,commit,⏸️,Commit do Bloco 02,Pausa: commitar tudo do bloco 02 antes de seguir para o bloco 03
-14,03,01,⏳,"Frontend, cabeçalho recolhível do curso (componente)",Aguardando: recomendado depois do bloco 02
-15,03,02,⏳,"Frontend, ligar o cabeçalho ao curso e remover o botão cinza",Aguardando: depende da fase 01 do bloco 03
-16,03,03,⏳,"Frontend, botão Voltar do navegador dentro da plataforma",Aguardando: depende da fase 02 do bloco 03
-17,03,commit,⏸️,Commit do Bloco 03,Pausa: commitar tudo do bloco 03 antes de seguir para o bloco 04
+1,01,01,✅,"Backend, troca de ambiente do administrador","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fda03ac)"
+2,01,02,✅,"Frontend, seletor de ambiente para o administrador","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)"
+3,01,03,✅,"Painel admin, atalho Visualizar ambiente no evento","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)"
+4,01,commit,✅,Commit do Bloco 01,"Feito: fda03ac e 28213c4"
+5,02,01,✅,"Backend, dados da marca do evento","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
+6,02,02,✅,"Backend, envio de imagens do evento (arquivo ou link)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
+7,02,03,✅,"Admin, campos de imagem com dica, arquivo ou link","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
+8,02,04,✅,"Backend, lista pública de ambientes","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
+9,02,05,✅,"Frontend, tela de escolha de ambiente (Figma 1)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
+10,02,06,✅,"Backend, último acesso e nota no progresso","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
+11,02,07,✅,"Frontend, home do IAClube (Figma 3)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
+12,02,08,✅,"Frontend, home de evento (Figma 9)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
+13,02,commit,✅,Commit do Bloco 02,"Feito: d7e2438 e 4b9aca0"
+14,03,01,✅,"Frontend, cabeçalho recolhível do curso (componente)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
+15,03,02,✅,"Frontend, ligar o cabeçalho ao curso e remover o botão cinza","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
+16,03,03,✅,"Frontend, botão Voltar do navegador dentro da plataforma","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
+17,03,commit,✅,Commit do Bloco 03,"Feito: 2ac0a6e"
 18,04,01,✅,"Login, descrição do problema e escolha pelo protótipo","Decisão tomada em decisao.md: estilo E3, interruptores ligados, link de confirmação em duas linhas"
-19,04,02,⏳,"Frontend, regras de cor do login (funções puras)",Aguardando: sem dependência
-20,04,03,⏳,"Frontend, tela de login no estilo E3 (IAClube e evento)",Aguardando: depende da fase 02 do bloco 04
-21,04,04,⏳,"Frontend, telas próprias de ""Esqueci a senha"" e de confirmação de e-mail",Aguardando: depende da fase 03 do bloco 04
-22,04,05,⏳,"Frontend, bolinha de ambientes no login",Aguardando: depende das fases 02 e 03 do bloco 04 e das fases 04 e 05 do bloco 02
+19,04,02,✅,"Frontend, regras de cor do login (funções puras)","Implementada e aprovada (painel.csv). Commitada (fe40d35)"
+20,04,03,✅,"Frontend, tela de login no estilo E3 (IAClube e evento)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
+21,04,04,✅,"Frontend, telas próprias de ""Esqueci a senha"" e de confirmação de e-mail","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
+22,04,05,✅,"Frontend, bolinha de ambientes no login","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
 23,05,01,✅,"Telas 4 e 5, descrição do problema e escolha pelo protótipo","Decisão tomada em decisao.md: estilo N2, ambiente IAClube, filtros desligados, paginação numerada ligada"
-24,05,02,⏳,"Backend, dados do catálogo em GET /courses/public",Aguardando: sem dependência
-25,05,03,⏳,"Backend, rota de trilhas (GET /tracks)",Aguardando: sem dependência
-26,05,04,⏳,"Frontend, cartão e grade do estilo N2 (componentes)",Aguardando: sem dependência
-27,05,05,⏳,"Frontend, aba Cursos no estilo N2 (IAClube e evento)","Aguardando: depende das fases 02 e 04 do bloco 05. Revisar antes: título e busca de evento com item_name, espaço de 36 px e header do Figma no Navbar (ver revisão dos modelos)"
-28,05,06,⏳,"Frontend, nova aba Trilhas no estilo N2 (só IAClube)","Aguardando: depende das fases 03, 04 e 05 do bloco 05. Cartão de trilha ainda sem escolha (T0 a T4)"
+24,05,02,✅,"Backend, dados do catálogo em GET /courses/public","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+25,05,03,✅,"Backend, rota de trilhas (GET /tracks)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+26,05,04,✅,"Frontend, cartão e grade do estilo N2 (componentes)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+27,05,05,✅,"Frontend, aba Cursos no estilo N2 (IAClube e evento)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+28,05,06,⏳,"Frontend, nova aba Trilhas no estilo N2 (só IAClube)","Aguardando: depende das fases 03, 04 e 05 do bloco 05. Cartão da trilha sai como T0 (igual ao do curso); T1 a T4 ficam para uma fase própria depois da escolha do dono"
 29,06,01,⏸️,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo",Pausada: aguarda escolha do dono em decisao.md
+30,07,previa,⏸️,"Visão de Trilha e pop-up do curso (Figma 7 e 7.1), protótipo trilha.html","Pausada: protótipo pronto (3 estilos), aguarda escolha do dono; ainda sem Fase_NN.md. Commitado (e997282)"
+31,08,previa,⏸️,"Minha jornada, Meus Cursos e Minhas Trilhas (Figma 6, 6.1 e 6.2), protótipo jornada.html","Pausada: protótipo pronto (5 estilos), aguarda escolha do dono; ainda sem Fase_NN.md. Commitado (7528a87)"

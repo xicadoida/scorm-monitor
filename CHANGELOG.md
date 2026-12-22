@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 05 implementado e verificado (catálogo de cursos e trilhas no estilo N2)
+## 2026-12-22 · Planejamento: legenda do Figma e fila atualizada
 **Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. `figma_links.md` ganha a legenda das bolinhas e o 💡 nos itens 6, 6.1, 6.2, 7 e 7.1 (protótipo pronto, aguarda escolha). `fila.csv` reflete os Blocos 01 a 05 como feitos e o que segue pendente. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/figma_links.md _plan/fila.csv
+git commit -m "docs: atualiza a fila e a legenda de status do Figma
+
+- figma_links.md: legenda das bolinhas e item 6 a 7.1 marcados como prototipo pronto
+- fila.csv: Blocos 01 a 05 como concluidos e demais fases pendentes
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 05 implementado e verificado (catálogo de cursos e trilhas no estilo N2)
+**Estado:** commitado (3666aae e 7087d15)
 
 Dois commits, backend primeiro e frontend depois. O Bloco 05 teve a Fase 01 (decisão do dono: estilo N2) e as Fases 02 a 06 implementadas e verificadas (APROVADO COM RESSALVAS, sem FALHA em critério). A aba Trilhas usa o cartão T0 (igual ao do curso) até o dono escolher entre T1 e T4. Planejamento revisado antes da Fase 05: textos com `item_name`, ordem por prioridade mantida e cabeçalho E1 do Figma no `Navbar` fora do bloco. Publicação: o backend exige deploy na VPS e reinício da API (sem migração); o frontend exige build e upload manual de `dist/assets/` e `dist/index.html`, depois do backend. Fica de fora, de propósito: `_plan/figma_links.md` e `_plan/fila.csv`, que têm edição sua e não são do Bloco 05.
 

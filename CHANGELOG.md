@@ -5,8 +5,29 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Header do Figma (E1) nos prototipos dos Blocos 05, 06 e 07
+## 2026-12-22 · Bloco 08 prototipo de Minha jornada (Meus Cursos e Minhas Trilhas)
 **Estado:** pendente
+
+So a pasta nova `_plan/Implementacao/Bloco_08` (README e `modelos/jornada.html`). Prototipo apenas, sem fases; aguarda a escolha do dono. Nao altera codigo do site. Fica de fora, de proposito: `_plan/Implementacao/indice.md`, `fila.csv` e `painel.csv`, que misturam o planejamento do Bloco 04 (a linha e o paragrafo do Bloco 08 no `indice.md` entram quando esse planejamento for commitado), e tudo o que e do Bloco 04 em `src/`, `tests/` e `_plan/`.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_08
+git commit -m "docs: adiciona prototipo de Minha jornada, Meus Cursos e Minhas Trilhas (Bloco 08)
+
+- jornada.html autonomo com 5 estilos: fiel ao Figma, Cartoes N2, Lista, Linha do tempo e Mestre e detalhe
+- painel superior separado do estilo (5 versoes), 5 desenhos de abas, 4 de menu Situacao e 6 de busca (inclui o S2 do Bloco 06)
+- cartao da trilha com as 5 propostas do Bloco 05 (T0 a T4) e interruptor de trilha com ordem
+- header do Figma (E1) no computador e, no celular, logo e botao de menu em blocos separados
+- README do bloco; ainda sem fases, aguarda a escolha do dono
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Header do Figma (E1) nos prototipos dos Blocos 05, 06 e 07
+**Estado:** commitado (e9c1dc7)
 
 Os estilos novos dos prototipos (N2, N4, N5 no Bloco 05; fundo N2 no Bloco 06; todos os estilos no Bloco 07) usavam uma faixa fina de uns 64 px. Passam a usar o header do Figma (item E1, no 1539:318: 109,45 px, abas de 20,15 px em Montserrat). O A0 fica como esta. `fila.csv`, `painel.csv` e `indice.md` tem mudancas misturadas com o planejamento do Bloco 04 e do Bloco 08, por isso ficam para o commit desse planejamento.
 

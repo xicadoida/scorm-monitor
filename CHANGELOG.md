@@ -5,8 +5,38 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 04 implementado e verificado (login no estilo E3 e bolinha de ambientes)
+## 2026-12-22 · Bloco 05 implementado e verificado (catálogo de cursos e trilhas no estilo N2)
 **Estado:** pendente
+
+Dois commits, backend primeiro e frontend depois. O Bloco 05 teve a Fase 01 (decisão do dono: estilo N2) e as Fases 02 a 06 implementadas e verificadas (APROVADO COM RESSALVAS, sem FALHA em critério). A aba Trilhas usa o cartão T0 (igual ao do curso) até o dono escolher entre T1 e T4. Planejamento revisado antes da Fase 05: textos com `item_name`, ordem por prioridade mantida e cabeçalho E1 do Figma no `Navbar` fora do bloco. Publicação: o backend exige deploy na VPS e reinício da API (sem migração); o frontend exige build e upload manual de `dist/assets/` e `dist/index.html`, depois do backend. Fica de fora, de propósito: `_plan/figma_links.md` e `_plan/fila.csv`, que têm edição sua e não são do Bloco 05.
+
+```
+git add CHANGELOG.md backend/catalog_utils.py backend/main.py backend/routes/courses.py backend/routes/tracks.py backend/tests/test_public_courses_catalog.py backend/tests/test_tracks_route.py _plan/Retorno/Bloco_05/Fase_02.md _plan/Retorno/Bloco_05/Fase_03.md _plan/Verificacao/Bloco_05/Fase_02.md _plan/Verificacao/Bloco_05/Fase_03.md
+git commit -m "feat: devolve dados do catalogo em cursos publicos e adiciona a rota de trilhas
+
+- GET /courses/public passa a trazer ferramenta, horas, capa, descricao, areas e perfis
+- adiciona GET /tracks com as trilhas, areas, perfis e numero de cursos (vazio para sessao de evento)
+- load_course_catalog_labels em catalog_utils.py reaproveita os rotulos do catalogo
+- 12 testes novos (suite completa: 304 OK)
+- exige deploy do backend na VPS e reinicio da API; sem migracao"
+
+git add src/pages/Dashboard.jsx src/utils/homeCourses.js src/utils/playerNav.js src/utils/catalogCards.js src/components/catalog tests/frontend/playerNav.test.mjs tests/frontend/catalogCards.test.mjs tests/frontend/dashboardTrilhas.test.mjs _plan/Retorno/Bloco_05/Fase_04.md _plan/Retorno/Bloco_05/Fase_05.md _plan/Retorno/Bloco_05/Fase_06.md _plan/Verificacao/Bloco_05/Fase_04.md _plan/Verificacao/Bloco_05/Fase_05.md _plan/Verificacao/Bloco_05/Fase_06.md _plan/Implementacao/Bloco_05/Fase_05.md _plan/Implementacao/Bloco_05/Fase_06.md _plan/painel.csv
+git commit -m "feat: aba Cursos no estilo N2 e nova aba Trilhas no IAClube
+
+- cria CatalogCard e CatalogGrid (cartao com capa, 4 colunas, 8 por pagina) e catalogCards.js
+- aba Cursos usa o nome do item do evento, busca sem acento e a ordem por prioridade que ja existia
+- nova aba Trilhas so no IAClube, carregando GET /tracks, com aviso Em breve no botao Acessar
+- Trilhas entra no menu e no cabecalho do curso do IAClube
+- revisa as Fases 05 e 06 do plano: item_name, Navbar E1 fora do bloco, cartao T0
+- exige upload manual de dist/assets e dist/index.html, depois do deploy do backend"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 04 implementado e verificado (login no estilo E3 e bolinha de ambientes)
+**Estado:** commitado (ba11a5e e fe40d35)
 
 Dois commits, planejamento primeiro e implementacao depois. O Bloco 04 teve a Fase 01 (decisao do dono: estilo E3) e as Fases 02 a 05 implementadas e verificadas (APROVADO COM RESSALVAS, sem FALHA em criterio). No commit de planejamento entram tambem `indice.md` e `fila.csv`, que carregam linhas dos Blocos 05, 07 e 08 deixadas de fora do commit do Bloco 08; essas linhas nao sao do Bloco 04. `painel.csv` so mudou nas linhas do Bloco 04 e vai no commit de implementacao. Fica de fora: `.gitignore`, `README.md` e `zLimpar.md`, se ainda estiverem sujos.
 

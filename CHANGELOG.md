@@ -5,8 +5,30 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Planejamento: legenda do Figma e fila atualizada
+## 2026-12-22 · Bloco 05 prototipo: filtros por Area e Perfil (D4), busca B5 e interruptor de etiquetas
 **Estado:** pendente
+
+So o prototipo `catalogo.html` e o README do Bloco 05, sem codigo do site. Traz do Bloco 08 o menu D4 (agora Area e Perfil, ao lado da busca) e a busca B5 (lupa que abre), com dados reais copiados de `areas.json`, `trails.json` e `courses_merge.json` (80 cursos e 52 trilhas, embutidos no HTML). Ficam de fora, de proposito, os tres `.json` da raiz (untracked): o prototipo nao depende deles. As Fases 05 e 06 do plano nao mudam; area e perfil so entram no plano depois da escolha do dono. Nao exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_05/README.md _plan/Implementacao/Bloco_05/modelos/catalogo.html
+git commit -m "docs: adiciona filtros por area e perfil e busca B5 ao prototipo do Bloco 05
+
+- catalogo.html: menu D4 com Area e Perfil ao lado da busca, chips e desligado como opcoes
+- busca B5 (lupa que abre) como alternativa a busca atual
+- dados reais de areas.json, trails.json e courses_merge.json: 80 cursos e 52 trilhas
+- interruptor para mostrar ou ocultar as etiquetas dos cartoes
+- paginacao com janela quando ha mais de 7 paginas
+- README do bloco atualizado
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Planejamento: legenda do Figma e fila atualizada
+**Estado:** commitado (bf3f190)
 
 Só documentos de `_plan/`, sem código do site. `figma_links.md` ganha a legenda das bolinhas e o 💡 nos itens 6, 6.1, 6.2, 7 e 7.1 (protótipo pronto, aguarda escolha). `fila.csv` reflete os Blocos 01 a 05 como feitos e o que segue pendente. Não exige deploy nem upload.
 

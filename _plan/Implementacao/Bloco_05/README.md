@@ -5,7 +5,7 @@
 Origem: pedido de implementar as telas 4 e 5 de `_plan/figma_links.md` (6, 6.1, 6.2, 7 e 7.1 ficam para blocos seguintes). Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `44:1223` (Todos os cursos) e `950:3172` (Todas as trilhas); tela atual `src/pages/Dashboard.jsx` (aba "Todos os cursos") e `src/styles/theme.js`.
 
 ## A prévia
-`modelos/catalogo.html` (abre com duplo clique; autônoma, sem servidor, dados fictícios). Menu fechado = botão "Protótipo ▸" no canto superior esquerdo; começa aberto.
+`modelos/catalogo.html` (abre com duplo clique; autônoma, sem servidor; cursos, trilhas, áreas e perfis copiados dos `.json` da raiz, horas arredondadas, capas e progresso inventados). Menu fechado = botão "Protótipo ▸" no canto superior esquerdo; começa aberto.
 
 | Controle | Opções |
 |---|---|
@@ -14,22 +14,26 @@ Origem: pedido de implementar as telas 4 e 5 de `_plan/figma_links.md` (6, 6.1, 
 | **Ambiente** | IAClube (item "Curso") · evento (item "Módulo": muda título, busca e aba) |
 | **Ordem** | qualquer ordem dos 5 itens (Título, Busca, Filtros, Grade, Paginação): arrastar, ▲ ▼, Original, Inverter, Sortear |
 | **Cartão da trilha** (só N2, tela 5) | **T0** igual ao curso · **T1 Caminho** (pontos ligados por linha, um por curso, bandeira no fim) · **T2 Pilha** (folhas empilhadas atrás) · **T3 Degraus** (barras crescentes, uma por curso) · **T4 Mapa** (zigue-zague com paradas numeradas e estrela). Todas usam só o nº de cursos e o código da trilha, que já vêm de `GET /tracks`. Desabilitado fora do N2. O interruptor **Trilha com ordem** (ligado) vale para T3 e T4: desligado, os degraus do T3 ficam iguais e as paradas do T4 ficam sem número (a estrela do fim continua). O T1 não tem números. Pedido do dono: trilha é um conjunto de lugares a visitar, sem ordem obrigatória. |
-| **Interruptores** | cores do Figma · filtros (ferramenta, área, perfil) · paginação numerada ou "Carregar mais" · simular busca sem resultado |
+| **Filtros por Área e Perfil** | **Desligado** (padrão, como no Figma e na decisão) · **Chips** (fileira das 8 áreas; ao escolher uma, aparece a fileira dos perfis dela) · **D4 Cartão** (vindo do Bloco 08: dois menus em pílula com funil, **Área** e **Perfil**, **ao lado da busca, na linha do título** (o item "Filtros" da ordem fica vazio nesse caso; no celular os menus descem para uma linha própria); painel em cartão com título, inicial da área ou bolinha do perfil, resumo de cada opção e contagem de itens; sem área escolhida, o menu Perfil lista os 56 perfis agrupados por área; escolher um perfil já marca a área dele; "Limpar filtros" ao lado). Valem para as duas telas e para todos os estilos |
+| **Barra de busca** | **Atual** (a do estilo escolhido) · **B5 Lupa que abre** (vinda do Bloco 08: botão redondo com lupa que se abre na caixa de texto ao clicar; com texto digitado, fica aberta) |
+| **Interruptores** | cores do Figma · paginação numerada ou "Carregar mais" · simular busca sem resultado · trilha com ordem (T3 e T4) · **mostrar etiquetas** (ligado por padrão; desligado, somem as tags de área, perfil e horas do N2 e do N4, as linhas de área e perfil das trilhas no A0, F1 e N5 e a linha "ferramenta · área" do N5; ficam as insígnias, como o código da trilha e a ferramenta do curso). O antigo interruptor "filtros" virou o seletor acima |
 
-Busca, filtros e paginação funcionam sobre 14 cursos e 10 trilhas inventados. A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.a<ambiente>.v<cartão da trilha>.s<fichas>[-f]`.
+Busca, filtros e paginação funcionam sobre **80 cursos e 52 trilhas reais**, copiados de `areas.json`, `trails.json` e `courses_merge.json` (raiz do projeto; só o necessário, embutido no HTML). Área e perfil vêm de `areas.json` (8 áreas, 7 perfis cada, cada perfil com o caminho de trilhas em `path`); a trilha pertence à área que a lista em `trails`; o curso pertence às áreas e perfis das trilhas em que aparece. Um curso pode estar em várias áreas (66 dos 80 estão), por isso o cartão mostra "Geral +7"; com mais de um perfil o cartão mostra "N perfis". A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.a<ambiente>.v<cartão da trilha>.f<filtros 0-2>.b<busca 0-1>.s<fichas>[-f]`. Área, perfil e texto da busca **não** entram na URL.
 
 ## Fora da prévia (decidir depois)
-- O menu flutuante não vai para o site. Nomes de cursos e trilhas, horas, áreas, perfis e capas são **fictícios**.
+- O menu flutuante não vai para o site. Nomes de cursos, trilhas, áreas e perfis vêm dos `.json` da raiz; **capas, ferramenta do curso quando falta, horas arredondadas e o rótulo "Sem perfil definido" são sugestão**. Onde essa informação vai ficar estruturada (GET /courses/public, GET /tracks ou outro) ainda não foi decidido: aqui é só a prévia, e as Fases 02 e 03 não trazem área nem perfil.
 - As cores do Figma (`#0F3B6F`, `#E63616`) diferem do tema do site (`#152A47`, `#EF4923`): o interruptor mostra os dois.
 - Filtros, capa, ingresso e cartaz (N2, N4, N5) são sugestão; o Figma só tem busca e paginação. O N3 (lista) foi removido a pedido do dono.
 - **Grade preenchida:** N2, N4 e N5 usam colunas fixas por largura (4 a partir de 1100 px, 2 abaixo, 1 abaixo de 560 px), conteúdo limitado a 1440 px e 8 itens por página (divide por 4, 2 e 1). Assim a página cheia nunca deixa célula vazia, em qualquer largura. O A0 reproduz de propósito a grade atual do site (colunas automáticas, 6 por página), que deixa vazios em telas largas. O F1 segue o desenho (6 cursos ou 8 trilhas por página).
 - Para a última página (menos itens que o total da grade) sobram células vazias; isso é inevitável.
 - No N5, o rótulo do botão aparece ao passar o mouse; em tela sem mouse ele fica sempre visível.
-- Dados fictícios agora: 20 cursos e 16 trilhas.
+- Dados agora: 80 cursos e 52 trilhas (as trilhas sem curso publicado, como C4 e E4, ficam de fora). Nos cartões de trilha com mais de 8 cursos (T1, T3 e T4), o desenho mostra no máximo 8 pontos, degraus ou paradas; o número escrito é o real. Com 1 ou 2 cursos o desenho continua legível (só a bandeira, ou ponto e bandeira).
+- A paginação numerada agora usa janela (1 … 4 5 6 … 17) quando há mais de 7 páginas.
+- **D4 e B5 conferidos no Edge a 1440 e 500 px** (menu Área, Perfil sem e com área, filtro marcado, B5 aberto, chips, F1, A0, N2 e N4) e por script (escolher área, perfil, trocar de área limpa o perfil, escolher perfil marca a área, limpar, Escape, contagens, paginação e busca nos 5 estilos × 2 telas × 2 buscas). Não testado: teclado (setas) no painel, toque em aparelho real, ambiente de evento com Área e Perfil (provisório: o evento usa os mesmos dados).
 - **F1 conferido contra o Figma** (nós `1019:4271` cabeçalho, `44:919` cartão, `978:1060` trilha, `44:1701` busca, `44:1822` paginação), em 1440 px: página branca, cabeçalho de 1321×109 com raio 34 e logo à esquerda, abas Início, Cursos, Trilhas, Minha jornada, Conta e ícone de sair (larguras fixas do desenho, fonte 20 px bold), título e busca de 377×40 na mesma linha, cartões de curso 400×237 (raio 32, 3 colunas, vão 52×36), trilhas 297×198,5 (borda 4, 4 colunas, vão 16×32, recuo de 43), paginação com círculo vermelho de 28 px. A logo do cabeçalho foi remontada como SVG a partir das peças do Figma.
 - F1 usa **Montserrat** (fonte do Figma, embutida na prévia). O site hoje usa Segoe UI: adotar Montserrat é decisão do dono e entra no plano (carregar a fonte no `index.html`).
 - No F1, textos de 14 px do desenho (busca, nome, área, perfil, etiqueta) ficam em 15 px, por causa da regra de no mínimo 15 px na prévia. O desenho escreve "Inicio" sem acento; a prévia usa "Início".
-- O interruptor de filtros começa **desligado**, porque o Figma não tem filtros.
+- Os filtros começam **desligados**, porque o Figma não tem filtros. Filtrar por **Área e Perfil** (e não mais por ferramenta) foi pedido do dono; os desenhos D4 e B5 são os do Bloco 08 (`modelos/jornada.html`).
 - Os botões não chamam API. Início, Minha jornada e Conta ficam fora da prévia.
 - Arrastar e soltar na ordem não foi testado por captura.
 

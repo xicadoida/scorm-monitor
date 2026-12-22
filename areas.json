@@ -1,0 +1,1045 @@
+[
+    {
+        "slug": "administracao-publica-regulacao",
+        "name": "Administração pública e regulação",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/administracao-publica-regulacao.png"
+        },
+        "summary": "IA para servidores, gestores públicos e agências reguladoras.",
+        "description": "Área para servidores e gestores dos três poderes e das agências reguladoras. Combina a base comum com cursos do contexto público sobre ética, LGPD e LAI, pesquisa normativa, redação de notas técnicas e minutas, consultas públicas, análise de impacto regulatório, fluxos administrativos e atendimento ao cidadão. A regra que acompanha tudo: a motivação do ato continua sendo do servidor e o uso de IA é registrado.",
+        "trails": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+        ],
+        "profiles": [
+            {
+                "code": "PR1",
+                "name": "Servidor(a) de agência reguladora (analista, especialista)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr1.png"
+                },
+                "summary": "Pesquisa normativa, notas técnicas e evidências para regulação.",
+                "description": "Quem instrui processos regulatórios e precisa pesquisar normas, redigir notas técnicas e sustentar decisões com evidências. O percurso cobre fundamentos, pesquisa normativa, redação técnica e dados para análise de impacto.",
+                "path": [
+                    "R1",
+                    "R2",
+                    "R3",
+                    "R4"
+                ]
+            },
+            {
+                "code": "PR2",
+                "name": "Gestor(a) público(a) e dirigente",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr2.png"
+                },
+                "summary": "Indicadores, fluxos e política de uso de IA no órgão.",
+                "description": "Quem decide e presta contas: precisa de painéis de indicadores, fluxos que funcionem e uma política de uso de IA no órgão. O percurso cobre fundamentos, dados e evidências, fluxos e atendimento e IA responsável.",
+                "path": [
+                    "R1",
+                    "R4",
+                    "R5",
+                    "T14"
+                ]
+            },
+            {
+                "code": "PR3",
+                "name": "Assessor(a) técnico(a) e jurídico(a) em órgão público",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr3.png"
+                },
+                "summary": "Pareceres e minutas com pesquisa conferida.",
+                "description": "Quem prepara pareceres, minutas e respostas e precisa de pesquisa confiável e de texto técnico bem construído. O percurso cobre fundamentos, pesquisa normativa e redação técnica.",
+                "path": [
+                    "R1",
+                    "R2",
+                    "R3"
+                ]
+            },
+            {
+                "code": "PR4",
+                "name": "Auditoria e controle (interno e externo)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr4.png"
+                },
+                "summary": "Dados, evidências e normas para auditoria e controle.",
+                "description": "Quem fiscaliza e avalia e precisa cruzar dados, levantar evidências e verificar normas com rastreabilidade. O percurso cobre fundamentos, dados e evidências, pesquisa normativa e IA responsável.",
+                "path": [
+                    "R1",
+                    "R4",
+                    "R2",
+                    "T14"
+                ]
+            },
+            {
+                "code": "PR5",
+                "name": "Ouvidoria, atendimento e comunicação pública",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr5.png"
+                },
+                "summary": "Atendimento ao cidadão e comunicação em linguagem simples.",
+                "description": "Quem recebe e responde ao cidadão e comunica decisões do órgão em linguagem simples. O percurso cobre fundamentos, fluxos e atendimento e redação técnica.",
+                "path": [
+                    "R1",
+                    "R5",
+                    "R3"
+                ]
+            },
+            {
+                "code": "PR6",
+                "name": "Formulador(a) de políticas e consultor(a) legislativo(a)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr6.png"
+                },
+                "summary": "Comparativos, evidências e redação para políticas públicas.",
+                "description": "Quem desenha políticas e proposições e precisa de comparativos normativos, evidências e texto preciso. O percurso cobre fundamentos, pesquisa normativa, dados e evidências e redação técnica.",
+                "path": [
+                    "R1",
+                    "R2",
+                    "R4",
+                    "R3"
+                ]
+            },
+            {
+                "code": "PR7",
+                "name": "Participante do programa de lideranças regulatórias",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pr7.png"
+                },
+                "summary": "Competências de IA somadas à formação regulatória.",
+                "description": "Quem cursa a formação regulatória e acrescenta a ela as competências de IA aplicadas à regulação. O percurso cobre fundamentos, pesquisa normativa, redação técnica e fluxos e transparência.",
+                "path": [
+                    "R1",
+                    "R2",
+                    "R3",
+                    "R5"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "comunicacao-marketing",
+        "name": "Comunicação e marketing",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/comunicacao-marketing.png"
+        },
+        "summary": "IA para conteúdo, design, jornalismo e comunicação institucional.",
+        "description": "Área para quem produz e publica conteúdo: marketing, design, jornalismo, comunicação institucional e criadores de áudio e vídeo. Combina a base comum com cursos do contexto sobre direitos, imagem, transparência e marca, redação de marketing, campanha visual, vídeo curto, podcast e apuração e checagem. Os exercícios usam insumos com licença conhecida e terminam com um checklist de direitos.",
+        "trails": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "C6"
+        ],
+        "profiles": [
+            {
+                "code": "PC1",
+                "name": "Analista de marketing e conteúdo",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc1.png"
+                },
+                "summary": "Texto, imagem e pesquisa de audiência para campanhas.",
+                "description": "Quem planeja e produz campanhas e conteúdo e mede resultado. O percurso cobre fundamentos, texto e planejamento editorial, imagem e design e pesquisa de audiência.",
+                "path": [
+                    "C1",
+                    "C2",
+                    "C3",
+                    "C5"
+                ]
+            },
+            {
+                "code": "PC2",
+                "name": "Social media e produtor(a) de conteúdo",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc2.png"
+                },
+                "summary": "Imagem, vídeo curto e texto para redes sociais.",
+                "description": "Quem publica todos os dias em vários formatos e precisa de volume com consistência. O percurso cobre fundamentos, imagem e design, vídeo e áudio e texto.",
+                "path": [
+                    "C1",
+                    "C3",
+                    "C4",
+                    "C2"
+                ]
+            },
+            {
+                "code": "PC3",
+                "name": "Designer e diretor(a) de arte",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc3.png"
+                },
+                "summary": "Criação visual com consistência de marca e direitos.",
+                "description": "Quem cria identidade e peças visuais e quer usar IA respeitando a marca e os direitos de terceiros. O percurso cobre fundamentos, imagem e design e vídeo e áudio.",
+                "path": [
+                    "C1",
+                    "C3",
+                    "C4"
+                ]
+            },
+            {
+                "code": "PC4",
+                "name": "Jornalista e assessoria de imprensa",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc4.png"
+                },
+                "summary": "Apuração, checagem e produção jornalística com IA.",
+                "description": "Quem apura, checa e publica e não pode errar a fonte. O percurso cobre fundamentos, apuração e checagem, texto e vídeo e áudio.",
+                "path": [
+                    "C1",
+                    "C5",
+                    "C2",
+                    "C4"
+                ]
+            },
+            {
+                "code": "PC5",
+                "name": "Comunicação interna e institucional",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc5.png"
+                },
+                "summary": "Texto, identidade visual e apresentações institucionais.",
+                "description": "Quem comunica para dentro e em nome da organização, com tom e identidade definidos. O percurso cobre fundamentos, texto, imagem e design e apresentações e reuniões.",
+                "path": [
+                    "C1",
+                    "C2",
+                    "C3",
+                    "T9"
+                ]
+            },
+            {
+                "code": "PC6",
+                "name": "Gestor(a) de marketing e agência",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc6.png"
+                },
+                "summary": "Pesquisa, automação e gestão da produção de conteúdo.",
+                "description": "Quem coordena equipe e entregas e quer processos de aprovação e publicação mais ágeis, com pesquisa por trás. O percurso cobre fundamentos, pesquisa de audiência, automação e assistentes de conteúdo e texto.",
+                "path": [
+                    "C1",
+                    "C5",
+                    "C6",
+                    "C2"
+                ]
+            },
+            {
+                "code": "PC7",
+                "name": "Podcaster e criador(a) de áudio e vídeo",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pc7.png"
+                },
+                "summary": "Roteiro, edição e distribuição de áudio e vídeo.",
+                "description": "Quem roteiriza, grava e edita episódios e vídeos e quer acelerar a produção sem perder a qualidade. O percurso cobre fundamentos, vídeo, áudio e podcast e imagem e design.",
+                "path": [
+                    "C1",
+                    "C4",
+                    "C3"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "educacao",
+        "name": "Educação",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/educacao.png"
+        },
+        "summary": "IA para ensinar, aprender, avaliar e produzir cursos.",
+        "description": "Área para professores, coordenação, estudantes e quem produz cursos. Combina a base comum com cursos do contexto educacional sobre ética e dados de estudantes, planejamento de aulas, avaliação e feedback, materiais didáticos, produção de curso digital, escrita acadêmica com integridade e alfabetização em IA. A integridade acadêmica é tratada como desenho de avaliação, não como policiamento.",
+        "trails": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6"
+        ],
+        "profiles": [
+            {
+                "code": "PE1",
+                "name": "Professor(a) da educação básica",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe1.png"
+                },
+                "summary": "Planejar, avaliar, produzir materiais e ensinar sobre IA na escola.",
+                "description": "Docente do ensino fundamental e médio que quer planejar, avaliar e produzir materiais com IA e conduzir os alunos no uso com critério. O percurso cobre fundamentos, planejar e avaliar, materiais didáticos e ensinar sobre IA.",
+                "path": [
+                    "E1",
+                    "E2",
+                    "E3",
+                    "E6"
+                ]
+            },
+            {
+                "code": "PE2",
+                "name": "Professor(a) do ensino superior",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe2.png"
+                },
+                "summary": "Ensino, orientação e escrita acadêmica com IA e integridade.",
+                "description": "Docente universitário que ensina, orienta e pesquisa e precisa redesenhar a avaliação e a escrita acadêmica diante da IA. O percurso cobre fundamentos, planejar e avaliar, pesquisa e escrita acadêmica e materiais didáticos.",
+                "path": [
+                    "E1",
+                    "E2",
+                    "E5",
+                    "E3"
+                ]
+            },
+            {
+                "code": "PE3",
+                "name": "Coordenador(a) pedagógico(a) e gestor(a) escolar",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe3.png"
+                },
+                "summary": "Política de uso, indicadores e rotinas da escola.",
+                "description": "Quem define e sustenta a política de uso de IA da escola, acompanha indicadores e organiza as rotinas. O percurso cobre fundamentos, planejar e avaliar, gestão da escola com IA e IA responsável.",
+                "path": [
+                    "E1",
+                    "E2",
+                    "E6",
+                    "T14"
+                ]
+            },
+            {
+                "code": "PE4",
+                "name": "Designer instrucional e produtor(a) de EAD",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe4.png"
+                },
+                "summary": "Produção de cursos digitais com roteiro, mídia e avaliação.",
+                "description": "Quem transforma conteúdo em curso digital: roteiro, telas, vídeo, narração e avaliação. O percurso cobre fundamentos, cursos digitais e EAD e materiais didáticos.",
+                "path": [
+                    "E1",
+                    "E4",
+                    "E3"
+                ]
+            },
+            {
+                "code": "PE5",
+                "name": "Estudante (ensino médio e superior)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe5.png"
+                },
+                "summary": "Estudar, pesquisar e escrever com IA sem perder a autoria.",
+                "description": "Quem estuda e quer usar IA para aprender, pesquisar e escrever sem perder a autoria e sabendo o que é permitido. O percurso cobre fundamentos, alfabetização em IA e pesquisa e escrita acadêmica. Há proposta de separar este perfil em ensino médio e universitário.",
+                "path": [
+                    "E1",
+                    "E6",
+                    "E5"
+                ]
+            },
+            {
+                "code": "PE6",
+                "name": "Formador(a) de professores e secretarias de educação",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe6.png"
+                },
+                "summary": "Formação de professores em escala, com cursos e materiais.",
+                "description": "Quem forma docentes em rede e precisa de percursos replicáveis e de materiais de formação. O percurso cobre fundamentos, planejar e avaliar, cursos digitais e ensinar sobre IA.",
+                "path": [
+                    "E1",
+                    "E2",
+                    "E4",
+                    "E6"
+                ]
+            },
+            {
+                "code": "PE7",
+                "name": "Pesquisador(a) em educação",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pe7.png"
+                },
+                "summary": "Revisão de literatura, dados e ética na pesquisa em educação.",
+                "description": "Quem pesquisa a educação e precisa de revisão de literatura rastreável, análise de dados e cuidado com dados de participantes. O percurso cobre fundamentos, pesquisa e escrita acadêmica, planilhas e dados e IA responsável.",
+                "path": [
+                    "E1",
+                    "E5",
+                    "T8",
+                    "T14"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "financas-negocios",
+        "name": "Finanças e negócios",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/financas-negocios.png"
+        },
+        "summary": "IA para finanças, gestão, vendas, contabilidade e pequenas e médias empresas.",
+        "description": "Área para quem trabalha com números, propostas, clientes e processos em empresas de qualquer porte. Combina a base comum com cursos do contexto de negócios sobre dados da empresa e sigilo, análise financeira e indicadores, propostas e apresentações, automação, atendimento e vendas e pesquisa de mercado. Nenhum curso ensina decisão de investimento ou aconselhamento financeiro por IA.",
+        "trails": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6"
+        ],
+        "profiles": [
+            {
+                "code": "PF1",
+                "name": "Analista financeiro(a) e controladoria",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf1.png"
+                },
+                "summary": "Planilhas, indicadores e relatórios financeiros com IA.",
+                "description": "Quem fecha números, projeta e explica resultados e precisa de fórmulas conferidas e relatórios claros. O percurso cobre fundamentos, planilhas e indicadores, documentos e apresentações e automação.",
+                "path": [
+                    "F1",
+                    "F2",
+                    "F3",
+                    "F4"
+                ]
+            },
+            {
+                "code": "PF2",
+                "name": "Empreendedor(a) e gestor(a) de pequena e média empresa",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf2.png"
+                },
+                "summary": "Propostas, automação e protótipos para a pequena e média empresa.",
+                "description": "Quem faz de tudo na empresa e quer propostas melhores, rotinas automatizadas e um protótipo do próximo produto. O percurso cobre fundamentos, documentos e propostas, automação e atendimento e protótipo sem programar.",
+                "path": [
+                    "F1",
+                    "F3",
+                    "F4",
+                    "F6"
+                ]
+            },
+            {
+                "code": "PF3",
+                "name": "Vendas e atendimento comercial",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf3.png"
+                },
+                "summary": "Propostas e atendimento comercial com assistentes.",
+                "description": "Quem prospecta, propõe e atende e quer responder mais rápido com padrão. O percurso cobre fundamentos, propostas e apresentações e assistentes de atendimento e vendas.",
+                "path": [
+                    "F1",
+                    "F3",
+                    "F4"
+                ]
+            },
+            {
+                "code": "PF4",
+                "name": "Contabilidade e escritório contábil",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf4.png"
+                },
+                "summary": "Planilhas confiáveis e rotinas contábeis automatizadas.",
+                "description": "Quem lida com lançamentos, conciliações e obrigações recorrentes e precisa de planilhas confiáveis e rotinas automatizadas. O percurso cobre fundamentos, planilhas e indicadores e automação.",
+                "path": [
+                    "F1",
+                    "F2",
+                    "F4"
+                ]
+            },
+            {
+                "code": "PF5",
+                "name": "Consultor(a) e analista de negócios",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf5.png"
+                },
+                "summary": "Pesquisa de mercado, análise e entregas de consultoria.",
+                "description": "Quem diagnostica, compara e recomenda e precisa de pesquisa de mercado com fontes, análise de dados e entregas bem apresentadas. O percurso cobre fundamentos, pesquisa de mercado, planilhas e indicadores e documentos e apresentações.",
+                "path": [
+                    "F1",
+                    "F5",
+                    "F2",
+                    "F3"
+                ]
+            },
+            {
+                "code": "PF6",
+                "name": "Gestão de pessoas (RH)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf6.png"
+                },
+                "summary": "Documentos, indicadores de pessoas e uso responsável de dados.",
+                "description": "Quem cuida de recrutamento, desenvolvimento e comunicação interna, com dados pessoais sensíveis. O percurso cobre fundamentos, documentos e apresentações, planilhas e indicadores e IA responsável.",
+                "path": [
+                    "F1",
+                    "F3",
+                    "F2",
+                    "T14"
+                ]
+            },
+            {
+                "code": "PF7",
+                "name": "Compliance, auditoria interna e riscos",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pf7.png"
+                },
+                "summary": "Controles, riscos e regras de uso de IA na empresa.",
+                "description": "Quem verifica controles e riscos e precisa de dados rastreáveis, regras de uso de IA e rotinas de monitoramento. O percurso cobre fundamentos, planilhas e indicadores, IA responsável e automação.",
+                "path": [
+                    "F1",
+                    "F2",
+                    "T14",
+                    "F4"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "geral",
+        "name": "Geral",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/geral.png"
+        },
+        "summary": "A base comum de competências de IA para qualquer profissão.",
+        "description": "Área de base do IAClube: reúne as 14 trilhas temáticas com as competências de IA que toda profissão precisa, de conversar com assistentes e pesquisar com fontes a documentos, planilhas, apresentações, automação, criação visual e uso responsável. É o ponto de partida de quem ainda não tem uma área profissional específica e a origem dos cursos reaproveitados pelas demais áreas.",
+        "trails": [
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5",
+            "T6",
+            "T7",
+            "T8",
+            "T9",
+            "T10",
+            "T11",
+            "T12",
+            "T13",
+            "T14"
+        ],
+        "profiles": [
+            {
+                "code": "P1",
+                "name": "Estudante e pesquisador",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p1.png"
+                },
+                "summary": "Pesquisa com fontes, revisão bibliográfica, dados e uso responsável.",
+                "description": "Quem estuda ou pesquisa e precisa encontrar, ler e organizar fontes com rastreabilidade, analisar dados e usar IA sem perder a autoria. O percurso começa pelos assistentes, passa por pesquisa com fontes e planilhas e termina no uso responsável.",
+                "path": [
+                    "T1",
+                    "T2",
+                    "T8",
+                    "T14"
+                ]
+            },
+            {
+                "code": "P2",
+                "name": "Professor",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p2.png"
+                },
+                "summary": "Planejar, avaliar e produzir materiais de aula com IA.",
+                "description": "Docente de qualquer nível que quer planejar aulas e avaliações com IA, produzir apresentações e materiais visuais e orientar os alunos no uso responsável. O percurso parte dos assistentes e segue por educação, apresentações e criação multimídia.",
+                "path": [
+                    "T1",
+                    "T12",
+                    "T9",
+                    "T11"
+                ]
+            },
+            {
+                "code": "P3",
+                "name": "Profissional de escritório",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p3.png"
+                },
+                "summary": "Documentos, planilhas, apresentações e reuniões com IA.",
+                "description": "Quem trabalha com documentos, planilhas, apresentações e reuniões no dia a dia e quer ganhar tempo com qualidade. O percurso cobre os assistentes, os três aplicativos de escritório e termina em agentes para delegar tarefas.",
+                "path": [
+                    "T1",
+                    "T7",
+                    "T8",
+                    "T9",
+                    "T3"
+                ]
+            },
+            {
+                "code": "P4",
+                "name": "Desenvolvedor",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p4.png"
+                },
+                "summary": "Programação assistida, MCP, agentes e prototipagem rápida.",
+                "description": "Quem programa e quer trabalhar com assistentes e agentes de código, expor dados e ferramentas por MCP e prototipar por linguagem natural. O percurso vai da programação assistida à construção com MCP, agentes e vibe coding.",
+                "path": [
+                    "T4",
+                    "T6",
+                    "T3",
+                    "T5"
+                ]
+            },
+            {
+                "code": "P5",
+                "name": "Empreendedor e criador de produto",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p5.png"
+                },
+                "summary": "Do protótipo à automação do negócio, sem equipe técnica.",
+                "description": "Quem quer tirar uma ideia do papel sem depender de uma equipe técnica: construir um protótipo por linguagem natural, automatizar processos e delegar tarefas a agentes. O percurso combina assistentes, vibe coding, automação e agentes.",
+                "path": [
+                    "T1",
+                    "T5",
+                    "T10",
+                    "T3"
+                ]
+            },
+            {
+                "code": "P6",
+                "name": "Comunicação e marketing",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p6.png"
+                },
+                "summary": "Criação visual, apresentações e assistentes personalizados.",
+                "description": "Quem produz conteúdo e peças de comunicação e quer criar imagens, vídeos, apresentações e assistentes personalizados com consistência. O percurso parte dos assistentes e segue por criação visual, apresentações e personalização.",
+                "path": [
+                    "T1",
+                    "T11",
+                    "T9",
+                    "T13"
+                ]
+            },
+            {
+                "code": "P7",
+                "name": "Gestor e TI",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/p7.png"
+                },
+                "summary": "Adoção de IA com governança, agentes e automação.",
+                "description": "Quem decide sobre a adoção de IA na organização ou cuida da infraestrutura: precisa de critérios de privacidade e segurança, entender agentes e automatizar fluxos. O percurso passa por assistentes, IA responsável, agentes e automação.",
+                "path": [
+                    "T1",
+                    "T14",
+                    "T3",
+                    "T10"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "juridica",
+        "name": "Jurídica",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/juridica.png"
+        },
+        "summary": "IA para advocacia, Judiciário, departamentos jurídicos e ensino do Direito.",
+        "description": "Área piloto do IAClube para profissionais e estudantes do Direito. Combina a base comum com cursos do contexto jurídico sobre ética, sigilo e responsabilidade, pesquisa de precedentes e doutrina, redação de peças e contratos, jurimetria e automação do escritório. Os exercícios usam casos e documentos simulados, e os cursos de contexto têm jurista revisor.",
+        "trails": [
+            "J1",
+            "J2",
+            "J3",
+            "J4",
+            "J5",
+            "J6"
+        ],
+        "profiles": [
+            {
+                "code": "PJ1",
+                "name": "Advogado(a) autônomo(a) ou de escritório pequeno",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj1.png"
+                },
+                "summary": "Pesquisar, redigir e atender com IA, com sigilo preservado.",
+                "description": "Profissional que acumula pesquisa, redação e atendimento e precisa ganhar tempo sem abrir mão do sigilo. O percurso cobre fundamentos, pesquisa e fundamentação, redação de peças e assistentes para triagem e atendimento.",
+                "path": [
+                    "J1",
+                    "J2",
+                    "J3",
+                    "J5"
+                ]
+            },
+            {
+                "code": "PJ2",
+                "name": "Advogado(a) de escritório médio ou grande",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj2.png"
+                },
+                "summary": "Documentos em volume, indicadores e automação do escritório.",
+                "description": "Profissional que trabalha em equipe, com volume de documentos e processos, e precisa de padrão e de indicadores. O percurso cobre fundamentos, redação e análise de documentos, dados e automação do escritório e agentes jurídicos.",
+                "path": [
+                    "J1",
+                    "J3",
+                    "J4",
+                    "J5"
+                ]
+            },
+            {
+                "code": "PJ3",
+                "name": "Departamento jurídico corporativo",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj3.png"
+                },
+                "summary": "Contratos, indicadores e comunicação com a gestão.",
+                "description": "Equipe jurídica interna de empresa, que revisa contratos, acompanha contencioso e presta contas à gestão. O percurso cobre fundamentos, redação e análise de documentos, dados e automação e termina em apresentações e reuniões.",
+                "path": [
+                    "J1",
+                    "J3",
+                    "J4",
+                    "T9"
+                ]
+            },
+            {
+                "code": "PJ4",
+                "name": "Servidor(a) do Judiciário, assessor(a), analista",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj4.png"
+                },
+                "summary": "Pesquisa, minutas e análise de documentos no Judiciário.",
+                "description": "Quem apoia a atividade jurisdicional com pesquisa, minutas e análise de autos, sob regras próprias de uso e de registro. O percurso cobre fundamentos, pesquisa e fundamentação e redação e análise de documentos.",
+                "path": [
+                    "J1",
+                    "J2",
+                    "J3"
+                ]
+            },
+            {
+                "code": "PJ5",
+                "name": "Estudante de Direito e candidato(a) à OAB",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj5.png"
+                },
+                "summary": "Estudar e pesquisar Direito com IA e com critério.",
+                "description": "Quem está se formando ou se preparando para o exame e quer estudar e pesquisar com IA sem depender dela. O percurso cobre fundamentos, pesquisa e fundamentação e a trilha de educação, voltada ao estudo.",
+                "path": [
+                    "J1",
+                    "J2",
+                    "T12"
+                ]
+            },
+            {
+                "code": "PJ6",
+                "name": "Professor(a) de Direito",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj6.png"
+                },
+                "summary": "Ensinar Direito com IA e ensinar a pesquisar com fontes.",
+                "description": "Docente que quer planejar aulas e avaliações com IA e ensinar os alunos a pesquisar e fundamentar com fontes conferidas. O percurso cobre fundamentos, a trilha para educadores e pesquisa e fundamentação.",
+                "path": [
+                    "J1",
+                    "T12",
+                    "J2"
+                ]
+            },
+            {
+                "code": "PJ7",
+                "name": "Compliance, privacidade e DPO",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pj7.png"
+                },
+                "summary": "Regras de uso, proteção de dados e indicadores de conformidade.",
+                "description": "Quem responde por conformidade e proteção de dados e precisa avaliar ferramentas, definir regras de uso e acompanhar indicadores. O percurso cobre fundamentos, IA responsável e dados e automação.",
+                "path": [
+                    "J1",
+                    "T14",
+                    "J4"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "saude",
+        "name": "Saúde",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/saude.png"
+        },
+        "summary": "IA para assistência, gestão, pesquisa e ensino em saúde.",
+        "description": "Área para profissionais, gestores, estudantes e professores da saúde. Combina a base comum com cursos do contexto sobre ética, sigilo e segurança do paciente, pesquisa de evidências, documentação clínica, indicadores e epidemiologia, automação administrativa e educação em saúde. Nenhum dado de paciente entra em exercícios, e todo conteúdo clínico produzido com IA passa por revisão profissional.",
+        "trails": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+        ],
+        "profiles": [
+            {
+                "code": "PS1",
+                "name": "Médico(a) de consultório e ambulatório",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps1.png"
+                },
+                "summary": "Evidências, documentação clínica e orientação ao paciente.",
+                "description": "Quem atende, registra e orienta pacientes e quer ganhar tempo na documentação e acesso rápido a evidências. O percurso cobre fundamentos, evidência e pesquisa, documentação clínica e materiais para pacientes.",
+                "path": [
+                    "S1",
+                    "S2",
+                    "S3",
+                    "S5"
+                ]
+            },
+            {
+                "code": "PS2",
+                "name": "Enfermagem e equipe multiprofissional",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps2.png"
+                },
+                "summary": "Registro do cuidado e educação em saúde com IA.",
+                "description": "Quem cuida e registra no dia a dia do serviço e orienta pacientes e famílias. O percurso cobre fundamentos, documentação clínica e educação em saúde.",
+                "path": [
+                    "S1",
+                    "S3",
+                    "S5"
+                ]
+            },
+            {
+                "code": "PS3",
+                "name": "Gestor(a) de clínica, hospital ou serviço",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps3.png"
+                },
+                "summary": "Indicadores e fluxos administrativos do serviço de saúde.",
+                "description": "Quem administra o serviço e precisa de indicadores, fluxos administrativos automatizados e documentos padronizados. O percurso cobre fundamentos, dados e automação do serviço e documentação.",
+                "path": [
+                    "S1",
+                    "S4",
+                    "S3"
+                ]
+            },
+            {
+                "code": "PS4",
+                "name": "Residente e pesquisador(a) em saúde",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps4.png"
+                },
+                "summary": "Evidência, dados e ética na pesquisa em saúde.",
+                "description": "Quem está em formação e produz pesquisa: precisa de revisão de literatura rastreável, análise de dados e cuidado com dados sensíveis. O percurso cobre fundamentos, evidência e pesquisa, dados e indicadores e IA responsável.",
+                "path": [
+                    "S1",
+                    "S2",
+                    "S4",
+                    "T14"
+                ]
+            },
+            {
+                "code": "PS5",
+                "name": "Estudante de medicina e cursos da saúde",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps5.png"
+                },
+                "summary": "Estudar e pesquisar na saúde com IA e com critério.",
+                "description": "Quem está na graduação e quer estudar e pesquisar com IA sabendo o que ela faz bem e onde erra. O percurso cobre fundamentos, evidência e pesquisa e a trilha de educação, voltada ao estudo.",
+                "path": [
+                    "S1",
+                    "S2",
+                    "T12"
+                ]
+            },
+            {
+                "code": "PS6",
+                "name": "Professor(a) da área da saúde",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps6.png"
+                },
+                "summary": "Ensinar na saúde com IA e ensinar a buscar evidências.",
+                "description": "Docente que quer planejar aulas e avaliações com IA, produzir materiais e ensinar a buscar evidências. O percurso cobre fundamentos, a trilha para educadores, materiais de educação em saúde e evidência e pesquisa.",
+                "path": [
+                    "S1",
+                    "T12",
+                    "S5",
+                    "S2"
+                ]
+            },
+            {
+                "code": "PS7",
+                "name": "Saúde pública, vigilância e regulação",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/ps7.png"
+                },
+                "summary": "Indicadores, evidências e decisão em saúde pública.",
+                "description": "Quem acompanha indicadores populacionais e sustenta decisões de política de saúde. O percurso cobre fundamentos, dados e indicadores, evidência e pesquisa e IA responsável.",
+                "path": [
+                    "S1",
+                    "S4",
+                    "S2",
+                    "T14"
+                ]
+            }
+        ]
+    },
+    {
+        "slug": "tecnologia-engenharia",
+        "name": "Tecnologia e engenharia",
+        "logo": {
+            "type": "image",
+            "value": "../static/images/areas/tecnologia-engenharia.png"
+        },
+        "summary": "IA para desenvolvimento, dados, TI e engenharias.",
+        "description": "Área para equipes de software, dados, infraestrutura e para engenheiros de outras especialidades. Combina a base comum com cursos do contexto técnico sobre código, segredos e licenças, revisão e testes de código gerado por IA, cálculo técnico e memoriais, especificação a partir de protótipos, automação de TI e política de adoção. Tudo o que a IA gera passa por revisão antes de integrar.",
+        "trails": [
+            "TE1",
+            "TE2",
+            "TE3",
+            "TE4",
+            "TE5",
+            "TE6"
+        ],
+        "profiles": [
+            {
+                "code": "PTE1",
+                "name": "Desenvolvedor(a) de software",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte1.png"
+                },
+                "summary": "Programar com assistentes e agentes, com revisão e testes.",
+                "description": "Quem escreve e mantém código e quer trabalhar com assistentes e agentes sem abrir mão de revisão, testes e segurança. O percurso cobre fundamentos, programação assistida e integração com MCP.",
+                "path": [
+                    "TE1",
+                    "TE2",
+                    "TE5"
+                ]
+            },
+            {
+                "code": "PTE2",
+                "name": "Equipe de TI, infraestrutura e suporte",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte2.png"
+                },
+                "summary": "Automação de rotinas de TI e suporte, com controle.",
+                "description": "Quem mantém sistemas no ar e atende chamados e quer automatizar rotinas com revisão humana nas ações críticas. O percurso cobre fundamentos, integração e automação de TI e dados e scripts.",
+                "path": [
+                    "TE1",
+                    "TE5",
+                    "TE3"
+                ]
+            },
+            {
+                "code": "PTE3",
+                "name": "Analista e engenheiro(a) de dados",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte3.png"
+                },
+                "summary": "Análise, scripts e integrações de dados com IA.",
+                "description": "Quem prepara, analisa e entrega dados e precisa de scripts confiáveis e de integrações seguras. O percurso cobre fundamentos, dados e scripts e integração com MCP.",
+                "path": [
+                    "TE1",
+                    "TE3",
+                    "TE5"
+                ]
+            },
+            {
+                "code": "PTE4",
+                "name": "Arquiteto(a) e líder técnico",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte4.png"
+                },
+                "summary": "Padrões, integrações e política de IA para a equipe técnica.",
+                "description": "Quem define padrões e orienta a equipe: precisa conhecer as ferramentas, as integrações e a política de adoção. O percurso cobre fundamentos, programação assistida, integração com MCP e governança de IA em TI.",
+                "path": [
+                    "TE1",
+                    "TE2",
+                    "TE5",
+                    "TE6"
+                ]
+            },
+            {
+                "code": "PTE5",
+                "name": "Produto, requisitos e QA",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte5.png"
+                },
+                "summary": "Protótipos, requisitos e casos de teste com IA.",
+                "description": "Quem especifica e testa e quer prototipar rápido e entregar requisitos claros, com critérios de aceite, a quem desenvolve. O percurso cobre fundamentos, protótipo com requisitos e testes e programação assistida.",
+                "path": [
+                    "TE1",
+                    "TE4",
+                    "TE2"
+                ]
+            },
+            {
+                "code": "PTE6",
+                "name": "Engenheiro(a) de outras engenharias (civil, elétrica, mecânica, produção)",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte6.png"
+                },
+                "summary": "Cálculos, memoriais e relatórios técnicos com verificação.",
+                "description": "Quem calcula, projeta e documenta e precisa verificar de forma independente o que a IA produz. O percurso cobre fundamentos, dados e cálculo técnico, documentos e apresentações.",
+                "path": [
+                    "TE1",
+                    "TE3",
+                    "T7",
+                    "T9"
+                ]
+            },
+            {
+                "code": "PTE7",
+                "name": "Gestor(a) de tecnologia e segurança da informação",
+                "logo": {
+                    "type": "image",
+                    "value": "../static/images/profiles/pte7.png"
+                },
+                "summary": "Adoção, custos, segurança e política de IA em TI.",
+                "description": "Quem responde pela adoção e pelo risco: ferramentas aprovadas, dados permitidos, custos e revisão obrigatória. O percurso cobre fundamentos, governança de IA em TI e programação assistida.",
+                "path": [
+                    "TE1",
+                    "TE6",
+                    "TE2"
+                ]
+            }
+        ]
+    }
+]

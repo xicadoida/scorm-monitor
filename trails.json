@@ -1,0 +1,1475 @@
+[
+    {
+        "code": "C1",
+        "name": "Fundamentos de IA para comunicação",
+        "summary": "Os assistentes de IA com as regras de direitos, imagem e marca.",
+        "description": "Primeira trilha da área de Comunicação e marketing. Apresenta os assistentes, as skills e o curso sobre direitos, imagem, transparência e marca. Ao final, a pessoa usa os assistentes com método e aplica as regras de direitos e de transparência antes de publicar.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método em tarefas de comunicação",
+            "Aplicar regras de direitos, imagem e transparência antes de publicar",
+            "Usar skills para padronizar tarefas recorrentes de comunicação"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-skills-essentials",
+            "chatgpt-chat-essentials",
+            "claude-chat-hands-on",
+            "claude-skills-hands-on",
+            "chatgpt-chat-hands-on",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on"
+        ],
+        "planned_courses": [
+            "IA na comunicação: direitos, imagem, transparência e marca - Essentials",
+            "IA na comunicação: direitos, imagem, transparência e marca - Hands On"
+        ]
+    },
+    {
+        "code": "C2",
+        "name": "Texto, conteúdo e planejamento editorial",
+        "summary": "Peças de texto no tom da marca, calendário editorial e resultados.",
+        "description": "Para quem escreve e planeja conteúdo. Cobre oficinas de Claude Chat e de skills, documentos, a oficina de redação de marketing e comunicação e análise de dados. Ao final, a pessoa produz conjuntos de peças no tom da marca, planeja o calendário editorial e mede resultados.",
+        "theme": null,
+        "competencies": [
+            "Produzir peças de texto no tom da marca",
+            "Planejar calendário editorial com apoio de IA",
+            "Analisar dados para medir resultados de conteúdo"
+        ],
+        "courses": [
+            "claude-chat-hands-on",
+            "claude-skills-hands-on",
+            "claude-excel-essentials",
+            "claude-chat-essentials",
+            "claude-skills-essentials",
+            "claude-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "Claude Word - Essentials",
+            "Redação de marketing e comunicação com IA - Hands On",
+            "Claude Word - Hands On",
+            "Redação de marketing e comunicação com IA - Essentials"
+        ]
+    },
+    {
+        "code": "C3",
+        "name": "Imagem, design e identidade visual",
+        "summary": "Campanhas visuais com consistência de marca e respeito a direitos.",
+        "description": "Para quem cria peças visuais. Cobre Claude Design, geração de imagem, Canva, Midjourney, Gamma e a oficina de campanha visual. Ao final, a pessoa cria e adapta campanhas e apresentações com consistência de marca e respeito a direitos de terceiros.",
+        "theme": null,
+        "competencies": [
+            "Criar peças visuais com IA usando a identidade da marca",
+            "Adaptar campanhas e apresentações mantendo a consistência visual",
+            "Respeitar direitos de terceiros ao usar imagens geradas ou de referência"
+        ],
+        "courses": [
+            "claude-design-essentials",
+            "claude-design-hands-on",
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on"
+        ],
+        "planned_courses": [
+            "Imagem com IA - Essentials",
+            "Campanha visual com IA - Hands On",
+            "Midjourney - Essentials",
+            "Gamma - Essentials",
+            "Imagem com IA - Hands On",
+            "Campanha visual com IA - Essentials",
+            "Midjourney - Hands On",
+            "Gamma - Hands On"
+        ]
+    },
+    {
+        "code": "C4",
+        "name": "Vídeo, áudio e podcast",
+        "summary": "Vídeos curtos, narrações e podcasts prontos para distribuição.",
+        "description": "Para quem produz conteúdo em vídeo e áudio. Cobre vídeo com IA, HeyGen, voz e áudio e as oficinas de vídeo curto e de podcast. Ao final, a pessoa roteiriza, produz e edita vídeos curtos, narrações e episódios com legendas e trilha, prontos para distribuição.",
+        "theme": null,
+        "competencies": [
+            "Roteirizar vídeos curtos com apoio de IA",
+            "Produzir narrações e episódios de podcast com IA",
+            "Preparar vídeos e episódios com legendas e trilha para distribuição"
+        ],
+        "courses": [],
+        "planned_courses": [
+            "Vídeo com IA - Essentials",
+            "HeyGen - Essentials",
+            "Vídeo curto e cortes com IA - Hands On",
+            "Voz e Áudio com IA - Essentials",
+            "Podcast e áudio com IA - Hands On",
+            "Vídeo com IA - Hands On",
+            "HeyGen - Hands On",
+            "Vídeo curto e cortes com IA - Essentials",
+            "Voz e Áudio com IA - Hands On",
+            "Podcast e áudio com IA - Essentials"
+        ]
+    },
+    {
+        "code": "C5",
+        "name": "Apuração, checagem e pesquisa de audiência",
+        "summary": "Apurar, checar e pesquisar audiência com fontes verificáveis.",
+        "description": "Para jornalistas e quem pesquisa público. Combina as ferramentas de pesquisa com fontes e de transcrição com a oficina de apuração e checagem. Ao final, a pessoa apura e checa antes de publicar e pesquisa público e tendências com rastreabilidade.",
+        "theme": null,
+        "competencies": [
+            "Apurar informações com apoio de IA antes de publicar",
+            "Checar fontes antes de publicar",
+            "Pesquisar público e tendências com rastreabilidade das fontes"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "perplexity-hands-on",
+            "notebooklm-hands-on",
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "ia-para-reunioes-essentials",
+            "ia-para-reunioes-hands-on"
+        ],
+        "planned_courses": [
+            "Apuração e checagem com IA - Hands On",
+            "Apuração e checagem com IA - Essentials"
+        ]
+    },
+    {
+        "code": "C6",
+        "name": "Automação e assistentes de conteúdo",
+        "summary": "Aprovação, agendamento e assistentes de conteúdo com revisão humana.",
+        "description": "Para quem coordena a produção de conteúdo. Cobre N8N, Zapier, GPTs, agentes e Claude no Chrome. Ao final, a pessoa automatiza aprovação, agendamento e respostas frequentes e monta assistentes de conteúdo com revisão humana antes de publicar.",
+        "theme": null,
+        "competencies": [
+            "Automatizar aprovação e agendamento de conteúdos",
+            "Automatizar respostas frequentes com apoio de IA",
+            "Montar assistentes de conteúdo com revisão humana antes de publicar"
+        ],
+        "courses": [
+            "agentes-de-ia-essentials",
+            "agentes-de-ia-hands-on"
+        ],
+        "planned_courses": [
+            "N8N: Fundamentos - Essentials 1",
+            "N8N: Construção de Workflows - Essentials 2",
+            "Zapier - Essentials",
+            "GPTs e Ferramentas do ChatGPT - Essentials",
+            "Claude Chrome - Essentials",
+            "Zapier - Hands On",
+            "GPTs e Ferramentas do ChatGPT - Hands On",
+            "Claude Chrome - Hands On"
+        ]
+    },
+    {
+        "code": "E1",
+        "name": "Fundamentos de IA para educadores",
+        "summary": "Os assistentes de IA com integridade e proteção de dados de estudantes.",
+        "description": "Primeira trilha da área Educação. Apresenta os assistentes, o curso de integridade acadêmica e o curso sobre ética, dados de estudantes e política de uso. Ao final, a pessoa usa os assistentes com método e aplica regras de uso que protegem os dados dos estudantes.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método no trabalho educacional",
+            "Usar IA sem comprometer a integridade acadêmica",
+            "Aplicar regras de uso que protegem os dados dos estudantes"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "chatgpt-chat-essentials",
+            "claude-chat-hands-on",
+            "chatgpt-chat-hands-on",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on"
+        ],
+        "planned_courses": [
+            "Integridade Acadêmica e Uso Responsável - Essentials",
+            "IA na Educação: ética, dados de estudantes e política de uso - Essentials",
+            "Integridade Acadêmica e Uso Responsável - Hands On",
+            "IA na Educação: ética, dados de estudantes e política de uso - Hands On"
+        ]
+    },
+    {
+        "code": "E2",
+        "name": "Planejar, ensinar e avaliar com IA",
+        "summary": "Aulas, avaliações e feedback com IA, com o professor no controle.",
+        "description": "Para o trabalho central do professor. Cobre Gemini Notebook, planejamento e avaliação com IA, as oficinas de planejamento de aulas e de avaliação e feedback, Glau e skills. Ao final, a pessoa planeja aulas e avaliações, corrige e dá feedback com rubrica e mantém o controle pedagógico.",
+        "theme": null,
+        "competencies": [
+            "Planejar aulas e avaliações com apoio de IA",
+            "Corrigir e dar feedback com base em rubrica",
+            "Manter o controle pedagógico sobre o que a IA produz"
+        ],
+        "courses": [
+            "notebooklm-essentials",
+            "claude-skills-essentials",
+            "notebooklm-hands-on",
+            "claude-skills-hands-on"
+        ],
+        "planned_courses": [
+            "Educação com IA: Planejamento e Avaliação - Essentials",
+            "Planejamento de aulas com IA - Hands On",
+            "Glau - Essentials",
+            "Avaliação e feedback com IA - Hands On",
+            "Educação com IA: Planejamento e Avaliação - Hands On",
+            "Planejamento de aulas com IA - Essentials",
+            "Glau - Hands On",
+            "Avaliação e feedback com IA - Essentials"
+        ]
+    },
+    {
+        "code": "E3",
+        "name": "Materiais didáticos e aulas com IA",
+        "summary": "Slides, imagens, vídeos e atividades adequados à turma.",
+        "description": "Para quem prepara o material da aula. Cobre apresentações, Gamma, Canva, imagem e vídeo com IA e a oficina de materiais didáticos. Ao final, a pessoa produz slides, imagens, vídeos curtos e atividades com consistência visual e linguagem adequada à turma.",
+        "theme": null,
+        "competencies": [
+            "Produzir slides e imagens para aulas com IA",
+            "Produzir vídeos curtos e atividades com linguagem adequada à turma",
+            "Manter consistência visual nos materiais didáticos"
+        ],
+        "courses": [
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on"
+        ],
+        "planned_courses": [
+            "Claude Power Point - Essentials",
+            "Gamma - Essentials",
+            "Imagem com IA - Essentials",
+            "Vídeo com IA - Essentials",
+            "Materiais didáticos com IA - Hands On",
+            "Claude Power Point - Hands On",
+            "Gamma - Hands On",
+            "Imagem com IA - Hands On",
+            "Vídeo com IA - Hands On",
+            "Materiais didáticos com IA - Essentials"
+        ]
+    },
+    {
+        "code": "E4",
+        "name": "Cursos digitais e EAD com IA",
+        "summary": "Roteirizar e montar um módulo de curso digital completo.",
+        "description": "Para quem produz cursos autoinstrucionais. Cobre autoria de cursos, roteiro em documentos, vídeo com apresentador, voz e áudio e a oficina de produção de curso digital. Ao final, a pessoa roteiriza e monta um módulo com vídeo, narração e avaliação, no padrão da plataforma.",
+        "theme": null,
+        "competencies": [
+            "Roteirizar cursos autoinstrucionais com apoio de IA",
+            "Produzir vídeo com apresentador e narração para um módulo de curso",
+            "Montar um módulo com avaliação no padrão da plataforma"
+        ],
+        "courses": [],
+        "planned_courses": [
+            "Claude Word - Essentials",
+            "Autoria de Cursos com IA - Essentials",
+            "HeyGen - Essentials",
+            "Voz e Áudio com IA - Essentials",
+            "Produção de curso digital com IA - Hands On",
+            "Claude Word - Hands On",
+            "Autoria de Cursos com IA - Hands On",
+            "HeyGen - Hands On",
+            "Voz e Áudio com IA - Hands On",
+            "Produção de curso digital com IA - Essentials"
+        ]
+    },
+    {
+        "code": "E5",
+        "name": "Pesquisa e escrita acadêmica com IA",
+        "summary": "Revisão de literatura e escrita acadêmica com uso de IA declarado.",
+        "description": "Para estudantes, docentes e pesquisadores. Combina as ferramentas de pesquisa com fontes e revisão bibliográfica com a oficina de escrita acadêmica e integridade. Ao final, a pessoa monta uma revisão de literatura com fontes verificadas e escreve com uso de IA declarado.",
+        "theme": null,
+        "competencies": [
+            "Montar revisão de literatura com fontes verificadas",
+            "Pesquisar literatura com fontes verificáveis",
+            "Escrever com IA, declarando o uso"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "perplexity-hands-on",
+            "notebooklm-hands-on",
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "revisao-bibliografica-essentials",
+            "revisao-bibliografica-hands-on"
+        ],
+        "planned_courses": [
+            "Escrita acadêmica com IA e integridade - Hands On",
+            "Escrita acadêmica com IA e integridade - Essentials"
+        ]
+    },
+    {
+        "code": "E6",
+        "name": "Ensinar sobre IA e gerir a escola com IA",
+        "summary": "Alfabetização em IA com os alunos e dados na gestão da escola.",
+        "description": "Para quem leva a IA à sala de aula e à gestão escolar. Cobre o curso de alfabetização em IA para estudantes, planilhas e análise de dados e automação com N8N. Ao final, a pessoa conduz uma sequência de alfabetização em IA com a turma e usa dados e automações nas rotinas da escola.",
+        "theme": null,
+        "competencies": [
+            "Conduzir sequência de alfabetização em IA com a turma",
+            "Usar planilhas e análise de dados nas rotinas da escola",
+            "Automatizar rotinas escolares com N8N"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "claude-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on",
+            "n8n-agentes-de-ia-hands-on"
+        ],
+        "planned_courses": [
+            "Alfabetização em IA para estudantes - Essentials",
+            "N8N: Fundamentos - Essentials 1",
+            "Alfabetização em IA para estudantes - Hands On",
+            "N8N: Agentes de IA - Essentials 6"
+        ]
+    },
+    {
+        "code": "F1",
+        "name": "Fundamentos de IA para negócios",
+        "summary": "Os assistentes de IA com proteção dos dados da empresa.",
+        "description": "Primeira trilha da área de Finanças e negócios. Apresenta os assistentes, as skills e o curso sobre dados da empresa, sigilo e política de uso. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado quando há dados da empresa e de clientes.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método no trabalho",
+            "Decidir o que pode ser enviado a uma ferramenta de IA quando há dados da empresa e de clientes",
+            "Aplicar a política de uso de IA da empresa"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "chatgpt-chat-essentials",
+            "gemini-chat-essentials",
+            "claude-skills-essentials"
+        ],
+        "planned_courses": [
+            "IA nos negócios: dados da empresa, sigilo e política de uso - Essentials"
+        ]
+    },
+    {
+        "code": "F2",
+        "name": "Planilhas, finanças e indicadores",
+        "summary": "Análise financeira e painéis de indicadores com fórmulas conferidas.",
+        "description": "Para quem fecha números e acompanha resultados. Cobre Claude e ChatGPT no Excel, análise de dados, a oficina de análise financeira e indicadores e dados com Python. Ao final, a pessoa analisa planilhas financeiras e monta painéis com fórmulas conferidas e fontes rastreáveis.",
+        "theme": null,
+        "competencies": [
+            "Analisar planilhas financeiras com apoio de IA",
+            "Montar painéis de indicadores com fórmulas conferidas",
+            "Rastrear as fontes dos números apresentados"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "chatgpt-excel-essentials",
+            "claude-excel-hands-on",
+            "chatgpt-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "analise-de-dados-em-python-com-ia-hands-on"
+        ],
+        "planned_courses": [
+            "Análise financeira e indicadores com IA - Hands On"
+        ]
+    },
+    {
+        "code": "F3",
+        "name": "Documentos, propostas e apresentações de negócio",
+        "summary": "Propostas, relatórios e apresentações, do briefing ao arquivo final.",
+        "description": "Para quem vende, reporta e apresenta. Cobre documentos, Gemini Workspace, apresentações, registro de reuniões e a oficina de propostas e relatórios de negócio. Ao final, a pessoa produz propostas, relatórios e apresentações do briefing ao arquivo final, com números rastreáveis.",
+        "theme": null,
+        "competencies": [
+            "Produzir propostas e relatórios de negócio com IA",
+            "Produzir apresentações de negócio do briefing ao arquivo final",
+            "Garantir que os números de propostas e relatórios sejam rastreáveis"
+        ],
+        "courses": [
+            "claude-word-essentials",
+            "gemini-workspace-essentials",
+            "claude-power-point-essentials",
+            "ia-para-reunioes-essentials",
+            "microsoft-365-copilot-essentials"
+        ],
+        "planned_courses": [
+            "Propostas, relatórios e apresentações de negócio com IA - Hands On",
+            "Gamma - Essentials"
+        ]
+    },
+    {
+        "code": "F4",
+        "name": "Automação, atendimento e agentes no negócio",
+        "summary": "Processos automatizados e assistentes de atendimento e vendas.",
+        "description": "Para quem quer tirar tarefas repetitivas da equipe. Cobre N8N, Zapier, agentes, Claude Cowork, GPTs e as oficinas de automação de processos e de atendimento e vendas. Ao final, a pessoa automatiza processos recorrentes e configura assistentes de atendimento com transferência para humano.",
+        "theme": null,
+        "competencies": [
+            "Automatizar processos recorrentes da equipe",
+            "Configurar assistentes de atendimento e vendas",
+            "Definir a transferência do atendimento para uma pessoa"
+        ],
+        "courses": [
+            "n8n-fundamentos-essentials-1",
+            "n8n-construcao-de-workflows-essentials-2",
+            "agentes-de-ia-essentials",
+            "claude-cowork-essentials",
+            "ferramentas-do-chatgpt-essentials",
+            "zapier-essentials"
+        ],
+        "planned_courses": [
+            "Automação de processos de negócio com N8N - Hands On",
+            "Atendimento e vendas com assistentes - Hands On"
+        ]
+    },
+    {
+        "code": "F5",
+        "name": "Pesquisa de mercado e inteligência competitiva",
+        "summary": "Panoramas de mercado e comparativos com fontes datadas.",
+        "description": "Para quem precisa entender o mercado antes de decidir. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa de mercado. Ao final, a pessoa monta panoramas e comparativos de concorrentes com fontes datadas, lacunas explícitas e síntese para decisão.",
+        "theme": null,
+        "competencies": [
+            "Montar panoramas de mercado com fontes datadas",
+            "Comparar concorrentes deixando explícitas as lacunas de informação",
+            "Sintetizar pesquisas de mercado para apoiar decisões"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "deep-research-hands-on",
+            "checagem-de-fontes-essentials"
+        ],
+        "planned_courses": [
+            "Pesquisa de mercado e inteligência competitiva com IA - Hands On"
+        ]
+    },
+    {
+        "code": "F6",
+        "name": "Do protótipo ao produto, sem programar",
+        "summary": "Um protótipo funcional de produto, sem programar.",
+        "description": "Para quem tem uma ideia de produto ou de ferramenta interna e não programa. Passa por vibe coding, Replit Agent, Lovable e Bolt e v0. Ao final, a pessoa constrói, publica e evolui um protótipo funcional por linguagem natural.",
+        "theme": null,
+        "competencies": [
+            "Construir um protótipo funcional descrevendo o produto em linguagem natural",
+            "Publicar e evoluir o protótipo sem programar",
+            "Escolher a ferramenta de vibe coding mais adequada ao protótipo"
+        ],
+        "courses": [
+            "vibe-coding-essentials",
+            "replit-agent-essentials"
+        ],
+        "planned_courses": [
+            "Lovable - Hands On",
+            "Bolt e v0 - Essentials"
+        ]
+    },
+    {
+        "code": "J1",
+        "name": "Fundamentos de IA para o jurista",
+        "summary": "Os assistentes de IA sob as regras de sigilo e ética do Direito.",
+        "description": "Primeira trilha da área Jurídica. Apresenta os três assistentes, o Claude for Legal e o curso de ética, sigilo e responsabilidade no Direito. Ao final, a pessoa conduz conversas produtivas, verifica respostas e sabe o que pode ou não ser enviado a cada ferramenta.",
+        "theme": null,
+        "competencies": [
+            "Conduzir conversas produtivas com os assistentes de IA em tarefas jurídicas",
+            "Verificar as respostas dos assistentes antes de usá-las",
+            "Decidir o que pode ou não ser enviado a cada ferramenta, preservando o sigilo profissional",
+            "Usar o Claude for Legal em tarefas jurídicas"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-chat-hands-on",
+            "chatgpt-chat-essentials",
+            "chatgpt-chat-hands-on",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on",
+            "claude-for-legal-essentials",
+            "claude-for-legal-hands-on"
+        ],
+        "planned_courses": [
+            "IA no Direito: ética, sigilo e responsabilidade - Essentials",
+            "IA no Direito: ética, sigilo e responsabilidade - Hands On",
+            "Governança de IA - Essentials",
+            "Governança de IA - Hands On"
+        ]
+    },
+    {
+        "code": "J2",
+        "name": "Pesquisa e fundamentação jurídica",
+        "summary": "Precedentes e doutrina com fontes verificáveis e citações conferidas.",
+        "description": "Para quem pesquisa precedentes, legislação e doutrina. Combina Perplexity, Gemini Notebook, deep research e checagem de citações com a oficina de pesquisa jurídica com IA. Ao final, a pessoa monta a fundamentação de uma peça com citações conferidas.",
+        "theme": null,
+        "competencies": [
+            "Pesquisar precedentes, legislação e doutrina com fontes verificáveis",
+            "Checar citações antes de usá-las em uma peça",
+            "Montar a fundamentação de uma peça com citações conferidas",
+            "Usar IA na pesquisa jurídica com integridade acadêmica"
+        ],
+        "courses": [
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "notebooklm-essentials",
+            "notebooklm-hands-on",
+            "perplexity-essentials",
+            "perplexity-hands-on"
+        ],
+        "planned_courses": [
+            "Integridade Acadêmica e Uso Responsável - Essentials",
+            "Integridade Acadêmica e Uso Responsável - Hands On",
+            "Pesquisa jurídica com IA - Essentials",
+            "Pesquisa jurídica com IA - Hands On",
+            "Estudo para a OAB",
+            "Monografia jurídica",
+            "Glau - Essentials",
+            "Glau - Hands On"
+        ]
+    },
+    {
+        "code": "J3",
+        "name": "Redação e análise de documentos jurídicos",
+        "summary": "Peças e contratos com IA, e análise de documentos com citação ao trecho.",
+        "description": "Para quem redige e revisa peças, pareceres e contratos. Cobre Claude no Word, Claude for Legal, a oficina de redação jurídica, bases de conhecimento, tradução e Microsoft 365 Copilot. Ao final, a pessoa produz e revisa documentos jurídicos e analisa conjuntos de documentos com citação ao trecho.",
+        "theme": null,
+        "competencies": [
+            "Produzir peças e contratos jurídicos com apoio de IA",
+            "Consultar bases de conhecimento próprias para redigir documentos",
+            "Revisar documentos jurídicos com IA",
+            "Analisar conjuntos de documentos com citação ao trecho"
+        ],
+        "courses": [
+            "claude-word-essentials",
+            "claude-word-hands-on",
+            "deepl-essentials",
+            "deepl-hands-on",
+            "microsoft-365-copilot-essentials",
+            "microsoft-365-copilot-hands-on",
+            "claude-for-legal-essentials",
+            "claude-for-legal-hands-on"
+        ],
+        "planned_courses": [
+            "RAG e Bases de Conhecimento - Essentials",
+            "RAG e Bases de Conhecimento - Hands On",
+            "Leitura de autos",
+            "Pesquisa jurídica com IA - Essentials",
+            "Pesquisa jurídica com IA - Hands On",
+            "Redação jurídica com IA - Essentials",
+            "Redação jurídica com IA - Hands On",
+            "Glau - Essentials",
+            "Glau - Hands On"
+        ]
+    },
+    {
+        "code": "J4",
+        "name": "Dados, jurimetria e automação do escritório",
+        "summary": "Indicadores processuais e automação de prazos e documentos.",
+        "description": "Para quem quer medir e automatizar a rotina jurídica. Cobre planilhas e análise de dados, jurimetria e automação com N8N aplicada a prazos, intimações e documentos recorrentes. Ao final, a pessoa analisa dados processuais, monta indicadores e automatiza rotinas do escritório.",
+        "theme": null,
+        "competencies": [
+            "Analisar dados processuais em planilhas",
+            "Montar indicadores processuais para o escritório",
+            "Aplicar jurimetria para medir padrões processuais",
+            "Automatizar prazos, intimações e documentos recorrentes com N8N"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "claude-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "N8N: Fundamentos - Essentials 1",
+            "N8N: Construção de Workflows - Essentials 2",
+            "Automação jurídica com N8N - Essentials",
+            "Automação jurídica com N8N - Hands On",
+            "Jurimetria com IA - Essentials",
+            "Jurimetria com IA - Hands On"
+        ]
+    },
+    {
+        "code": "J5",
+        "name": "Agentes e assistentes jurídicos",
+        "summary": "Assistentes e agentes para triagem e atendimento, com supervisão.",
+        "description": "Para quem quer assistentes que apoiem o atendimento e a triagem. Cobre agentes de IA, Claude Cowork, Claude for Legal, GPTs, skills e segurança. Ao final, a pessoa configura assistentes e agentes que triam casos, organizam atendimentos e executam tarefas de várias etapas com supervisão.",
+        "theme": null,
+        "competencies": [
+            "Configurar assistentes que apoiem a triagem de casos",
+            "Organizar atendimentos com assistentes supervisionados",
+            "Delegar tarefas de várias etapas a agentes com supervisão",
+            "Criar skills para rotinas jurídicas"
+        ],
+        "courses": [
+            "agentes-de-ia-essentials",
+            "agentes-de-ia-hands-on",
+            "claude-cowork-essentials",
+            "claude-cowork-hands-on",
+            "claude-skills-essentials",
+            "claude-skills-hands-on",
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on",
+            "claude-for-legal-essentials",
+            "claude-for-legal-hands-on"
+        ],
+        "planned_courses": [
+            "GPTs e Ferramentas do ChatGPT - Essentials",
+            "GPTs e Ferramentas do ChatGPT - Hands On",
+            "Skills e assistentes jurídicos - Essentials",
+            "Skills e assistentes jurídicos - Hands On",
+            "Prática jurídica",
+            "Transcrição de audiências"
+        ]
+    },
+    {
+        "code": "J6",
+        "name": "Apresentação e comunicação visual",
+        "summary": "Apresentações e material visual para audiências, clientes e tribunais.",
+        "description": "Para quem apresenta em audiências, para clientes e em tribunais e registra reuniões. Cobre Claude no PowerPoint, Gamma, Claude Design, Canva, ferramentas de registro de reuniões e visual law para o juiz. Ao final, a pessoa produz apresentações e material visual para peças e audiências e registra reuniões com IA, do rascunho ao arquivo final.",
+        "theme": "Apresentações com IA",
+        "competencies": [
+            "Criar apresentações com IA para audiências, clientes e tribunais",
+            "Criar material visual com Claude Design, Canva e Gamma",
+            "Registrar reuniões com apoio de IA",
+            "Aplicar visual law em peças destinadas ao juiz"
+        ],
+        "courses": [
+            "claude-design-essentials",
+            "claude-design-hands-on",
+            "claude-power-point-essentials",
+            "claude-power-point-hands-on",
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on",
+            "ia-para-reunioes-essentials",
+            "ia-para-reunioes-hands-on"
+        ],
+        "planned_courses": [
+            "Gamma - Essentials",
+            "Gamma - Hands On",
+            "Visual law para o juiz"
+        ]
+    },
+    {
+        "code": "R1",
+        "name": "Fundamentos de IA para o servidor público",
+        "summary": "Os assistentes de IA sob as regras do setor público.",
+        "description": "Primeira trilha da área de Administração pública e regulação. Apresenta os assistentes, as skills e o curso de ética, LGPD, LAI e responsabilidade no setor público. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado a cada ferramenta num órgão público.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método no trabalho do servidor",
+            "Decidir o que pode ser enviado a cada ferramenta num órgão público",
+            "Aplicar as regras de ética, LGPD e LAI ao usar IA"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-skills-essentials",
+            "chatgpt-chat-essentials",
+            "claude-chat-hands-on",
+            "claude-skills-hands-on",
+            "chatgpt-chat-hands-on",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on"
+        ],
+        "planned_courses": [
+            "IA no setor público: ética, LGPD, LAI e responsabilidade - Essentials",
+            "IA no setor público: ética, LGPD, LAI e responsabilidade - Hands On"
+        ]
+    },
+    {
+        "code": "R2",
+        "name": "Pesquisa normativa e evidências para regulação",
+        "summary": "Normas, precedentes e evidências com fonte verificável.",
+        "description": "Para quem instrui processos e propostas. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa normativa e regulatória. Ao final, a pessoa pesquisa normas, precedentes e evidências e monta um quadro comparativo com citações conferidas.",
+        "theme": null,
+        "competencies": [
+            "Pesquisar normas, precedentes e evidências com fontes verificáveis",
+            "Montar quadros comparativos com citações conferidas",
+            "Checar citações antes de usá-las em processos e propostas"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "perplexity-hands-on",
+            "notebooklm-hands-on",
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "revisao-bibliografica-essentials",
+            "revisao-bibliografica-hands-on"
+        ],
+        "planned_courses": [
+            "Pesquisa normativa e regulatória com IA - Hands On",
+            "Pesquisa normativa e regulatória com IA - Essentials"
+        ]
+    },
+    {
+        "code": "R3",
+        "name": "Redação técnica e consultas públicas",
+        "summary": "Notas técnicas, minutas e análise de consultas públicas.",
+        "description": "Para quem escreve notas técnicas, pareceres e minutas e trata contribuições da sociedade. Cobre Claude no Word, a oficina de redação de notas técnicas, bases de conhecimento e a análise de contribuições de consulta pública. Ao final, a pessoa produz e revisa textos técnicos e gera o relatório de resposta de uma consulta.",
+        "theme": null,
+        "competencies": [
+            "Produzir e revisar notas técnicas e minutas com IA",
+            "Analisar contribuições de consultas públicas com IA",
+            "Gerar o relatório de resposta de uma consulta pública"
+        ],
+        "courses": [
+            "deepl-essentials",
+            "deepl-hands-on",
+            "microsoft-365-copilot-essentials",
+            "microsoft-365-copilot-hands-on"
+        ],
+        "planned_courses": [
+            "Claude Word - Essentials",
+            "Claude Word - Hands On",
+            "Redação de notas técnicas e minutas com IA - Hands On",
+            "RAG e Bases de Conhecimento - Essentials",
+            "Análise de contribuições de consulta pública com IA - Hands On",
+            "Redação de notas técnicas e minutas com IA - Essentials",
+            "RAG e Bases de Conhecimento - Hands On",
+            "Análise de contribuições de consulta pública com IA - Essentials"
+        ]
+    },
+    {
+        "code": "R4",
+        "name": "Dados, evidências e análise de impacto regulatório",
+        "summary": "Evidências e indicadores a partir de dados públicos.",
+        "description": "Para quem sustenta decisões com dados. Cobre planilhas, análise de dados, o curso de dados e evidências para análise de impacto regulatório e uma oficina com Python. Ao final, a pessoa monta quadros de evidências e painéis de indicadores a partir de dados públicos, com fonte, data e verificação.",
+        "theme": null,
+        "competencies": [
+            "Montar quadros de evidências a partir de dados públicos",
+            "Montar painéis de indicadores com fonte, data e verificação",
+            "Analisar dados para subsidiar análises de impacto regulatório"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "claude-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "ChatGPT Excel - Essentials",
+            "Dados e evidências para AIR com IA - Essentials",
+            "Claude Excel - Hands On",
+            "Dados com Python e IA - Hands On",
+            "ChatGPT Excel - Hands On",
+            "Dados e evidências para AIR com IA - Hands On",
+            "Dados com Python e IA - Essentials"
+        ]
+    },
+    {
+        "code": "R5",
+        "name": "Fluxos, atendimento e transparência",
+        "summary": "Fluxos administrativos, atendimento ao cidadão e linguagem simples.",
+        "description": "Para quem organiza processos e fala com o cidadão. Cobre automação com N8N no setor público, agentes, assistentes de atendimento supervisionados e apresentações. Ao final, a pessoa automatiza fluxos administrativos e comunica decisões em linguagem simples.",
+        "theme": null,
+        "competencies": [
+            "Automatizar fluxos administrativos no setor público com N8N",
+            "Montar assistentes de atendimento ao cidadão com supervisão",
+            "Comunicar decisões em linguagem simples"
+        ],
+        "courses": [
+            "agentes-de-ia-essentials",
+            "agentes-de-ia-hands-on"
+        ],
+        "planned_courses": [
+            "N8N: Fundamentos - Essentials 1",
+            "N8N: Construção de Workflows - Essentials 2",
+            "Automação de fluxos no setor público com N8N - Hands On",
+            "GPTs e Ferramentas do ChatGPT - Essentials",
+            "Atendimento ao cidadão com assistentes - Hands On",
+            "Claude Power Point - Essentials",
+            "Gamma - Essentials",
+            "Automação de fluxos no setor público com N8N - Essentials",
+            "GPTs e Ferramentas do ChatGPT - Hands On",
+            "Atendimento ao cidadão com assistentes - Essentials",
+            "Claude Power Point - Hands On",
+            "Gamma - Hands On"
+        ]
+    },
+    {
+        "code": "S1",
+        "name": "Fundamentos de IA para profissionais de saúde",
+        "summary": "Os assistentes de IA sob as regras de sigilo e segurança do paciente.",
+        "description": "Primeira trilha da área Saúde. Apresenta os assistentes, as skills e o curso de ética, sigilo e segurança do paciente. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado a cada ferramenta quando há dados de pacientes.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método na prática profissional em saúde",
+            "Decidir o que pode ser enviado a cada ferramenta quando há dados de pacientes",
+            "Aplicar regras de sigilo e segurança do paciente ao usar IA"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-skills-essentials",
+            "chatgpt-chat-essentials",
+            "claude-chat-hands-on",
+            "claude-skills-hands-on",
+            "chatgpt-chat-hands-on",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on"
+        ],
+        "planned_courses": [
+            "IA na Saúde: ética, sigilo e segurança do paciente - Essentials",
+            "IA na Saúde: ética, sigilo e segurança do paciente - Hands On"
+        ]
+    },
+    {
+        "code": "S2",
+        "name": "Evidência e pesquisa em saúde",
+        "summary": "Perguntas clínicas respondidas com evidência citada e rastreável.",
+        "description": "Para quem precisa responder a perguntas clínicas e de pesquisa. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa de evidências em saúde. Ao final, a pessoa produz sínteses citadas, com nível de evidência, e revisões de literatura rastreáveis.",
+        "theme": null,
+        "competencies": [
+            "Pesquisar evidências em saúde com fontes verificáveis",
+            "Produzir sínteses citadas com nível de evidência",
+            "Montar revisões de literatura rastreáveis"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "perplexity-hands-on",
+            "notebooklm-hands-on",
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "revisao-bibliografica-essentials",
+            "revisao-bibliografica-hands-on"
+        ],
+        "planned_courses": [
+            "Pesquisa de evidências em saúde - Hands On",
+            "Pesquisa de evidências em saúde - Essentials"
+        ]
+    },
+    {
+        "code": "S3",
+        "name": "Documentação clínica e comunicação",
+        "summary": "Evoluções, relatórios e cartas com IA, sob revisão profissional.",
+        "description": "Para quem registra o cuidado. Cobre documentos, voz e áudio, registro de reuniões, tradução e a oficina de documentação clínica. Ao final, a pessoa produz e revisa evoluções, relatórios, cartas e resumos de consulta a partir de notas e áudio, sem inventar dados e com revisão profissional.",
+        "theme": null,
+        "competencies": [
+            "Produzir evoluções e relatórios clínicos a partir de notas e áudio",
+            "Produzir cartas e resumos de consulta sem inventar dados",
+            "Revisar documentos clínicos gerados com IA antes de usá-los"
+        ],
+        "courses": [
+            "deepl-essentials",
+            "deepl-hands-on",
+            "microsoft-365-copilot-essentials",
+            "microsoft-365-copilot-hands-on",
+            "ia-para-reunioes-essentials",
+            "ia-para-reunioes-hands-on"
+        ],
+        "planned_courses": [
+            "Claude Word - Essentials",
+            "Claude Word - Hands On",
+            "Documentação clínica com IA - Hands On",
+            "Voz e Áudio com IA - Essentials",
+            "Documentação clínica com IA - Essentials",
+            "Voz e Áudio com IA - Hands On"
+        ]
+    },
+    {
+        "code": "S4",
+        "name": "Dados, indicadores e automação do serviço",
+        "summary": "Indicadores em dados anonimizados e fluxos administrativos automatizados.",
+        "description": "Para gestores e equipes de vigilância. Cobre planilhas, análise de dados, o curso de indicadores e epidemiologia, agentes e a oficina de automação administrativa em saúde. Ao final, a pessoa analisa indicadores em planilhas anonimizadas e automatiza fluxos administrativos com supervisão.",
+        "theme": null,
+        "competencies": [
+            "Analisar indicadores em planilhas com dados anonimizados",
+            "Montar indicadores epidemiológicos com apoio de IA",
+            "Automatizar fluxos administrativos de saúde com supervisão"
+        ],
+        "courses": [
+            "agentes-de-ia-essentials",
+            "claude-excel-essentials",
+            "agentes-de-ia-hands-on",
+            "claude-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "ChatGPT Excel - Essentials",
+            "Indicadores e epidemiologia com IA - Essentials",
+            "N8N: Fundamentos - Essentials 1",
+            "Automação administrativa em saúde com N8N - Hands On",
+            "ChatGPT Excel - Hands On",
+            "Indicadores e epidemiologia com IA - Hands On",
+            "Automação administrativa em saúde com N8N - Essentials"
+        ]
+    },
+    {
+        "code": "S5",
+        "name": "Educação em saúde e materiais para pacientes",
+        "summary": "Folhetos, vídeos e apresentações de orientação em linguagem acessível.",
+        "description": "Para quem orienta pacientes e comunidades. Cobre apresentações, Canva, imagem, vídeo com apresentador e a oficina de materiais de educação em saúde. Ao final, a pessoa produz folhetos, vídeos curtos e apresentações em linguagem acessível, com revisão profissional.",
+        "theme": null,
+        "competencies": [
+            "Produzir folhetos e apresentações de orientação em linguagem acessível",
+            "Produzir vídeos curtos de orientação para pacientes",
+            "Revisar materiais de saúde com apoio profissional antes da divulgação"
+        ],
+        "courses": [
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on"
+        ],
+        "planned_courses": [
+            "Claude Power Point - Essentials",
+            "Imagem com IA - Essentials",
+            "HeyGen - Essentials",
+            "Educação com IA: Planejamento e Avaliação - Essentials",
+            "Materiais de educação em saúde com IA - Hands On",
+            "Claude Power Point - Hands On",
+            "Imagem com IA - Hands On",
+            "HeyGen - Hands On",
+            "Educação com IA: Planejamento e Avaliação - Hands On",
+            "Materiais de educação em saúde com IA - Essentials"
+        ]
+    },
+    {
+        "code": "T1",
+        "name": "Começando com assistentes de IA",
+        "summary": "Os três grandes assistentes, do primeiro uso à verificação das respostas.",
+        "description": "Porta de entrada para quem ainda não usa IA no dia a dia. Apresenta os três grandes assistentes (Claude, ChatGPT e Gemini), em cursos teóricos e oficinas, com arquivos, projetos e o hábito de verificar as respostas. Ao final, a pessoa conduz conversas produtivas com qualquer um deles.",
+        "theme": "Fundamentos de IA Generativa",
+        "competencies": [
+            "Conduzir conversas produtivas com Claude, ChatGPT ou Gemini",
+            "Organizar arquivos e projetos para dar contexto aos assistentes",
+            "Verificar as respostas dos assistentes antes de usá-las"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-chat-hands-on",
+            "claude-skills-essentials",
+            "chatgpt-chat-essentials",
+            "chatgpt-codex-hands-on",
+            "claude-skills-hands-on",
+            "chatgpt-chat-hands-on",
+            "chatgpt-codex-essentials",
+            "gemini-chat-essentials",
+            "gemini-chat-hands-on"
+        ],
+        "planned_courses": []
+    },
+    {
+        "code": "T2",
+        "name": "Pesquisa com IA",
+        "summary": "Pesquisar com fontes verificáveis e rastreabilidade.",
+        "description": "Para quem precisa encontrar e sustentar informação com fontes. Passa por Perplexity, Gemini Notebook, deep research, checagem de fontes e citações e revisão bibliográfica. Ao final, a pessoa pesquisa com fontes verificáveis e monta uma revisão de literatura rastreável.",
+        "theme": "Pesquisa com IA · Pesquisa científica com IA",
+        "competencies": [
+            "Encontrar informação com fontes verificáveis usando ferramentas de pesquisa com IA",
+            "Checar fontes e citações antes de usar uma informação",
+            "Conduzir pesquisas aprofundadas com IA e acompanhar a origem de cada resultado",
+            "Montar uma revisão de literatura rastreável"
+        ],
+        "courses": [
+            "perplexity-essentials",
+            "notebooklm-essentials",
+            "perplexity-hands-on",
+            "notebooklm-hands-on",
+            "checagem-de-fontes-essentials",
+            "checagem-de-fontes-hands-on",
+            "deep-research-essentials",
+            "deep-research-hands-on",
+            "revisao-bibliografica-essentials",
+            "revisao-bibliografica-hands-on"
+        ],
+        "planned_courses": []
+    },
+    {
+        "code": "T3",
+        "name": "Agentes e MCP",
+        "summary": "Delegar tarefas a agentes e conectá-los a dados e ferramentas.",
+        "description": "Para quem quer ir além da conversa e delegar trabalho. Cobre agentes de IA, Claude Cowork e Desktop, o protocolo MCP para ligar assistentes a dados e ferramentas, agentes web, múltiplos agentes e segurança. Ao final, a pessoa delega tarefas a agentes com segurança e os conecta às suas ferramentas.",
+        "theme": "Agentes de IA",
+        "competencies": [
+            "Delegar tarefas de várias etapas a agentes de IA",
+            "Conectar assistentes de IA a dados e ferramentas pelo protocolo MCP",
+            "Coordenar múltiplos agentes na execução de uma tarefa",
+            "Aplicar práticas de segurança ao delegar tarefas e conectar ferramentas"
+        ],
+        "courses": [
+            "claude-cowork-essentials",
+            "agentes-de-ia-essentials",
+            "mcp-essentials",
+            "claude-desktop-essentials",
+            "claude-desktop-hands-on",
+            "claude-cowork-hands-on",
+            "agentes-web-hands-on",
+            "agentes-de-ia-hands-on",
+            "mcp-hands-on",
+            "agentes-web-essentials",
+            "mcp-com-chatgpt-essentials",
+            "mcp-com-chatgpt-hands-on",
+            "multiagentes-essentials",
+            "multiagentes-hands-on",
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on"
+        ],
+        "planned_courses": []
+    },
+    {
+        "code": "T4",
+        "name": "Programação com IA",
+        "summary": "Assistentes e agentes de código, com revisão e testes.",
+        "description": "Para quem programa. Reúne Claude Code, Grok Build, GitHub Copilot, Codex e Gemini Code Assist, do assistente no editor ao agente de código. Ao final, a pessoa programa com assistência de IA e delega tarefas a agentes de código com revisão e testes.",
+        "theme": "Programação com IA",
+        "competencies": [
+            "Programar com assistência de IA no editor de código",
+            "Diferenciar assistentes de código no editor e agentes que executam tarefas completas",
+            "Delegar tarefas de código a agentes com revisão e testes"
+        ],
+        "courses": [
+            "claude-code-no-vscode-essentials",
+            "chatgpt-codex-essentials",
+            "claude-code-no-vscode-hands-on",
+            "chatgpt-codex-hands-on",
+            "cursor-essentials",
+            "cursor-hands-on",
+            "microsoft-365-copilot-hands-on"
+        ],
+        "planned_courses": [
+            "Gemini Code Assist - Essentials",
+            "GitHub Copilot - Hands On",
+            "Gemini Code Assist - Hands On",
+            "GitHub Copilot - Essentials"
+        ]
+    },
+    {
+        "code": "T5",
+        "name": "Vibe Coding: do zero ao app",
+        "summary": "Construir e publicar um aplicativo por linguagem natural.",
+        "description": "Para quem quer construir um aplicativo descrevendo o que precisa, sem partir do código. Passa por Lovable, Replit Agent, Bolt e v0 e mostra quando migrar para Grok Build ou Claude Code. Ao final, a pessoa constrói, publica e evolui um aplicativo por linguagem natural.",
+        "theme": "Vibe Coding / App Building",
+        "competencies": [
+            "Construir um aplicativo descrevendo o que se precisa em linguagem natural",
+            "Publicar e evoluir um aplicativo criado por linguagem natural",
+            "Identificar o momento de migrar o projeto para Grok Build ou Claude Code"
+        ],
+        "courses": [
+            "vibe-coding-essentials",
+            "claude-code-no-vscode-essentials",
+            "vibe-coding-hands-on",
+            "claude-code-no-vscode-hands-on",
+            "cursor-essentials",
+            "cursor-hands-on",
+            "replit-agent-essentials",
+            "replit-agent-hands-on"
+        ],
+        "planned_courses": [
+            "Lovable - Hands On",
+            "Bolt e v0 - Essentials",
+            "Lovable - Essentials",
+            "Bolt e v0 - Hands On"
+        ]
+    },
+    {
+        "code": "T6",
+        "name": "Construindo com MCP (técnica)",
+        "summary": "Criar e operar servidores MCP com segurança.",
+        "description": "Trilha técnica para quem vai expor dados e ferramentas próprias a assistentes e agentes. Cobre os fundamentos do MCP, a construção de servidores, o uso com Claude, segurança e múltiplos agentes. Ao final, a pessoa cria e opera servidores MCP com segurança.",
+        "theme": "MCP",
+        "competencies": [
+            "Compreender o funcionamento do protocolo MCP para conectar dados e ferramentas a assistentes",
+            "Construir servidores MCP que expõem dados e ferramentas próprias",
+            "Usar servidores MCP com Claude",
+            "Operar servidores MCP com segurança"
+        ],
+        "courses": [
+            "mcp-essentials",
+            "claude-code-no-vscode-hands-on",
+            "mcp-hands-on",
+            "claude-code-no-vscode-essentials",
+            "multiagentes-essentials",
+            "multiagentes-hands-on",
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on",
+            "mcp-com-claude-hands-on",
+            "mcp-com-claude-essentials",
+            "servidores-mcp-hands-on",
+            "servidores-mcp-essentials"
+        ],
+        "planned_courses": []
+    },
+    {
+        "code": "T7",
+        "name": "IA aplicada ao trabalho: documentos",
+        "summary": "Criar, revisar e traduzir documentos com assistentes.",
+        "description": "Para quem escreve e revisa documentos profissionais. Compara Claude, ChatGPT, Gemini e Microsoft 365 Copilot no editor de texto e inclui tradução com DeepL. Ao final, a pessoa cria, revisa e traduz documentos escolhendo o melhor assistente para cada contexto.",
+        "theme": "Produtividade com IA",
+        "competencies": [
+            "Criar documentos profissionais com assistentes de IA no editor de texto",
+            "Revisar documentos com apoio de IA",
+            "Traduzir documentos com apoio de ferramentas de IA",
+            "Escolher o assistente mais adequado para cada tipo de documento"
+        ],
+        "courses": [
+            "claude-word-essentials",
+            "chatgpt-word-essentials",
+            "claude-word-hands-on",
+            "chatgpt-word-hands-on",
+            "deepl-essentials",
+            "deepl-hands-on",
+            "microsoft-365-copilot-essentials",
+            "microsoft-365-copilot-hands-on",
+            "gemini-workspace-essentials",
+            "gemini-workspace-hands-on"
+        ],
+        "planned_courses": []
+    },
+    {
+        "code": "T8",
+        "name": "IA aplicada ao trabalho: planilhas e dados",
+        "summary": "Analisar dados em planilhas, com verificação dos resultados.",
+        "description": "Para quem trabalha com números. Cobre Claude e ChatGPT no Excel, análise de dados com IA e uma oficina de dados com Python. Ao final, a pessoa analisa, organiza e interpreta dados em planilhas e fora delas, conferindo os resultados.",
+        "theme": "Dados com IA",
+        "competencies": [
+            "Analisar dados em planilhas com assistentes de IA",
+            "Organizar e interpretar dados em planilhas e fora delas",
+            "Conferir os resultados de análises feitas com IA"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "chatgpt-excel-essentials",
+            "claude-excel-hands-on",
+            "chatgpt-excel-hands-on",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "Dados com Python e IA - Hands On",
+            "Dados com Python e IA - Essentials"
+        ]
+    },
+    {
+        "code": "T9",
+        "name": "IA aplicada ao trabalho: apresentações e reuniões",
+        "summary": "Apresentações e registros de reunião, do rascunho ao arquivo final.",
+        "description": "Para quem apresenta e participa de reuniões. Cobre Claude no PowerPoint, Gamma, Claude Design, Canva e ferramentas de registro de reuniões. Ao final, a pessoa produz apresentações e registros de reunião com IA, do rascunho ao arquivo final.",
+        "theme": "Apresentações com IA",
+        "competencies": [
+            "Criar apresentações com IA, do rascunho ao arquivo final",
+            "Criar peças visuais para apresentações",
+            "Registrar reuniões com apoio de IA"
+        ],
+        "courses": [
+            "claude-power-point-essentials",
+            "claude-power-point-hands-on",
+            "claude-design-essentials",
+            "claude-design-hands-on",
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on",
+            "ia-para-reunioes-essentials",
+            "ia-para-reunioes-hands-on"
+        ],
+        "planned_courses": [
+            "Gamma - Essentials",
+            "Gamma - Hands On"
+        ]
+    },
+    {
+        "code": "T10",
+        "name": "Automação e agentes com N8N",
+        "summary": "Automatizar processos com N8N, dos fundamentos aos agentes.",
+        "description": "Para quem quer automatizar processos sem programar. Série completa de N8N, dos fundamentos aos agentes de IA, com uma oficina de automação de processos e uma comparação com o Zapier. Ao final, a pessoa constrói automações completas, com tratamento de erros e integrações.",
+        "theme": "Automação",
+        "competencies": [
+            "Automatizar processos sem programar com N8N",
+            "Construir fluxos com dados, expressões e integrações entre sistemas",
+            "Montar agentes de IA dentro de fluxos de automação",
+            "Tratar erros em automações completas",
+            "Comparar N8N e Zapier para escolher a ferramenta de automação"
+        ],
+        "courses": [
+            "n8n-agentes-de-ia-hands-on"
+        ],
+        "planned_courses": [
+            "N8N: Fundamentos - Essentials 1",
+            "N8N: Construção de Workflows - Essentials 2",
+            "N8N: Dados, expressões e transformações - Essentials 3",
+            "N8N: Integrações e APIs - Essentials 4",
+            "N8N: Automação de processos na prática - Essentials 5",
+            "N8N: Automação de Processos - Hands On",
+            "Zapier - Essentials",
+            "N8N: Automação de Processos - Essentials",
+            "Zapier - Hands On",
+            "N8N: Agentes de IA - Essentials 6"
+        ]
+    },
+    {
+        "code": "T11",
+        "name": "Criação visual e multimídia",
+        "summary": "Imagens, peças gráficas, vídeos curtos e narrações com IA.",
+        "description": "Para quem produz imagem, vídeo e áudio. Passa por Claude Design, geração de imagem, Canva, Midjourney, vídeo com IA, HeyGen e voz e áudio. Ao final, a pessoa produz imagens, peças gráficas, vídeos curtos e narrações com consistência visual.",
+        "theme": "Imagem · Vídeo · Áudio e voz · Música",
+        "competencies": [
+            "Criar imagens e peças gráficas com IA",
+            "Produzir vídeos curtos com IA",
+            "Produzir narrações com voz e áudio gerados por IA",
+            "Manter consistência visual entre as peças"
+        ],
+        "courses": [
+            "claude-design-essentials",
+            "claude-design-hands-on",
+            "canva-magic-studio-essentials",
+            "canva-magic-studio-hands-on"
+        ],
+        "planned_courses": [
+            "Imagem com IA - Essentials",
+            "Midjourney - Essentials",
+            "Vídeo com IA - Essentials",
+            "HeyGen - Essentials",
+            "Voz e Áudio com IA - Essentials",
+            "Imagem com IA - Hands On",
+            "Midjourney - Hands On",
+            "Vídeo com IA - Hands On",
+            "HeyGen - Hands On",
+            "Voz e Áudio com IA - Hands On"
+        ]
+    },
+    {
+        "code": "T12",
+        "name": "IA para educadores",
+        "summary": "Planejar, avaliar e produzir materiais de ensino com IA.",
+        "description": "Para professores de qualquer nível. Cobre Gemini Notebook, planejamento e avaliação com IA, Glau, integridade acadêmica, apresentações e autoria de cursos. Ao final, a pessoa planeja aulas e avaliações com IA, orienta o uso responsável e produz materiais e cursos digitais.",
+        "theme": "Educação com IA",
+        "competencies": [
+            "Planejar aulas e avaliações com apoio de IA",
+            "Orientar alunos sobre o uso responsável de IA",
+            "Produzir apresentações e materiais de ensino com IA",
+            "Produzir cursos digitais com IA"
+        ],
+        "courses": [
+            "notebooklm-essentials",
+            "claude-power-point-essentials",
+            "notebooklm-hands-on",
+            "claude-power-point-hands-on"
+        ],
+        "planned_courses": [
+            "Educação com IA: Planejamento e Avaliação - Essentials",
+            "Glau - Essentials",
+            "Integridade Acadêmica e Uso Responsável - Essentials",
+            "Autoria de Cursos com IA - Essentials",
+            "Educação com IA: Planejamento e Avaliação - Hands On",
+            "Glau - Hands On",
+            "Integridade Acadêmica e Uso Responsável - Hands On",
+            "Autoria de Cursos com IA - Hands On"
+        ]
+    },
+    {
+        "code": "T13",
+        "name": "Personalização: skills, GPTs e navegadores",
+        "summary": "Assistentes sob medida e navegadores com IA para tarefas recorrentes.",
+        "description": "Para quem já usa assistentes e quer adaptá-los ao próprio trabalho. Cobre Claude Skills, GPTs, e os navegadores com IA (ChatGPT Atlas, Perplexity Comet e Claude no Chrome). Ao final, a pessoa cria skills e assistentes personalizados e usa navegadores com IA em tarefas recorrentes.",
+        "theme": "Skills e ferramentas · Navegadores com IA",
+        "competencies": [
+            "Criar skills para adaptar assistentes ao próprio trabalho",
+            "Criar assistentes personalizados com GPTs",
+            "Usar navegadores com IA em tarefas recorrentes"
+        ],
+        "courses": [
+            "claude-skills-essentials",
+            "claude-skills-hands-on"
+        ],
+        "planned_courses": [
+            "GPTs e Ferramentas do ChatGPT - Essentials",
+            "ChatGPT Atlas - Essentials",
+            "Perplexity Comet - Essentials",
+            "Claude Chrome - Essentials",
+            "GPTs e Ferramentas do ChatGPT - Hands On",
+            "ChatGPT Atlas - Hands On",
+            "Perplexity Comet - Hands On",
+            "Claude Chrome - Hands On"
+        ]
+    },
+    {
+        "code": "T14",
+        "name": "IA responsável e avaliada",
+        "summary": "Privacidade, segurança e escolha criteriosa de ferramentas de IA.",
+        "description": "Para quem decide como a IA é usada. Cobre governança de IA, bases de conhecimento (RAG), comparação crítica de modelos e segurança em MCP. Ao final, a pessoa usa IA com privacidade e segurança, monta bases de conhecimento e compara modelos com critério. Entra no percurso de todas as áreas.",
+        "theme": "Governança e avaliação de IA · RAG e bases de conhecimento",
+        "competencies": [
+            "Usar IA com privacidade e segurança no dia a dia",
+            "Montar bases de conhecimento para os assistentes consultarem",
+            "Comparar modelos de IA com critério",
+            "Aplicar governança de IA na escolha e no uso de ferramentas"
+        ],
+        "courses": [
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on"
+        ],
+        "planned_courses": [
+            "Governança de IA - Essentials",
+            "RAG e Bases de Conhecimento - Essentials",
+            "Avaliação de IA: Comparando Modelos - Essentials",
+            "Governança de IA - Hands On",
+            "RAG e Bases de Conhecimento - Hands On",
+            "Avaliação de IA: Comparando Modelos - Hands On"
+        ]
+    },
+    {
+        "code": "TE1",
+        "name": "Fundamentos de IA para tecnologia e engenharia",
+        "summary": "Os assistentes de IA com as regras de código, segredos e licenças.",
+        "description": "Primeira trilha da área de Tecnologia e engenharia. Cobre os assistentes, skills, Claude Desktop, comparação de modelos e o curso sobre código, dados da empresa, segredos e licenças. Ao final, a pessoa usa os assistentes com método e aplica a regra da equipe sobre o que pode ser enviado a cada ferramenta.",
+        "theme": null,
+        "competencies": [
+            "Usar assistentes de IA com método no trabalho técnico",
+            "Aplicar a regra da equipe sobre o que pode ser enviado a cada ferramenta",
+            "Comparar modelos de IA para escolher o mais adequado"
+        ],
+        "courses": [
+            "claude-chat-essentials",
+            "claude-skills-essentials",
+            "claude-desktop-essentials",
+            "chatgpt-chat-essentials",
+            "claude-chat-hands-on",
+            "claude-skills-hands-on",
+            "claude-desktop-hands-on",
+            "chatgpt-chat-hands-on"
+        ],
+        "planned_courses": [
+            "IA em tecnologia: código, dados da empresa, segredos e licenças - Essentials",
+            "Avaliação de IA: Comparando Modelos - Essentials",
+            "IA em tecnologia: código, dados da empresa, segredos e licenças - Hands On",
+            "Avaliação de IA: Comparando Modelos - Hands On"
+        ]
+    },
+    {
+        "code": "TE2",
+        "name": "Programação assistida e agentes de código",
+        "summary": "Código com IA, revisado, testado e seguro antes de integrar.",
+        "description": "Para equipes de desenvolvimento. Reúne Claude Code, Grok Build, GitHub Copilot, Codex e Gemini Code Assist e acrescenta a oficina de revisão, testes e segurança de código gerado por IA. Ao final, a pessoa programa com assistentes e agentes revisando e testando tudo antes de integrar.",
+        "theme": null,
+        "competencies": [
+            "Programar com assistentes de código no editor e com agentes",
+            "Revisar e testar código gerado por IA antes de integrá-lo",
+            "Verificar a segurança do código gerado por IA antes de integrá-lo"
+        ],
+        "courses": [
+            "claude-code-no-vscode-essentials",
+            "chatgpt-codex-hands-on",
+            "claude-code-no-vscode-hands-on",
+            "chatgpt-codex-essentials",
+            "cursor-essentials",
+            "cursor-hands-on",
+            "microsoft-365-copilot-hands-on"
+        ],
+        "planned_courses": [
+            "ChatGPT CODEX - Essentials",
+            "Revisão, testes e segurança de código gerado por IA - Hands On",
+            "Claude Code no VSCode - Hands On",
+            "Gemini Code Assist - Essentials",
+            "GitHub Copilot - Hands On",
+            "ChatGPT CODEX - Hands On",
+            "Revisão, testes e segurança de código gerado por IA - Essentials",
+            "Claude Code no VSCode - Essentials",
+            "Gemini Code Assist - Hands On",
+            "GitHub Copilot - Essentials"
+        ]
+    },
+    {
+        "code": "TE3",
+        "name": "Dados, scripts e cálculo técnico",
+        "summary": "Análise, scripts e memoriais técnicos com verificação independente.",
+        "description": "Para analistas de dados e engenheiros. Cobre planilhas, análise de dados, Python e a oficina de IA em projetos de engenharia, com cálculos, normas e memoriais. Ao final, a pessoa analisa dados, escreve scripts e monta relatórios técnicos com verificação independente.",
+        "theme": null,
+        "competencies": [
+            "Analisar dados com planilhas e Python",
+            "Escrever scripts com apoio de IA",
+            "Montar relatórios técnicos com cálculos verificados de forma independente"
+        ],
+        "courses": [
+            "claude-excel-essentials",
+            "chatgpt-excel-hands-on",
+            "claude-excel-hands-on",
+            "chatgpt-excel-essentials",
+            "ia-para-analise-de-dados-essentials",
+            "ia-para-analise-de-dados-hands-on"
+        ],
+        "planned_courses": [
+            "Dados com Python e IA - Hands On",
+            "IA em projetos de engenharia: cálculos, normas e memoriais - Hands On",
+            "Claude Word - Hands On",
+            "Dados com Python e IA - Essentials",
+            "IA em projetos de engenharia: cálculos, normas e memoriais - Essentials",
+            "Claude Word - Essentials"
+        ]
+    },
+    {
+        "code": "TE4",
+        "name": "Do protótipo ao produto, com requisitos e testes",
+        "summary": "Protótipo rápido entregue com requisitos e casos de teste.",
+        "description": "Para produto, requisitos e qualidade. Passa pelas ferramentas de vibe coding e pela oficina que transforma o protótipo em especificação. Ao final, a pessoa constrói um protótipo por linguagem natural e o entrega especificado, com critérios de aceite e casos de teste.",
+        "theme": null,
+        "competencies": [
+            "Construir um protótipo descrevendo o que se precisa em linguagem natural",
+            "Transformar o protótipo em especificação com critérios de aceite",
+            "Elaborar casos de teste para o protótipo entregue"
+        ],
+        "courses": [
+            "vibe-coding-essentials",
+            "vibe-coding-hands-on",
+            "cursor-essentials",
+            "cursor-hands-on",
+            "replit-agent-essentials",
+            "replit-agent-hands-on"
+        ],
+        "planned_courses": [
+            "Lovable - Hands On",
+            "Bolt e v0 - Essentials",
+            "Do protótipo à especificação: vibe coding com requisitos e testes - Hands On",
+            "Lovable - Essentials",
+            "Bolt e v0 - Hands On",
+            "Do protótipo à especificação: vibe coding com requisitos e testes - Essentials"
+        ]
+    },
+    {
+        "code": "TE5",
+        "name": "Integração, MCP e automação de TI",
+        "summary": "Sistemas internos ligados por MCP e rotinas de TI automatizadas.",
+        "description": "Para quem integra sistemas e opera a infraestrutura. Cobre MCP, construção de servidores, segurança, N8N com APIs e agentes, múltiplos agentes e a oficina de automação de TI e suporte. Ao final, a pessoa expõe sistemas internos via MCP e automatiza rotinas com revisão humana nas ações críticas.",
+        "theme": null,
+        "competencies": [
+            "Expor sistemas internos a assistentes e agentes via MCP",
+            "Automatizar rotinas de TI e suporte com N8N",
+            "Manter revisão humana nas ações críticas automatizadas"
+        ],
+        "courses": [
+            "multiagentes-essentials",
+            "multiagentes-hands-on",
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on",
+            "mcp-com-claude-hands-on",
+            "mcp-com-claude-essentials",
+            "mcp-essentials",
+            "mcp-hands-on",
+            "n8n-agentes-de-ia-hands-on",
+            "servidores-mcp-hands-on",
+            "servidores-mcp-essentials"
+        ],
+        "planned_courses": [
+            "N8N: Integrações e APIs - Essentials 4",
+            "Automação de TI e suporte com N8N - Hands On",
+            "Automação de TI e suporte com N8N - Essentials",
+            "N8N: Agentes de IA - Essentials 6"
+        ]
+    },
+    {
+        "code": "TE6",
+        "name": "Adoção, governança e avaliação de IA em TI",
+        "summary": "Política de adoção de IA na área técnica: ferramentas, dados e custos.",
+        "description": "Para lideranças técnicas e de segurança. Cobre governança, bases de conhecimento, agentes, segurança em MCP e o curso de política, custos e avaliação de ferramentas. Ao final, a pessoa define e sustenta a política de adoção de IA da área técnica.",
+        "theme": null,
+        "competencies": [
+            "Definir a política de adoção de IA na área técnica",
+            "Avaliar ferramentas de IA quanto a custos e riscos",
+            "Sustentar a política de adoção com governança de IA"
+        ],
+        "courses": [
+            "agentes-de-ia-essentials",
+            "claude-cowork-essentials",
+            "agentes-de-ia-hands-on",
+            "claude-cowork-hands-on",
+            "seguranca-em-mcp-essentials",
+            "seguranca-em-mcp-hands-on"
+        ],
+        "planned_courses": [
+            "Governança de IA - Essentials",
+            "RAG e Bases de Conhecimento - Essentials",
+            "Adoção de IA em TI: política, custos e avaliação de ferramentas - Essentials",
+            "Governança de IA - Hands On",
+            "RAG e Bases de Conhecimento - Hands On",
+            "Adoção de IA em TI: política, custos e avaliação de ferramentas - Hands On"
+        ]
+    }
+]

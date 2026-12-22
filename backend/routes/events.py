@@ -1,16 +1,31 @@
 from datetime import datetime
-import ftplib
 import os
 import re
-import ssl
-import uuid
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy import func
 
 from database import SessionLocal
-from models import Course, EmailVerificationToken, Event, EventEmail, EventMembership, ScormPublication
+from models import (
+    Course,
+    EmailVerificationToken,
+    Event,
+    EventEmail,
+    EventFooterLogo,
+    EventMembership,
+    ScormPublication,
+)
 from catalog_utils import touch_catalog
+from event_images import (
+    MAX_IMAGE_BYTES,
+    ImageValidationError,
+    build_image_filename,
+    ftp_upload,
+    validate_image_size,
+    validate_image_type,
+    validate_image_url,
+)
+from event_utils import load_footer_logos, serialize_event
 from schemas import (
     EventCreateRequest,
     EventUpdateRequest,
@@ -27,6 +42,9 @@ FTP_LOGO_DIR = "/public_html/event-logos"
 PUBLIC_LOGO_URL = "https://lms.iaclube.help/event-logos"
 FTP_PORT = 21
 FTP_TLS = False
+SHOW_IN_CHOOSER_NEEDS_SLUG = (
+    "Defina o endereço (slug) do evento antes de mostrá-lo na escolha de ambiente."
+)
 
 
 def _normalize_slug(value):
@@ -36,24 +54,83 @@ def _normalize_slug(value):
     return slug or None
 
 
-def _serialize_event(event):
-    return {
-        "id": event.id,
-        "name": event.name,
-        "slug": event.slug,
-        "logo_url": event.logo_url,
-        "color_primary": event.color_primary,
-        "color_secondary": event.color_secondary,
-        "item_name": event.item_name,
-        "show_progress": event.show_progress,
-        "show_footer": event.show_footer,
-        "active": event.active,
-        "archived_at": event.archived_at,
-    }
+def _serialize_event(event, db=None):
+    """Serializa o evento para a API; o formato é o mesmo de ``serialize_event``.
+
+    Delega a ele para manter uma só definição dos campos. Passe ``db`` para
+    incluir ``footer_logos``.
+    """
+    return serialize_event(event, db)
+
+
+def store_event_image(event_id, kind, extension, data):
+    """Grava a imagem do evento por FTP e devolve a URL pública.
+
+    ``kind`` é ``logo``, ``icone`` ou ``apoio`` e entra no nome do arquivo
+    (``evento-{id}-{kind}-{aleatório}{ext}``). Levanta a exceção do FTP em
+    falha. Lê as constantes ``FTP_*`` do módulo em cada chamada porque a
+    homologação (``staging_main``) as troca depois da importação.
+    """
+    filename = build_image_filename(event_id, kind, extension)
+    ftp_upload(
+        host=FTP_HOST,
+        port=FTP_PORT,
+        tls=FTP_TLS,
+        user=FTP_USER,
+        password=FTP_PASS,
+        directory=FTP_LOGO_DIR,
+        filename=filename,
+        data=data,
+    )
+    return f"{PUBLIC_LOGO_URL}/{filename}"
+
+
+def _clean_image_link(value, label):
+    """Valida o link de imagem de um campo; texto vazio vira ``None`` (apagar).
+
+    Levanta ``ImageValidationError`` com o nome do campo (``label``) na mensagem.
+    """
+    if value is None or not value.strip():
+        return None
+    try:
+        return validate_image_url(value)
+    except ImageValidationError as error:
+        raise ImageValidationError(f"{label}: {error}") from None
+
+
+def _get_open_event(db, event_id):
+    """Devolve o evento só se existir e não estiver inativo nem arquivado."""
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if not event or not event.active or event.archived_at is not None:
+        return None
+    return event
+
+
+async def _host_upload(event_id, kind, label, file):
+    """Valida o arquivo enviado, hospeda e devolve a URL pública.
+
+    ``label`` é o nome da imagem na mensagem de erro (ex.: ``"o ícone"``).
+    Levanta ``ImageValidationError`` para tipo, tamanho ou falha do FTP.
+    """
+    extension = validate_image_type(file.content_type)
+    # Lê um byte a mais que o limite: basta para saber que estourou sem
+    # carregar um arquivo gigante inteiro na memória.
+    data = await file.read(MAX_IMAGE_BYTES + 1)
+    validate_image_size(data)
+    try:
+        return store_event_image(event_id, kind, extension, data)
+    except Exception as error:
+        raise ImageValidationError(f"Não foi possível enviar {label}: {error}") from error
 
 
 @router.post("/events")
 def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admin)):
+    try:
+        logo_url = _clean_image_link(data.logo_url, "Logo")
+        icon_url = _clean_image_link(data.icon_url, "Ícone")
+    except ImageValidationError as error:
+        return {"success": False, "message": str(error)}
+
     db = SessionLocal()
     slug = _normalize_slug(data.slug)
 
@@ -61,15 +138,21 @@ def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admi
         db.close()
         return {"success": False, "message": "Esse endereço do evento já está em uso."}
 
+    if data.show_in_chooser and not slug:
+        db.close()
+        return {"success": False, "message": SHOW_IN_CHOOSER_NEEDS_SLUG}
+
     event = Event(
         name=data.name,
-        logo_url=data.logo_url,
+        logo_url=logo_url,
+        icon_url=icon_url,
         slug=slug,
         color_primary=data.color_primary,
         color_secondary=data.color_secondary,
         item_name=data.item_name,
         show_progress=data.show_progress if data.show_progress is not None else True,
         show_footer=data.show_footer if data.show_footer is not None else False,
+        show_in_chooser=bool(data.show_in_chooser),
         created_at=datetime.utcnow()
     )
 
@@ -77,9 +160,10 @@ def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admi
     touch_catalog(db)
     db.commit()
     db.refresh(event)
+    result = _serialize_event(event, db)
     db.close()
 
-    return _serialize_event(event)
+    return result
 
 
 @router.get("/events")
@@ -88,7 +172,7 @@ def list_events(_: CurrentUser = Depends(require_admin)):
     events = db.query(Event).all()
 
     result = [
-        {**_serialize_event(e), "created_at": e.created_at}
+        {**_serialize_event(e, db), "created_at": e.created_at}
         for e in events
     ]
 
@@ -108,13 +192,20 @@ def get_event_by_slug(slug: str):
         db.close()
         return {"success": False, "message": "Evento não encontrado."}
 
-    result = _serialize_event(event)
+    result = _serialize_event(event, db)
     db.close()
     return {"success": True, "event": result}
 
 
 @router.put("/events/{event_id}")
 def update_event(event_id: int, data: EventUpdateRequest, _: CurrentUser = Depends(require_admin)):
+    # Links validados antes de abrir a sessão: texto vazio apaga a imagem.
+    try:
+        logo_url = _clean_image_link(data.logo_url, "Logo")
+        icon_url = _clean_image_link(data.icon_url, "Ícone")
+    except ImageValidationError as error:
+        return {"success": False, "message": str(error)}
+
     db = SessionLocal()
 
     event = db.query(Event).filter(Event.id == event_id).first()
@@ -127,7 +218,10 @@ def update_event(event_id: int, data: EventUpdateRequest, _: CurrentUser = Depen
         event.name = data.name
 
     if data.logo_url is not None:
-        event.logo_url = data.logo_url
+        event.logo_url = logo_url
+
+    if data.icon_url is not None:
+        event.icon_url = icon_url
 
     if data.slug is not None:
         slug = _normalize_slug(data.slug)
@@ -152,6 +246,16 @@ def update_event(event_id: int, data: EventUpdateRequest, _: CurrentUser = Depen
     if data.show_footer is not None:
         event.show_footer = data.show_footer
 
+    if data.show_in_chooser is not None:
+        event.show_in_chooser = data.show_in_chooser
+
+    # Confere o slug já com a alteração acima. Nada foi gravado ainda, então
+    # recusar aqui descarta o resto do PUT. Também barra apagar o slug de um
+    # evento que continua visível na escolha de ambiente.
+    if event.show_in_chooser and not event.slug:
+        db.close()
+        return {"success": False, "message": SHOW_IN_CHOOSER_NEEDS_SLUG}
+
     touch_catalog(db)
     db.commit()
     db.close()
@@ -165,43 +269,122 @@ async def upload_event_logo(
     file: UploadFile = File(...),
     _: CurrentUser = Depends(require_admin),
 ):
-    allowed_types = {"image/png", "image/jpeg", "image/webp", "image/svg+xml", "image/x-icon"}
-    if file.content_type not in allowed_types:
-        return {"success": False, "message": "Envie uma imagem PNG, JPG, WEBP, SVG ou ICO."}
-
     db = SessionLocal()
-    event = db.query(Event).filter(Event.id == event_id).first()
-    if not event or not event.active:
+    event = _get_open_event(db, event_id)
+    if not event:
         db.close()
         return {"success": False, "message": "Evento não encontrado."}
 
-    extension = os.path.splitext(file.filename or "")[1].lower() or ".png"
-    filename = f"evento-{event_id}-{uuid.uuid4().hex[:12]}{extension}"
-    data = await file.read()
-
     try:
-        ftp = ftplib.FTP_TLS(context=ssl.create_default_context()) if FTP_TLS else ftplib.FTP()
-        ftp.connect(FTP_HOST, FTP_PORT, timeout=15)
-        ftp.login(FTP_USER, FTP_PASS)
-        if FTP_TLS:
-            ftp.prot_p()
-        try:
-            ftp.mkd(FTP_LOGO_DIR)
-        except ftplib.error_perm:
-            pass
-        from io import BytesIO
-        ftp.storbinary(f"STOR {FTP_LOGO_DIR}/{filename}", BytesIO(data))
-        ftp.quit()
-    except Exception as error:
+        logo_url = await _host_upload(event_id, "logo", "a logo", file)
+    except ImageValidationError as error:
         db.close()
-        return {"success": False, "message": f"Não foi possível enviar a logo: {error}"}
+        return {"success": False, "message": str(error)}
 
-    logo_url = f"{PUBLIC_LOGO_URL}/{filename}"
     event.logo_url = logo_url
     touch_catalog(db)
     db.commit()
     db.close()
     return {"success": True, "logo_url": logo_url}
+
+
+@router.post("/events/{event_id}/icon")
+async def upload_event_icon(
+    event_id: int,
+    file: UploadFile = File(...),
+    _: CurrentUser = Depends(require_admin),
+):
+    db = SessionLocal()
+    event = _get_open_event(db, event_id)
+    if not event:
+        db.close()
+        return {"success": False, "message": "Evento não encontrado."}
+
+    try:
+        icon_url = await _host_upload(event_id, "icone", "o ícone", file)
+    except ImageValidationError as error:
+        db.close()
+        return {"success": False, "message": str(error)}
+
+    event.icon_url = icon_url
+    touch_catalog(db)
+    db.commit()
+    db.close()
+    return {"success": True, "icon_url": icon_url}
+
+
+@router.post("/events/{event_id}/footer-logos")
+async def add_event_footer_logo(
+    event_id: int,
+    file: UploadFile | None = File(None),
+    url: str | None = Form(None),
+    _: CurrentUser = Depends(require_admin),
+):
+    """Adiciona uma logo de apoio ao fim da lista, por arquivo ou por link (um dos dois)."""
+    link = (url or "").strip()
+    if file is None and not link:
+        return {"success": False, "message": "Envie um arquivo ou informe o link da logo de apoio."}
+    if file is not None and link:
+        return {"success": False, "message": "Envie um arquivo ou informe um link, não os dois."}
+
+    db = SessionLocal()
+    event = _get_open_event(db, event_id)
+    if not event:
+        db.close()
+        return {"success": False, "message": "Evento não encontrado."}
+
+    try:
+        if file is not None:
+            logo_url = await _host_upload(event_id, "apoio", "a logo de apoio", file)
+        else:
+            logo_url = _clean_image_link(link, "Logo de apoio")
+    except ImageValidationError as error:
+        db.close()
+        return {"success": False, "message": str(error)}
+
+    last_position = db.query(func.max(EventFooterLogo.position)).filter(
+        EventFooterLogo.event_id == event_id,
+    ).scalar()
+    db.add(EventFooterLogo(
+        event_id=event_id,
+        url=logo_url,
+        position=(last_position or 0) + 1,
+        created_at=datetime.utcnow(),
+    ))
+    touch_catalog(db)
+    db.commit()
+    footer_logos = load_footer_logos(db, event_id)
+    db.close()
+    return {"success": True, "footer_logos": footer_logos}
+
+
+@router.delete("/events/{event_id}/footer-logos/{logo_id}")
+def delete_event_footer_logo(
+    event_id: int,
+    logo_id: int,
+    _: CurrentUser = Depends(require_admin),
+):
+    db = SessionLocal()
+    event = _get_open_event(db, event_id)
+    if not event:
+        db.close()
+        return {"success": False, "message": "Evento não encontrado."}
+
+    # Filtrar também por event_id impede apagar a logo de outro evento.
+    logo = db.query(EventFooterLogo).filter(
+        EventFooterLogo.id == logo_id,
+        EventFooterLogo.event_id == event_id,
+    ).first()
+    if not logo:
+        db.close()
+        return {"success": False, "message": "Logo de apoio não encontrada."}
+
+    db.delete(logo)
+    touch_catalog(db)
+    db.commit()
+    footer_logos = load_footer_logos(db, event_id)
+    db.close()
+    return {"success": True, "footer_logos": footer_logos}
 
 
 @router.delete("/events/{event_id}")

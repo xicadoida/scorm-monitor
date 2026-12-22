@@ -110,3 +110,49 @@ def get_catalog_last_update():
 @router.options("/catalog/last-update")
 def catalog_options():
     return Response(status_code=204, headers=PUBLIC_CORS_HEADERS)
+
+
+# Primeiro item fixo da lista: o ícone do IAClube vive no frontend, então
+# `icon_url` e `color_primary` vão nulos.
+PLATFORM_ENVIRONMENT = {
+    "kind": "platform",
+    "name": "IAClube",
+    "slug": None,
+    "icon_url": None,
+    "color_primary": None,
+}
+
+
+def serialize_environment_event(event):
+    """Expõe só o mínimo de um evento na rota aberta (sem id, e-mails ou cursos)."""
+    return {
+        "kind": "event",
+        "name": event.name,
+        "slug": event.slug,
+        "icon_url": event.icon_url,
+        "color_primary": event.color_primary,
+    }
+
+
+@router.get("/environments")
+def list_environments():
+    """Lista pública, sem login, dos ambientes da tela de escolha.
+
+    Devolve o IAClube primeiro e, depois, os eventos ativos, não arquivados,
+    com slug e `show_in_chooser` ligado, em ordem alfabética pelo nome.
+    """
+    db = SessionLocal()
+    try:
+        events = db.query(Event).filter(
+            Event.active.is_(True),
+            Event.archived_at.is_(None),
+            Event.show_in_chooser.is_(True),
+        ).all()
+        events = [event for event in events if (event.slug or "").strip()]
+        events.sort(key=lambda event: ((event.name or "").casefold(), event.id))
+        return {
+            "environments": [PLATFORM_ENVIRONMENT.copy()]
+            + [serialize_environment_event(event) for event in events]
+        }
+    finally:
+        db.close()

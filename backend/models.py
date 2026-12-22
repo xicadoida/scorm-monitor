@@ -197,7 +197,10 @@ class Event(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255))
+    # Logo completa, exibida no topo do site do evento.
     logo_url = Column(String(500), nullable=True)
+    # Ícone exibido no círculo da tela de escolha de ambiente.
+    icon_url = Column(String(500), nullable=True)
     slug = Column(String(100), unique=True, nullable=True, index=True)
     color_primary = Column(String(20), nullable=True)
     color_secondary = Column(String(20), nullable=True)
@@ -205,10 +208,26 @@ class Event(Base):
     item_name = Column(String(50), nullable=True)
     show_progress = Column(Boolean, default=True)
     show_footer = Column(Boolean, default=False)
+    # Falso por padrão: só aparece na tela de escolha de ambiente quando o
+    # administrador liga, para não expor sem querer um evento por convite.
+    show_in_chooser = Column(Boolean, default=False, nullable=False, server_default="0")
     # Eventos arquivados continuam existindo para manter o contexto histórico
     # de cursos, perfis, presenças e auditoria, mas não aceitam acesso.
     active = Column(Boolean, default=True, nullable=False, index=True)
     archived_at = Column(DateTime, nullable=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class EventFooterLogo(Base):
+    """Logo de apoio do rodapé de um evento (uma linha por imagem)."""
+    __tablename__ = "event_footer_logos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    # Sem FK, como o resto do módulo: a integridade é da aplicação.
+    event_id = Column(Integer, index=True)
+    url = Column(String(500))
+    # Ordem de exibição, crescente.
+    position = Column(Integer)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

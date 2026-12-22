@@ -95,6 +95,8 @@ class EventCreateRequest(BaseModel):
     item_name: Optional[str] = None
     show_progress: Optional[bool] = True
     show_footer: Optional[bool] = False
+    icon_url: Optional[str] = None
+    show_in_chooser: Optional[bool] = False
 
 
 class EventUpdateRequest(BaseModel):
@@ -106,6 +108,8 @@ class EventUpdateRequest(BaseModel):
     item_name: Optional[str] = None
     show_progress: Optional[bool] = None
     show_footer: Optional[bool] = None
+    icon_url: Optional[str] = None
+    show_in_chooser: Optional[bool] = None
 
 
 class EventAddEmailsRequest(BaseModel):

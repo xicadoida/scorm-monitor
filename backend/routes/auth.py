@@ -360,8 +360,8 @@ def _event_for_request(db, event_slug: str | None) -> Event | None:
     return get_event_by_slug(db, event_slug) if event_slug else None
 
 
-def _event_dict(event: Event | None) -> dict | None:
-    return serialize_event(event)
+def _event_dict(event: Event | None, db=None) -> dict | None:
+    return serialize_event(event, db)
 
 
 def _can_use_event_context(db, student: Student, event_slug: str | None) -> tuple[bool, dict | None]:
@@ -371,7 +371,7 @@ def _can_use_event_context(db, student: Student, event_slug: str | None) -> tupl
         event = _event_for_request(db, event_slug)
         if not event:
             return False, None
-        event_data = _event_dict(event)
+        event_data = _event_dict(event, db)
         if is_admin_email(student.email) or student_has_active_event_membership(db, student, event.id):
             return True, event_data
         return False, event_data
@@ -547,7 +547,7 @@ def switch_event(
                     status_code=404,
                     content={"success": False, "message": "Ambiente nao encontrado ou indisponivel."},
                 )
-            event = _event_dict(event_row)
+            event = _event_dict(event_row, db)
 
         record_access_event(
             db,
@@ -715,7 +715,7 @@ def _request_verification(
         elif student.email_verified_at is None:
             purpose = "registration"
 
-    event_data = _event_dict(requested_event) if event_id else None
+    event_data = _event_dict(requested_event, db) if event_id else None
     if purpose and student:
         raw_token, _ = _issue_verification_token(
             db,
@@ -1000,7 +1000,7 @@ def forgot_password(data: ForgotPasswordRequest, request: Request):
         )
         if allowed and event:
             allowed = student_has_active_event_membership(db, student, event.id) or is_admin_email(student.email)
-            event_data = _event_dict(event) if allowed else None
+            event_data = _event_dict(event, db) if allowed else None
         elif allowed and data.event_slug:
             allowed = False
         elif allowed and not is_admin_email(student.email) and has_event_scope(db, student):

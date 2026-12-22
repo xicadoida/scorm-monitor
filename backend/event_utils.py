@@ -7,14 +7,34 @@ e do endereco que ela comprovou controlar.
 
 from sqlalchemy import func
 
-from models import Event, EventEmail, EventMembership
+from models import Event, EventEmail, EventFooterLogo, EventMembership
 
 
 def normalize_email(email: str | None) -> str:
     return (email or "").strip().lower()
 
 
-def serialize_event(event: Event | None) -> dict | None:
+def load_footer_logos(db, event_id: int | None) -> list[dict]:
+    """Lista as logos de apoio do rodapé como ``{id, url}``, na ordem de exibição.
+
+    Sem sessão (``db`` nulo) ou sem logos, devolve lista vazia.
+    """
+
+    if db is None or event_id is None:
+        return []
+    rows = db.query(EventFooterLogo).filter(
+        EventFooterLogo.event_id == event_id,
+    ).order_by(EventFooterLogo.position, EventFooterLogo.id).all()
+    return [{"id": row.id, "url": row.url} for row in rows]
+
+
+def serialize_event(event: Event | None, db=None) -> dict | None:
+    """Converte o evento no dicionário devolvido pela API.
+
+    ``db`` é opcional: sem ele, ``footer_logos`` sai vazio porque as logos
+    moram em outra tabela e só podem ser lidas com a sessão.
+    """
+
     if not event:
         return None
     return {
@@ -22,6 +42,9 @@ def serialize_event(event: Event | None) -> dict | None:
         "name": event.name,
         "slug": event.slug,
         "logo_url": event.logo_url,
+        "icon_url": event.icon_url,
+        "footer_logos": load_footer_logos(db, event.id),
+        "show_in_chooser": bool(event.show_in_chooser),
         "color_primary": event.color_primary,
         "color_secondary": event.color_secondary,
         "item_name": event.item_name,
@@ -108,7 +131,7 @@ def get_event_for_student(db, student, event_id: int | None) -> dict | None:
     return serialize_event(db.query(Event).filter(
         Event.id == event_id,
         Event.active.is_(True),
-    ).first())
+    ).first(), db)
 
 
 def get_confirmed_events_for_student(db, student) -> list[dict]:

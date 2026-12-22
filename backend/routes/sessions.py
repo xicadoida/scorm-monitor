@@ -225,6 +225,11 @@ def get_progress(
     course_id: str,
     current_user: CurrentUser = Depends(get_current_user),
 ):
+    """Devolve o progresso do aluno em um curso.
+
+    Além do estado da última sessão, traz `last_access_at` (ISO 8601 UTC com
+    "Z") e `score` (maior nota entre as sessões); ambos são `null` sem dados.
+    """
     if not current_user.is_admin and current_user.student_code != student_id:
         raise HTTPException(status_code=403, detail="Você não tem acesso ao progresso de outra pessoa.")
 
@@ -256,13 +261,23 @@ def get_progress(
             "last_status": "not_attempted",
             "sessions_count": 0,
             "access_count": 0,
-            "total_session_time": ""
+            "total_session_time": "",
+            "last_access_at": None,
+            "score": None
         }
 
     latest_session = max(
         sessions,
         key=lambda session: session.updated_at or session.started_at
     )
+
+    # As datas ficam gravadas em UTC sem fuso; o "Z" avisa o cliente disso.
+    last_access = latest_session.updated_at or latest_session.started_at
+    last_access_at = last_access.isoformat() + "Z" if last_access else None
+
+    # Melhor tentativa: a maior nota entre as sessões que têm nota.
+    scores = [session.score_raw for session in sessions if session.score_raw is not None]
+    best_score = max(scores) if scores else None
 
     # "completed" histórico não pode vencer uma reprovação posterior.
     # A aprovação é o único estado que libera o cartão como concluído.
@@ -281,7 +296,9 @@ def get_progress(
         # Nome explícito para integrações externas. Cada sessão criada quando
         # o aluno abre o curso representa um acesso ao pacote SCORM.
         "access_count": len(sessions),
-        "total_session_time": latest_session.session_time
+        "total_session_time": latest_session.session_time,
+        "last_access_at": last_access_at,
+        "score": best_score
     }
 
     db.close()

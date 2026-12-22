@@ -273,7 +273,10 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
     db = SessionLocal()
     if current_user.is_admin:
         event = (
-            serialize_event(db.query(Event).filter(Event.id == current_user.active_event_id).first())
+            serialize_event(
+                db.query(Event).filter(Event.id == current_user.active_event_id).first(),
+                db,
+            )
             if current_user.active_event_id is not None
             else None
         )

@@ -1,0 +1,60 @@
+/* Estilos da home do IAClube que o estilo em linha não alcança:
+   hover, esqueleto pulsando, colunas responsivas e movimento reduzido. */
+
+.home-section-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 960px) {
+  .home-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .home-section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.home-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.home-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(15, 59, 111, 0.28);
+}
+
+.home-card button:focus-visible,
+.home-link-button:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
+}
+
+.home-skeleton {
+  animation: home-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes home-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card {
+    transition: none;
+  }
+
+  .home-card:hover {
+    transform: none;
+  }
+
+  .home-skeleton {
+    animation: none;
+    opacity: 0.7;
+  }
+}

@@ -1,0 +1,5 @@
+/* Fonte das telas novas (Montserrat, servida pelo próprio build; sem servidor externo).
+   O resto do app mantém a fonte atual: só quem usa var(--lms-font) muda. */
+:root {
+  --lms-font: 'Montserrat Variable', 'Segoe UI', Arial, sans-serif;
+}

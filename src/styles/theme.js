@@ -1,8 +1,8 @@
 export const colors = {
-  navy: "#152A47",
-  orange: "#EF4923",
-  orangeHover: "#D63F1A",
-  yellow: "#F2B134",
+  navy: "#0F3B6F",
+  orange: "#E63616",
+  orangeHover: "#C42D10",
+  yellow: "#F6C149",
   white: "#FFFFFF",
   pageBackground: "#EEF1F6",
   textMuted: "#94A3B8",
@@ -135,6 +135,34 @@ export const navPillActive = {
   ...navPillBase,
   background: "var(--lms-orange, " + colors.orange + ")",
   border: "1.5px solid var(--lms-orange, " + colors.orange + ")"
+}
+
+// Topo da home de evento: sem barra de fundo, pílulas na cor primária do evento.
+export const navbarBare = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  marginBottom: "32px",
+  flexWrap: "wrap",
+  gap: "12px"
+}
+
+export const navbarBareLogo = {
+  height: "48px",
+  maxWidth: "240px",
+  objectFit: "contain"
+}
+
+export const navPillEvent = {
+  ...navPillBase,
+  border: "1.5px solid var(--lms-navy, " + colors.navy + ")",
+  color: "var(--lms-navy, " + colors.navy + ")"
+}
+
+export const navPillEventActive = {
+  ...navPillEvent,
+  background: "var(--lms-navy, " + colors.navy + ")",
+  color: colors.white
 }
 
 export const logoutButton = {

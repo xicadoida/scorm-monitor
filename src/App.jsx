@@ -5,8 +5,10 @@ import ReportPage from './pages/ReportPage'
 import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
 import RegisterPage from './pages/RegisterPage'
+import EnvironmentChooser from './pages/EnvironmentChooser'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
 import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
+import { canOfferChooser, environmentPath, fetchEnvironments, hasEventEnvironments, shouldShowChooser } from './utils/environmentChooser'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -49,6 +51,9 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // servidor, Referer ou requisições de recursos estáticos.
   const [verificationToken, setVerificationToken] = useState(getVerificationTokenFromLocation)
   const [loginNotice, setLoginNotice] = useState("")
+  // Lista da tela de escolha de ambiente. Fica nula enquanto não houver ao menos um
+  // evento a oferecer; o link "Trocar de ambiente" do login só existe quando ela está preenchida.
+  const [chooserEnvironments, setChooserEnvironments] = useState(null)
   const isAdmin = Boolean(loggedStudent?.is_admin)
   const API_URL =
     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
@@ -190,6 +195,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
               }
             }
             setCurrentPage("login")
+            // Em segundo plano: só serve para liberar o link "Trocar de ambiente".
+            fetchEnvironments({ fetchFn: window.fetch.bind(window), apiUrl: API_URL }).then(environments => {
+              if (hasEventEnvironments(environments)) setChooserEnvironments(environments)
+            })
             return
           }
         } catch {
@@ -233,6 +242,26 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       } else {
         localStorage.removeItem("loggedStudent")
         localStorage.removeItem("accessToken")
+
+        // Só na raiz, sem sessão, sem token de e-mail e sem curso no endereço:
+        // a primeira tela passa a ser a escolha de ambiente. Falha ou lista sem
+        // evento não bloqueia: o login abre como sempre.
+        const chooserContext = {
+          pathname: window.location.pathname,
+          hasSession: false,
+          resetToken: resetTokenFromUrl,
+          verificationToken: verificationTokenFromUrl,
+          courseCode: new URLSearchParams(window.location.search).get("curso"),
+        }
+        if (canOfferChooser(chooserContext)) {
+          setCurrentPage("chooser-loading")
+          const environments = await fetchEnvironments({ fetchFn: window.fetch.bind(window), apiUrl: API_URL })
+          if (shouldShowChooser(chooserContext, environments)) {
+            setChooserEnvironments(environments)
+            setCurrentPage("chooser")
+            return
+          }
+        }
         setCurrentPage("login")
       }
     }
@@ -713,11 +742,35 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     )
   }
 
+  if (currentPage === "chooser-loading" || currentPage === "chooser") {
+    return (
+      <EnvironmentChooser
+        loading={currentPage === "chooser-loading"}
+        environments={chooserEnvironments || []}
+        onSelect={(environment) => {
+          const path = environmentPath(environment)
+          // Evento: carregamento completo em /<slug>, que já abre o login dele.
+          // IAClube: login na mesma página, sem mudar o endereço.
+          if (path) {
+            window.location.assign(path)
+            return
+          }
+          setLandingEvent(null)
+          setCurrentPage("login")
+        }}
+      />
+    )
+  }
+
   if (currentPage === "login") {
     return (
       <LoginPage
         API_URL={API_URL}
         event={landingEvent}
+        onChangeEnvironment={chooserEnvironments ? () => {
+          if (landingEvent) window.location.assign("/")
+          else setCurrentPage("chooser")
+        } : undefined}
         resetToken={resetToken}
         verificationToken={verificationToken}
         initialNotice={loginNotice}

@@ -1,21 +1,31 @@
+import { getFooterLogos, shouldShowFooter } from '../utils/homeEvent'
+
 const wrapperStyle = {
-  marginTop: "360px",
-  padding: "20px 32px",
-  minHeight: "96px",
+  padding: "24px 32px",
   background: "var(--lms-navy, #152A47)",
-  borderRadius: "16px",
   display: "flex",
   alignItems: "center",
-  justifyContent: "center",
-  gap: "36px",
+  justifyContent: "space-between",
+  gap: "16px 36px",
   flexWrap: "wrap",
-  boxSizing: "border-box"
+  boxSizing: "border-box",
+  width: "100%",
+  fontFamily: "var(--lms-font)"
 }
 
 const labelStyle = {
   color: "rgba(255,255,255,0.8)",
-  fontSize: "12px",
-  marginRight: "8px"
+  fontSize: "14px",
+  fontWeight: 600
+}
+
+const logosStyle = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "flex-end",
+  gap: "36px",
+  flexWrap: "wrap",
+  marginLeft: "auto"
 }
 
 const logoStyle = {
@@ -23,14 +33,24 @@ const logoStyle = {
   objectFit: "contain"
 }
 
-function Footer() {
+/**
+ * Rodapé de apoio do evento: faixa de largura total na cor primária com as logos de `footer_logos`.
+ * Não renderiza nada se o rodapé está desligado ou não há logo (ver `shouldShowFooter`).
+ * Deve ficar fora do espaçamento da página, no fim dela, para ocupar a largura toda.
+ * @param {{event?: object | null}} props `event` da sessão
+ */
+function Footer({ event }) {
+  if (!shouldShowFooter(event)) return null
+
   return (
-    <div style={wrapperStyle}>
+    <footer style={wrapperStyle}>
       <span style={labelStyle}>Apoio</span>
-      <img src="/footer-ccom.png" alt="CCOM" style={logoStyle} />
-      <img src="/footer-nmi.png" alt="NMI" style={logoStyle} />
-      <img src="/footer-unb.png" alt="UnB" style={logoStyle} />
-    </div>
+      <div style={logosStyle}>
+        {getFooterLogos(event).map((logo, index) => (
+          <img key={logo.id ?? index} src={logo.url} alt={`Logo de apoio ${index + 1}`} style={logoStyle} />
+        ))}
+      </div>
+    </footer>
   )
 }
 

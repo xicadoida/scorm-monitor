@@ -1,4 +1,6 @@
 import ReactDOM from 'react-dom/client'
+import '@fontsource-variable/montserrat'
+import './styles/lmsFont.css'
 import App from './App.jsx'
 import { createAuthenticatedFetch } from './utils/authenticatedFetch'
 

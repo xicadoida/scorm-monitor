@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { hasConfirmedEvent, studentEventAssociations } from '../utils/accessSupport'
 import { buildEnvironmentOptions } from '../utils/switchEvent'
+import {
+  CHOOSER_HINT,
+  IMAGE_FIELD_HINTS,
+  UPLOAD_AFTER_CREATE_NOTICE,
+  chooserBlockReason,
+  imageFieldForMessage,
+  validateImageLink
+} from '../utils/eventImages'
+import EventImageField, { ImageThumb } from '../components/EventImageField'
+import InfoHint from '../components/InfoHint'
 
 const TABS = [
   { key: "alunos", label: "Alunos" },
@@ -228,6 +238,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   const [eventForm, setEventForm] = useState({
     name: "",
     logo_url: "",
+    icon_url: "",
+    show_in_chooser: false,
     slug: "",
     color_primary: "",
     color_secondary: "",
@@ -238,7 +250,11 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   const [selectedEventId, setSelectedEventId] = useState("")
   const [eventEditForm, setEventEditForm] = useState(null)
-  const [eventLogoFile, setEventLogoFile] = useState(null)
+  // Erros da API por campo de imagem ("logo", "icon", "footer") e do formulário ("form"),
+  // mostrados junto ao campo. "create" e "edit" não se misturam.
+  const [createImageErrors, setCreateImageErrors] = useState({})
+  const [editImageErrors, setEditImageErrors] = useState({})
+  const [footerLogoLink, setFooterLogoLink] = useState("")
   const [eventEmails, setEventEmails] = useState([])
   const [eventProgressRows, setEventProgressRows] = useState([])
   const [emailsInput, setEmailsInput] = useState("")
@@ -723,17 +739,44 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       return
     }
 
-    await fetch(`${API_URL}/events`, {
+    const links = {}
+    for (const field of ["logo_url", "icon_url"]) {
+      const text = eventForm[field].trim()
+      if (!text) continue
+      const check = validateImageLink(text)
+      if (!check.ok) {
+        setCreateImageErrors({ [field === "logo_url" ? "logo" : "icon"]: check.message })
+        return
+      }
+      links[field] = check.url
+    }
+
+    const response = await fetch(`${API_URL}/events`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(eventForm)
+      body: JSON.stringify({
+        ...eventForm,
+        logo_url: links.logo_url || "",
+        icon_url: links.icon_url || "",
+        show_in_chooser: eventForm.show_in_chooser && !chooserBlockReason(eventForm.slug)
+      })
     })
+    const data = await response.json()
+
+    if (data.success === false) {
+      const field = imageFieldForMessage(data.message)
+      setCreateImageErrors({ [field || "form"]: data.message || "Não foi possível criar o evento." })
+      return
+    }
+    setCreateImageErrors({})
 
     setEventForm({
       name: "",
       logo_url: "",
+      icon_url: "",
+      show_in_chooser: false,
       slug: "",
       color_primary: "",
       color_secondary: "",
@@ -842,47 +885,100 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       name: event.name || "",
       slug: event.slug || "",
       logo_url: event.logo_url || "",
+      icon_url: event.icon_url || "",
+      show_in_chooser: Boolean(event.show_in_chooser),
       color_primary: event.color_primary || "#152A47",
       color_secondary: event.color_secondary || "#EF4923",
       item_name: event.item_name || "",
       show_progress: event.show_progress !== false,
       show_footer: Boolean(event.show_footer)
     })
-    setEventLogoFile(null)
+    setEditImageErrors({})
+    setFooterLogoLink("")
   }
 
   async function saveEventChanges(e) {
     e.preventDefault()
+    const links = {}
+    for (const field of ["logo_url", "icon_url"]) {
+      const text = eventEditForm[field].trim()
+      if (!text) continue
+      const check = validateImageLink(text)
+      if (!check.ok) {
+        setEditImageErrors({ [field === "logo_url" ? "logo" : "icon"]: check.message })
+        return
+      }
+      links[field] = check.url
+    }
     const response = await fetch(`${API_URL}/events/${selectedEventId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(eventEditForm)
+      body: JSON.stringify({
+        ...eventEditForm,
+        logo_url: links.logo_url || "",
+        icon_url: links.icon_url || "",
+        show_in_chooser: eventEditForm.show_in_chooser && !chooserBlockReason(eventEditForm.slug)
+      })
     })
     const data = await response.json()
     if (!data.success) {
-      alert(data.message || "Não foi possível salvar o evento.")
+      const field = imageFieldForMessage(data.message)
+      setEditImageErrors({ [field || "form"]: data.message || "Não foi possível salvar o evento." })
       return
     }
+    setEditImageErrors({})
     await loadData()
     alert("Evento atualizado.")
   }
 
-  async function uploadEventLogo(e) {
-    e.preventDefault()
-    if (!eventLogoFile) return
+  // Envia o arquivo da logo ou do ícone. A API já grava a URL no evento; o formulário
+  // recebe a mesma URL para não desfazê-la ao salvar. `kind` é "logo" ou "icon".
+  async function uploadEventImage(kind, file) {
     const formData = new FormData()
-    formData.append("file", eventLogoFile)
-    const response = await fetch(`${API_URL}/events/${selectedEventId}/logo`, {
+    formData.append("file", file)
+    const response = await fetch(`${API_URL}/events/${selectedEventId}/${kind}`, {
       method: "POST",
       body: formData
     })
     const data = await response.json()
     if (!data.success) {
-      alert(data.message || "Não foi possível enviar a logo.")
+      setEditImageErrors(prev => ({ ...prev, [kind]: data.message || "Não foi possível enviar a imagem." }))
       return
     }
-    setEventEditForm({ ...eventEditForm, logo_url: data.logo_url })
-    setEventLogoFile(null)
+    setEditImageErrors(prev => ({ ...prev, [kind]: "" }))
+    setEventEditForm(prev => ({ ...prev, [`${kind}_url`]: data[`${kind}_url`] }))
+    await loadData()
+  }
+
+  // Adiciona uma logo de apoio por arquivo (`file`) ou por link (`link`); a API devolve a lista.
+  async function addFooterLogo({ file, link }) {
+    const formData = new FormData()
+    if (file) formData.append("file", file)
+    else formData.append("url", link)
+    const response = await fetch(`${API_URL}/events/${selectedEventId}/footer-logos`, {
+      method: "POST",
+      body: formData
+    })
+    const data = await response.json()
+    if (!data.success) {
+      setEditImageErrors(prev => ({ ...prev, footer: data.message || "Não foi possível adicionar a logo de apoio." }))
+      return
+    }
+    setEditImageErrors(prev => ({ ...prev, footer: "" }))
+    if (link) setFooterLogoLink("")
+    await loadData()
+  }
+
+  async function removeFooterLogo(logoId) {
+    const response = await fetch(`${API_URL}/events/${selectedEventId}/footer-logos/${logoId}`, {
+      method: "DELETE"
+    })
+    const data = await response.json()
+    if (!data.success) {
+      setEditImageErrors(prev => ({ ...prev, footer: data.message || "Não foi possível remover a logo de apoio." }))
+      return
+    }
+    setEditImageErrors(prev => ({ ...prev, footer: "" }))
     await loadData()
   }
 
@@ -2139,6 +2235,28 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     )
   }
 
+  // Caixa "Mostrar na tela de escolha de ambiente" dos formulários de criar e editar.
+  // Sem endereço público ela fica desligada e desabilitada, com o motivo ao lado.
+  function renderChooserCheckbox(id, form, setForm) {
+    const reason = chooserBlockReason(form.slug)
+    return (
+      <div style={{ marginBottom: "12px" }}>
+        <label>
+          <input
+            type="checkbox"
+            checked={form.show_in_chooser && !reason}
+            disabled={Boolean(reason)}
+            aria-describedby={`${id}-dica`}
+            onChange={e => setForm({ ...form, show_in_chooser: e.target.checked })}
+          />
+          {" "}Mostrar na tela de escolha de ambiente
+        </label>
+        <InfoHint id={`${id}-dica`} label="Sobre: Mostrar na tela de escolha de ambiente" text={CHOOSER_HINT} />
+        {reason && <span style={{ marginLeft: "8px", color: "#64748b", fontSize: "12px" }}>{reason}</span>}
+      </div>
+    )
+  }
+
   function renderEventosTab() {
     return (
       <div style={containerStyle}>
@@ -2159,13 +2277,26 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             style={inputStyle}
           />
 
-          <input
-            placeholder="URL da logo (opcional)"
+          <EventImageField
+            id="evento-novo-logo"
+            label="Logo completa"
+            hint={IMAGE_FIELD_HINTS.logo}
             value={eventForm.logo_url}
-            onChange={e =>
-              setEventForm({ ...eventForm, logo_url: e.target.value })
-            }
-            style={inputStyle}
+            onChange={link => setEventForm({ ...eventForm, logo_url: link })}
+            onRemove={() => setEventForm({ ...eventForm, logo_url: "" })}
+            uploadDisabledReason={UPLOAD_AFTER_CREATE_NOTICE}
+            error={createImageErrors.logo}
+          />
+
+          <EventImageField
+            id="evento-novo-icone"
+            label="Ícone"
+            hint={IMAGE_FIELD_HINTS.icon}
+            value={eventForm.icon_url}
+            onChange={link => setEventForm({ ...eventForm, icon_url: link })}
+            onRemove={() => setEventForm({ ...eventForm, icon_url: "" })}
+            uploadDisabledReason={UPLOAD_AFTER_CREATE_NOTICE}
+            error={createImageErrors.icon}
           />
 
           <input
@@ -2239,6 +2370,12 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
               {" "}Mostrar rodapé com logos de apoio (CCOM/RNP/UnB)
             </label>
           </div>
+
+          {renderChooserCheckbox("evento-novo-escolha", eventForm, setEventForm)}
+
+          {createImageErrors.form && (
+            <p role="alert" style={{ color: "#b91c1c" }}>{createImageErrors.form}</p>
+          )}
 
           <button type="submit">
             Criar evento
@@ -2314,19 +2451,68 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
               <form onSubmit={saveEventChanges} style={subsectionStyle}>
                 <input placeholder="Nome do evento" value={eventEditForm.name} onChange={e => setEventEditForm({ ...eventEditForm, name: e.target.value })} style={inputStyle} />
                 <input placeholder="Endereço público (ex.: arctel)" value={eventEditForm.slug} onChange={e => setEventEditForm({ ...eventEditForm, slug: e.target.value })} style={inputStyle} />
-                <input placeholder="URL da logo" value={eventEditForm.logo_url} onChange={e => setEventEditForm({ ...eventEditForm, logo_url: e.target.value })} style={inputStyle} />
+                <EventImageField
+                  id="evento-edicao-logo"
+                  label="Logo completa"
+                  hint={IMAGE_FIELD_HINTS.logo}
+                  value={eventEditForm.logo_url}
+                  onChange={link => setEventEditForm({ ...eventEditForm, logo_url: link })}
+                  onRemove={() => setEventEditForm({ ...eventEditForm, logo_url: "" })}
+                  onUploadFile={file => uploadEventImage("logo", file)}
+                  error={editImageErrors.logo}
+                />
+                <EventImageField
+                  id="evento-edicao-icone"
+                  label="Ícone"
+                  hint={IMAGE_FIELD_HINTS.icon}
+                  value={eventEditForm.icon_url}
+                  onChange={link => setEventEditForm({ ...eventEditForm, icon_url: link })}
+                  onRemove={() => setEventEditForm({ ...eventEditForm, icon_url: "" })}
+                  onUploadFile={file => uploadEventImage("icon", file)}
+                  error={editImageErrors.icon}
+                />
+                <p style={{ color: "#64748b", fontSize: "12px", marginTop: 0 }}>
+                  Enviar arquivo grava na hora. Link e Remover só valem depois de Salvar configurações.
+                </p>
                 <div style={{ display: "flex", gap: "12px", marginBottom: "12px" }}>
                   <label style={{ flex: 1 }}>Cor principal<input type="color" value={eventEditForm.color_primary} onChange={e => setEventEditForm({ ...eventEditForm, color_primary: e.target.value })} style={{ display: "block", width: "100%", height: "36px" }} /></label>
                   <label style={{ flex: 1 }}>Cor secundária<input type="color" value={eventEditForm.color_secondary} onChange={e => setEventEditForm({ ...eventEditForm, color_secondary: e.target.value })} style={{ display: "block", width: "100%", height: "36px" }} /></label>
                 </div>
+                {renderChooserCheckbox("evento-edicao-escolha", eventEditForm, setEventEditForm)}
+                {editImageErrors.form && <p role="alert" style={{ color: "#b91c1c" }}>{editImageErrors.form}</p>}
                 <button type="submit">Salvar configurações</button>
               </form>
-              <form onSubmit={uploadEventLogo} style={{ ...subsectionStyle, marginTop: "12px" }}>
-                <strong>Enviar logo</strong>
-                <p style={{ color: "#64748b", fontSize: "13px" }}>Aceita PNG, JPG, WEBP, SVG e ICO.</p>
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon,.ico" onChange={e => setEventLogoFile(e.target.files?.[0] || null)} style={inputStyle} />
-                <button type="submit" disabled={!eventLogoFile}>Enviar logo</button>
-              </form>
+              {(() => {
+                const footerLogos = events.find(item => String(item.id) === selectedEventId)?.footer_logos || []
+                return (
+                  <div style={{ ...subsectionStyle, marginTop: "12px" }}>
+                    <strong>Logos de apoio (rodapé)</strong>
+                    <InfoHint id="evento-edicao-apoio-dica" label="Sobre: Logos de apoio" text={IMAGE_FIELD_HINTS.footer} />
+                    {footerLogos.length === 0 ? (
+                      <p style={{ color: "#64748b", fontSize: "13px" }}>Nenhuma logo de apoio ainda.</p>
+                    ) : (
+                      <ul style={{ listStyle: "none", padding: 0 }}>
+                        {footerLogos.map(logo => (
+                          <li key={logo.id} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                            <ImageThumb src={logo.url} />
+                            <button type="button" onClick={() => removeFooterLogo(logo.id)} style={{ color: "#b91c1c" }}>Remover</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <EventImageField
+                      id="evento-edicao-apoio"
+                      label="Adicionar logo de apoio"
+                      hint={IMAGE_FIELD_HINTS.footer}
+                      value={footerLogoLink}
+                      onChange={setFooterLogoLink}
+                      onUploadFile={file => addFooterLogo({ file })}
+                      onSubmitLink={() => addFooterLogo({ link: footerLogoLink.trim() })}
+                      error={editImageErrors.footer}
+                    />
+                  </div>
+                )
+              })()}
             </>}
             <h3>
               E-mails convidados de "{eventNameFor(Number(selectedEventId))}"

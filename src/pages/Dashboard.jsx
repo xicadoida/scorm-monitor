@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import HomeIAClube from '../components/home/HomeIAClube'
+import HomeEvento from '../components/home/HomeEvento'
 import { buildEnvironmentOptions } from '../utils/switchEvent'
+import {
+  IACLUBE_TABS,
+  buildLatestAccess,
+  buildOtherCourses,
+  estimateProgress,
+  formatHours
+} from '../utils/homeCourses'
+import { buildEventTabs, buildItemLabels, courseStatus } from '../utils/homeEvent'
 import {
   pageBackground,
   sectionTitle,
@@ -34,29 +44,19 @@ import {
 // linha pela metade.
 const COLUMNS_4_BREAKPOINT = 1180
 
+// Página de evento: o rodapé fica fora do espaçamento (largura total) e desce até o fim da tela.
+const eventPageStyle = {
+  ...pageBackground,
+  padding: 0,
+  display: "flex",
+  flexDirection: "column"
+}
+
+const eventContentStyle = { flex: 1, padding: "32px" }
+
 function getCoursesPerPage() {
   if (typeof window === "undefined") return 6
   return window.innerWidth >= COLUMNS_4_BREAKPOINT ? 8 : 6
-}
-
-// Ainda não existe carga horária nem % de progresso real vindos do backend.
-// Por enquanto aproximamos os dois a partir do que já temos (status e tempo de sessão),
-// só pra ter algo visual coerente. Quando o backend tiver esses dados de verdade,
-// é só trocar essas duas funções.
-function estimateProgress(progress) {
-  if (!progress) return 0
-  if (progress.completed) return 100
-  if (progress.sessions_count > 0) return 50
-  return 0
-}
-
-function formatHours(totalSessionTime) {
-  if (!totalSessionTime) return "0h"
-
-  const [hh] = totalSessionTime.split(":")
-  const hours = parseInt(hh, 10)
-
-  return Number.isNaN(hours) ? "0h" : `${hours}h`
 }
 
 function Dashboard({
@@ -73,8 +73,15 @@ function Dashboard({
   onSwitchEnvironment
 }) {
   const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
-  const [activeTab, setActiveTab] = useState("todos-cursos")
+  // Sem evento (variante IAClube) a home é a da Fase 07; com evento, a home de evento.
+  // Nas duas a aba inicial é "inicio".
+  const isIAClubeHome = !event
+  const [activeTab, setActiveTab] = useState("inicio")
   const [progressData, setProgressData] = useState({})
+  // Lista de cursos para a qual o progresso já chegou: enquanto diferir de `safeCourses`,
+  // a home mostra cartões esqueleto.
+  const [progressLoadedFor, setProgressLoadedFor] = useState(null)
+  const [publicLoaded, setPublicLoaded] = useState(false)
   const [attendance, setAttendance] = useState(null)
   const [attendanceError, setAttendanceError] = useState("")
   const [search, setSearch] = useState("")
@@ -118,18 +125,14 @@ function Dashboard({
   // Cada evento pode trocar "Curso" por outra palavra (ex: "Módulo").
   // Tudo abaixo deriva dessa única palavra, pra manter a gramática consistente
   // nos vários lugares que mencionam "curso" na tela.
-  const itemSingular = event?.item_name || "Curso"
-  const itemPlural = `${itemSingular}s`
-  const itemSingularLower =
-    itemSingular.charAt(0).toLowerCase() + itemSingular.slice(1)
-  const itemPluralLower =
-    itemPlural.charAt(0).toLowerCase() + itemPlural.slice(1)
+  const {
+    plural: itemPlural,
+    singularLower: itemSingularLower,
+    pluralLower: itemPluralLower
+  } = buildItemLabels(event?.item_name)
   const showProgress = event?.show_progress !== false
 
-  const tabLabels = {
-    "meus-cursos": `Meus ${itemPlural}`,
-    "todos-cursos": `Todos os ${itemPlural}`
-  }
+  const eventTabs = useMemo(() => buildEventTabs(event?.item_name), [event?.item_name])
 
   useEffect(() => {
     async function loadProgress() {
@@ -137,16 +140,21 @@ function Dashboard({
 
       const results = {}
 
-      for (const course of safeCourses) {
-        const response = await fetch(
-          `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
-        )
+      try {
+        for (const course of safeCourses) {
+          const response = await fetch(
+            `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
+          )
 
-        const data = await response.json()
-        results[course.course_code] = data
+          const data = await response.json()
+          results[course.course_code] = data
+        }
+      } catch {
+        // Falha de rede: segue com o que chegou, para a home não ficar em esqueleto para sempre.
       }
 
       setProgressData(results)
+      setProgressLoadedFor(safeCourses)
     }
 
     loadProgress()
@@ -219,18 +227,25 @@ function Dashboard({
 
   useEffect(() => {
     async function loadPublicCourses() {
-      if (!selectedStudent || activeTab !== "todos-cursos") return
+      // A home de evento só usa os cursos inscritos; a lista pública é da aba "Todos" e da home do IAClube.
+      const needsPublicList = activeTab === "todos-cursos" || (activeTab === "inicio" && isIAClubeHome)
+      if (!selectedStudent || !needsPublicList) return
 
-      const response = await fetch(
-        `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`
-      )
+      try {
+        const response = await fetch(
+          `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`
+        )
 
-      const data = await response.json()
-      setPublicCourses(data.courses || [])
+        const data = await response.json()
+        setPublicCourses(data.courses || [])
+      } catch {
+        // Sem a lista pública, "Outros cursos" fica vazio e a home não espera para sempre.
+      }
+      setPublicLoaded(true)
     }
 
     loadPublicCourses()
-  }, [activeTab, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
 
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
@@ -285,6 +300,18 @@ function Dashboard({
     (publicPage - 1) * coursesPerPage,
     publicPage * coursesPerPage
   )
+
+  // Home do IAClube: as duas seções saem das mesmas listas da tela de cursos.
+  const latestCourses = useMemo(
+    () => buildLatestAccess(safeCourses, progressData),
+    [safeCourses, progressData]
+  )
+  const otherCourses = useMemo(
+    () => buildOtherCourses(publicCourses, enrolledCodes),
+    [publicCourses, enrolledCodes]
+  )
+  const homeLoading = progressLoadedFor !== safeCourses || !publicLoaded
+  const eventHomeLoading = progressLoadedFor !== safeCourses
 
   async function handleEnroll(course) {
     setEnrollingCode(course.course_code)
@@ -395,12 +422,7 @@ function Dashboard({
     const isMeus = context === "meus"
 
     const isEnrolled = enrolledCodes.has(course.course_code)
-    const isCompleted = Boolean(progress?.completed)
-    const status = isCompleted
-      ? "Concluído"
-      : progress?.sessions_count > 0
-        ? "Em andamento"
-        : "Não iniciado"
+    const status = courseStatus(progress)
 
     let buttonLabel = "Inscrever"
     let buttonAction = () => handleEnroll(course)
@@ -745,78 +767,126 @@ function Dashboard({
   }
 
   return (
-    <div style={pageBackground}>
-      <Navbar
-        activeTab={activeTab}
-        onTabChange={tab => { setActiveTab(tab); if (tab !== activeTab) setPublicPage(1) }}
-        logoUrl={event?.logo_url}
-        tabLabels={tabLabels}
-        onLogout={() => {
-          localStorage.removeItem("loggedStudent")
-          onLogout()
-        }}
-      />
+    <div style={isIAClubeHome ? pageBackground : eventPageStyle}>
+      <div style={isIAClubeHome ? undefined : eventContentStyle}>
+        <Navbar
+          activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
+          onTabChange={tab => { setActiveTab(tab); if (tab !== activeTab) setPublicPage(1) }}
+          logoUrl={event?.logo_url}
+          tabs={isIAClubeHome ? IACLUBE_TABS : eventTabs}
+          lmsFont
+          bare={!isIAClubeHome}
+          onLogout={() => {
+            localStorage.removeItem("loggedStudent")
+            onLogout()
+          }}
+        />
 
-      {isAdmin && (
-        <div style={{ display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap", alignItems: "center" }}>
-          <label style={{ display: "flex", gap: "8px", alignItems: "center", fontSize: "13px" }}>
-            Ambiente
-            <select
-              value={event?.slug || ""}
-              onChange={e => handleSwitchEnvironment(e.target.value)}
-              disabled={switchingEnvironment}
-              aria-label="Ambiente"
-              style={{ padding: "8px 12px", borderRadius: "10px", border: "1px solid #CBD5E0", fontSize: "13px" }}
+        {isAdmin && (
+          <div style={{ display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap", alignItems: "center" }}>
+            <label style={{ display: "flex", gap: "8px", alignItems: "center", fontSize: "13px" }}>
+              Ambiente
+              <select
+                value={event?.slug || ""}
+                onChange={e => handleSwitchEnvironment(e.target.value)}
+                disabled={switchingEnvironment}
+                aria-label="Ambiente"
+                style={{ padding: "8px 12px", borderRadius: "10px", border: "1px solid #CBD5E0", fontSize: "13px" }}
+              >
+                {environmentOptions.map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <button
+              type="button"
+              onClick={onOpenReport}
+              style={{
+                padding: "8px 16px",
+                border: "none",
+                borderRadius: "10px",
+                background: "#111827",
+                color: "white",
+                cursor: "pointer",
+                fontSize: "13px"
+              }}
             >
-              {environmentOptions.map(option => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </label>
+              Ver relatório do professor
+            </button>
 
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              style={{
+                padding: "8px 16px",
+                border: "none",
+                borderRadius: "10px",
+                background: "#059669",
+                color: "white",
+                cursor: "pointer",
+                fontSize: "13px"
+              }}
+            >
+              Painel admin
+            </button>
+          </div>
+        )}
+
+        {isAdmin && switchError && (
+          <p role="alert" style={{ ...errorMessage, marginBottom: "16px" }}>{switchError}</p>
+        )}
+
+        {!isIAClubeHome && activeTab === "inicio" && (
+          <HomeEvento
+            latestCourses={latestCourses}
+            progressData={progressData}
+            loading={eventHomeLoading}
+            showProgress={showProgress}
+            itemSingularLower={itemSingularLower}
+            itemPlural={itemPlural}
+            onOpenCourse={onOpenCourse}
+            onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+          />
+        )}
+        {isIAClubeHome && activeTab === "inicio" && (
+          <HomeIAClube
+            latestCourses={latestCourses}
+            otherCourses={otherCourses}
+            progressData={progressData}
+            loading={homeLoading}
+            enrollingCode={enrollingCode}
+            onOpenCourse={onOpenCourse}
+            onEnroll={handleEnroll}
+            onSeeAllMine={() => setActiveTab("meus-cursos")}
+            onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+          />
+        )}
+        {isIAClubeHome && activeTab === "meus-cursos" && (
           <button
             type="button"
-            onClick={onOpenReport}
+            onClick={() => setActiveTab("inicio")}
             style={{
-              padding: "8px 16px",
+              background: "none",
               border: "none",
-              borderRadius: "10px",
-              background: "#111827",
-              color: "white",
+              padding: 0,
+              marginBottom: "16px",
               cursor: "pointer",
-              fontSize: "13px"
+              color: "var(--lms-navy, #0F3B6F)",
+              fontFamily: "var(--lms-font)",
+              fontSize: "14px",
+              fontWeight: 600
             }}
           >
-            Ver relatório do professor
+            ← Voltar ao início
           </button>
+        )}
+        {activeTab === "meus-cursos" && renderMeusCursos()}
+        {activeTab === "todos-cursos" && renderTodosCursos()}
+        {activeTab === "conta" && renderConta()}
+      </div>
 
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            style={{
-              padding: "8px 16px",
-              border: "none",
-              borderRadius: "10px",
-              background: "#059669",
-              color: "white",
-              cursor: "pointer",
-              fontSize: "13px"
-            }}
-          >
-            Painel admin
-          </button>
-        </div>
-      )}
-
-      {isAdmin && switchError && (
-        <p role="alert" style={{ ...errorMessage, marginBottom: "16px" }}>{switchError}</p>
-      )}
-
-      {activeTab === "meus-cursos" && renderMeusCursos()}
-      {activeTab === "todos-cursos" && renderTodosCursos()}
-      {activeTab === "conta" && renderConta()}
-
-      {event?.show_footer && <Footer />}
+      <Footer event={event} />
     </div>
   )
 }

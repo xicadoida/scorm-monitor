@@ -1,0 +1,135 @@
+/* Tela de escolha de ambiente (Figma 1078:755). Medidas em px vêm do desenho. */
+.env-chooser {
+  font-family: var(--lms-font);
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.env-chooser-card {
+  width: 528px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 30px 30px 46px;
+  border-radius: 40px;
+  background: #152a47;
+  color: #fff;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.env-chooser-title {
+  margin: 0 0 4px;
+  color: #f2b134;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.env-chooser-text {
+  margin: 0 0 24px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.env-chooser-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.env-chooser-item {
+  position: relative;
+}
+
+.env-chooser-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+.env-chooser-circle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.env-chooser-circle.env-chooser-circle-event img {
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.env-chooser-circle:focus-visible {
+  outline: 3px solid #f2b134;
+  outline-offset: 4px;
+}
+
+/* A legenda fica fora do fluxo para a linha não "pular" quando aparece. */
+.env-chooser-caption {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: 104px;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.env-chooser-item:hover .env-chooser-circle,
+.env-chooser-circle:focus-visible {
+  transform: scale(1.06);
+}
+
+.env-chooser-item:hover .env-chooser-caption,
+.env-chooser-circle:focus-visible + .env-chooser-caption {
+  opacity: 1;
+}
+
+/* Telas de toque não têm "passar o mouse": a legenda fica sempre visível. */
+@media (hover: none) {
+  .env-chooser-caption {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-chooser-circle,
+  .env-chooser-caption {
+    transition: none;
+  }
+
+  .env-chooser-item:hover .env-chooser-circle,
+  .env-chooser-circle:focus-visible {
+    transform: none;
+  }
+}
+
+.env-chooser-wait {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+}

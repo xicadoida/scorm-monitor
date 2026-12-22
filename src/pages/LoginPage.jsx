@@ -20,6 +20,7 @@ function LoginPage({
   verificationToken,
   onResetFinished,
   onVerificationFinished,
+  onChangeEnvironment,
   initialNotice = ""
 }) {
   const [email, setEmail] = useState("")
@@ -336,6 +337,27 @@ function LoginPage({
               : resetToken ? "Salvar senha" : showRecovery ? "Enviar link" : showVerificationResend ? "Reenviar link" : "Entrar"}
           </button>
         </div>
+
+        {onChangeEnvironment && !isVerifyingEmail && !resetToken && (
+          <button
+            type="button"
+            onClick={onChangeEnvironment}
+            style={{
+              display: "block",
+              margin: "18px auto 0",
+              padding: 0,
+              border: "none",
+              background: "none",
+              color: "#fff",
+              fontSize: "13px",
+              fontFamily: "inherit",
+              textDecoration: "underline",
+              cursor: "pointer"
+            }}
+          >
+            Trocar de ambiente
+          </button>
+        )}
       </form>
     </div>
   )

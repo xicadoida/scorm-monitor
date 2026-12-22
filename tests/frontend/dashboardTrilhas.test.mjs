@@ -58,8 +58,8 @@ test('9 trilhas: 8 cartões na página 1 e 1 na página 2, com a paginação do 
   assert.equal(first.items.length, 8)
   assert.equal(first.totalPages, 2)
   assert.equal(paginate(cards, 2).items.length, 1)
-  assert.deepEqual(first.items[0].tags, ['IA', 'Gestor', '3 cursos'])
-  assert.equal(first.items[0].label, 'T1')
+  assert.equal(first.items[0].coursesLabel, '3 cursos')
+  assert.equal(first.items[0].code, 'T1')
   assert.equal(filterByTitle(cards, 'zzz').length, 0)
 })
 
@@ -74,4 +74,23 @@ test('Dashboard.jsx: textos e comportamentos da aba Trilhas estão no código', 
   ]) {
     assert.ok(source.includes(text), text)
   }
+})
+
+test('aba Trilhas: busca B5, filtros D4 e fundo #F2F2F2; outras abas mantêm o fundo do tema', () => {
+  const html = render({ initialTab: 'trilhas' })
+  assert.match(html, /catalog-search-b5/)
+  assert.match(html, /catalog-dd-trigger/)
+  assert.match(html, /background:#F2F2F2/i)
+  assert.doesNotMatch(render({ initialTab: 'inicio' }), /background:#F2F2F2/i)
+})
+
+test('filtros de trilha: área única e perfil, com contagem', async () => {
+  const { applyCatalogFilters, countByOption } = await import('../../src/utils/catalogFilters.js')
+  const cards = [
+    { area: 'IA', areas: ['IA', 'Dados'], profiles: ['Gestor'] },
+    { area: 'Dados', areas: ['Dados'], profiles: ['Analista'] },
+  ]
+  assert.equal(applyCatalogFilters(cards, { area: 'IA' }).length, 1)
+  assert.equal(applyCatalogFilters(cards, { area: 'IA', profile: 'Analista' }).length, 0)
+  assert.equal(countByOption(cards, {}).areas.IA, 1)
 })

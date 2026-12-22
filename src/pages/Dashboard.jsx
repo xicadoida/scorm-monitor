@@ -4,7 +4,10 @@ import Footer from '../components/Footer'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
 import { CatalogCard } from '../components/catalog/CatalogCard'
+import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
+import { CatalogSearch } from '../components/catalog/CatalogSearch'
+import { CatalogFilters } from '../components/catalog/CatalogFilters'
 import { buildEnvironmentOptions } from '../utils/switchEvent'
 import {
   IACLUBE_TABS,
@@ -15,6 +18,7 @@ import {
 } from '../utils/homeCourses'
 import { buildEventTabs, buildItemLabels, courseStatus } from '../utils/homeEvent'
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, filterByTitle, paginate } from '../utils/catalogCards'
+import { EMPTY_CATALOG_FILTERS, applyCatalogFilters, countByOption } from '../utils/catalogFilters'
 import {
   pageBackground,
   sectionTitle,
@@ -51,6 +55,9 @@ const eventPageStyle = {
 
 const eventContentStyle = { flex: 1, padding: "32px" }
 
+// Fundo das abas "Cursos" e "Trilhas" (a etiqueta de área do cartão de trilha mistura 10% de navy com ele).
+const CATALOG_PAGE_BACKGROUND = "#F2F2F2"
+
 function Dashboard({
   selectedStudent,
   courses,
@@ -83,6 +90,9 @@ function Dashboard({
   const [publicCourses, setPublicCourses] = useState([])
   const [publicSearch, setPublicSearch] = useState("")
   const [publicPage, setPublicPage] = useState(1)
+  // Filtros D4 da aba "Cursos" (cada tela tem os seus) e as opções de Área/Perfil de GET /catalog/filters.
+  const [publicFilters, setPublicFilters] = useState(EMPTY_CATALOG_FILTERS)
+  const [filterOptions, setFilterOptions] = useState({ areas: [], profiles: [] })
   const [enrollingCode, setEnrollingCode] = useState(null)
 
   // Aba "Trilhas" (só IAClube). `tracksStatus`: "loading" até a primeira resposta, depois "loaded" ou "error".
@@ -90,6 +100,8 @@ function Dashboard({
   const [tracksStatus, setTracksStatus] = useState("loading")
   const [trackSearch, setTrackSearch] = useState("")
   const [trackPage, setTrackPage] = useState(1)
+  // Filtros D4 da aba "Trilhas": estado próprio, separado do da aba "Cursos".
+  const [trackFilters, setTrackFilters] = useState(EMPTY_CATALOG_FILTERS)
   const [trackNoticeOpen, setTrackNoticeOpen] = useState(false)
 
   // Seletor de ambiente (só administrador): eventos vêm de GET /events.
@@ -238,6 +250,31 @@ function Dashboard({
     loadPublicCourses()
   }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
 
+  // Opções dos filtros D4: ao abrir a aba "Cursos" ou "Trilhas" (a mesma lista serve às duas). Sem elas os
+  // menus ficam vazios e nada quebra.
+  useEffect(() => {
+    if ((activeTab !== "todos-cursos" && activeTab !== "trilhas") || !selectedStudent) return undefined
+    let cancelled = false
+
+    async function loadFilterOptions() {
+      try {
+        const response = await fetch(`${API_URL}/catalog/filters`)
+        if (!response.ok) return
+        const data = await response.json()
+        if (cancelled) return
+        setFilterOptions({
+          areas: Array.isArray(data.areas) ? data.areas : [],
+          profiles: Array.isArray(data.profiles) ? data.profiles : []
+        })
+      } catch {
+        // Sem a lista, os menus Área e Perfil ficam sem opções.
+      }
+    }
+
+    loadFilterOptions()
+    return () => { cancelled = true }
+  }, [activeTab, selectedStudent, API_URL])
+
   useEffect(() => {
     if (!isIAClubeHome || activeTab !== "trilhas" || !selectedStudent) return undefined
     // Resposta de uma abertura anterior da aba não deve sobrescrever a atual.
@@ -304,12 +341,29 @@ function Dashboard({
       .sort((a, b) => getPublicPriority(a.course) - getPublicPriority(b.course))
   }, [publicCourses, publicSearch, enrolledCodes, progressData])
 
-  const publicPagination = paginate(availablePublicCourses, publicPage)
+  // Ordem: busca (no memo acima), depois filtros D4, depois paginação.
+  const visiblePublicCourses = useMemo(
+    () => applyCatalogFilters(availablePublicCourses, publicFilters),
+    [availablePublicCourses, publicFilters]
+  )
+  const publicFilterCounts = useMemo(
+    () => countByOption(availablePublicCourses, publicFilters),
+    [availablePublicCourses, publicFilters]
+  )
+  const publicPagination = paginate(visiblePublicCourses, publicPage)
 
-  // Busca por título no cliente, sobre os cartões já montados por `buildTrackCard`.
-  const visibleTracks = useMemo(
+  // Busca por título no cliente, sobre os cartões já montados por `buildTrackCard`; depois os filtros D4.
+  const searchedTracks = useMemo(
     () => filterByTitle(tracks.map(buildTrackCard), trackSearch),
     [tracks, trackSearch]
+  )
+  const visibleTracks = useMemo(
+    () => applyCatalogFilters(searchedTracks, trackFilters),
+    [searchedTracks, trackFilters]
+  )
+  const trackFilterCounts = useMemo(
+    () => countByOption(searchedTracks, trackFilters),
+    [searchedTracks, trackFilters]
   )
   const trackPagination = paginate(visibleTracks, trackPage)
 
@@ -588,7 +642,7 @@ function Dashboard({
   // Cartão N2 da aba "Todos os cursos". O botão e a etiqueta de status seguem a regra antiga:
   // "Acessar" se matriculado, "Inscrever" se não, "Inscrevendo..." (desabilitado) durante a
   // inscrição; o status aparece só para curso em que o aluno está matriculado.
-  function renderCatalogCard({ course, key, title, label, imageUrl, tags }) {
+  function renderCatalogCard({ course, key, title, imageUrl }) {
     const isEnrolled = enrolledCodes.has(course.course_code)
     const isEnrolling = enrollingCode === course.course_code
 
@@ -600,9 +654,7 @@ function Dashboard({
       <CatalogCard
         key={key}
         title={title}
-        label={label}
         imageUrl={imageUrl}
-        tags={tags}
         actionLabel={actionLabel}
         onAction={isEnrolled ? () => onOpenCourse(course) : () => handleEnroll(course)}
         disabled={!isEnrolled && isEnrolling}
@@ -614,20 +666,27 @@ function Dashboard({
   }
 
   function renderTodosCursos() {
-    const emptyMessage = catalogEmptyMessage(availablePublicCourses.length, publicSearch, itemSingularLower)
+    const filtersActive = Boolean(publicFilters.area || publicFilters.profile)
+    const emptyMessage = catalogEmptyMessage(visiblePublicCourses.length, publicSearch, itemSingularLower, filtersActive)
 
     return (
       <>
         <div className="catalog-header">
           <h2 className="catalog-title">{itemPlural}</h2>
 
-          <input
-            className="catalog-search"
-            value={publicSearch}
-            onChange={e => { setPublicSearch(e.target.value); setPublicPage(1) }}
-            placeholder={`Pesquise o ${itemSingularLower}`}
-            aria-label={`Pesquise o ${itemSingularLower}`}
-          />
+          <div className="catalog-tools">
+            <CatalogSearch
+              value={publicSearch}
+              onChange={value => { setPublicSearch(value); setPublicPage(1) }}
+              placeholder={`Pesquise o ${itemSingularLower}`}
+            />
+            <CatalogFilters
+              options={filterOptions}
+              value={publicFilters}
+              counts={publicFilterCounts}
+              onChange={next => { setPublicFilters(next); setPublicPage(1) }}
+            />
+          </div>
         </div>
 
         {emptyMessage ? (
@@ -643,16 +702,18 @@ function Dashboard({
     )
   }
 
-  // Cartão de trilha (T0, igual ao do curso). A tela de detalhe da trilha é de outro bloco:
+  // Cartão de trilha T5 (caminho com área única). A tela de detalhe da trilha é de outro bloco:
   // o botão só abre/fecha o aviso "Em breve", sem navegar.
-  function renderTrackCard({ key, title, label, imageUrl, tags }) {
+  function renderTrackCard({ key, title, code, coursesLabel, area, areas, pathCount }) {
+    // Enquanto `GET /tracks` não trouxer `area`, usa a primeira de `areas` (provisório, nada é adivinhado além disso).
     return (
-      <CatalogCard
+      <CatalogTrackCard
         key={key}
         title={title}
-        label={label}
-        imageUrl={imageUrl}
-        tags={tags}
+        code={code}
+        coursesLabel={coursesLabel}
+        area={area || areas[0] || ""}
+        pathCount={pathCount}
         actionLabel="Acessar"
         onAction={() => setTrackNoticeOpen(open => !open)}
       />
@@ -664,7 +725,8 @@ function Dashboard({
     if (tracksStatus === "loading") emptyMessage = "Carregando trilhas..."
     else if (tracksStatus === "error") emptyMessage = "Não foi possível carregar as trilhas."
     else if (visibleTracks.length === 0) {
-      emptyMessage = trackSearch.trim() ? "Nenhuma trilha encontrada." : "Nenhuma trilha cadastrada ainda."
+      const searching = trackSearch.trim() || trackFilters.area || trackFilters.profile
+      emptyMessage = searching ? "Nenhuma trilha encontrada." : "Nenhuma trilha cadastrada ainda."
     }
 
     return (
@@ -672,13 +734,19 @@ function Dashboard({
         <div className="catalog-header">
           <h2 className="catalog-title">Trilhas de Aprendizagem</h2>
 
-          <input
-            className="catalog-search"
-            value={trackSearch}
-            onChange={e => { setTrackSearch(e.target.value); setTrackPage(1) }}
-            placeholder="Pesquise a trilha"
-            aria-label="Pesquise a trilha"
-          />
+          <div className="catalog-tools">
+            <CatalogSearch
+              value={trackSearch}
+              onChange={value => { setTrackSearch(value); setTrackPage(1) }}
+              placeholder="Pesquise a trilha"
+            />
+            <CatalogFilters
+              options={filterOptions}
+              value={trackFilters}
+              counts={trackFilterCounts}
+              onChange={next => { setTrackFilters(next); setTrackPage(1) }}
+            />
+          </div>
         </div>
 
         {trackNoticeOpen && (
@@ -851,8 +919,14 @@ function Dashboard({
     )
   }
 
+  // As abas "Cursos" e "Trilhas" usam o fundo #F2F2F2 do protótipo N2; as demais abas mantêm o do tema.
+  const pageStyle = {
+    ...(isIAClubeHome ? pageBackground : eventPageStyle),
+    ...(activeTab === "todos-cursos" || (isIAClubeHome && activeTab === "trilhas") ? { background: CATALOG_PAGE_BACKGROUND } : {})
+  }
+
   return (
-    <div style={isIAClubeHome ? pageBackground : eventPageStyle}>
+    <div style={pageStyle}>
       <div style={isIAClubeHome ? undefined : eventContentStyle}>
         <Navbar
           activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}

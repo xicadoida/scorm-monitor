@@ -1,6 +1,5 @@
 // Regras puras do catálogo (telas "Todos os cursos" e "Todas as trilhas"): monta o que o cartão N2
-// mostra, filtra por título e pagina. Sem React nem DOM, para testar com Node. Não busca dados.
-import { formatHours } from "./homeCourses.js"
+// mostra, filtra por título e pagina (filtros de área e perfil: `catalogFilters.js`). Sem React nem DOM, para testar com Node. Não busca dados.
 
 /** Cartões por página no catálogo (fixo, não varia com a largura da tela). */
 export const CATALOG_PER_PAGE = 8
@@ -10,27 +9,18 @@ function cleanText(value) {
   return typeof value === "string" ? value.trim() : ""
 }
 
-/** Primeiro item de uma lista como texto limpo; "" se a lista faltar (resposta antiga da API) ou estiver vazia. */
-function firstOf(list) {
-  return Array.isArray(list) && list.length > 0 ? cleanText(list[0]) : ""
-}
-
-/**
- * Horas do curso como "3h". Vazio quando o curso não informa duração.
- * `duration_hours` é inteiro; `formatHours` espera "HH:MM:SS", por isso a conversão.
- * Duração 0 é tratada como não informada (um "0h" não diz nada ao aluno).
- */
-function courseHoursLabel(durationHours) {
-  const hours = Number(durationHours)
-  if (durationHours === null || durationHours === undefined || !Number.isFinite(hours) || hours <= 0) return ""
-  return formatHours(`${Math.trunc(hours)}:00:00`)
+/** Lista de textos limpos, sem vazios e sem repetidos; [] se o valor não for lista (resposta antiga da API). */
+function listOf(list) {
+  if (!Array.isArray(list)) return []
+  return [...new Set(list.map(cleanText).filter(Boolean))]
 }
 
 /**
  * Dados do cartão de um curso do catálogo (item de `GET /courses/public`).
+ * O cartão de curso não mostra etiqueta alguma (nem ferramenta, área, perfil ou horas): `areas` e
+ * `profiles` seguem completas só para os filtros da tela.
  * @param {object} course curso; campos ausentes são tolerados
- * @returns {{key: string, title: string, label: string, imageUrl: string | null, tags: string[]}}
- *   `label` é a ferramenta (`tool` ou a primeira de `tools`); `tags` = área, perfil e horas, sem vazios.
+ * @returns {{key: string, title: string, imageUrl: string | null, areas: string[], profiles: string[]}}
  */
 export function buildCourseCard(course) {
   const safe = course ?? {}
@@ -39,9 +29,9 @@ export function buildCourseCard(course) {
   return {
     key: String(safe.course_code ?? safe.id ?? ""),
     title: cleanText(safe.title),
-    label: cleanText(safe.tool) || firstOf(safe.tools),
     imageUrl: imageUrl || null,
-    tags: [firstOf(safe.areas), firstOf(safe.profiles), courseHoursLabel(safe.duration_hours)].filter(Boolean)
+    areas: listOf(safe.areas),
+    profiles: listOf(safe.profiles)
   }
 }
 
@@ -52,21 +42,31 @@ function coursesCountLabel(count) {
   return total === 1 ? "1 curso" : `${total} cursos`
 }
 
+/** Pontos do caminho da trilha no cartão T5: um por curso, no máximo 8 (o número escrito é o real). */
+const MAX_PATH_POINTS = 8
+
 /**
- * Dados do cartão de uma trilha (item de `GET /tracks`). Trilha não tem capa: `imageUrl` é sempre null.
+ * Dados do cartão de uma trilha (item de `GET /tracks`). Trilha não tem capa: o cartão T5 desenha a sua.
  * @param {object} track trilha; campos ausentes são tolerados
- * @returns {{key: string, title: string, label: string, imageUrl: null, tags: string[]}}
- *   `label` é o `code` da trilha; `tags` = área, perfil e "N cursos", sem vazios.
+ * @returns {{key: string, title: string, code: string, coursesLabel: string, area: string, areas: string[],
+ *   profiles: string[], pathCount: number}}
+ *   `area` é a área única da trilha ("" se não tiver); `areas`/`profiles` seguem completas para os filtros;
+ *   `coursesLabel` é "N cursos"; `pathCount` é o nº de pontos do caminho (0 a 8).
  */
 export function buildTrackCard(track) {
   const safe = track ?? {}
+  const total = Number(safe.courses_count)
+  const hasCount = safe.courses_count !== null && safe.courses_count !== undefined && Number.isFinite(total)
 
   return {
     key: String(safe.id ?? safe.code ?? ""),
     title: cleanText(safe.name),
-    label: cleanText(safe.code),
-    imageUrl: null,
-    tags: [firstOf(safe.areas), firstOf(safe.profiles), coursesCountLabel(safe.courses_count)].filter(Boolean)
+    code: cleanText(safe.code),
+    coursesLabel: coursesCountLabel(safe.courses_count),
+    area: cleanText(safe.area),
+    areas: listOf(safe.areas),
+    profiles: listOf(safe.profiles),
+    pathCount: hasCount ? Math.min(Math.max(Math.trunc(total), 0), MAX_PATH_POINTS) : 0
   }
 }
 
@@ -96,11 +96,12 @@ export function filterByTitle(cards, query) {
  * @param {number} visibleCount itens que sobraram depois da busca
  * @param {string} query texto digitado na busca
  * @param {string} itemSingularLower nome do item em minúsculas ("curso", "módulo")
- * @returns {string | null} busca sem resultado: "Nenhum X encontrado."; catálogo vazio: "Nenhum X disponível no momento."
+ * @param {boolean} [filtersActive] há filtro de área ou perfil ligado (conta como busca sem resultado)
+ * @returns {string | null} busca ou filtro sem resultado: "Nenhum X encontrado."; catálogo vazio: "Nenhum X disponível no momento."
  */
-export function catalogEmptyMessage(visibleCount, query, itemSingularLower) {
+export function catalogEmptyMessage(visibleCount, query, itemSingularLower, filtersActive = false) {
   if (visibleCount > 0) return null
-  return normalizeSearch(query)
+  return normalizeSearch(query) || filtersActive
     ? `Nenhum ${itemSingularLower} encontrado.`
     : `Nenhum ${itemSingularLower} disponível no momento.`
 }

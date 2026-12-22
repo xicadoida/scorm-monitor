@@ -2,6 +2,12 @@
 
 Status: pendente de **reimplementação**. Existe uma primeira versão em 7087d15 (`CatalogCard.jsx`, `CatalogGrid.jsx`, `catalog.css`, `src/utils/catalogCards.js`, `tests/frontend/catalogCards.test.mjs`) escrita com o planejamento antigo (cartão de trilha igual ao de curso, três tags, sem filtros). Não presumir que ela está certa: esta fase diz o que fica, o que muda e o que é novo. Decisões de 22/12/2026 em `decisao.md`.
 
+## Modo revisão (reexecução do Bloco 05, 22/12/2026)
+Esta fase já tem código. O dono pediu uma **revisão**, não uma reescrita:
+1. Confira cada item de Pedido, Premissas e Checklist contra o código atual (e contra `decisao.md`, seção "Decisões de 22/12/2026").
+2. Implemente **só o que falta ou diverge**. Não apague nem reescreva o que já cumpre; os testes existentes têm de continuar verdes.
+3. O `Retorno` começa com **uma linha**: `Fase revisada: tudo ok, nada a implementar.` **ou** `Fase revisada: faltavam coisas; implementado: <lista curta>.` Depois, só o necessário (arquivos, bateria, pendências).
+
 ## Pedido
 Criar/ajustar os componentes visuais do estilo **N2** ("Cartão com capa") para as telas "Todos os cursos" (tela 4 do Figma) e "Todas as trilhas" (tela 5): cartão de curso, cartão de trilha **T5**, grade, menus de filtro **D4** (Área e Perfil) e busca **B5** (lupa que abre), mais as funções puras que montam o que o cartão mostra. Esta fase **não** liga nada ao `Dashboard.jsx` (Fases 05 e 06): os componentes recebem tudo por props.
 
@@ -31,7 +37,7 @@ Protótipo de referência visual: `_plan/Implementacao/Bloco_05/modelos/catalogo
 - **Filtros D4**: dois menus em pílula com ícone de funil, **Área** e **Perfil**, ao lado da busca; painel em cartão com título, inicial da área ou bolinha do perfil, resumo e **contagem de itens por opção**; "Limpar filtros" ao lado quando houver filtro. Sem área escolhida, o menu Perfil lista os perfis **agrupados por área**; escolher um perfil marca também a área dele; trocar de área limpa o perfil que não pertence a ela; Escape e clique fora fecham o painel. Componente controlado por props (`options`, `value`, `onChange`) para valer nas duas telas; as contagens vêm de uma função pura.
 - **Busca B5**: botão redondo com lupa que se abre em caixa de texto ao clicar; fica **aberta enquanto houver texto**; fecha vazia ao perder o foco. Componente controlado (`value`, `onChange`, `placeholder`). Mantém a busca por título (sem diferenciar maiúsculas e acentos).
 - Funções puras novas em `src/utils/catalogFilters.js` (testáveis com Node, sem React): `applyCatalogFilters(cards, { area, profile })`, `countByOption(cards, filtros)` (contagem por área e por perfil considerando o outro filtro já escolhido) e `groupProfilesByArea(opcoes)`. Os dados de "perfil pertence a qual área" vêm da API (Fase 08); estas funções não inventam o vínculo.
-- **Texto com no mínimo 15 px** em tudo do N2 (regra do dono). Fonte `var(--lms-font)`; cores `var(--lms-navy)` e `var(--lms-orange)` (mais `#EEF1F6`, `#D1D5DB`, `#C42D10` e a mistura da etiqueta de área); **não** alterar `theme.js`, não criar outras cores de marca.
+- **Texto com no mínimo 15 px** em tudo do N2 (regra do dono). Fonte `var(--lms-font)`; cores `var(--lms-navy)` e `var(--lms-orange)` (mais `#F2F2F2` de fundo das telas do catálogo, `#D1D5DB`, `#C42D10` e a mistura da etiqueta de área); **não** alterar `theme.js`, não criar outras cores de marca.
 - A paginação numerada é a que o site já tem (`renderPagination`); esta fase não a redesenha.
 
 ## Depende de

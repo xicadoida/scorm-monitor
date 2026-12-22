@@ -13,7 +13,7 @@ test('CATALOG_PER_PAGE vale 8', () => {
   assert.equal(CATALOG_PER_PAGE, 8)
 })
 
-test('buildCourseCard monta título, ferramenta, capa e tags', () => {
+test('buildCourseCard devolve só título, capa e as listas de área e perfil, sem label nem tags', () => {
   const card = buildCourseCard({
     course_code: 'c1',
     title: 'Excel Básico',
@@ -27,52 +27,56 @@ test('buildCourseCard monta título, ferramenta, capa e tags', () => {
   assert.deepEqual(card, {
     key: 'c1',
     title: 'Excel Básico',
-    label: 'Excel',
     imageUrl: 'https://x.test/a.png',
-    tags: ['Dados', 'Iniciante', '3h'],
+    areas: ['Dados', 'Gestão'],
+    profiles: ['Iniciante', 'Líder'],
   })
-})
-
-test('buildCourseCard sem tool usa a primeira de tools; sem ferramenta nenhuma, label vazio', () => {
-  assert.equal(buildCourseCard({ course_code: 'a', title: 'A', tool: '', tools: ['Power BI', 'Excel'] }).label, 'Power BI')
-  assert.equal(buildCourseCard({ course_code: 'a', title: 'A', tool: null, tools: ['Word'] }).label, 'Word')
-  assert.equal(buildCourseCard({ course_code: 'a', title: 'A', tool: null, tools: [] }).label, '')
+  assert.equal('label' in card, false)
+  assert.equal('tags' in card, false)
 })
 
 test('buildCourseCard tolera resposta antiga da API (campos ausentes)', () => {
   const card = buildCourseCard({ course_code: 'old', title: 'Antigo' })
-  assert.deepEqual(card, { key: 'old', title: 'Antigo', label: '', imageUrl: null, tags: [] })
+  assert.deepEqual(card, { key: 'old', title: 'Antigo', imageUrl: null, areas: [], profiles: [] })
   assert.doesNotThrow(() => buildCourseCard(null))
   assert.doesNotThrow(() => buildCourseCard({ course_code: 'x', areas: null, profiles: 'texto', tools: 5 }))
 })
 
-test('buildCourseCard descarta tags vazias e duração não informada', () => {
-  const card = buildCourseCard({
-    course_code: 'c', title: 'C', areas: [], profiles: ['  '], duration_hours: null,
-  })
-  assert.deepEqual(card.tags, [])
-  assert.deepEqual(buildCourseCard({ course_code: 'c', title: 'C', duration_hours: 0 }).tags, [])
-  assert.deepEqual(buildCourseCard({ course_code: 'c', title: 'C', areas: ['Dados'], duration_hours: 12 }).tags, ['Dados', '12h'])
+test('buildCourseCard descarta áreas e perfis vazios ou repetidos', () => {
+  const card = buildCourseCard({ course_code: 'c', title: 'C', areas: [], profiles: ['  ', 'Líder', 'Líder', 7] })
+  assert.deepEqual(card.areas, [])
+  assert.deepEqual(card.profiles, ['Líder'])
 })
 
-test('buildTrackCard usa code como etiqueta e N cursos como tag', () => {
+test('buildTrackCard monta código, "N cursos", área única, listas e pontos do caminho', () => {
   const card = buildTrackCard({
-    id: 7, code: 'TR-01', name: 'Trilha de Dados', courses_count: 4, areas: ['Dados'], profiles: ['Analista'],
+    id: 7, code: 'T1', name: 'Trilha de Dados', courses_count: 4, area: 'Dados', areas: ['Dados', 'Gestão'], profiles: ['Analista'],
   })
   assert.deepEqual(card, {
     key: '7',
     title: 'Trilha de Dados',
-    label: 'TR-01',
-    imageUrl: null,
-    tags: ['Dados', 'Analista', '4 cursos'],
+    code: 'T1',
+    coursesLabel: '4 cursos',
+    area: 'Dados',
+    areas: ['Dados', 'Gestão'],
+    profiles: ['Analista'],
+    pathCount: 4,
   })
+  assert.equal('label' in card, false)
+  assert.equal('tags' in card, false)
 })
 
-test('buildTrackCard usa singular para 1 curso e tolera campos ausentes', () => {
-  assert.deepEqual(buildTrackCard({ id: 1, code: 'T', name: 'N', courses_count: 1 }).tags, ['1 curso'])
+test('buildTrackCard: singular, no máximo 8 pontos (texto com o número real) e campos ausentes', () => {
+  const one = buildTrackCard({ id: 1, code: 'T', name: 'N', courses_count: 1 })
+  assert.equal(one.coursesLabel, '1 curso')
+  assert.equal(one.pathCount, 1)
+  const many = buildTrackCard({ id: 3, code: 'T', name: 'N', courses_count: 12 })
+  assert.equal(many.coursesLabel, '12 cursos')
+  assert.equal(many.pathCount, 8)
   const bare = buildTrackCard({ id: 2, code: 'T2', name: 'Sem dados' })
-  assert.deepEqual(bare.tags, [])
-  assert.equal(bare.imageUrl, null)
+  assert.deepEqual(bare, {
+    key: '2', title: 'Sem dados', code: 'T2', coursesLabel: '', area: '', areas: [], profiles: [], pathCount: 0,
+  })
   assert.doesNotThrow(() => buildTrackCard(undefined))
 })
 
@@ -130,4 +134,30 @@ test('9 cursos: página 1 com 8 cartões e página 2 com 1; busca sem acento red
   const found = filterByTitle(cards, 'GESTAO AGIL')
   assert.equal(found.length, 1)
   assert.equal(paginate(found, 2).page, 1)
+})
+
+test('catalogEmptyMessage: filtro de área/perfil sem resultado diz "encontrado", não "disponível"', () => {
+  assert.equal(catalogEmptyMessage(0, '', 'módulo', true), 'Nenhum módulo encontrado.')
+  assert.equal(catalogEmptyMessage(0, '', 'módulo', false), 'Nenhum módulo disponível no momento.')
+})
+
+test('cursos: busca, depois filtros, depois paginação (10 cursos, 9 na área, 8+1)', async () => {
+  const { applyCatalogFilters, countByOption } = await import('../../src/utils/catalogFilters.js')
+  const courses = Array.from({ length: 10 }, (_, i) => buildCourseCard({
+    course_code: `c${i}`,
+    title: `Gestão ${i}`,
+    areas: i === 9 ? ['Dados'] : ['Negócios'],
+    profiles: i === 9 ? ['Analista'] : ['Gestor']
+  }))
+  const searched = filterByTitle(courses, 'gestao')
+  const filtered = applyCatalogFilters(searched, { area: 'Negócios', profile: '' })
+  assert.equal(filtered.length, 9)
+  assert.equal(paginate(filtered, 1).items.length, 8)
+  assert.equal(paginate(filtered, 2).items.length, 1)
+  const counts = countByOption(searched, { area: 'Negócios', profile: '' })
+  assert.equal(counts.allAreas, 10)
+  assert.equal(counts.areas['Negócios'], 9)
+  assert.equal(counts.profiles['Gestor'], 9)
+  assert.equal(applyCatalogFilters(searched, { area: 'Dados', profile: 'Gestor' }).length, 0)
+  courses.forEach(card => assert.equal('tags' in card || 'label' in card, false))
 })

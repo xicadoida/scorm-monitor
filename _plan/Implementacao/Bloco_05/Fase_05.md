@@ -2,6 +2,12 @@
 
 Status: pendente de **reimplementação/ajuste**. Uma primeira versão da aba existe em 7087d15 (`renderTodosCursos` com `CatalogGrid`, busca sem acento, ordem por prioridade, `item_name`). Ela segue o planejamento antigo (cartão com etiquetas, sem filtros, busca em pílula fixa). Não presumir que está certa; ver "Estado atual e o que muda".
 
+## Modo revisão (reexecução do Bloco 05, 22/12/2026)
+Esta fase já tem código. O dono pediu uma **revisão**, não uma reescrita:
+1. Confira cada item de Pedido, Premissas e Checklist contra o código atual (e contra `decisao.md`, seção "Decisões de 22/12/2026").
+2. Implemente **só o que falta ou diverge**. Não apague nem reescreva o que já cumpre; os testes existentes têm de continuar verdes.
+3. O `Retorno` começa com **uma linha**: `Fase revisada: tudo ok, nada a implementar.` **ou** `Fase revisada: faltavam coisas; implementado: <lista curta>.` Depois, só o necessário (arquivos, bateria, pendências).
+
 ## Pedido
 A aba "Cursos" (`todos-cursos`) do `Dashboard.jsx`, no IAClube e nos eventos, passa a usar o estilo **N2** (tela 4 do Figma "Todos os cursos"): título com o nome do item do ambiente ("Cursos" no IAClube; no evento, o plural de `item_name`, ex.: "Módulos") na cor de destaque do ambiente, **busca B5 (lupa que abre) e filtros D4 (menus Área e Perfil) na linha do título**, grade de cartões de curso com capa **sem nenhuma etiqueta** (4 colunas, 8 por página) e a paginação numerada que o site já tem.
 
@@ -30,6 +36,9 @@ A aba "Cursos" (`todos-cursos`) do `Dashboard.jsx`, no IAClube e nos eventos, pa
 - Home do IAClube e home do evento, aba "Início"/"Meus Cursos", cabeçalho do curso e Navbar **não mudam** nesta fase. O `renderCourseCard` antigo continua existindo, porque "Meus Cursos" ainda o usa; só a chamada de `todos-cursos` sai dele.
 - **Cabeçalho do Figma (E1) no `Navbar.jsx`: fora desta fase e deste bloco.** Os protótipos dos Blocos 05 a 08 desenham o cabeçalho de 109 px (logo, abas de 20 px, Montserrat), mas ele vale para o site inteiro (home, Conta, evento, celular), nenhum bloco o planeja e trocá-lo aqui misturaria duas entregas. Esta fase usa o `Navbar` como está. Fica como pendência do dono: um bloco próprio para o cabeçalho.
 - Sem mudança de backend nesta fase. Publicação: frontend exige build e upload manual (`dist/assets/` e `dist/index.html`) **depois** do deploy do backend das Fases 02 e 08 (sem eles os cartões saem sem capa e os filtros ficam vazios, mas nada quebra).
+
+## Fundo da página: #F2F2F2 (configuração padrão do protótipo)
+O protótipo `catalogo.html` abre com fundo `#F2F2F2` (`--page`). Nesta tela o fundo da página passa a ser `#F2F2F2` em vez do `#EEF1F6` do `pageBackground` de `theme.js`. Aplicar **só** na aba Cursos (`todos-cursos`), por um estilo local no `Dashboard.jsx` que sobrescreve o `background` do contêiner da página enquanto essa aba estiver ativa (as outras abas e telas não mudam; `theme.js` não é alterado). A etiqueta de área do cartão de trilha (Fase 04) mistura 10% de navy com esse fundo. Conferir no verificador: o contêiner da aba tem `#F2F2F2` e as demais abas continuam com `#EEF1F6`.
 
 ## Depende de
 - Fase 02 (dados do catálogo em `GET /courses/public`), Fase 04 (componentes N2, D4 e B5), Fase 07 (quebra de título) e Fase 08 (dados de área e perfil para os filtros).

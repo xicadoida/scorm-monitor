@@ -2,6 +2,12 @@
 
 Status: pendente de **reimplementação/ajuste**. Existe uma primeira versão em 7087d15 (aba `trilhas`, `IACLUBE_TABS` com "Trilhas", `playerNav`, `GET /tracks`, aviso "Em breve", `tests/frontend/dashboardTrilhas.test.mjs`), feita com o cartão T0 e sem filtros. A navegação, o carregamento e os estados provavelmente ficam; o cartão e a linha de busca/filtros mudam. Não presumir que está certa.
 
+## Modo revisão (reexecução do Bloco 05, 22/12/2026)
+Esta fase já tem código. O dono pediu uma **revisão**, não uma reescrita:
+1. Confira cada item de Pedido, Premissas e Checklist contra o código atual (e contra `decisao.md`, seção "Decisões de 22/12/2026").
+2. Implemente **só o que falta ou diverge**. Não apague nem reescreva o que já cumpre; os testes existentes têm de continuar verdes.
+3. O `Retorno` começa com **uma linha**: `Fase revisada: tudo ok, nada a implementar.` **ou** `Fase revisada: faltavam coisas; implementado: <lista curta>.` Depois, só o necessário (arquivos, bateria, pendências).
+
 ## Pedido
 Criar a tela "Todas as trilhas" (tela 5 do Figma) como uma nova aba **Trilhas** na navegação do IAClube, no estilo **N2**: título "Trilhas de Aprendizagem", busca **B5**, filtros **D4** (Área e Perfil), grade de cartões de trilha **T5** (4 colunas, 8 por página) e a paginação numerada que o site já tem.
 
@@ -29,6 +35,9 @@ Criar a tela "Todas as trilhas" (tela 5 do Figma) como uma nova aba **Trilhas** 
 - A aba "Trilhas" aparece também no menu do celular da Navbar (a Navbar já recebe `tabs`; não alterar o componente além do que `tabs` resolve, se algo precisar mudar, registrar no relatório).
 - Banco local de desenvolvimento não tem trilhas: para conferência visual, o dono precisa rodar a importação do catálogo C1 ou inserir trilhas; isso **não** faz parte desta fase. Registrar no relatório o que foi testado só com dados de teste.
 - Publicação: backend (Fases 03 e 08) exige deploy na VPS e reinício da API (e a migração da Fase 08, se aprovada); frontend exige build e upload manual (`dist/assets/` e `dist/index.html`). O frontend precisa ir **depois** do backend (sem a rota, a aba mostra o aviso de erro de carregamento).
+
+## Fundo da página: #F2F2F2 (configuração padrão do protótipo)
+O protótipo `catalogo.html` abre com fundo `#F2F2F2` (`--page`). Nesta tela o fundo da página passa a ser `#F2F2F2` em vez do `#EEF1F6` do `pageBackground` de `theme.js`. Aplicar **só** na aba Trilhas (`trilhas`), por um estilo local no `Dashboard.jsx` que sobrescreve o `background` do contêiner da página enquanto essa aba estiver ativa (as outras abas e telas não mudam; `theme.js` não é alterado). A etiqueta de área do cartão de trilha (Fase 04) mistura 10% de navy com esse fundo. Conferir no verificador: o contêiner da aba tem `#F2F2F2` e as demais abas continuam com `#EEF1F6`.
 
 ## Depende de
 - Fases 03 (rota `GET /tracks`), 04 (componentes N2, T5, D4 e B5), 07 (quebra de título), 08 (área única da trilha e filtros) e 05 (mesma estrutura de grade e paginação no `Dashboard.jsx`).

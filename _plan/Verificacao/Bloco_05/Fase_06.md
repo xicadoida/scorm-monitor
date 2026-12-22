@@ -1,37 +1,34 @@
 # Verificação · Bloco 05 · Fase 06
 
 Veredito: APROVADO COM RESSALVAS
-Contagem: OK 17 · FALHA 0 · NÃO VERIFICÁVEL 3 · NÃO PEDIDO 1
+Contagem: OK 14 · FALHA 0 · NÃO VERIFICÁVEL 2 · NÃO PEDIDO 1
 
-| # | Item (critério ou afirmação) | Marca | Evidência |
+Reverificação do modo revisão (22/12/2026): cartão T5, busca B5, filtros D4 e fundo #F2F2F2.
+
+| # | Item | Marca | Evidência |
 |---|---|---|---|
-| 1 | C1: `IACLUBE_TABS` tem Trilhas entre Cursos e Conta | OK | `src/utils/homeCourses.js` (diff): `inicio, todos-cursos, trilhas, conta` |
-| 2 | C1: cabeçalho do curso no IAClube traz Trilhas entre Cursos e Conta | OK | `src/utils/playerNav.js:19-21` deriva de `IACLUBE_TABS`; teste em `playerNav.test.mjs` passa (`Início, Meus Cursos, Cursos, Trilhas, Conta`) |
-| 3 | C1: abas de evento (`buildEventTabs`) sem Trilhas; `homeEvent.js` intocado | OK | `git diff --name-only` não lista `homeEvent.js`; teste "em evento não tem Trilhas" passa |
-| 4 | C1: `playerNav.test.mjs` atualizado e suíte passa | OK | `node --test tests/frontend/*.test.mjs` → `tests 141, pass 141, fail 0` (2ª execução; ver ressalva de estabilidade) |
-| 5 | C2: aba chama `GET /tracks` com o token do aluno | OK | `Dashboard.jsx` efeito `fetch(`${API_URL}/tracks`)`; `src/main.jsx:9-12` embrulha `window.fetch` com `getAccessToken`; rota exige `get_current_user` (`backend/routes/tracks.py:30`) |
-| 6 | C2: título "Trilhas de Aprendizagem" (24 px), busca "Pesquise a trilha" | OK | `Dashboard.jsx` `renderTrilhas`; `catalog.css:20` 24 px; teste SSR passa; bundle contém os textos (`dist/assets/app-YofaygPb.js`) |
-| 7 | C2: cartões N2 com etiqueta = `code`, tags área/perfil/"N cursos" | OK | `catalogCards.js:61-71` (`buildTrackCard`); teste: tags `['IA','Gestor','3 cursos']`, etiqueta `T1` |
-| 8 | C2: paginação existente, 8 por página, só com mais de 1 página | OK | `paginate(visibleTracks, trackPage)` + `renderPagination`; teste com 9 trilhas → 8 e 1, `totalPages` 2 |
-| 9 | C3: lista vazia / busca sem resultado / erro com as mensagens pedidas | OK | `Dashboard.jsx` `renderTrilhas`: "Nenhuma trilha cadastrada ainda.", "Nenhuma trilha encontrada." (se busca preenchida), "Não foi possível carregar as trilhas." (`role="alert"`); texto igual ao pedido |
-| 10 | C3: erro só afeta a aba Trilhas | OK | `tracksStatus` é estado próprio; efeito só roda com `activeTab === "trilhas"`; outras abas não leem esse estado |
-| 11 | C4: "Acessar" alterna aviso "Em breve: a visão da trilha será a próxima tela." sem navegar | OK | `renderTrackCard` `onAction` só faz `setTrackNoticeOpen`; aviso `role="status"` com `.catalog-notice` (15 px, `catalog.css:174-180`) perto da grade; fecha em `onTabChange` e ao clicar de novo |
-| 12 | C4: em evento a aba não aparece e trocar para evento em `trilhas` volta para `inicio` | OK | `Dashboard.jsx:126` `if (!isIAClubeHome && activeTab === "trilhas") setActiveTab("inicio")`; render só com `isIAClubeHome && activeTab === "trilhas"`; Navbar usa `eventTabs` em evento; teste SSR de evento passa |
-| 13 | C5: `npm run lint` | OK | `0 errors, 7 warnings` (todos em `App.jsx`/`AdminPage.jsx`, não tocados nesta fase) |
-| 14 | C5: `npm run build` e bundle sem `127.0.0.1:8000` | OK | `built in 927ms`; `grep -rl 127.0.0.1:8000 dist/assets` → 0; `api.iaclube.help` em `app-YofaygPb.js`; `.env.production` com `VITE_API_URL=https://api.iaclube.help` |
-| 15 | C5: nenhum texto novo menor que 15 px | OK | `catalog.css`: todas as regras de texto com 15, 17 ou 24 px; `.catalog-notice` 15 px |
-| 16 | C5: diff não toca `theme.js` nem `homeEvent.js`; `backend/` | OK | `git diff --name-only` sem `theme.js`/`homeEvent.js`; `backend/catalog_utils.py`, `main.py`, `routes/courses.py` e arquivos novos de `backend/` são das Fases 02 e 03 (Retorno das fases e testes delas), nenhuma edição de backend nesta fase |
-| 17 | Afirmação do relatório: `renderTrilhas` mostra "Carregando trilhas..." antes da 1ª resposta e navegação mobile recebe Trilhas via `tabs` | OK | Teste SSR casa `Carregando trilhas...`; `Navbar tabs={isIAClubeHome ? IACLUBE_TABS : eventTabs}`, Navbar não alterado |
-| 18 | Grade renderizada com dados reais da API (efeito rodando) | NÃO VERIFICÁVEL | Sem navegador nem API/banco com trilhas; SSR não roda efeitos. Só o estado inicial foi renderizado |
-| 19 | Clique em "Acessar", aviso, estados de erro e vazio em execução; fidelidade visual ao N2 | NÃO VERIFICÁVEL | Sem navegador; conferido só por leitura do código (itens 9, 11) |
-| 20 | Comportamento da troca de ambiente estando em `trilhas` com `App` real | NÃO VERIFICÁVEL | Só por leitura e SSR; o estado `dashboardTab` do `App.jsx` não foi exercitado |
-| 21 | Mudanças em `Dashboard.jsx` além da aba Trilhas | NÃO PEDIDO | O arquivo também contém a refatoração da aba Cursos (Fase 05, já verificada); remoção de `getCoursesPerPage`/redimensionamento pertence à Fase 05, não a esta |
+| 1 | C1: `IACLUBE_TABS` com Trilhas entre Cursos e Conta; cabeçalho do curso idem | OK | `homeCourses.js:12`; `playerNav.js:11` deriva de `IACLUBE_TABS` |
+| 2 | C1: `buildEventTabs` sem Trilhas; `homeEvent.js` intocado | OK | `git status` sem `homeEvent.js`; teste "evento: o menu não tem Trilhas" passa |
+| 3 | C1: suíte de testes | OK | `node --test tests/frontend/*.test.mjs` → `tests 167, pass 167, fail 0` |
+| 4 | C2: `GET /tracks` ao abrir a aba (token via fetch global) | OK | `Dashboard.jsx:279-298` |
+| 5 | C2: título, B5 "Pesquise a trilha", D4 Área e Perfil | OK | `Dashboard.jsx:732-750` (`CatalogSearch`, `CatalogFilters`) |
+| 6 | C2: cartão T5: código e "N cursos" na capa, uma etiqueta de área, sem perfil, caminho 2/3 | OK | `CatalogTrackCard.jsx:25-44`; `catalog.css:188` (66,667%); `catalog.css:237` (10% navy sobre #f2f2f2); degradê `catalog.css:78` |
+| 7 | C2: `area` única com fallback provisório `areas[0]` | OK | `Dashboard.jsx:714`, comentado como provisório; `catalogCards.js:66` |
+| 8 | C2: filtros após busca e antes da paginação; página 1 ao mudar; estado próprio | OK | `Dashboard.jsx:355-370, 104, 741-748` |
+| 9 | C2: 8 por página e paginação existente | OK | `paginate(visibleTracks, trackPage)`; teste "9 trilhas: 8 cartões ... e 1" passa |
+| 10 | C3: vazio, sem resultado (busca ou filtro) e erro | OK | `Dashboard.jsx:725-729`; erro com `role="alert"` e estado `tracksStatus` próprio |
+| 11 | C4: "Acessar" só alterna o aviso, sem navegar; fecha ao trocar de aba | OK | `Dashboard.jsx:718, 752-754, 935` |
+| 12 | C4: evento não renderiza a aba e volta para `inicio` | OK | `Dashboard.jsx:138, 1049`; teste SSR de evento passa |
+| 13 | Fundo: `#F2F2F2` na aba `trilhas`, `#EEF1F6` (tema) em `inicio`; `theme.js` intocado | OK | `Dashboard.jsx:59, 922-926`; teste `dashboardTrilhas.test.mjs:79-84` passa |
+| 14 | C5: lint, build, bundle, fontes | OK | `npm run lint` 0 erros, 7 avisos antigos; `npm run build` ok; `grep 127.0.0.1:8000 dist/assets` → 0; todos os `font-size` novos em `catalog.css` são 15 ou 16 px |
+| 15 | C5: diff não toca `theme.js` nem `homeEvent.js` | OK | `git status` sem os dois; `backend/` modificado é das Fases 02, 03 e 08 |
+| 16 | Grade com dados reais da API, hover, clique e menus D4 em navegador | NÃO VERIFICÁVEL | Sem navegador nem trilhas no banco local; SSR não roda efeitos |
+| 17 | Troca de ambiente com `App` real estando em `trilhas` | NÃO VERIFICÁVEL | Só leitura do código e SSR |
+| 18 | Fundo `#F2F2F2` também na aba Cursos (`todos-cursos`) | NÃO PEDIDO | `Dashboard.jsx:925`; a fase pedia fundo só na aba Trilhas e as demais em `#EEF1F6`. Parece vir da Fase 05 (mesmo protótipo), mas contradiz o texto desta fase |
 
 ## Falhas e lacunas
 - Nenhuma FALHA em critério de aceite.
-- Estabilidade dos testes: na primeira execução de `node --test tests/frontend/*.test.mjs` falharam `dashboardTrilhas.test.mjs` e `loginPage.test.mjs` (~11,7 s cada, carga paralela do Vite SSR); isolados e numa 2ª execução da suíte inteira passaram (141/141). O Retorno já registra o mesmo tipo de oscilação com `environmentSwitcher.test.mjs`. Risco de testes instáveis em máquinas lentas.
-- Retorno diz que o "teste de presença" no código cobre as mensagens: é verificação textual, não de comportamento (declarado no próprio Retorno).
+- Ressalva (item 18): decidir se Cursos mantém `#F2F2F2` (coerência N2) e ajustar o texto da fase, ou restringir só a Trilhas.
 
-## Não verificado
-- Execução no navegador e contra API real (item 18 a 20): o banco local não tem trilhas e não há navegador no ambiente. Conferência visual do dono pendente.
-- Publicação: falta deploy do backend na VPS (Fase 03) e reinício da API (sem migração); depois, build e upload manual do frontend (`dist/assets/` e `dist/index.html`). Nada foi publicado.
+## Publicação
+Falta deploy do backend na VPS (Fases 03 e 08, com migração da 08) e reinício da API; depois, build e upload manual do frontend. Nada foi publicado.

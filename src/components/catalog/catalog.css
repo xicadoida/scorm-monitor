@@ -114,24 +114,6 @@
   overflow-wrap: anywhere;
 }
 
-.catalog-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.catalog-tag {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #eef1f6;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--lms-navy);
-}
-
 .catalog-button {
   align-self: flex-end;
   margin-top: auto;
@@ -177,4 +159,329 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--lms-orange);
+}
+
+/* Cartão de trilha T5: insígnias na capa, caminho de pontos e etiqueta de área na linha do botão. */
+.catalog-cover-track {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.catalog-count {
+  position: relative;
+  z-index: 1;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+/* Caminho: começa a 18px da borda esquerda e ocupa no máximo 2/3 da largura do cartão. */
+.catalog-path {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  width: calc(66.667% - 18px);
+}
+
+.catalog-path-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.catalog-path-line {
+  flex: 1;
+  min-width: 6px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* Última bolinha: maior e branca. */
+.catalog-path-end {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 4px solid var(--lms-orange);
+  background: #fff;
+}
+
+.catalog-track-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.catalog-track-foot .catalog-button {
+  flex: none;
+  align-self: auto;
+  margin-top: 0;
+}
+
+/* Um pouco mais escura que o fundo da página (10% do azul sobre #F2F2F2), para a pílula aparecer. */
+.catalog-area-tag {
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbe1ec;
+  background: color-mix(in srgb, #f2f2f2 90%, var(--lms-navy));
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Busca B5 e filtros D4, na mesma linha do título (no celular os menus descem para a própria linha). */
+.catalog-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  font-family: var(--lms-font);
+}
+
+.catalog-search-b5 {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  gap: 10px;
+  overflow: hidden;
+  border: 2px solid var(--lms-navy);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lms-navy);
+  cursor: text;
+  transition: width 0.25s;
+}
+
+.catalog-search-b5:focus-within,
+.catalog-search-b5.has-text {
+  width: 300px;
+}
+
+.catalog-search-b5 svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.catalog-search-b5 input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+}
+
+.catalog-dd {
+  position: relative;
+  display: inline-block;
+}
+
+.catalog-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(340px, calc(100vw - 36px));
+  height: 40px;
+  padding: 0 12px 0 14px;
+  border: 2px solid var(--lms-navy);
+  border-radius: 24px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.catalog-dd-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-dd-trigger svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+
+.catalog-dd.open .catalog-dd-trigger svg:last-child {
+  transform: rotate(180deg);
+}
+
+.catalog-dd.on .catalog-dd-trigger {
+  background: var(--lms-navy);
+  color: #fff;
+}
+
+.catalog-dd-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(340px, calc(100vw - 36px));
+  max-width: min(420px, calc(100vw - 36px));
+  max-height: min(68vh, 470px);
+  margin: 0;
+  padding: 14px 10px 10px;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid rgba(21, 42, 71, 0.1);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(21, 42, 71, 0.18);
+}
+
+.catalog-dd-title {
+  padding: 0 12px 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lms-orange);
+}
+
+.catalog-dd-group {
+  display: block;
+  padding: 10px 12px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lms-navy);
+  opacity: 0.7;
+}
+
+.catalog-dd-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  cursor: pointer;
+}
+
+.catalog-dd-option:hover,
+.catalog-dd-option:focus {
+  background: #f2f2f2;
+  outline: none;
+}
+
+.catalog-dd-option[aria-selected="true"] {
+  background: rgba(21, 42, 71, 0.09);
+  font-weight: 800;
+}
+
+.catalog-dd-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lms-navy);
+}
+
+.catalog-dd-initial {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lms-orange);
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.catalog-dd-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalog-dd-text small {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: 0.7;
+}
+
+.catalog-dd-count {
+  margin-left: auto;
+  padding-left: 8px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.catalog-dd-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+
+.catalog-dd-option[aria-selected="true"] .catalog-dd-check {
+  opacity: 1;
+}
+
+.catalog-dd-clear {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-orange);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .catalog-tools {
+    position: relative;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .catalog-dd {
+    position: static;
+  }
+
+  .catalog-dd-panel {
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .catalog-search-b5:focus-within,
+  .catalog-search-b5.has-text {
+    width: 100%;
+  }
 }

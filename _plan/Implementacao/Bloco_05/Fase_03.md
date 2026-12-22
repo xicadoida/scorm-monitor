@@ -2,6 +2,12 @@
 
 Status: implementada em 3666aae (`backend/routes/tracks.py`, `backend/tests/test_tracks_route.py`); **ajustada pelas decisões de 22/12/2026**, ver "Revisão de 22/12/2026" abaixo.
 
+## Modo revisão (reexecução do Bloco 05, 22/12/2026)
+Esta fase já tem código. O dono pediu uma **revisão**, não uma reescrita:
+1. Confira cada item de Pedido, Premissas e Checklist contra o código atual (e contra `decisao.md`, seção "Decisões de 22/12/2026").
+2. Implemente **só o que falta ou diverge**. Não apague nem reescreva o que já cumpre; os testes existentes têm de continuar verdes.
+3. O `Retorno` começa com **uma linha**: `Fase revisada: tudo ok, nada a implementar.` **ou** `Fase revisada: faltavam coisas; implementado: <lista curta>.` Depois, só o necessário (arquivos, bateria, pendências).
+
 ## Pedido
 Criar a rota `GET /tracks`, só de leitura, que lista as trilhas de aprendizagem para a tela "Todas as trilhas" (tela 5 do Figma, estilo N2). As trilhas já existem no banco (`tracks`, `track_courses`, `track_profiles`, importadas pela migração C1), mas nenhuma rota as expõe.
 

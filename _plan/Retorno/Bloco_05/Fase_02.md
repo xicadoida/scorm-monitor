@@ -1,5 +1,9 @@
 # Retorno · Bloco 05 · Fase 02
 
+Fase revisada: tudo ok, nada a implementar.
+
+Revisão de 22/12/2026: código e testes conferidos contra Pedido, Premissas e Checklist; nenhum arquivo alterado. Os 6 testes de `test_public_courses_catalog` passam de novo (`python -m unittest tests.test_public_courses_catalog -v` em `backend/` → 6 OK). Suíte completa não reexecutada nesta revisão (lenta; nada foi alterado). Pendência mantida: deploy do backend na VPS e reinício da API (sem migração). A regra de áreas e perfis (filtros D4) é da Fase 08.
+
 Status: implementada
 
 ## O que foi feito

@@ -5,8 +5,37 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 09: glossário do modo administrador atual
+## 2026-12-22 · Bloco 05 revisado e reexecutado (catálogo N2 com T5, filtros D4, busca B5 e quebra de título)
 **Estado:** pendente
+
+Dois commits, backend primeiro e frontend depois. Fases 02 a 08 revisadas e verificadas (APROVADO ou APROVADO COM RESSALVAS, 0 FALHA). Fases 02 e 03 ficaram sem mudança de código. Fase 07 (breakTitle) e Fase 08 (backend) são novas; Fases 04, 05 e 06 foram reimplementadas com o cartão sem etiqueta, cartão de trilha T5, filtros D4, busca B5 e fundo F2F2F2. A Fase 08 adotou as respostas provisórias do plano (areas.json como fonte, uma área por trilha, curso em trilha herda áreas e perfis da trilha); o dono pode corrigir. Publicação: o backend exige deploy na VPS, **migração `backend/migrate_add_track_area.py` rodada antes do reinício da API** (conferir o campo `unmatched` da saída) e reinício; só depois o upload manual de `dist/assets/` e `dist/index.html`. Fica de fora, de propósito: `_plan/figma_links.md`, `_plan/fila.csv`, `_plan/Verificacao/Prompt_planejar_correcoes.md` e `_plan/Verificacao/Relatorio_pendencias_Blocos_01_a_04.md`, que não são desta entrega.
+
+```
+git add CHANGELOG.md backend/c1_importer.py backend/catalog_utils.py backend/models.py backend/routes/catalog.py backend/routes/courses.py backend/routes/tracks.py backend/migrate_add_track_area.py backend/tests/test_tracks_route.py backend/tests/test_track_area_filters.py _plan/Implementacao/Bloco_05/Fase_02.md _plan/Implementacao/Bloco_05/Fase_03.md _plan/Implementacao/Bloco_05/Fase_08.md _plan/Retorno/Bloco_05/Fase_02.md _plan/Retorno/Bloco_05/Fase_03.md _plan/Retorno/Bloco_05/Fase_08.md _plan/Verificacao/Bloco_05/Fase_02.md _plan/Verificacao/Bloco_05/Fase_03.md _plan/Verificacao/Bloco_05/Fase_08.md
+git commit -m "feat: area da trilha, filtros do catalogo e heranca de areas e perfis
+
+- GET /tracks passa a trazer a area unica de cada trilha
+- adiciona GET /catalog/filters com areas e perfis ativos e a area de cada perfil
+- curso que esta em trilha herda areas e perfis das trilhas ativas dele
+- migrate_add_track_area.py cria tracks.area_id e learning_profiles.area_id a partir do areas.json
+- exige backup, migracao rodada antes do reinicio da API e deploy na VPS"
+
+git add src/components/catalog src/pages/Dashboard.jsx src/utils/catalogCards.js src/utils/catalogFilters.js src/utils/titleBreak.js tests/frontend/catalogCards.test.mjs tests/frontend/catalogFilters.test.mjs tests/frontend/dashboardTrilhas.test.mjs tests/frontend/titleBreak.test.mjs _plan/Implementacao/Bloco_05/Fase_04.md _plan/Implementacao/Bloco_05/Fase_05.md _plan/Implementacao/Bloco_05/Fase_06.md _plan/Retorno/Bloco_05/Fase_04.md _plan/Retorno/Bloco_05/Fase_05.md _plan/Retorno/Bloco_05/Fase_06.md _plan/Retorno/Bloco_05/Fase_07.md _plan/Verificacao/Bloco_05/Fase_04.md _plan/Verificacao/Bloco_05/Fase_05.md _plan/Verificacao/Bloco_05/Fase_06.md _plan/Verificacao/Bloco_05/Fase_07.md _plan/painel.csv
+git commit -m "feat: catalogo N2 com cartao de trilha T5, filtros D4, busca B5 e quebra de titulo
+
+- cartao de curso sem etiqueta e titulo quebrado por breakTitle (25 a 35 caracteres, balanceado)
+- cartao de trilha T5 com caminho de pontos e etiqueta unica de area
+- menus Area e Perfil (D4) e lupa que abre (B5) nas abas Cursos e Trilhas
+- fundo F2F2F2 nas duas abas do catalogo
+- exige upload manual de dist/assets e dist/index.html depois do backend"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 09: glossário do modo administrador atual
+**Estado:** commitado (046fa99)
 
 Só documentos de `_plan/`, sem código do site. Pasta `Bloco_09/glossario/` com `_sumario.md` (99 funcionalidades com ID estável e mapa das telas) e cinco arquivos de detalhe (acesso e quadro de rotas, alunos e cursos, turmas e frequência, eventos e acessos, relatório, catálogo, SCORM e manutenção). Serve para sobrepor ao novo administrador e achar o que ficaria para trás. `indice.md` ganha a linha do bloco. `painel.csv` e `fila.csv` ficam de fora: têm alterações do Bloco 05 em andamento. Não exige deploy nem upload.
 

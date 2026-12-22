@@ -37,6 +37,8 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
       administrador) a resposta é ``{"tracks": []}`` com status 200.
     - ``courses_count`` conta só cursos ativos, sem ``archived_at`` e sem
       evento; trilha com contagem 0 não aparece.
+    - ``area`` é o nome da área única da trilha (``tracks.area_id``) ou ``null``
+      se ela não tem área ou a área está inativa.
     - ``areas`` são as áreas ativas dos cursos contados (a trilha não tem áreas
       próprias) e ``profiles`` são os perfis ativos da trilha, ambos por nome.
 
@@ -93,6 +95,15 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
                 for track_id in track_by_course[course_id]:
                     areas_by_track.setdefault(track_id, []).append(name)
 
+        area_ids = {track.area_id for track in tracks if track.area_id is not None}
+        area_name_by_id = {}
+        if area_ids:
+            area_name_by_id = dict(
+                db.query(KnowledgeArea.id, KnowledgeArea.name)
+                .filter(KnowledgeArea.id.in_(list(area_ids)), KnowledgeArea.active.is_(True))
+                .all()
+            )
+
         profile_rows = (
             db.query(TrackProfile.track_id, LearningProfile.name)
             .join(LearningProfile, LearningProfile.id == TrackProfile.profile_id)
@@ -118,6 +129,7 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             "code": track.code,
             "name": track.name,
             "courses_count": courses_count,
+            "area": area_name_by_id.get(track.area_id),
             "areas": _sorted_unique_names(areas_by_track.get(track.id, ())),
             "profiles": _sorted_unique_names(profiles_by_track.get(track.id, ())),
         })

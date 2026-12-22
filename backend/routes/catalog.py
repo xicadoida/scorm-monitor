@@ -3,12 +3,13 @@ import os
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
 from catalog_utils import touch_catalog
 from database import SessionLocal
-from models import CatalogState, Course, Event
+from auth_utils import CurrentUser, get_current_user
+from models import CatalogState, Course, Event, KnowledgeArea, LearningProfile
 
 router = APIRouter()
 
@@ -156,3 +157,36 @@ def list_environments():
         }
     finally:
         db.close()
+
+
+@router.get("/catalog/filters")
+def list_catalog_filters(current_user: CurrentUser = Depends(get_current_user)):
+    """Opções dos filtros Área e Perfil do catálogo do aluno (só leitura).
+
+    Resposta: ``{"areas": [{"name"}], "profiles": [{"name", "area"}]}``, só
+    entidades ativas, ordenadas por nome sem diferenciar maiúsculas. ``area`` é
+    o nome da área do perfil (``learning_profiles.area_id``) ou ``null``.
+    Exige sessão válida; uma consulta por tabela.
+    """
+    db = SessionLocal()
+    try:
+        areas = db.query(KnowledgeArea.id, KnowledgeArea.name).filter(
+            KnowledgeArea.active.is_(True)
+        ).all()
+        profiles = db.query(LearningProfile.name, LearningProfile.area_id).filter(
+            LearningProfile.active.is_(True)
+        ).all()
+    finally:
+        db.close()
+
+    area_name_by_id = dict(areas)
+    return {
+        "areas": [
+            {"name": name}
+            for _, name in sorted(areas, key=lambda row: row[1].casefold())
+        ],
+        "profiles": [
+            {"name": name, "area": area_name_by_id.get(area_id)}
+            for name, area_id in sorted(profiles, key=lambda row: row[0].casefold())
+        ],
+    }

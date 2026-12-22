@@ -89,11 +89,23 @@ class Tool(_LearningCatalogEntity, Base):
 class Track(_LearningCatalogEntity, Base):
     __tablename__ = "tracks"
     __table_args__ = _learning_catalog_checks(__tablename__)
+    # Área única da trilha (areas.json); NULL = ainda sem área. Preenchida por
+    # migrate_add_track_area.py.
+    area_id = Column(
+        Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"),
+        nullable=True, index=True,
+    )
 
 
 class LearningProfile(_LearningCatalogEntity, Base):
     __tablename__ = "learning_profiles"
     __table_args__ = _learning_catalog_checks(__tablename__)
+    # Área a que o perfil pertence (areas.json); NULL = sem área. Preenchida por
+    # migrate_add_track_area.py.
+    area_id = Column(
+        Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"),
+        nullable=True, index=True,
+    )
 
 
 class KnowledgeArea(_LearningCatalogEntity, Base):

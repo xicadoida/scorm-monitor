@@ -24,6 +24,15 @@ Os filtros D4 (menus Área e Perfil) e a etiqueta única de área do cartão T5 
 - Pode mexer: `backend/routes/tracks.py`, `backend/routes/courses.py` (só `list_public_courses`), `backend/catalog_utils.py`, `backend/routes/catalog.py` (rota nova de filtros) ou `backend/routes/tracks.py` conforme o desenho, `backend/models.py` e `backend/migrate_add_*.py` (só se o dono aprovar as colunas), `backend/c1_importer.py` (idem), `backend/tests/` (testes novos e ajuste de `test_public_courses_catalog.py` e `test_tracks_route.py`).
 - Não mexer: `src/`, `public/`, rotas de administrador, `schemas.py` sem necessidade.
 
+## Respostas adotadas (22/12/2026, na reexecução automática do Bloco 05)
+O dono mandou executar o bloco inteiro sem parar; as perguntas abaixo ficam respondidas pelos **padrões provisórios** desta fase. O dono pode corrigir depois; mudar exige nova fase.
+1. Fonte oficial: o `areas.json` da raiz (versionado), importado para o banco por **migração** (`migrate_add_track_area.py` e a coluna de área do perfil). A migração é escrita e testada, **não rodada** em nenhum banco real.
+2. Uma trilha tem **uma** área (a do `areas.json`).
+3. A regra "curso pertence às áreas e perfis das trilhas em que aparece" **substitui** o uso direto de `course_areas`/`course_profiles` em `GET /courses/public` quando o curso está em alguma trilha; curso **sem trilha** mantém o que já tinha nas tabelas de vínculo (nada se perde).
+4. Curso sem trilha e sem vínculo: sem área e sem perfil (só aparece sem filtro). Curso de evento: igual.
+5. Os filtros D4 valem também na aba Cursos de evento, com dados possivelmente vazios (menus mostram só "Todas as áreas" / "Todos os perfis").
+Perfil→área: campo `area` em cada perfil de um endpoint de leitura `GET /catalog/filters` (provisório da fase), sem coluna nova em `learning_profiles` se o `areas.json` bastar para montar o mapa na importação; a escolha final de implementação é do implementador, desde que o checklist 3 seja atendido.
+
 ## Perguntas em aberto (só o dono responde)
 1. Qual é a fonte oficial de "trilha → área" e "perfil → área": o `areas.json` da raiz (importar para o banco por migração) ou os vínculos já existentes no banco?
 2. Uma trilha tem **uma** área (como no `areas.json`) ou pode ter várias? Se várias, qual aparece na etiqueta do T5?

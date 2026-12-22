@@ -31,7 +31,7 @@ from models import (
 from routes import tracks as tracks_routes
 from security import hash_password
 
-TRACK_FIELDS = {"id", "code", "name", "courses_count", "areas", "profiles"}
+TRACK_FIELDS = {"id", "code", "name", "courses_count", "area", "areas", "profiles"}
 
 
 class TracksRouteTests(unittest.TestCase):
@@ -190,6 +190,22 @@ class TracksRouteTests(unittest.TestCase):
         self.assertEqual(zebra["areas"], ["Alfa", "zeta"])
         self.assertEqual(zebra["profiles"], ["Alfa", "beta"])
 
+    def test_area_is_the_single_active_area_of_the_track_or_null(self):
+        with self.sessions() as db:
+            ativa = KnowledgeArea(code="a1", name="Educação")
+            inativa = KnowledgeArea(code="a2", name="Antiga", active=False)
+            db.add_all((ativa, inativa))
+            db.flush()
+            self._add_track(db, "t1", "Com area", [self._add_course(db, "c1")], area_id=ativa.id)
+            self._add_track(db, "t2", "Area inativa", [self._add_course(db, "c2")], area_id=inativa.id)
+            self._add_track(db, "t3", "Sem area", [self._add_course(db, "c3")])
+            db.commit()
+
+        by_name = {t["name"]: t for t in self._tracks()}
+        self.assertEqual(by_name["Com area"]["area"], "Educação")
+        self.assertIsNone(by_name["Area inativa"]["area"])
+        self.assertIsNone(by_name["Sem area"]["area"])
+
     def test_counts_only_active_unarchived_public_courses_and_hides_empty_tracks(self):
         with self.sessions() as db:
             ok = self._add_course(db, "ok")
@@ -234,7 +250,10 @@ class TracksRouteTests(unittest.TestCase):
                 for index in range(amount):
                     course = self._add_course(db, f"{prefix}{index}")
                     db.add(CourseArea(course_id=course.id, area_id=area.id))
-                    track = self._add_track(db, f"{prefix}t{index}", f"Trilha {prefix}{index}", [course])
+                    track = self._add_track(
+                        db, f"{prefix}t{index}", f"Trilha {prefix}{index}", [course],
+                        area_id=area.id,
+                    )
                     db.add(TrackProfile(track_id=track.id, profile_id=profile.id))
                 db.commit()
 

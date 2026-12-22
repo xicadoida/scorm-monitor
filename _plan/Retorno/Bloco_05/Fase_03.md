@@ -1,5 +1,9 @@
 # Retorno · Bloco 05 · Fase 03
 
+Fase revisada: tudo ok, nada a implementar.
+
+Revisão de 22/12/2026: `GET /tracks` já devolve `id`, `code`, `name`, `courses_count`, `areas` e `profiles` e cumpre Pedido, Premissas e Checklist. O campo `area` (uma área por trilha) é da Fase 08. Bateria reexecutada: `python -m unittest tests.test_tracks_route -v` (em `backend/`) → 6 testes OK. Nenhum arquivo alterado nesta revisão.
+
 Status: implementada
 
 ## O que foi feito

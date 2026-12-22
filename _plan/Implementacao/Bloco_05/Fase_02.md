@@ -2,6 +2,12 @@
 
 Status: implementada em 3666aae (rota e testes); **ajustada pelas decisões de 22/12/2026**, ver "Revisão de 22/12/2026" abaixo. O que já existe não deve ser presumido correto: a Fase 08 confere e corrige a regra de área e perfil.
 
+## Modo revisão (reexecução do Bloco 05, 22/12/2026)
+Esta fase já tem código. O dono pediu uma **revisão**, não uma reescrita:
+1. Confira cada item de Pedido, Premissas e Checklist contra o código atual (e contra `decisao.md`, seção "Decisões de 22/12/2026").
+2. Implemente **só o que falta ou diverge**. Não apague nem reescreva o que já cumpre; os testes existentes têm de continuar verdes.
+3. O `Retorno` começa com **uma linha**: `Fase revisada: tudo ok, nada a implementar.` **ou** `Fase revisada: faltavam coisas; implementado: <lista curta>.` Depois, só o necessário (arquivos, bateria, pendências).
+
 ## Pedido
 A lista pública de cursos (`GET /courses/public`, usada pela aba "Todos os Cursos" e pela home do IAClube) passa a devolver, para cada curso, os dados que o cartão "Cartão com capa" (estilo N2, escolhido no Bloco 05) e os filtros dele precisam: imagem de capa e os nomes de áreas e perfis ligados ao curso (mais ferramenta, horas e descrição curta, que o cartão não usa mais, mas continuam na resposta). Só leitura: nenhum dado é criado ou alterado.
 

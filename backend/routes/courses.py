@@ -12,7 +12,11 @@ from models import (
     Student,
 )
 from schemas import CourseCreateRequest, CourseUpdateRequest
-from catalog_utils import load_course_catalog_labels, touch_catalog
+from catalog_utils import (
+    load_course_catalog_labels,
+    load_track_labels_for_courses,
+    touch_catalog,
+)
 from auth_utils import CurrentUser, get_current_user, require_admin
 from event_utils import get_event_for_student, serialize_event
 
@@ -267,6 +271,8 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
     Cada curso traz também os dados do cartão do catálogo: ``tool``,
     ``duration_hours``, ``thumbnail_url``, ``short_description`` e as listas
     de nomes ``tools``, ``areas`` e ``profiles`` (só entidades ativas, por nome).
+    ``areas`` e ``profiles`` são os das trilhas ativas em que o curso aparece;
+    curso fora de trilha usa os vínculos próprios.
     """
     # O parametro email continua por compatibilidade da interface. O escopo
     # real vem da sessao assinada e da membership revalidada no servidor.
@@ -298,10 +304,13 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         courses = query.filter(Course.event_id.is_(None)).all()
 
     labels = load_course_catalog_labels(db, courses)
+    # Curso em trilha herda área e perfis das trilhas; curso sem trilha mantém
+    # os vínculos próprios (course_areas/course_profiles).
+    track_labels = load_track_labels_for_courses(db, [c.id for c in courses])
 
     result = []
     for c in courses:
-        course_labels = labels[c.id]
+        course_labels = {**labels[c.id], **track_labels.get(c.id, {})}
         tools = course_labels["tools"]
         # Cursos antigos só têm o texto em Course.tool; o cartão precisa de
         # uma etiqueta de ferramenta mesmo sem vínculo no catálogo C1.

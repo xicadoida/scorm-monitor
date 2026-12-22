@@ -28,6 +28,7 @@
 | 05 | [05](Bloco_05/Fase_05.md) | Frontend, aba Cursos no estilo N2 (IAClube e evento) | pendente | Fases 02 e 04 |
 | 05 | [06](Bloco_05/Fase_06.md) | Frontend, nova aba Trilhas no estilo N2 (só IAClube) | pendente | Fases 03, 04 e 05 |
 | 06 | [01](Bloco_06/Fase_01.md) | Diagnóstico de linha de base dos dados (3 JSONs × banco × importador) | pendente | nada |
+| 06 | [02](Bloco_06/Fase_02.md) | Carga dos JSONs no banco local (para os cartões do catálogo) | pendente | Fase 01 |
 | 07 | [00](Bloco_07/Fase_00.md) | Pré-fase: linha de base (inventário, protótipo × React, impacto nas Fases 02 a 04) | pendente | nada |
 | 07 | [01](Bloco_07/Fase_01.md) | Acesso ao modo admin, descrição do problema e escolha pelo protótipo | decidida | nada |
 | 07 | [02](Bloco_07/Fase_02.md) | Frontend, dados e regras do dock do administrador (funções puras) | pendente | nada |

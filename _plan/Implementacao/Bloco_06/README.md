@@ -14,5 +14,6 @@ Origem: pedido do dono durante o planejamento do Bloco 07 ("revisar as estrutura
 | Fase | Título | Status |
 |---|---|---|
 | 01 | Diagnóstico de linha de base: JSONs × banco × importador | pendente |
+| 02 | Carga dos JSONs no banco local (para os cartões do catálogo) | pendente |
 
 As fases seguintes **não estão planejadas**: dependem do relatório da Fase 01 e das respostas do dono. A **primeira delas deve ser a carga (temporária, se preciso) dos JSONs no banco local** para os cartões do Bloco 05 mostrarem dados reais; depois, ajuste do esquema e migração, importador e, no futuro, a tela de importação do admin (Bloco 19, em espera).

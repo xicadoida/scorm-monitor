@@ -5,8 +5,29 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Planejamento reorganizado: novo Bloco 06 (dados do catálogo), renumeração 07 a 09 e glossário no Bloco 19
+## 2026-12-22 · Bloco 06: diagnóstico dos dados verificado e carga dos JSONs no banco local (Fase 02)
 **Estado:** pendente
+
+Fase 01 (diagnóstico, só relatório) com Retorno e Verificação APROVADO COM RESSALVAS; produção não foi consultada. Fase 02 planejada e implementada: `backend/load_catalog_json_local.py` carrega áreas, perfis, trilhas, ferramentas e cursos dos JSONs da raiz **só em SQLite local**, usando as colunas que já existem; prévia por padrão (`--dry-run`), grava só com `--apply`, nunca apaga e recusa banco que não seja SQLite. Testes em `test_load_catalog_json_local.py` (backend inteiro: 323 testes passam; carga validada numa cópia do banco com 0 a criar na repetição). O banco local **não** foi carregado: `migrate_c1_02.py` recusou por colunas legadas ausentes em `events`. Fase 02 ainda sem Verificação. Inclui a tabela de implicações e o documento de dúvidas do dono (`_plan/_duvidas/`). Não exige deploy nem upload: o script não é caminho de produção.
+
+```
+git add CHANGELOG.md backend/load_catalog_json_local.py backend/tests/test_load_catalog_json_local.py _plan/Implementacao/indice.md _plan/Implementacao/Bloco_06 _plan/Retorno/Bloco_06 _plan/Verificacao/Bloco_06 _plan/_duvidas _plan/painel.csv
+git commit -m "feat: diagnostico dos dados (Bloco 06 Fase 01) e carga dos JSONs no banco local (Fase 02)
+
+- verifica a Fase 01 (aprovada com ressalvas) e registra o Retorno
+- adiciona load_catalog_json_local.py: carrega areas, perfis, trilhas, ferramentas e cursos so em SQLite local, com --dry-run por padrao e --apply para gravar
+- cobre a carga com testes e nunca apaga dados nem roda fora de SQLite
+- planeja a Fase 02, com tabela de implicacoes e duvidas do dono em _plan/_duvidas
+- atualiza indice e painel
+- nao exige deploy nem upload"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Planejamento reorganizado: novo Bloco 06 (dados do catálogo), renumeração 07 a 09 e glossário no Bloco 19
+**Estado:** commitado (3ba8399, 9d4f004 e 376a8a3)
 
 Só documentos de `_plan/`, sem código do site. O Bloco 06 passa a ser o diagnóstico de linha de base dos três JSONs (`areas.json`, `trails.json`, `courses_merge.json`) contra o banco e o importador, com prioridade sobre os blocos que usam o catálogo. Os blocos antigos descem um número: dock do admin vira 07 (ganha a Fase 00, pré-fase de linha de base, e perde a pasta de protótipo antiga), visão de trilha vira 08, Minha jornada vira 09 e o glossário do admin vira 19. Referências cruzadas do Bloco 05 e `indice.md` ajustadas. Segundo commit: `fila.csv`, `painel.csv` e `figma_links.md` seguem a nova numeração e o estado atual (Bloco 05 revisado, itens 4 e 5 do Figma em laranja, legenda ⏸️). Terceiro, opcional: o relatório de pendências dos Blocos 01 a 04 e o prompt para outra IA planejar as correções. Não exige deploy nem upload.
 

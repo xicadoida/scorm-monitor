@@ -1,97 +1,259 @@
+/*
+ * Visual da tela de login (estilo E3): faixa colorida com a logo, corpo branco, textos em azul-escuro.
+ * A cor do evento entra só na faixa e no botão principal, pelas variáveis --login-band e --login-ink
+ * definidas em LoginPage.jsx; o resto do cartão tem cores fixas para ler bem sobre qualquer evento.
+ */
 .login-page {
   padding: 24px 16px;
   box-sizing: border-box;
 }
 
 .login-card {
-  max-width: 100%;
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  padding: 0 40px 36px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  color: #152a47;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
-.login-card img {
+.login-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 60px;
+  margin: 0 -40px 28px;
+  padding: 22px 24px;
+  background: var(--login-band, #152a47);
+}
+
+.login-band img {
+  display: block;
+  height: 60px;
   max-width: 100%;
   object-fit: contain;
 }
 
-.login-card button[type="button"] {
-  font-family: inherit;
+/* Evento sem logo: círculo com a inicial e o nome ao lado, na cor que contrasta com a faixa. */
+.login-band-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.login-card .login-help {
+.login-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.login-title {
+  margin: 0 0 8px;
+  color: #152a47;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.login-lead {
+  margin: 0 0 18px;
+  color: #1f2937;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login-text {
+  margin: 0 0 12px;
+  color: #152a47;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.login-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin-bottom: 16px;
+  padding: 0 18px;
+  border: 1.5px solid #9ca3af;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.login-input::placeholder {
+  color: #6b7280;
+}
+
+.login-input-error {
+  border-color: #9b1c1c;
+  box-shadow: 0 0 0 2px #9b1c1c;
+}
+
+.login-link {
   display: block;
   width: 100%;
-  margin-bottom: 20px;
+  padding: 6px 2px;
   border: none;
+  background: none;
+  color: #152a47;
   cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
   text-decoration: underline;
-  background: #fff;
-  color: #152a47;
-  padding: 10px 14px;
-  border-radius: 10px;
-  text-align: center;
+  text-underline-offset: 3px;
+}
+
+/* Link de duas linhas (Esqueci a senha): a primeira é texto, a segunda é a ação sublinhada. */
+.login-link-two {
+  margin-bottom: 4px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.login-link-two > span {
+  display: block;
+}
+
+.login-link-two .login-link-action {
   font-weight: 600;
-  line-height: 1.5;
-  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.login-verification {
-  background: #fff;
-  color: #152a47;
-  padding: 14px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  font-size: 14px;
-}
-
-.login-verification p {
-  margin: 0 0 8px;
-}
-
-.login-verification summary {
-  cursor: pointer;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.login-verification[open] summary {
-  margin-bottom: 12px;
-}
-
-.login-verification summary:focus-visible {
-  outline: 2px solid #152a47;
-  outline-offset: 3px;
-}
-
-.login-verification button[type="button"] {
-  margin-bottom: 0;
-  border: 1px solid #152a47;
-}
-
-.login-card .login-submit {
-  background: #152a47;
+.login-error {
+  display: flex;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 12px 16px 12px 0;
+  border-radius: 14px;
+  background: #9b1c1c;
   color: #fff;
-  border: 1.5px solid #fff;
+  animation: login-shake 0.45s;
 }
 
-.login-card .login-feedback {
-  background: #fff;
-  color: #152a47;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 14px;
+.login-error-icon {
+  flex: 0 0 24%;
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+.login-error-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.login-error-text strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.login-error-text small {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.login-notice {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e8f5ec;
+  color: #14532d;
+  font-size: 15px;
   line-height: 1.5;
 }
 
-.login-card .login-error {
-  color: #9b1c1c;
+.login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
 }
 
-.login-card .login-notice {
-  color: #14532d;
+.login-btn {
+  flex: 1 1 0;
+  min-width: 140px;
+  padding: 13px 24px;
+  border: 1.5px solid #152a47;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.login-btn-primary {
+  background: var(--login-band, #152a47);
+  color: var(--login-ink, #fff);
+}
+
+.login-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.login-btn-secondary {
+  background: transparent;
+  color: #152a47;
 }
 
 .login-card input:focus-visible,
 .login-card button:focus-visible {
   outline: 3px solid #152a47;
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px #fff;
+}
+
+@keyframes login-shake {
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-error {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-card {
+    padding: 0 22px 28px;
+  }
+
+  .login-band {
+    margin: 0 -22px 24px;
+  }
+
+  .login-btn {
+    min-width: 120px;
+  }
 }

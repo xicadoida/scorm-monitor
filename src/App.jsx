@@ -11,7 +11,8 @@ import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
 import PlayerHeader from './components/PlayerHeader'
 import { buildPlayerNavItems } from './utils/playerNav'
 import { decideHistoryOnPage, decidePopstate } from './utils/appHistory'
-import { canOfferChooser, environmentPath, fetchEnvironments, hasEventEnvironments, shouldShowChooser } from './utils/environmentChooser'
+import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser } from './utils/environmentChooser'
+import { otherEnvironments } from './utils/environmentSwitcher'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -62,9 +63,11 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // servidor, Referer ou requisições de recursos estáticos.
   const [verificationToken, setVerificationToken] = useState(getVerificationTokenFromLocation)
   const [loginNotice, setLoginNotice] = useState("")
-  // Lista da tela de escolha de ambiente. Fica nula enquanto não houver ao menos um
-  // evento a oferecer; o link "Trocar de ambiente" do login só existe quando ela está preenchida.
+  // Lista pública de ambientes: alimenta a tela de escolha e a bolinha de troca do login.
+  // Fica nula enquanto não houver nenhum item (falha de rede ou lista vazia: sem bolinha).
   const [chooserEnvironments, setChooserEnvironments] = useState(null)
+  // A lista é buscada uma vez por carregamento; falhar não deve gerar nova tentativa a cada tela.
+  const environmentsRequestedRef = useRef(false)
   const isAdmin = Boolean(loggedStudent?.is_admin)
   const API_URL =
     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
@@ -230,10 +233,6 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
               }
             }
             setCurrentPage("login")
-            // Em segundo plano: só serve para liberar o link "Trocar de ambiente".
-            fetchEnvironments({ fetchFn: window.fetch.bind(window), apiUrl: API_URL }).then(environments => {
-              if (hasEventEnvironments(environments)) setChooserEnvironments(environments)
-            })
             return
           }
         } catch {
@@ -290,9 +289,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         }
         if (canOfferChooser(chooserContext)) {
           setCurrentPage("chooser-loading")
+          environmentsRequestedRef.current = true
           const environments = await fetchEnvironments({ fetchFn: window.fetch.bind(window), apiUrl: API_URL })
+          if (environments.length > 0) setChooserEnvironments(environments)
           if (shouldShowChooser(chooserContext, environments)) {
-            setChooserEnvironments(environments)
             setCurrentPage("chooser")
             return
           }
@@ -303,6 +303,16 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
 
     initializeApp()
   }, [])
+
+  // O login (IAClube ou evento) precisa da lista de ambientes para a bolinha de troca. Se a
+  // tela ainda não a tem, busca em segundo plano; qualquer falha deixa o login como está.
+  useEffect(() => {
+    if (currentPage !== "login" || environmentsRequestedRef.current) return
+    environmentsRequestedRef.current = true
+    fetchEnvironments({ fetchFn: window.fetch.bind(window), apiUrl: API_URL }).then(environments => {
+      if (environments.length > 0) setChooserEnvironments(environments)
+    })
+  }, [currentPage, API_URL])
 
   // Links de confirma\u00e7\u00e3o usam o fragmento para que o token n\u00e3o seja enviado
   // ao servidor. Quando o link \u00e9 aberto na mesma aba do LMS, a navega\u00e7\u00e3o
@@ -842,12 +852,24 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   if (currentPage === "login") {
     return (
       <LoginPage
+        key={landingEvent?.slug || "iaclube"}
         API_URL={API_URL}
         event={landingEvent}
-        onChangeEnvironment={chooserEnvironments ? () => {
-          if (landingEvent) window.location.assign("/")
-          else setCurrentPage("chooser")
-        } : undefined}
+        otherEnvironments={otherEnvironments(chooserEnvironments, landingEvent?.slug)}
+        onSelectEnvironment={(environment) => {
+          const path = environmentPath(environment)
+          // Evento: carregamento completo em /<slug>, que já abre o login dele.
+          if (path) {
+            window.location.assign(path)
+            return
+          }
+          // IAClube: login na mesma página (recarregar "/" abriria a tela de escolha).
+          // Limpa o que era do ambiente anterior e leva o endereço a "/".
+          setLandingEvent(null)
+          setPendingCourseCode(null)
+          setLoginNotice("")
+          window.history.replaceState({}, "", "/")
+        }}
         resetToken={resetToken}
         verificationToken={verificationToken}
         initialNotice={loginNotice}

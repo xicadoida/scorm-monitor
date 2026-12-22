@@ -1,16 +1,38 @@
 import { useState } from 'react'
 import './LoginPage.css'
 import { requiresEmailVerification } from '../utils/accessSupport'
-import {
-  pageWrapper,
-  card,
-  logo,
-  input,
-  buttonRow,
-  buttonPrimary,
-  buttonOutline
-} from '../styles/theme'
+import EnvironmentSwitcher from '../components/EnvironmentSwitcher'
+import { environmentInitial } from '../utils/environmentChooser'
+import { discColors, readableInk, safeLoginColor } from '../utils/loginTheme'
+import { pageWrapper } from '../styles/theme'
 
+// Título, texto e botão principal de cada tela do cartão. `text` do login é vazio (o login não tem título).
+const VERIFY_PASSWORD_TEXT = "Defina uma senha para concluir a confirmação."
+const SCREENS = {
+  login: { title: "", text: "", submit: "Entrar" },
+  recovery: {
+    title: "Esqueci a senha",
+    text: "Informe o e-mail do cadastro e enviaremos um link para criar uma nova senha.",
+    submit: "Enviar link"
+  },
+  resend: {
+    title: "Reenviar confirmação de e-mail",
+    text: "Confira o endereço informado e solicite o link por esta página do evento. Veja também spam e lixo eletrônico. Se pedir outro link, use o mais recente. Se não chegar, procure a organização do evento para verificar o envio.",
+    submit: "Reenviar link"
+  },
+  reset: { title: "Crie uma nova senha", text: "Escolha uma nova senha para entrar.", submit: "Salvar senha" },
+  verify: { title: "Confirmar e-mail", text: "Confirme seu e-mail para ativar o acesso.", submit: "Confirmar e-mail" }
+}
+
+/**
+ * Tela de login (IAClube ou evento) no estilo E3, com os modos "Esqueci a senha",
+ * "Reenviar confirmação", "Nova senha" e "Confirmar e-mail" como telas próprias no mesmo cartão.
+ * Só desenha e chama a API de autenticação; não guarda sessão além do que `onLogin` recebe.
+ * @param {object} props
+ * @param {object} [props.event] evento do ambiente (`name`, `slug`, `color_primary`, `logo_url`); ausente = IAClube
+ * @param {Array<object>} [props.otherEnvironments] outros ambientes (sem o atual); vazio = sem bolinha de troca
+ * @param {(environment: object) => void} [props.onSelectEnvironment] chamado ao escolher um ambiente na bolinha
+ */
 function LoginPage({
   API_URL,
   onLogin,
@@ -20,12 +42,14 @@ function LoginPage({
   verificationToken,
   onResetFinished,
   onVerificationFinished,
-  onChangeEnvironment,
+  otherEnvironments = [],
+  onSelectEnvironment,
   initialNotice = ""
 }) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
+  // `kind` só existe quando o erro vem do login: 'credentials' | 'verification' | 'other'.
+  const [errorState, setErrorState] = useState(null)
   const [noticeOverride, setNoticeOverride] = useState(null)
   const [showRecovery, setShowRecovery] = useState(false)
   const [showVerificationResend, setShowVerificationResend] = useState(false)
@@ -35,7 +59,9 @@ function LoginPage({
   const [loading, setLoading] = useState(false)
   const [verificationEmail, setVerificationEmail] = useState(null)
   const needsVerification = verificationEmail === email.trim().toLowerCase()
-  const secondaryButton = { ...buttonOutline, background: "#fff", color: "#152a47" }
+  const [failedLogoSrc, setFailedLogoSrc] = useState(null)
+  const error = errorState?.message || ""
+  const setError = (message, kind = null) => setErrorState(message ? { message, kind } : null)
 
   // A mensagem vinda da tela anterior não precisa de efeito: um override local
   // só vale enquanto se refere à mesma mensagem de origem. Assim, um retorno
@@ -67,12 +93,12 @@ function LoginPage({
         if (requiresEmailVerification(data)) {
           setVerificationEmail(email.trim().toLowerCase())
         }
-        setError(data.message || "Não foi possível entrar.")
+        setError(data.message || "Não foi possível entrar.", requiresEmailVerification(data) ? "verification" : "credentials")
         return
       }
 
       if (!data.access_token) {
-        setError("Não foi possível iniciar uma sessão segura. Tente novamente.")
+        setError("Não foi possível iniciar uma sessão segura. Tente novamente.", "other")
         return
       }
 
@@ -84,7 +110,7 @@ function LoginPage({
 
       onLogin(data.student)
     } catch {
-      setError("Não foi possível entrar. Tente novamente.")
+      setError("Não foi possível entrar. Tente novamente.", "other")
     }
   }
 
@@ -202,6 +228,14 @@ function LoginPage({
     }
   }
 
+  /** Abre a tela "recovery" (Esqueci a senha) ou "resend" (Reenviar confirmação), limpando erro e aviso. */
+  function openMode(mode) {
+    setShowRecovery(mode === "recovery")
+    setShowVerificationResend(mode === "resend")
+    setError("")
+    setNotice("")
+  }
+
   function closeSecondaryMode() {
     setShowRecovery(false)
     setShowVerificationResend(false)
@@ -220,144 +254,151 @@ function LoginPage({
           ? requestVerification
           : handleLogin
 
-  const theme = event ? {
-    "--lms-login-primary": event.color_primary || "#152A47",
-    "--lms-login-secondary": event.color_secondary || "#EF4923"
-  } : {}
+  const bandColor = safeLoginColor(event?.color_primary)
+  const logoSrc = event ? event.logo_url : "/logo-iaclube.png"
+  // Evento sem logo, ou com a imagem quebrada, mostra a inicial e o nome na faixa.
+  const showNameInBand = Boolean(event) && (!logoSrc || failedLogoSrc === logoSrc)
+  const disc = discColors(bandColor)
+  const cardStyle = { "--login-band": bandColor, "--login-ink": readableInk(bandColor) }
+  const inputErrorClass = errorState?.kind ? " login-input-error" : ""
+  const loginFieldsInvalid = errorState?.kind ? true : undefined
+  const screenKey = isVerifyingEmail ? "verify" : resetToken ? "reset" : showRecovery ? "recovery" : showVerificationResend ? "resend" : "login"
+  const screen = SCREENS[screenKey]
+  const inLoginForm = screenKey === "login"
+  const screenText = isVerifyingEmail && verificationNeedsPassword ? VERIFY_PASSWORD_TEXT : screen.text
+
+  const alerts = (
+    <>
+      {error && (
+        <p className="login-error" role="alert">
+          <span className="login-error-icon" aria-hidden="true">!</span>
+          <span className="login-error-text">
+            <strong>{error}</strong>
+            {errorState.kind === "credentials" && <small>Confira os dados e tente de novo.</small>}
+          </span>
+        </p>
+      )}
+      {notice && <p className="login-notice" role="status">{notice}</p>}
+    </>
+  )
+  const emailField = (
+    <input
+      className={`login-input${inputErrorClass}`}
+      value={email}
+      onChange={e => { setEmail(e.target.value); setVerificationEmail(null) }}
+      placeholder="E-mail"
+      aria-label="E-mail"
+      aria-invalid={loginFieldsInvalid}
+      autoComplete="email"
+      type="email"
+      required
+    />
+  )
 
   return (
-    <div className="login-page" style={{ ...pageWrapper, ...theme }}>
-      <form className="login-card" onSubmit={submitHandler} style={{ ...card, background: "var(--lms-login-primary, #152A47)" }}>
-        <img
-          src={event?.logo_url || "/logo-iaclube.png"}
-          alt={event ? event.name : "iaclube.help - IA para todos"}
-          style={logo}
+    <div className="login-page" style={{ ...pageWrapper, fontFamily: "var(--lms-font)" }}>
+      {!isVerifyingEmail && !resetToken && otherEnvironments.length > 0 && (
+        <EnvironmentSwitcher
+          currentName={event?.name || "IAClube"}
+          environments={otherEnvironments}
+          onSelect={onSelectEnvironment}
         />
+      )}
+      <form className="login-card" onSubmit={submitHandler} style={cardStyle}>
+        <div className="login-band">
+          {showNameInBand ? (
+            <div className="login-band-name" style={{ color: disc.fill }}>
+              <span className="login-disc" aria-hidden="true" style={{ background: disc.fill, color: disc.letter }}>
+                {environmentInitial(event.name)}
+              </span>
+              <span>{event.name}</span>
+            </div>
+          ) : (
+            <img
+              src={logoSrc}
+              alt={event ? event.name : "iaclube.help - IA para todos"}
+              onError={event ? () => setFailedLogoSrc(logoSrc) : undefined}
+            />
+          )}
+        </div>
 
-        {isVerifyingEmail ? (
+        {inLoginForm ? (
           <>
-            <p style={{ color: "white", textAlign: "center", margin: "0 0 18px" }}>
-              {verificationNeedsPassword
-                ? "Defina uma senha para concluir a confirma\u00e7\u00e3o."
-                : "Confirme seu e-mail para ativar o acesso."}
-            </p>
-            {verificationNeedsPassword && (
-              <input
-                type="password"
-                value={verificationPassword}
-                onChange={e => setVerificationPassword(e.target.value)}
-                placeholder="Defina uma senha (mínimo 6 caracteres)"
-                autoComplete="new-password"
-                style={input}
-                required
-              />
-            )}
-          </>
-        ) : resetToken ? (
-          <>
-            <p style={{ color: "white", textAlign: "center", margin: "0 0 18px" }}>Crie uma nova senha</p>
+            {emailField}
             <input
+              className={`login-input${inputErrorClass}`}
               type="password"
-              value={newPassword}
-              onChange={e => setNewPassword(e.target.value)}
-              placeholder="Nova senha (mínimo 6 caracteres)"
-              autoComplete="new-password"
-              style={input}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="Senha"
+              aria-label="Senha"
+              aria-invalid={loginFieldsInvalid}
+              autoComplete="current-password"
               required
             />
+            {alerts}
+            <button className="login-link" type="button" onClick={() => openMode("recovery")}>
+              Esqueci a senha
+            </button>
+            {needsVerification && <p className="login-text">Seu e-mail ainda precisa de confirmação.</p>}
+            <button className="login-link" type="button" onClick={() => openMode("resend")}>
+              {needsVerification ? "Enviar novo link de confirmação" : "Não recebeu a confirmação de e-mail?"}
+            </button>
           </>
         ) : (
           <>
-            <input value={email} onChange={e => { setEmail(e.target.value); setVerificationEmail(null) }} placeholder="E-mail" aria-label="E-mail" autoComplete="email" type="email" style={input} required />
-            {!showRecovery && !showVerificationResend && (
+            <h2 className="login-title">{screen.title}</h2>
+            <p className="login-lead">{screenText}</p>
+            {alerts}
+            {isVerifyingEmail ? (
+              verificationNeedsPassword && (
+                <input
+                  className="login-input"
+                  type="password"
+                  value={verificationPassword}
+                  onChange={e => setVerificationPassword(e.target.value)}
+                  placeholder="Defina uma senha (mínimo 6 caracteres)"
+                  aria-label="Senha"
+                  autoComplete="new-password"
+                  required
+                />
+              )
+            ) : resetToken ? (
               <input
+                className="login-input"
                 type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Senha"
-                aria-label="Senha"
-                autoComplete="current-password"
-                style={input}
+                value={newPassword}
+                onChange={e => setNewPassword(e.target.value)}
+                placeholder="Nova senha (mínimo 6 caracteres)"
+                aria-label="Nova senha"
+                autoComplete="new-password"
                 required
               />
+            ) : emailField}
+            {screenKey === "recovery" && (
+              <button className="login-link login-link-two" type="button" onClick={() => openMode("resend")}>
+                <span>Precisa confirmar seu e-mail?</span>
+                <span className="login-link-action">Enviar link de confirmação</span>
+              </button>
             )}
           </>
         )}
 
-        {error && <p className="login-feedback login-error" role="alert">{error}</p>}
-        {notice && <p className="login-feedback login-notice" role="status">{notice}</p>}
-
-        {!isVerifyingEmail && !resetToken && !showRecovery && !showVerificationResend && <>
-          <button className="login-help" type="button" onClick={() => { setShowRecovery(true); setError(""); setNotice("") }}>
-            Esqueci a senha
-          </button>
-          {needsVerification && (
-            <div className="login-verification">
-              <p>Seu e-mail ainda precisa de confirmação.</p>
-              <button className="login-help" type="button" onClick={() => { setShowVerificationResend(true); setError(""); setNotice("") }}>
-                Enviar novo link de confirmação
-              </button>
-            </div>
-          )}
-          {!needsVerification && (
-            <details className="login-verification">
-              <summary>Não recebeu a confirmação de e-mail?</summary>
-              <p>Você pode solicitar outro link sem tentar entrar primeiro.</p>
-              <button className="login-help" type="button" onClick={() => { setShowVerificationResend(true); setError(""); setNotice("") }}>
-                Reenviar confirmação de e-mail
-              </button>
-            </details>
-          )}
-        </>}
-
-        {showRecovery && (
-          <div className="login-verification">
-            <p>Precisa confirmar seu e-mail?</p>
-            <button className="login-help" type="button" onClick={() => { setShowRecovery(false); setShowVerificationResend(true); setError(""); setNotice("") }}>
-              Enviar link de confirmação
-            </button>
-          </div>
-        )}
-
-        {showVerificationResend && <p className="login-feedback">Confira o endereço informado e solicite o link por esta página do evento. Veja também spam e lixo eletrônico. Se pedir outro link, use o mais recente. Se não chegar, procure a organização do evento para verificar o envio.</p>}
-
-        <div style={{ ...buttonRow, flexWrap: "wrap" }}>
+        <div className="login-actions">
           {isVerifyingEmail ? (
-            <button type="button" onClick={() => onVerificationFinished?.()} style={secondaryButton}>Voltar</button>
+            <button className="login-btn login-btn-secondary" type="button" onClick={() => onVerificationFinished?.()}>Voltar</button>
           ) : resetToken ? (
-            <button type="button" onClick={onResetFinished} style={secondaryButton}>Voltar</button>
-          ) : showRecovery || showVerificationResend ? (
-            <button type="button" onClick={closeSecondaryMode} style={secondaryButton}>Voltar</button>
+            <button className="login-btn login-btn-secondary" type="button" onClick={onResetFinished}>Voltar</button>
+          ) : !inLoginForm ? (
+            <button className="login-btn login-btn-secondary" type="button" onClick={closeSecondaryMode}>Voltar</button>
           ) : (
-            <button type="button" onClick={onGoToRegister} style={secondaryButton}>Criar conta</button>
+            <button className="login-btn login-btn-secondary" type="button" onClick={onGoToRegister}>Criar conta</button>
           )}
-          <button className="login-submit" type="submit" disabled={loading} style={{ ...buttonPrimary, background: "#152a47", border: "1.5px solid #fff", opacity: loading ? 0.75 : 1 }}>
-            {loading ? "Enviando…" : isVerifyingEmail
-              ? verificationNeedsPassword ? "Definir senha e confirmar" : "Confirmar e-mail"
-              : resetToken ? "Salvar senha" : showRecovery ? "Enviar link" : showVerificationResend ? "Reenviar link" : "Entrar"}
+          <button className="login-btn login-btn-primary" type="submit" disabled={loading} style={{ opacity: loading ? 0.75 : 1 }}>
+            {loading ? "Enviando…" : isVerifyingEmail && verificationNeedsPassword ? "Definir senha e confirmar" : screen.submit}
           </button>
         </div>
 
-        {onChangeEnvironment && !isVerifyingEmail && !resetToken && (
-          <button
-            type="button"
-            onClick={onChangeEnvironment}
-            style={{
-              display: "block",
-              margin: "18px auto 0",
-              padding: 0,
-              border: "none",
-              background: "none",
-              color: "#fff",
-              fontSize: "13px",
-              fontFamily: "inherit",
-              textDecoration: "underline",
-              cursor: "pointer"
-            }}
-          >
-            Trocar de ambiente
-          </button>
-        )}
       </form>
     </div>
   )

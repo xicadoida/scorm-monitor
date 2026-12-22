@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-21 · Bloco 05 planejado (catalogo N2 e trilhas) com decisoes do dono
+## 2026-12-22 · Header do Figma (E1) nos prototipos dos Blocos 05, 06 e 07
 **Estado:** pendente
+
+Os estilos novos dos prototipos (N2, N4, N5 no Bloco 05; fundo N2 no Bloco 06; todos os estilos no Bloco 07) usavam uma faixa fina de uns 64 px. Passam a usar o header do Figma (item E1, no 1539:318: 109,45 px, abas de 20,15 px em Montserrat). O A0 fica como esta. `fila.csv`, `painel.csv` e `indice.md` tem mudancas misturadas com o planejamento do Bloco 04 e do Bloco 08, por isso ficam para o commit desse planejamento.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_05/modelos/catalogo.html _plan/Implementacao/Bloco_05/README.md _plan/Implementacao/Bloco_06/modelos/modo-admin.html _plan/Implementacao/Bloco_06/README.md _plan/Implementacao/Bloco_07/modelos/trilha.html _plan/Implementacao/Bloco_07/README.md
+git commit -m "docs: usa o header do Figma (E1) nos prototipos dos Blocos 05, 06 e 07
+
+- catalogo.html, modo-admin.html e trilha.html: header de 109 px com abas de 20 px em todos os estilos, menos o A0
+- trilha.html ganha a logo e o icone de sair do Figma
+- READMEs dos Blocos 05, 06 e 07 deixam de descrever a faixa fina do N2
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-21 · Bloco 05 planejado (catalogo N2 e trilhas) com decisoes do dono
+**Estado:** commitado (67e77da)
 
 Terceiro commit, so de planejamento. Rode depois dos dois anteriores: o `indice.md` ja cita o Bloco 07. A pasta `_plan/Implementacao/Bloco_05` inteira e da tarefa (decisao.md, README, catalogo.html com as 4 propostas de cartao de trilha e as Fases 02 a 06). Nao altera codigo do site; nada foi implementado nem publicado. Fica de fora: `.gitignore` e `zLimpar.md`.
 
@@ -27,7 +46,7 @@ git push
 ---
 
 ## 2026-12-21 · Bloco 07 prototipo da visao de trilha e do pop-up do curso
-**Estado:** pendente
+**Estado:** commitado (e997282)
 
 Segundo commit: so a pasta nova `_plan/Implementacao/Bloco_07` (README e `modelos/trilha.html`). Prototipo apenas, sem fases; aguarda a escolha do dono. Nao altera codigo do site.
 
@@ -46,7 +65,7 @@ git push
 ---
 
 ## 2026-12-21 · README: passo a passo do servidor local e como tornar um e-mail administrador
-**Estado:** pendente
+**Estado:** commitado (8601e6b)
 
 Primeiro commit, so `README.md` (e este `CHANGELOG.md`, que vai aqui por ser a entrada pendente mais antiga). Documentacao; nao altera codigo. Fica de fora: `.gitignore` e `zLimpar.md` (rascunho com comando de limpeza do banco local).
 

@@ -4,6 +4,8 @@
 
 **Fundo N2:** B1 a B6 usam como fundo (cabeçalho, título, busca e cartões) o **N2 do Bloco 05** (`Bloco_05/modelos/catalogo.html`, "Cartão com capa"): página cinza-azulada, fonte do site, cabeçalho com Início, Cursos, Trilhas, Minha jornada e Conta, e 8 cartões claros com capa em degradê, etiquetas de ferramenta, área, perfil e horas, em 4 colunas (2 e 1 em telas menores). Cores `#0F3B6F` e `#E63616` no IAClube. Só o controle de admin muda de um estilo para outro. O interruptor **"Fundo F1 do Bloco 05"** volta ao fundo anterior (Montserrat, página branca, 6 cartões em 3 colunas). **A0 continua com a página atual do site** (azul `#152A47`), porque é a réplica do problema de hoje. Nas abas só Cursos, Minha jornada e Conta funcionam; Início e Trilhas mostram um aviso.
 
+**Cabeçalho:** em todos os estilos, menos o A0, é o do Figma (item E1, nó `1539:318`: 109,45 px de altura, abas de 20,15 px), o mesmo do F1; antes o fundo N2 usava uma faixa mais fina.
+
 Origem: pedido do dono (a caixa de seleção resolve, mas é feia; os 3 itens não precisam continuar 3 botões nem naquele lugar; o administrador precisa notar o modo admin ao entrar com um e-mail privilegiado). Referência: tela atual, `src/pages/Dashboard.jsx` (linhas 760 a 813) e `src/components/Navbar.jsx`. Não há desenho no Figma para isto.
 
 ## A prévia

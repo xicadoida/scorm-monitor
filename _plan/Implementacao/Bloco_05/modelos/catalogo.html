@@ -55,14 +55,16 @@ button, input { font-family: inherit; }
 
 /* F1 fiel ao Figma (telas 4 e 5; medidas do desenho em 1440 px: nós 1019:4271 cabeçalho, 44:919 cartão, 978:1060 trilha) */
 .pv-pg.f1 { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; max-width: 1440px; padding: 89px 59px 56px; }
-.f1 .pv-nav { height: 109.45px; border-radius: 34.26px; padding: 0 53px 0 48px; margin-bottom: 61.5px; flex-wrap: nowrap; gap: 24px; }
-.f1 .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
-.f1 .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
-.f1 .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
-.f1 .pv-pill[data-aba="0"] { width: 96px; } .f1 .pv-pill[data-aba="1"] { width: 101px; } .f1 .pv-pill[data-aba="2"] { width: 163.75px; }
-.f1 .pv-pill[data-aba="3"] { width: 189px; } .f1 .pv-pill[data-aba="4"] { width: 163.75px; }
-.f1 .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
-.f1 .pv-sair img { position: absolute; left: -1.95px; top: -1.94px; width: 36.98px; height: 37.02px; max-width: none; }
+/* cabeçalho do Figma (E1 "Header Isolado", nó 1539:318): o mesmo em todos os estilos, menos o A0 (réplica do site de hoje) */
+.hf .pv-nav { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; height: 109.45px; border-radius: 34.26px; padding: 0 53px 0 48px; flex-wrap: nowrap; gap: 24px; }
+.f1 .pv-nav { margin-bottom: 61.5px; }
+.hf .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
+.hf .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
+.hf .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
+.hf .pv-pill[data-aba="0"] { width: 96px; } .hf .pv-pill[data-aba="1"] { width: 101px; } .hf .pv-pill[data-aba="2"] { width: 163.75px; }
+.hf .pv-pill[data-aba="3"] { width: 189px; } .hf .pv-pill[data-aba="4"] { width: 163.75px; }
+.hf .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
+.hf .pv-sair img { position: absolute; left: -1.95px; top: -1.94px; width: 36.98px; height: 37.02px; max-width: none; }
 .f1 .pv-top { min-height: 40px; margin: 0; gap: 16px; }
 .f1 .pv-tit { font-size: 24px; font-weight: 700; line-height: 29px; }
 .f1 .pv-busca { width: 377px; height: 40px; padding: 0 12px 0 41px; margin-right: 12px; background: var(--figma-input); border: 1px solid var(--figma-line); border-radius: 10px; color: #000; font-size: 15px; font-weight: 600; }
@@ -176,21 +178,21 @@ button, input { font-family: inherit; }
 
 @media (max-width: 1180px) {
   .pv-pg.f1 { padding: 89px 24px 40px; }
-  .f1 .pv-nav { padding: 0 24px; } .f1 .pv-nav .gr { gap: 10px; }
-  .f1 .pv-pill { width: auto !important; padding: 0 16px; font-size: 17px; }
+  .hf .pv-nav { padding: 0 24px; } .hf .pv-nav .gr { gap: 10px; }
+  .hf .pv-pill { width: auto !important; padding: 0 16px; font-size: 17px; }
 }
 @media (max-width: 1024px) {
   .f1 .pv-grade, .f1 .pv-grade.tr { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; margin-right: 0; }
   .f1 .pv-grade.tr { margin-top: 32px; }
-  .f1 .pv-nav { height: auto; padding: 16px 20px; flex-wrap: wrap; border-radius: 28px; margin-bottom: 32px; }
-  .f1 .pv-nav .gr { flex-wrap: wrap; margin-left: 0; }
+  .hf .pv-nav { height: auto; padding: 16px 20px; flex-wrap: wrap; border-radius: 28px; margin-bottom: 32px; }
+  .hf .pv-nav .gr { flex-wrap: wrap; margin-left: 0; }
   .f1 .pv-pag.tr { margin-right: -6.5px; }
 }
 @media (max-width: 640px) {
   .pv-pg.f1 { padding: 80px 14px 32px; }
   .f1 .pv-grade, .f1 .pv-grade.tr { grid-template-columns: 1fr; }
   .f1 .pv-busca { width: 100%; margin-right: 0; }
-  .f1 .pv-pill { font-size: 15px; padding: 0 12px; height: 38px; }
+  .hf .pv-pill { font-size: 15px; padding: 0 12px; height: 38px; }
 }
 @media (max-width: 1024px) { .pv-pg { padding: 72px 18px 32px; } .pv-nav { border-radius: 28px; } }
 @media (max-width: 640px) { .pv-grade, .pv-grade.tr { grid-template-columns: 1fr; } .pv-nav { padding: 10px 14px; } .pv-nav .gr { gap: 8px; } .pv-pill { padding: 7px 14px; } .pv-busca { width: 100%; } }
@@ -294,7 +296,7 @@ function nav() {
   var it = AMBS[est.amb].item, itl = it + 's';
   var abas = ['Início', itl, 'Trilhas', 'Minha jornada', 'Conta'];
   var ativo = est.tela === 0 ? 1 : 2;
-  if (est.estilo === 'F1') return '<header class="pv-nav"><img class="lg" src="' + LOGO_FIG + '" alt="iaclube.help"><nav class="gr" aria-label="Menu">'
+  if (est.estilo !== 'A0') return '<header class="pv-nav"><img class="lg" src="' + LOGO_FIG + '" alt="iaclube.help"><nav class="gr" aria-label="Menu">'
     + abas.map(function (a, i) { return '<button type="button" class="pv-pill' + (i === ativo ? ' on' : '') + '" data-aba="' + i + '">' + a + '</button>'; }).join('')
     + '<button type="button" class="pv-sair" aria-label="Sair" data-fake="Sair (simulado)"><img src="' + SAIR_FIG + '" alt=""></button></nav></header>';
   return '<header class="pv-nav"><img src="' + LOGO + '" alt="iaclube.help"><nav class="gr" aria-label="Menu">'
@@ -358,7 +360,7 @@ function bloco(i, lista, total, pags) {
 function pintar(foco) {
   var lista = filtrados(), pags = Math.max(1, Math.ceil(lista.length / porPagina()));
   if (pagina > pags) pagina = pags;
-  var cls = 'pv-pg ' + (est.estilo === 'A0' ? 'a0' : est.estilo === 'F1' ? 'f1 pv-st-f1' : est.estilo.toLowerCase()) + (est.sw.figma && est.estilo !== 'A0' ? ' cf' : '');
+  var cls = 'pv-pg ' + (est.estilo === 'A0' ? 'a0' : est.estilo === 'F1' ? 'f1 pv-st-f1' : est.estilo.toLowerCase()) + (est.estilo !== 'A0' ? ' hf' : '') + (est.sw.figma && est.estilo !== 'A0' ? ' cf' : '');
   var topo = [], ordem = est.ordem;
   /* título e busca ficam na mesma linha quando vizinhos, o resto empilha */
   var h = nav(), i = 0;

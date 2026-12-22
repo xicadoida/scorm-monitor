@@ -263,14 +263,16 @@ svg { display: block; }
 /* ---- fundo F1 (copiado do F1 do Bloco 05; medidas do desenho em 1440 px) ---- */
 .pv-pg.f1 { max-width: 1440px; padding: 89px 59px 56px; }
 .pv-pg.f1.com-b1 { padding-top: 60px; }
-.f1 .pv-nav { height: 109.45px; border-radius: 34.26px; padding: 0 53px 0 48px; margin-bottom: 61.5px; flex-wrap: nowrap; gap: 24px; }
-.f1 .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
-.f1 .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
-.f1 .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
-.f1 .pv-pill[data-aba="0"] { width: 96px; } .f1 .pv-pill[data-aba="1"] { width: 101px; } .f1 .pv-pill[data-aba="2"] { width: 163.75px; }
-.f1 .pv-pill[data-aba="3"] { width: 189px; } .f1 .pv-pill[data-aba="4"] { width: 163.75px; }
-.f1 .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
-.f1 .pv-sair img { position: absolute; left: -1.95px; top: -1.94px; width: 36.98px; height: 37.02px; max-width: none; }
+/* cabeçalho do Figma (E1 "Header Isolado", nó 1539:318): o mesmo em todos os estilos, menos o A0 */
+.hf .pv-nav { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; height: 109.45px; border-radius: 34.26px; padding: 0 53px 0 48px; flex-wrap: nowrap; gap: 24px; }
+.f1 .pv-nav { margin-bottom: 61.5px; }
+.hf .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
+.hf .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
+.hf .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
+.hf .pv-pill[data-aba="0"] { width: 96px; } .hf .pv-pill[data-aba="1"] { width: 101px; } .hf .pv-pill[data-aba="2"] { width: 163.75px; }
+.hf .pv-pill[data-aba="3"] { width: 189px; } .hf .pv-pill[data-aba="4"] { width: 163.75px; }
+.hf .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
+.hf .pv-sair img { position: absolute; left: -1.95px; top: -1.94px; width: 36.98px; height: 37.02px; max-width: none; }
 .f1 .pv-top { min-height: 40px; margin: 0; gap: 16px; }
 .f1 .pv-tit { font-size: 24px; font-weight: 700; line-height: 29px; }
 .f1 .pv-busca { width: 377px; height: 40px; padding: 0 12px 0 41px; margin-right: 12px; background: var(--figma-input); border: 1px solid var(--figma-line); border-radius: 10px; color: #000; font-size: 15px; font-weight: 600; }
@@ -283,20 +285,20 @@ svg { display: block; }
 .f1 .pv-conta { border-radius: 32px; padding: 32px; font-size: 20px; max-width: 460px; }
 .f1 .pv-conta p + p { font-size: 16px; }
 @media (max-width: 1399px) {
-  .f1 .pv-pill { width: auto !important; padding: 0 15px; font-size: 17px; }
-  .f1 .pv-nav { padding: 0 32px 0 36px; } .f1 .pv-nav .gr { gap: 12px; }
+  .hf .pv-pill { width: auto !important; padding: 0 15px; font-size: 17px; }
+  .hf .pv-nav { padding: 0 32px 0 36px; } .hf .pv-nav .gr { gap: 12px; }
 }
-@media (max-width: 1180px) { .pv-pg.f1 { padding: 89px 24px 40px; } .pv-pg.f1.com-b1 { padding-top: 60px; } .f1 .pv-nav { padding: 0 24px; } }
+@media (max-width: 1180px) { .pv-pg.f1 { padding: 89px 24px 40px; } .pv-pg.f1.com-b1 { padding-top: 60px; } .hf .pv-nav { padding: 0 24px; } }
 @media (max-width: 1024px) {
   .f1 .pv-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; margin-right: 0; }
-  .f1 .pv-nav { height: auto; padding: 16px 20px; flex-wrap: wrap; border-radius: 28px; margin-bottom: 32px; }
-  .f1 .pv-nav .gr { flex-wrap: wrap; margin-left: 0; }
+  .hf .pv-nav { height: auto; padding: 16px 20px; flex-wrap: wrap; border-radius: 28px; margin-bottom: 32px; }
+  .hf .pv-nav .gr { flex-wrap: wrap; margin-left: 0; }
 }
 @media (max-width: 640px) {
   .pv-pg.f1 { padding: 80px 14px 90px; } .pv-pg.f1.com-b1 { padding-top: 60px; }
   .f1 .pv-grade { grid-template-columns: 1fr; }
   .f1 .pv-busca { width: 100%; margin-right: 0; }
-  .f1 .pv-pill { font-size: 15px; padding: 0 12px; height: 38px; }
+  .hf .pv-pill { font-size: 15px; padding: 0 12px; height: 38px; }
 }
 
 @media (max-width: 1024px) { .pv-pg:not(.f1) { padding: 60px 18px 90px; } .pv-nav { border-radius: 28px; } }
@@ -591,7 +593,7 @@ function navF1(n2) {
     + '<button type="button" class="pv-sair" aria-label="Sair" data-fake="Sair (simulado)">' + (n2 ? IC.sair : '<img src="' + SAIR_FIG + '" alt="">') + '</button></div>' + (eAdmin() && (est.estilo === 'B4' || est.estilo === 'B6') ? b4aba() : '') + '</nav>';
 }
 function nav() {
-  if (moldado()) return navF1(!f1());
+  if (moldado()) return navF1(false);
   var it = cur().item + 's', abas = ['Todos os ' + it, 'Meus ' + it, 'Conta'];
   return '<nav class="pv-nav" aria-label="Menu"><img class="lg" src="' + LOGO + '" alt="iaclube.help"><div class="gr">'
     + abas.map(function (a, i) { return '<button type="button" class="pv-pill' + (i === est.tab ? ' on' : '') + '" data-aba="' + i + '">' + a + '</button>'; }).join('')
@@ -602,7 +604,7 @@ function pintar() {
   var a = cur(), ad = eAdmin(), c = cr(a);
   document.body.classList.toggle('figm', moldado());
   document.body.classList.toggle('f1m', f1());
-  $('#raiz').innerHTML = '<div class="pv-pg' + (f1() ? ' f1' : moldado() ? ' n2' : '') + (ad && est.estilo === 'B1' ? ' com-b1' : '') + (ad && (est.estilo === 'B4' || est.estilo === 'B6') ? ' com-b4' : '') + '" id="pg" style="--lms-navy:' + c[0] + ';--lms-orange:' + c[1] + '">'
+  $('#raiz').innerHTML = '<div class="pv-pg' + (f1() ? ' f1' : moldado() ? ' n2' : '') + (moldado() ? ' hf' : '') + (ad && est.estilo === 'B1' ? ' com-b1' : '') + (ad && (est.estilo === 'B4' || est.estilo === 'B6') ? ' com-b4' : '') + '" id="pg" style="--lms-navy:' + c[0] + ';--lms-orange:' + c[1] + '">'
     + (ad && est.estilo === 'B1' ? b1() : '') + nav() + (ad && est.estilo === 'B4' && est.painel ? b4pn() : '') + (ad && est.estilo === 'A0' ? a0() : '') + conteudo() + '</div>'
     + (ad && est.estilo === 'B3' ? b3() : '') + (ad && est.estilo === 'B5' ? b5() : '') + (ad && est.estilo === 'B6' ? b6() : '');
 }

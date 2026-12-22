@@ -1,45 +1,44 @@
-# Bloco 07 · Fase 02: Backend, dados da ficha da trilha e dos cursos (tema, público-alvo, pré-requisito, competência, tipo, descrição e capítulos)
+# Bloco 07 · Fase 02: Frontend, dados e regras do dock do administrador (funções puras)
 
-Status: bloqueada (7 perguntas ao dono, abaixo). Plano provisório até as respostas.
+Status: pendente
 
 ## Pedido
-A tela V4 (Fase 04) mostra, para cada trilha, **Tema, Público-alvo, Pré-requisito e Competência de saída**; e o pop-up 7.1 (Fase 05) mostra, para cada curso, **tipo (Teórico/Prático), horas, descrição e capítulos**. O banco hoje **não guarda** esses dados: `Track` só tem `id`, `code`, `name`, `active`; `Course` não tem tipo, descrição longa nem capítulos. Esta fase decide onde esses dados vivem e os grava.
+Criar o módulo JavaScript puro que prepara os dados do **dock de administrador** (estilo B8 "Dock branca", decidido em `decisao.md`): a lista de ambientes que o dock mostra (IAClube mais os eventos ativos), com nome, tipo, inicial, ícone e cor de cada um, e o texto do aviso de erro da troca. Sem React, sem DOM, sem chamada de rede.
 
 ## Premissas
-- Fontes existentes na raiz do projeto (não versionadas): `trails.json` (por trilha: `code`, `name`, `summary`, `description`, `theme` (15 de 54 preenchidos), `competencies` (54 de 54), `courses` (slugs), `planned_courses`) e `courses_merge.json` (por curso: `type` = `theoretical` 53 / `workshop` 50 / vazio 30, `description`, `chapters` (105 de 133 cursos, só `{number, name}`, **sem minutos**), `duration_minutes`). **Nenhum dos dois traz Público-alvo nem Pré-requisito.**
-- O importador `backend/c1_importer.py` já lê dados do catálogo; reaproveitar o padrão dele em vez de criar outro.
-- Mudança de esquema segue a regra do projeto: script `backend/migrate_*.py` avulso, executado à mão, com backup antes; sem criação automática de tabela em produção.
-- Campos que faltam na fonte aparecem **vazios** na API e a tela **omite** o grupo (não inventar texto).
-
-## Perguntas em aberto (só o dono responde)
-1. **Onde guardar:** colunas novas em `tracks` e `courses` (migração) **ou** tabelas filhas (ex.: `track_info`, `course_chapters`)? Sugestão: colunas de texto em `tracks` (`theme`, `target_audience`, `prerequisite`, `exit_competency`) e em `courses` (`course_type`, `long_description`) mais tabela `course_chapters(course_id, position, title, minutes)`.
-2. **Público-alvo:** vem dos **perfis da trilha** (`TrackProfile`, já existem) ou é texto livre novo? Sugestão: reaproveitar os perfis como chips (zero dado novo).
-3. **Pré-requisito:** é uma **outra trilha** (guardar `prerequisite_track_id`, o chip `T1` do protótipo vira link) ou texto livre? Nenhuma fonte tem o dado: quem preenche e quando? Sem resposta, o grupo fica oculto.
-4. **Tema** só existe em 15 de 54 trilhas: aceitar oculto nas demais, ou preencher (por quem)?
-5. **Tipo do curso:** mapear `theoretical` → "Teórico", `workshop` → "Prático"; os 30 cursos sem tipo ficam sem a etiqueta, ou assumem um padrão?
-6. **Capítulos sem minutos:** o protótipo mostra "N min" por capítulo. Mostrar só o título (sugestão) ou o dono fornece os minutos?
-7. **Carga:** importar de `trails.json`/`courses_merge.json` com script único (sugestão) ou cadastro manual pelo painel admin (fora deste bloco)?
+- **Decisão do dono (Bloco 07):** estilo B8; ordem dos três itens (Ambiente, Relatório, Painel) a original; o dock **só aparece no dashboard**, não dentro do curso; o selo e os botões usam sempre o azul `#0F3B6F` e o vermelho `#E63616`, nunca as cores do evento.
+- Arquivo novo `src/utils/adminDock.js` (dois espaços, camelCase). Funções exportadas:
+  - `buildAdminDockEnvironments(events, currentSlug)`: devolve `[{ value, name, type, initial, iconSrc, color, current }]`.
+    - Primeiro item sempre o **IAClube**: `value: ""`, `name: "IAClube"`, `type: "Plataforma padrão"`, `iconSrc` = `PLATFORM_ICON_SRC` de `src/utils/environmentChooser.js`.
+    - Depois, um item por evento que `buildEnvironmentOptions` (`src/utils/switchEvent.js`) já aceita (ativo, sem `archived_at`, com `slug`), na mesma ordem: `type: "Evento"`, `name` = nome do evento (ou o slug), `initial` = `environmentInitial(name)`, `iconSrc` = `environmentIconSrc(...)` quando houver `icon_url`, `color` = `color_primary` (padrão: o azul do tema).
+    - `current: true` no item cujo `value` é igual a `currentSlug` (`""`, `null` e `undefined` valem como IAClube). Se `currentSlug` não está na lista (evento arquivado depois do login, por exemplo), acrescentar um item atual com o slug como nome, como o `Dashboard.jsx` já faz hoje com `buildEnvironmentOptions`.
+  - `buildSwitchErrorView(message)`: devolve `{ title: "Não foi possível trocar de ambiente.", detail }`; `detail` é a mensagem que `requestEventSwitch` já devolve, ou "O ambiente atual foi mantido." quando vazia ou que não é texto.
+- Reaproveitar `environmentInitial`, `environmentIconSrc` e `PLATFORM_ICON_SRC` (`src/utils/environmentChooser.js`) e as cores de `src/utils/environmentSwitcher.js` (a bolinha do login, Bloco 04). Não duplicar essa lógica.
+- A API `GET /events` (rota de administrador) já traz `name`, `slug`, `icon_url`, `color_primary`, `color_secondary`, `active`, `archived_at`. **Nenhuma mudança de backend.** Hoje o frontend perde o ícone e a cor porque `buildEnvironmentOptions` só devolve `{value, label}`; esta fase lê o array `events` completo.
+- Não alterar `buildEnvironmentOptions`, `requestEventSwitch` nem `applyEventSession`.
 
 ## Depende de
-- Respostas acima. Nada de outro bloco.
+- Blocos 01 e 04 já estão no código. Fase 00 (pré-fase de diagnóstico): o dono lê o relatório antes de liberar esta fase, porque ele pode mudar o cabeçalho sobre o qual o dock trabalha.
 
-## Escopo (provisório)
-- Pode mexer: `backend/models.py`, novo `backend/migrate_trilha_ficha.py`, `backend/c1_importer.py` (ou script de carga novo), `backend/tests/test_track_info.py` (novo).
-- Não mexer: `src/`, `public/scorm/`, rotas existentes (a rota nova é da Fase 03), os `.json` da raiz.
+## Escopo
+- Pode mexer: `src/utils/adminDock.js` (novo), `tests/frontend/adminDock.test.mjs` (novo).
+- Não mexer: `src/pages/Dashboard.jsx`, `src/App.jsx`, `src/utils/switchEvent.js`, `src/utils/environmentChooser.js`, `src/utils/environmentSwitcher.js`, `src/styles/theme.js`, `backend/`, `public/`, protótipos em `_plan/`.
 
-## Cobertura de testes (obrigatória, `unittest`)
-- A migração é idempotente (rodar duas vezes não falha nem duplica).
-- A carga preenche tema, competência, tipo e capítulos a partir de amostras dos JSON; campo ausente vira vazio, não erro.
-- Capítulos saem na ordem original; carga repetida não duplica capítulos.
+## Cobertura de testes (obrigatória, `node:test`)
+- Lista só com o IAClube quando `events` é vazio, `null` ou não é lista.
+- IAClube sempre em primeiro; evento inativo, arquivado ou sem slug fora da lista; ordem dos eventos igual à de `buildEnvironmentOptions`.
+- `current` marcado para `""`, `null` e `undefined` (IAClube) e para um slug de evento; slug fora da lista vira item extra atual.
+- `initial` em maiúscula (nome com acento ou começando em minúscula); `iconSrc` só quando o evento tem `icon_url`; cor padrão quando falta `color_primary`.
+- `buildSwitchErrorView`: com mensagem, sem mensagem e com valor que não é texto.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. As 7 perguntas têm resposta registrada no topo desta fase e o plano foi ajustado a elas.
-- [ ] 2. O script de migração cria os campos/tabelas decididos e roda duas vezes sem erro, num banco de teste.
-- [ ] 3. Após a carga, trilha e curso de amostra trazem os campos decididos; campo sem fonte fica vazio.
-- [ ] 4. `python -m unittest discover -s tests -v` (dentro de `backend/`) passa com os testes novos.
+- [ ] 1. `src/utils/adminDock.js` exporta `buildAdminDockEnvironments` e `buildSwitchErrorView`, sem importar React nem usar DOM, e reaproveita `environmentInitial`/`environmentIconSrc`/`PLATFORM_ICON_SRC` em vez de reescrevê-los.
+- [ ] 2. `tests/frontend/adminDock.test.mjs` cobre os casos da seção de cobertura e `node --test tests/frontend/*.test.mjs` passa.
+- [ ] 3. `git diff` toca só os dois arquivos novos; `buildEnvironmentOptions` e `switchEvent.js` seguem iguais.
+- [ ] 4. `npm run lint` e `npm run build` passam.
 
 ## Handoff de deploy
-Exige **backup do banco, execução manual da migração e da carga na VPS e reinício da API** (serviço a confirmar com o dono). Sem efeito visível até as Fases 03 a 05. Sem upload de frontend.
+Só frontend, sem efeito visível até as Fases 03 e 04 usarem o módulo. **Não precisa de deploy no VPS.** Upload manual do frontend (`dist/assets/` e `dist/index.html`) só junto com a Fase 04.

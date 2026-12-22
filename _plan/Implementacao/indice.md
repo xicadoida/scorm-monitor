@@ -27,21 +27,23 @@
 | 05 | [04](Bloco_05/Fase_04.md) | Frontend, cartão e grade do estilo N2 (componentes) | pendente | nada |
 | 05 | [05](Bloco_05/Fase_05.md) | Frontend, aba Cursos no estilo N2 (IAClube e evento) | pendente | Fases 02 e 04 |
 | 05 | [06](Bloco_05/Fase_06.md) | Frontend, nova aba Trilhas no estilo N2 (só IAClube) | pendente | Fases 03, 04 e 05 |
-| 06 | [01](Bloco_06/Fase_01.md) | Acesso ao modo admin, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 06 | [02](Bloco_06/Fase_02.md) | Frontend, dados e regras do dock do administrador (funções puras) | pendente | nada |
-| 06 | [03](Bloco_06/Fase_03.md) | Frontend, componente AdminDock (estilo B8 Dock branca) | pendente | Fase 02 |
-| 06 | [04](Bloco_06/Fase_04.md) | Frontend, trocar o bloco admin do Dashboard pelo dock | pendente | Fases 02 e 03 |
-| 07 | [01](Bloco_07/Fase_01.md) | Visão de Trilha e pop-up do curso, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 07 | [02](Bloco_07/Fase_02.md) | Backend, dados da ficha da trilha e dos cursos (7 perguntas ao dono) | bloqueada | respostas do dono |
-| 07 | [03](Bloco_07/Fase_03.md) | Backend, rota de detalhe da trilha (GET /tracks/{code}) | bloqueada | Fase 02 |
-| 07 | [04](Bloco_07/Fase_04.md) | Frontend, página Trilhas de Aprendizagem (V4) | pendente | Fase 03 e Bloco 05 |
-| 07 | [05](Bloco_07/Fase_05.md) | Frontend, pop-up 7.1 do curso | pendente | Fases 03 e 04 |
-| 08 | [01](Bloco_08/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 08 | [02](Bloco_08/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
-| 08 | [03](Bloco_08/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
-| 08 | [04](Bloco_08/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
-| 08 | [05](Bloco_08/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
-| 09 | [01](Bloco_09/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
+| 06 | [01](Bloco_06/Fase_01.md) | Diagnóstico de linha de base dos dados (3 JSONs × banco × importador) | pendente | nada |
+| 07 | [00](Bloco_07/Fase_00.md) | Pré-fase: linha de base (inventário, protótipo × React, impacto nas Fases 02 a 04) | pendente | nada |
+| 07 | [01](Bloco_07/Fase_01.md) | Acesso ao modo admin, descrição do problema e escolha pelo protótipo | decidida | nada |
+| 07 | [02](Bloco_07/Fase_02.md) | Frontend, dados e regras do dock do administrador (funções puras) | pendente | nada |
+| 07 | [03](Bloco_07/Fase_03.md) | Frontend, componente AdminDock (estilo B8 Dock branca) | pendente | Fase 02 |
+| 07 | [04](Bloco_07/Fase_04.md) | Frontend, trocar o bloco admin do Dashboard pelo dock | pendente | Fases 02 e 03 |
+| 08 | [01](Bloco_08/Fase_01.md) | Visão de Trilha e pop-up do curso, descrição do problema e escolha pelo protótipo | decidida | nada |
+| 08 | [02](Bloco_08/Fase_02.md) | Backend, dados da ficha da trilha e dos cursos (7 perguntas ao dono) | bloqueada | respostas do dono e Bloco 06 Fase 01 |
+| 08 | [03](Bloco_08/Fase_03.md) | Backend, rota de detalhe da trilha (GET /tracks/{code}) | bloqueada | Fase 02 |
+| 08 | [04](Bloco_08/Fase_04.md) | Frontend, página Trilhas de Aprendizagem (V4) | pendente | Fase 03 e Bloco 05 |
+| 08 | [05](Bloco_08/Fase_05.md) | Frontend, pop-up 7.1 do curso | pendente | Fases 03 e 04 |
+| 09 | [01](Bloco_09/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
+| 09 | [02](Bloco_09/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
+| 09 | [03](Bloco_09/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
+| 09 | [04](Bloco_09/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
+| 09 | [05](Bloco_09/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
+| 19 | [01](Bloco_19/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente.
 
@@ -53,12 +55,14 @@ Bloco 04: tela de login (IAClube e evento). Decisão do dono em `Bloco_04/decisa
 
 Bloco 05: telas 4 (Todos os cursos) e 5 (Todas as trilhas) do Figma. Decisão do dono em `Bloco_05/decisao.md`: estilo N2 (cartão com capa), ambiente IAClube, sem filtros, paginação numerada, 8 cartões por página. Fases 02 e 03 (backend) entregam os dados; fases 04 a 06 (frontend) criam os componentes, a aba Cursos e a nova aba Trilhas (só IAClube). A visão de uma trilha (tela 7) fica para outro bloco.
 
-Bloco 06: acesso ao modo admin (caixa "Ambiente" e botões de relatório e painel). Decisão do dono em `Bloco_06/decisao.md`: estilo B8 Dock branca (barra flutuante no pé da tela, selo Admin e botão Painel admin vermelhos, ambientes em bolinhas, recolhível em pílula), só para administrador e fora do curso. Fases 02 a 04: regras de dados, componente AdminDock e troca no Dashboard.
+Bloco 06 (prioridade absoluta, vem antes dos blocos que usam o catálogo): estrutura de dados do catálogo e importação por JSON. Parte de um diagnóstico de linha de base (Fase 01, só relatório) dos arquivos `areas.json`, `trails.json` e `courses_merge.json` contra o banco e o importador; as fases seguintes (esquema, importador, tela de importação do admin) nascem depois da leitura do relatório. O resultado também destrava as perguntas da Fase 02 do Bloco 08.
 
-Bloco 07: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_07/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05.
+Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e painel). Decisão do dono em `Bloco_07/decisao.md`: estilo B8 Dock branca (barra flutuante no pé da tela, selo Admin e botão Painel admin vermelhos, ambientes em bolinhas, recolhível em pílula), só para administrador e fora do curso. Fase 00 (pré-fase, só relatório): linha de base do que o bloco toca (inventário), do que o protótipo define e o React não respeita (largura do cabeçalho em ultra-wide etc.) e do impacto nas Fases 02 a 04, que o planejador atualiza depois. Fases 02 a 04: regras de dados, componente AdminDock e troca no Dashboard.
 
-Bloco 08: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_08/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas.
+Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_08/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05.
 
-Bloco 09: bloco de planejamento, sem código. Glossário em `Bloco_09/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
+Bloco 09: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_09/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas.
+
+Bloco 19: bloco de planejamento, sem código. Glossário em `Bloco_19/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.

@@ -5,8 +5,42 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 05 revisado e reexecutado (catálogo N2 com T5, filtros D4, busca B5 e quebra de título)
+## 2026-12-22 · Planejamento reorganizado: novo Bloco 06 (dados do catálogo), renumeração 07 a 09 e glossário no Bloco 19
 **Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. O Bloco 06 passa a ser o diagnóstico de linha de base dos três JSONs (`areas.json`, `trails.json`, `courses_merge.json`) contra o banco e o importador, com prioridade sobre os blocos que usam o catálogo. Os blocos antigos descem um número: dock do admin vira 07 (ganha a Fase 00, pré-fase de linha de base, e perde a pasta de protótipo antiga), visão de trilha vira 08, Minha jornada vira 09 e o glossário do admin vira 19. Referências cruzadas do Bloco 05 e `indice.md` ajustadas. Segundo commit: `fila.csv`, `painel.csv` e `figma_links.md` seguem a nova numeração e o estado atual (Bloco 05 revisado, itens 4 e 5 do Figma em laranja, legenda ⏸️). Terceiro, opcional: o relatório de pendências dos Blocos 01 a 04 e o prompt para outra IA planejar as correções. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/indice.md _plan/Implementacao/Bloco_05/README.md _plan/Implementacao/Bloco_05/decisao.md _plan/Implementacao/Bloco_05/modelos/catalogo.html _plan/Implementacao/Bloco_06 _plan/Implementacao/Bloco_07 _plan/Implementacao/Bloco_08 _plan/Implementacao/Bloco_09 _plan/Implementacao/Bloco_19
+git commit -m "docs: reorganiza os blocos de planejamento (novo Bloco 06 de dados, renumera 07 a 09, glossario no 19)
+
+- Bloco 06 passa a ser o diagnostico de linha de base dos 3 JSONs contra banco e importador
+- dock do admin vira Bloco 07 (com a Fase 00 de linha de base), visao de trilha vira 08, Minha jornada vira 09
+- glossario do modo administrador muda para o Bloco 19
+- ajusta referencias cruzadas no Bloco 05 e no indice.md
+- nao altera codigo do site"
+
+git add _plan/fila.csv _plan/painel.csv _plan/figma_links.md
+git commit -m "docs: atualiza fila, painel e figma_links para a nova numeracao e o estado atual
+
+- fila e painel seguem os Blocos 06 a 09 e 19 renumerados
+- Bloco 05 Fase 02 revisada e marcada como concluida
+- figma_links: itens 4 e 5 em laranja, 6 e 7 como parados, E1 em amarelo, legenda do pausado e notas de status"
+
+git add _plan/Verificacao/Relatorio_pendencias_Blocos_01_a_04.md _plan/Verificacao/Prompt_planejar_correcoes.md
+git commit -m "docs: adiciona relatorio de pendencias dos Blocos 01 a 04 e prompt para planejar as correcoes
+
+- relatorio com cada problema em aberto, severidade, estado e como conferir
+- prompt para outra IA planejar (sem implementar) a correcao
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 05 revisado e reexecutado (catálogo N2 com T5, filtros D4, busca B5 e quebra de título)
+**Estado:** commitado (168ff41 e 0c7ef1c)
 
 Dois commits, backend primeiro e frontend depois. Fases 02 a 08 revisadas e verificadas (APROVADO ou APROVADO COM RESSALVAS, 0 FALHA). Fases 02 e 03 ficaram sem mudança de código. Fase 07 (breakTitle) e Fase 08 (backend) são novas; Fases 04, 05 e 06 foram reimplementadas com o cartão sem etiqueta, cartão de trilha T5, filtros D4, busca B5 e fundo F2F2F2. A Fase 08 adotou as respostas provisórias do plano (areas.json como fonte, uma área por trilha, curso em trilha herda áreas e perfis da trilha); o dono pode corrigir. Publicação: o backend exige deploy na VPS, **migração `backend/migrate_add_track_area.py` rodada antes do reinício da API** (conferir o campo `unmatched` da saída) e reinício; só depois o upload manual de `dist/assets/` e `dist/index.html`. Fica de fora, de propósito: `_plan/figma_links.md`, `_plan/fila.csv`, `_plan/Verificacao/Prompt_planejar_correcoes.md` e `_plan/Verificacao/Relatorio_pendencias_Blocos_01_a_04.md`, que não são desta entrega.
 

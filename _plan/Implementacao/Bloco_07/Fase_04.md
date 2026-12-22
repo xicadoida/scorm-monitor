@@ -1,42 +1,38 @@
-# Bloco 07 · Fase 04: Frontend, página "Trilhas de Aprendizagem" (V4: ficha e lista de cursos)
+# Bloco 07 · Fase 04: Frontend, trocar a caixa "Ambiente" e os dois botões pelo AdminDock no dashboard
 
-Status: pendente (depende da Fase 03). Referência visual: `Bloco_07/modelos/trilha.html`, estilo V4, URL `#012-V4-t0.c0.s100`.
+Status: pendente
 
 ## Pedido
-Ao clicar em "Acessar" no cartão de uma trilha (aba Trilhas do IAClube), abrir a tela da trilha no estilo V4, no lugar do aviso "Em breve: a visão da trilha será a próxima tela." de `Dashboard.jsx`.
+No `Dashboard.jsx`, remover o bloco atual do administrador (caixa "Ambiente" com `<select>`, botão "Ver relatório do professor" e botão "Painel admin") e montar o `AdminDock` (Fase 03) com os dados da Fase 02, mantendo exatamente a lógica de troca de ambiente que já existe.
 
 ## Premissas
-- **Decisão do dono** (`decisao.md`): título `<h1>` "Trilhas de Aprendizagem" (vermelho, 24 px/800); abaixo, chip com o **código** da trilha (ex.: "T2") e o **nome** (28 px/800), **sem** etiquetas de cursos/horas; **ficha** em cartão branco (raio 20) com grupos Tema, Público-alvo (chips), Pré-requisito (chip-botão que abre a trilha indicada) e Competência de saída (texto corrido), **em duas colunas** (`grid: 340px 1fr`, gap 56, uma coluna até 1024 px); **lista de cursos** como pílulas (borda 2 px azul `#152A47`, raio 32, mínimo 48 px de altura, 20 px/600, **sem fundo**, no hover fundo azul e letra branca) com botão **Acessar** vermelho (raio 22, mínimo 128 px) ao lado. **Sem numerar** os cursos. Ordem: Título, Ficha, Cursos. Cores do Figma ligadas (usar `theme.js`; nada de hexadecimal solto novo).
-- Grupo da ficha sem dado (Fase 02) é **omitido**, não mostra "—".
-- Texto de interface com **mínimo de 15 px**.
-- Clicar em um curso (pílula ou Acessar) abre o pop-up da Fase 05; nesta fase o clique só chama `onOpenCourseDetail(curso)` (recebido por props) e o teste usa um espião.
-- Navegação: o app não usa react-router; página por estado em `App.jsx`/`Dashboard.jsx`. A tela da trilha é um **subestado da aba Trilhas** (`selectedTrackCode`), com o botão Voltar do navegador voltando à lista (acrescentar ao `appHistory.js` seguindo o padrão de `INTERNAL_PAGES`, sem quebrar o histórico existente). Botão visível "← Voltar às trilhas".
-- Dados: `GET /tracks/{code}` (Fase 03), carregado ao abrir; estados de carregando, erro (com "Tentar de novo") e trilha inexistente. Só IAClube (evento não tem trilhas).
-- Componentes novos: `src/pages/TrackDetail.jsx` (+ CSS próprio ou `src/styles/`), `src/utils/trackDetail.js` (função pura que organiza a ficha em grupos, omite os vazios e ordena os cursos).
-- Acessibilidade: `<h1>`, lista como `<ul>`, botões com nome acessível "Acessar <curso>", foco visível.
+- **Decisão do dono (Bloco 07):** o dock aparece **só no dashboard** (não no curso, no relatório nem no painel admin) e **só para `isAdmin`**. O aluno comum não vê nada e o comportamento dele não muda. O botão Relatório chama `onOpenReport` e o botão Painel admin chama `onOpenAdmin`, os mesmos de hoje.
+- Estado atual (conferido em `src/pages/Dashboard.jsx`; as linhas podem ter se movido): estados `environmentEvents`, `switchingEnvironment` e `switchError`; efeito que faz `fetch(\`${API_URL}/events\`)` quando `isAdmin`; `environmentOptions = buildEnvironmentOptions(environmentEvents)` com item extra para o ambiente atual; `handleSwitchEnvironment(slug)` que ignora o ambiente atual, chama `onSwitchEnvironment(slug)` e guarda a mensagem em `switchError`; bloco `{isAdmin && (...)}` logo abaixo do `<Navbar>` com o `<select aria-label="Ambiente">` e os dois botões; `<p role="alert">` com `switchError`.
+- **Mantém:** a busca de eventos (`/events`), `handleSwitchEnvironment`, `switchingEnvironment` e `switchError`, e as props `onSwitchEnvironment`, `onOpenReport`, `onOpenAdmin`, `isAdmin`. Em `App.jsx` **nada muda** (a troca, o tema do evento e o histórico seguem como estão).
+- **Muda:** o JSX do bloco admin é substituído por `<AdminDock environments={buildAdminDockEnvironments(environmentEvents, event?.slug)} switching={switchingEnvironment} error={switchError ? buildSwitchErrorView(switchError) : null} onSwitch={handleSwitchEnvironment} onOpenReport={onOpenReport} onOpenAdmin={onOpenAdmin} />`, fora do fluxo da página (é `position: fixed`). O `<p role="alert">` antigo sai (o aviso agora é do dock). O que só servia à caixa antiga e ao `<select>` (estilos inline de 13 px, `environmentOptions` se não tiver outro uso) é removido; conferir com busca no arquivo antes de apagar.
+- Como o dock é fixo no pé da tela, quando `isAdmin` o conteúdo do dashboard ganha um espaço no fim (padding-bottom de uns 96 px) para o dock não cobrir a paginação nem o último cartão. Só para admin.
+- **Testes de navegador que dependem do `<select>` e dos botões antigos precisam ser atualizados** (não existem mais): `tests/frontend/switchEvent.browser.mjs` (usa `getByLabel('Ambiente')`, `selectOption`, botão "Painel admin" e o alerta de erro, linhas 25 a 103) e a fixture `tests/frontend/fixtures/switch-event.html` e `.jsx`; `tests/frontend/appHistory.browser.mjs` (usa o botão "Painel admin", linhas 22 a 73). Trocar `selectOption` por clique na bolinha do ambiente (`getByRole('button', { name: <nome> })`) e manter as mesmas verificações (troca ok, falha mantém o ambiente com aviso). Se os testes de navegador não puderem rodar no ambiente, atualizá-los mesmo assim e dizer no Retorno que não rodaram.
+- Texto do aviso de erro: o título é fixo e o detalhe é a mensagem que `requestEventSwitch` devolve (por exemplo "Apenas administradores podem trocar de ambiente.").
+- Nada de backend, nada de `App.jsx`. `public/` e `src/components/Navbar.jsx` não mudam.
+- Sobre o fundo `#F2F2F2` e o item selecionado do cabeçalho sem borda (decisão global dos Blocos 05 a 09): **fora desta fase**; nenhum bloco planeja o cabeçalho e o fundo do site (ver Fase 05 do Bloco 05, que registra o mesmo). Fica como pendência do dono.
 
 ## Depende de
-- Bloco 07 Fase 03; Bloco 05 (aba Trilhas e cartão, para o "Acessar").
+- Fases 02 e 03 deste bloco. Bloco 01 (troca de ambiente) já feito.
 
 ## Escopo
-- Pode mexer: `src/pages/TrackDetail.jsx` e CSS novos, `src/utils/trackDetail.js` (novo), `src/pages/Dashboard.jsx` (trocar o aviso pela tela), `src/utils/appHistory.js` (só o necessário), `tests/frontend/trackDetail.test.mjs` (novo).
-- Não mexer: `backend/`, `public/`, `Navbar.jsx`, protótipos, o pop-up (Fase 05).
-
-## Cobertura de testes (obrigatória, `node:test`)
-- `trackDetail.js`: grupos vazios omitidos; cursos mantêm a ordem recebida; trilha sem cursos devolve lista vazia.
-- Render SSR (`renderToStaticMarkup`): `<h1>`, chip com código, nome, ficha, uma pílula e um botão "Acessar" por curso; mensagem quando não há cursos.
-- Histórico: abrir a trilha e voltar leva à lista de trilhas, não sai do site.
-- Pílula sem fundo no estado normal (conferência do CSS) e tamanhos mínimos de fonte.
+- Pode mexer: `src/pages/Dashboard.jsx` (só o bloco admin e o que serve só a ele), `tests/frontend/switchEvent.browser.mjs`, `tests/frontend/fixtures/switch-event.*`, `tests/frontend/appHistory.browser.mjs`, `tests/frontend/dashboardTrilhas.test.mjs` (só se quebrar).
+- Não mexer: `src/App.jsx`, `src/components/Navbar.jsx`, `src/utils/switchEvent.js`, `backend/`, `public/`, `src/components/AdminDock.*` (salvo ajuste mínimo que a integração exija, dito no Retorno).
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. "Acessar" no cartão de uma trilha abre a tela V4 com título, chip, nome, ficha e cursos na ordem da API; o aviso "Em breve" sumiu.
-- [ ] 2. A ficha omite grupos sem dado e o Pré-requisito abre a trilha indicada.
-- [ ] 3. O botão Voltar do navegador e o "← Voltar às trilhas" voltam à lista; recarregar a página não deixa tela quebrada.
-- [ ] 4. Estados de carregando, erro com "Tentar de novo" e 404 aparecem, em 1280, 1024 e 500 px sem rolagem horizontal.
-- [ ] 5. `node --test tests/frontend/*.test.mjs`, `npm run lint` e `npm run build` passam.
+- [ ] 1. Com `isAdmin` verdadeiro, o dashboard renderiza o `AdminDock` e **não** renderiza mais o `<select aria-label="Ambiente">`, o botão "Ver relatório do professor" nem o `<p role="alert">` antigo; com `isAdmin` falso não renderiza nada do modo admin (conferir no código e em renderização estática dos dois casos).
+- [ ] 2. Clicar numa bolinha chama `handleSwitchEnvironment` com o `slug` do ambiente (`""` para o IAClube), mantendo o comportamento: ignora o ambiente atual, mostra "Trocando…" durante a troca, e em falha mantém o ambiente e mostra o aviso com a mensagem de `requestEventSwitch`.
+- [ ] 3. Os botões Relatório e Painel admin chamam `onOpenReport` e `onOpenAdmin`; o dock não aparece no player do curso, no relatório nem no painel admin (as outras telas não o montam).
+- [ ] 4. `tests/frontend/switchEvent.browser.mjs`, a fixture e `appHistory.browser.mjs` foram atualizados para o dock (sem `selectOption` nem seletor `Ambiente`); `node --test tests/frontend/*.test.mjs` passa e os testes de navegador rodaram ou o Retorno diz por que não.
+- [ ] 5. Com `isAdmin`, o conteúdo do dashboard tem espaço extra no fim para o dock não cobrir a paginação; sem `isAdmin`, nada muda no layout.
+- [ ] 6. `npm run lint` e `npm run build` passam; o bundle não aponta para `127.0.0.1:8000`; `git diff` não toca `App.jsx`, `Navbar.jsx`, `backend/` nem `public/`.
 
 ## Handoff de deploy
-Só frontend: **upload manual** de `dist/assets/` e `dist/index.html` (Hostinger), depois do deploy da Fase 03 na VPS. Confirmar `VITE_API_URL=https://api.iaclube.help` no build.
+**Só frontend:** build e upload manual de `dist/assets/` em `public_html/assets/` e depois de `dist/index.html` (preservar SCORM e `.htaccess`). Sem deploy no VPS e sem migração. Nada é publicado sem autorização do dono.

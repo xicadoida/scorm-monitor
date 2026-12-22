@@ -1,42 +1,40 @@
-# Bloco 08 · Fase 05: Frontend, telas Minha jornada (6), Meus Cursos (6.1) e Minhas Trilhas (6.2) no Dashboard
+# Bloco 08 · Fase 05: Frontend, pop-up 7.1 do curso (detalhe, capítulos e "Ir para o curso")
 
-Status: pendente (depende das Fases 02, 03 e 04).
+Status: pendente (depende da Fase 04). Referência: `Bloco_08/modelos/trilha.html`, pop-up 7.1.
 
 ## Pedido
-Ligar os componentes e a rota `GET /students/{code}/journey` à navegação do aluno, entregando as três telas do Figma e trocando a atual "Meus Cursos".
+Ao clicar em um curso da tela da trilha, abrir um pop-up com o detalhe do curso e um botão que leva ao curso.
 
 ## Premissas
-- **Decisão do dono**: ordem original: título e painel P3, barra de filtros (abas G2, menu D4 Situação, busca B5), lista.
-- Navegação (estado, sem react-router): nova aba **"Minha jornada"** no menu do IAClube (`IACLUBE_TABS` em `src/utils/homeCourses.js`), no lugar de "Meus Cursos" como destino principal; o botão "Ver todos os meus cursos →" de `HomeIAClube.jsx` passa a abrir a aba Cursos da jornada. Ambiente de evento: manter a tela "Meus Cursos" atual (sem trilhas); **não** migrar o evento neste bloco.
-- Tela 6 (aba **Tudo**): `<h1>` "Minha jornada"; painel P3; duas seções, "Minhas trilhas" e "Meus cursos", cada uma com carrossel acessível (botões ◀ ▶ com `aria-label`, rolagem por teclado) e link "Ver todas (N) →" que muda para a aba Trilhas ou Cursos. Seção vazia some.
-- Telas 6.1 (aba **Cursos**) e 6.2 (aba **Trilhas**): grade N2 de **8 por página** (4/3/2/1 colunas conforme a largura), paginação ◀ 1…N ▶ do Bloco 05 (`CatalogGrid`/paginação), reiniciando na página 1 ao mudar situação ou busca.
-- Situação e busca filtram nas três abas; vazio: "Você ainda não começou nenhum curso ou trilha." / "Nenhum resultado para esta busca." (`journeyEmptyMessage`).
-- Dados: **uma** chamada a `/students/{code}/journey` (Fase 02), no lugar do loop de progresso curso a curso nesta tela; estados de carregando e erro com "Tentar de novo". Recarregar após voltar do player para atualizar o progresso.
-- Ações: botão do cartão de curso abre o player (`onOpenCourse`); botão do cartão de trilha abre a tela da trilha do Bloco 07 se existir, senão leva ao primeiro curso não concluído da trilha (decisão provisória, anotar no relatório).
-- Aba ativa vai para o histórico do navegador (Voltar volta à aba anterior), seguindo o padrão de `appHistory.js`, sem quebrar `player`/`admin`/`report`.
-- `AGENTS.md`: nada de credencial em `VITE_*`; usar `API_URL` já existente.
+- **Decisão do dono**: tipo e horas **lado a lado** acima do nome do curso. Layout do protótipo: overlay `rgba(0,0,0,.5)`; cartão branco de 674 px (máx. da tela), raio 32; topo com dois chips (tipo "Teórico"/"Prático" e horas, ex.: "3h") e botão X; título do curso em vermelho (≈32 px/800); descrição (18 px); seção "Capítulos do curso" com lista numerada (título e "N min" só quando houver minutos); botão "Ir para o curso".
+- Chip de tipo omitido quando o curso não tem tipo; horas omitidas se vazio; capítulos omitidos se vazios (sem título vazio). Texto de interface com **mínimo de 15 px**.
+- Componente de modal **novo e reutilizável** `src/components/Modal.jsx` (não existe nenhum hoje): `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco inicial no botão X e devolvido ao elemento que abriu, fecha com X, clique no overlay e **Esc**, `body` sem rolagem enquanto aberto (restaurar ao fechar/desmontar), rolagem interna se o conteúdo passar da altura. Armadilha de foco (Tab circula dentro do pop-up) é **melhoria sobre o protótipo**: incluir.
+- `src/components/CourseDetailModal.jsx` usa o `Modal` e os dados de `courses[]` da Fase 03 (sem nova chamada).
+- "Ir para o curso": se o aluno já está matriculado, abre o player (`onOpenCourse(course)` como em `App.jsx`); se não, inscreve com o fluxo existente de `handleEnroll(course)` (POST `/students/{code}/enroll/{course_code}`) e só então abre. Durante a inscrição o botão mostra "Inscrevendo…" e desabilita; erro mostra mensagem no próprio pop-up e mantém o pop-up aberto. Reusar o estado de matrícula que o `Dashboard` já tem; não criar outro.
+- Função pura em `src/utils/courseDetail.js`: `courseTypeLabel(type)` ("theoretical"→"Teórico", "workshop"→"Prático", outro→`null`), `formatHours(h)`, `formatChapterMinutes(m)`.
 
 ## Depende de
-- Bloco 08 Fases 02, 03 e 04; Bloco 05 (paginação e busca).
+- Bloco 08 Fase 04 (a tela chama o pop-up) e Fase 03 (dados).
 
 ## Escopo
-- Pode mexer: `src/pages/Dashboard.jsx` (nova aba e renders), `src/pages/HomeIAClube.jsx` (o link), `src/utils/homeCourses.js` (aba), `src/utils/appHistory.js` (só o necessário), `src/pages/Journey.jsx` + CSS (novos, para tirar peso do Dashboard), testes em `tests/frontend/`.
-- Não mexer: `backend/`, `Navbar.jsx`, player, protótipos.
+- Pode mexer: `src/components/Modal.jsx` e `CourseDetailModal.jsx` + CSS (novos), `src/utils/courseDetail.js` (novo), `src/pages/TrackDetail.jsx` e `Dashboard.jsx` (ligar o pop-up e a inscrição), testes novos em `tests/frontend/`.
+- Não mexer: `backend/`, player, `public/scorm/`, rotas de matrícula.
 
-## Cobertura de testes (obrigatória)
-- SSR (`node:test`): aba Tudo com as duas seções e "Ver todas (N)"; aba Cursos com 8 cartões na página 1 e paginação quando há mais de 8; estado vazio; erro de carga.
-- Interação (`*.browser.mjs`, playwright-core + Edge, API simulada): trocar abas, filtrar por Situação, buscar (com e sem acento), "Ver todas" muda de aba, Voltar volta à aba anterior.
-- Regressão: a home do evento continua mostrando "Meus Cursos" como antes; `appHistory.browser.mjs` e `switchEvent.browser.mjs` seguem passando.
+## Cobertura de testes (obrigatória, `node:test`)
+- Funções puras: rótulos de tipo, horas e minutos, incluindo valores vazios.
+- SSR do pop-up: tipo e horas na mesma linha antes do nome; ausência de tipo/capítulos omite o bloco; `role="dialog"`, `aria-modal`, `aria-labelledby` apontando ao título.
+- Navegador (`*.browser.mjs`, playwright-core + Edge): abre, foco no X, Esc fecha, clique fora fecha, Tab não escapa, rolagem do corpo bloqueada e restaurada, foco volta ao botão de origem.
+- "Ir para o curso" com matrícula faz POST e abre o player; com falha mostra erro e não fecha.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. A aba "Minha jornada" existe no IAClube e mostra título, painel P3, abas, D4, busca e as duas seções, com dados reais da rota `journey`.
-- [ ] 2. As abas Trilhas e Cursos mostram grade de 8 por página com paginação; Situação e busca filtram e voltam à página 1.
-- [ ] 3. O progresso mostrado vem da API (uma chamada), não do loop antigo; voltar do player atualiza os números.
-- [ ] 4. Ambiente de evento não mudou; o botão Voltar do navegador volta à aba anterior sem sair do site.
-- [ ] 5. Layout conferido em 1280, 1024 e 500 px sem rolagem horizontal da página; `node --test tests/frontend/*.test.mjs`, `npm run lint` e `npm run build` passam.
+- [ ] 1. Clique em curso da trilha abre o pop-up com tipo e horas lado a lado acima do nome, descrição e capítulos.
+- [ ] 2. X, Esc e clique no overlay fecham; foco volta ao item de origem; rolagem do fundo é bloqueada e restaurada.
+- [ ] 3. "Ir para o curso" inscreve (se preciso) e abre o curso; erro de inscrição aparece no pop-up.
+- [ ] 4. Dados ausentes (tipo, capítulos, horas) não deixam rótulo órfão; funciona em 1280, 1024 e 500 px.
+- [ ] 5. `node --test tests/frontend/*.test.mjs`, `npm run lint` e `npm run build` passam.
 
 ## Handoff de deploy
-**Ordem:** (1) deploy da Fase 02 na VPS e reinício da API (migração só se a Fase 02 criou tabela); (2) gerar o build com `VITE_API_URL=https://api.iaclube.help`, conferir que o bundle não aponta para `127.0.0.1:8000`; (3) **upload manual** de `dist/assets/` e `dist/index.html` na Hostinger, preservando SCORM e `.htaccess`.
+Só frontend: **upload manual** de `dist/assets/` e `dist/index.html`, junto com a Fase 04. Sem deploy no VPS por esta fase.

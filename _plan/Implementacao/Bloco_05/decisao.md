@@ -15,10 +15,10 @@ Registrada depois de explorar `modelos/catalogo.html`. O planejador leu este arq
 - **Querem mais 3 variantes? (sim/não):** não foi respondido; implícito que não, porque o N2 foi escolhido.
 - **Observações:**
   - A decisão foi dada como "N2, curso, ligado, desligado, ligado, desligado". "Curso" foi lido como o ambiente do protótipo (IAClube, item "Curso"); os quatro seguintes são os interruptores da imagem enviada, na ordem.
-  - Na linha título + busca do N2, o espaço até os cartões passa de 16 para 36 px (pedido do dono ao ver o fundo N2 no Bloco 06: "uns 20 px a mais"). Está nas fases como premissa.
+  - Na linha título + busca do N2, o espaço até os cartões passa de 16 para 36 px (pedido do dono ao ver o fundo N2 no Bloco 07: "uns 20 px a mais"). Está nas fases como premissa.
   - Botão "Acessar" do cartão de trilha: a tela de destino é a "Visão de Trilha" (tela 7 do Figma), de outro bloco. Premissa do planejamento: por ora o botão mostra o aviso "Em breve: a visão da trilha será a próxima tela".
 - **Diferenciar o cartão de trilha no N2 (pedido novo):** o dono gosta da limpeza do N2 mas quer distinguir trilha de curso. Prévia com 4 propostas (T1 Caminho, T2 Pilha, T3 Degraus, T4 Mapa) em `catalogo.html`. ✅ **Escolhido em 22/12/2026: T5** (ver a seção abaixo). As fases 05/04 e 05/06 foram escritas com o cartão de trilha igual ao de curso (T0) e precisam ser reescritas.
-- **Trilha sem ordem (observação do dono):** a trilha não impõe ordem de cursos; numeração e degraus crescentes ficam aquém do desejado. Os protótipos ganharam um interruptor para tirar só os números (Bloco 05: T3 e T4; Bloco 07: V1, V2, V3). A decisão final fica para quando o dono escolher o cartão da trilha.
+- **Trilha sem ordem (observação do dono):** a trilha não impõe ordem de cursos; numeração e degraus crescentes ficam aquém do desejado. Os protótipos ganharam um interruptor para tirar só os números (Bloco 05: T3 e T4; Bloco 08: V1, V2, V3). A decisão final fica para quando o dono escolher o cartão da trilha.
 
 ## Decisões de 22/12/2026 (substituem o que estiver em conflito acima)
 

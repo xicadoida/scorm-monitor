@@ -1,20 +1,14 @@
-# Decisão do dono · Bloco 08 (Minha jornada, Meus Cursos e Minhas Trilhas)
+# Decisão do dono · Bloco 08 (Visão de Trilha e pop-up do curso)
 
-Registrada depois de explorar `modelos/jornada.html`. Mesmo formato do `decisao.md` do Bloco 05.
+Registrada depois de explorar `modelos/trilha.html`. O planejador lê este arquivo para escrever as fases de código.
 
-- **Estilo:** **V2 · Cartões N2**.
-- **Painel superior (tela 6):** **P3 · Faixa**.
-- **Cartão da trilha:** **T1 · Caminho** (pontos ligados, um por curso).
-- **Abas (Tudo, Trilhas, Cursos):** **G2 · Sublinhado**.
-- **Menu Situação:** **D4 · Cartão com funil e explicação**.
-- **Barra de busca:** **B5 · Lupa que abre**.
-- **Ordem dos elementos:** a original, sem mudança (Título e painel superior, Barra de filtros, Lista). O dono não citou ordem, então vale a original.
-- **Interruptores (na ordem do menu do protótipo):**
-  - Cores do Figma (`#0F3B6F` / `#E63616` / `#F6C149`): **ligado**.
-  - Muitos itens: **desligado** (não se aplica).
-  - Simular jornada vazia: **desligado** (não se aplica).
-  - Trilha com ordem: **desligado** (não se aplica).
-- **URL do estado do protótipo (derivada):** `#012-V2-t0.p3.g1.d3.b4.v1.s1000`
-- **Observações:**
-  - A decisão foi dada como "V2 (cartões N2), P3, T1, G2, D4, B5", nessa ordem, e "nos interruptores, só as cores do Figma ligadas; o restante não se aplica".
-  - A URL acima foi montada a partir da regra de codificação do README (`g0` = G1, `d0` = D1, `b0` = B1, `v1` = T1; fichas na ordem Figma, Muitos itens, Vazio, Trilha com ordem). Conferir abrindo `modelos/jornada.html` com esse hash.
+- **Estilo escolhido:** **V4 · Ficha do V2 + cursos do V1**: título "Trilhas de Aprendizagem", chip e nome da trilha (sem a etiqueta de cursos e horas) e a ficha em cartão branco com chips, vindos do V2; lista de cursos do V1 (pílula com o nome e botão Acessar). V1, V2 e V3 ficam só como referência.
+- **Interruptores:**
+  - Cores do Figma (`#0F3B6F` / `#E63616`): **ligado**.
+  - Numerar os cursos: **desligado** (sem número e sem bolinha na lista).
+  - Fundo da pílula dos cursos: **desligado** (a pílula só ganha fundo azul no hover).
+- **Ordem dos elementos:** a original, sem mudança (Título, Ficha, Cursos).
+- **Pop-up do curso (7.1):** o tipo do curso e as horas ficam lado a lado, na mesma linha, acima do nome do curso.
+- **URL do estado do protótipo (derivada):** `#012-V4-t0.c0.s100`
+- **Global (Blocos 05 a 09):** fundo padrão das páginas `#F2F2F2`; item selecionado do header sem borda (fundo vermelho e letra branca).
+- **Observações:** a URL foi montada pela regra do README (fichas na ordem Figma, Numerar, Fundo da pílula); conferir abrindo `modelos/trilha.html` com esse hash.

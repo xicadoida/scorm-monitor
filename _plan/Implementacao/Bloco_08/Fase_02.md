@@ -1,48 +1,45 @@
-# Bloco 08 · Fase 02: Backend, rota da jornada do aluno (progresso por curso e por trilha, último acesso)
+# Bloco 08 · Fase 02: Backend, dados da ficha da trilha e dos cursos (tema, público-alvo, pré-requisito, competência, tipo, descrição e capítulos)
 
-Status: bloqueada (6 perguntas ao dono, abaixo). Plano provisório até as respostas.
+Status: bloqueada (7 perguntas ao dono, abaixo). Plano provisório até as respostas.
 
 ## Pedido
-A tela "Minha jornada" precisa, de uma vez só, os cursos e as trilhas do aluno com **percentual de progresso**, **último acesso** e **horas estudadas**. Hoje: não existe percentual no backend (o frontend estima 0/50/100 e busca o progresso curso a curso em loop), e **não existe progresso nem matrícula de trilha por aluno**.
+A tela V4 (Fase 04) mostra, para cada trilha, **Tema, Público-alvo, Pré-requisito e Competência de saída**; e o pop-up 7.1 (Fase 05) mostra, para cada curso, **tipo (Teórico/Prático), horas, descrição e capítulos**. O banco hoje **não guarda** esses dados: `Track` só tem `id`, `code`, `name`, `active`; `Course` não tem tipo, descrição longa nem capítulos. Esta fase decide onde esses dados vivem e os grava.
 
 ## Premissas
-- Nova rota `GET /students/{code}/journey` (autorização como `GET /students/{code}/courses`: o próprio aluno ou admin), em `backend/routes/`. Uma chamada devolve tudo, sem loop no frontend.
-- Resposta proposta: `{ courses: [{course_code, title, tool, duration_hours, thumbnail_url, progress (0-100), status, last_access_at}], tracks: [{code, name, courses_count, duration_hours, progress, status, last_access_at, courses: [{course_code, progress}]}], summary: {in_progress, completed, hours_studied} }`.
-- Fontes existentes: `Enrollment(student_code, course_code, active)`, `CourseSession(student_id, course_id texto, status, completed, session_time "HH:MM:SS", started_at, updated_at, completed_at)`, `TrackCourse(track_id, course_id inteiro, position)`, `Track`, `TrackProfile`, `StudentLearningProfile`. `TrackCourse.course_id` é inteiro e sessões/matrículas usam `course_code` texto: a rota faz a ponte via `Course`.
-- Status (regra do protótipo): `progress >= 100` concluído; `progress <= 0` não iniciado; senão em andamento. (Hoje `courseStatus` do frontend usa `sessions_count > 0`; a regra nova valerá só nesta tela.)
-- Horas estudadas (painel P3) = soma de `duração_horas * progresso/100` dos itens, arredondada; item "Continue de onde parou" = em andamento com último acesso mais recente (calculado no frontend, Fase 03).
-- Ambiente de evento: devolve `tracks: []`.
+- Fontes existentes na raiz do projeto (não versionadas): `trails.json` (por trilha: `code`, `name`, `summary`, `description`, `theme` (15 de 54 preenchidos), `competencies` (54 de 54), `courses` (slugs), `planned_courses`) e `courses_merge.json` (por curso: `type` = `theoretical` 53 / `workshop` 50 / vazio 30, `description`, `chapters` (105 de 133 cursos, só `{number, name}`, **sem minutos**), `duration_minutes`). **Nenhum dos dois traz Público-alvo nem Pré-requisito.**
+- O importador `backend/c1_importer.py` já lê dados do catálogo; reaproveitar o padrão dele em vez de criar outro.
+- Mudança de esquema segue a regra do projeto: script `backend/migrate_*.py` avulso, executado à mão, com backup antes; sem criação automática de tabela em produção.
+- Campos que faltam na fonte aparecem **vazios** na API e a tela **omite** o grupo (não inventar texto).
 
 ## Perguntas em aberto (só o dono responde)
-1. **Como calcular o % de um curso?** O SCORM só garante concluído/não concluído e, às vezes, `lesson_location`/`suspend_data` (formato por pacote). Sugestão: usar a posição reportada pelo pacote quando houver; senão 100 se concluído, 0 se nunca acessado e **50 (estimativa atual)** nos demais. Aceita a estimativa?
-2. **Trilha por aluno:** só **derivada** (aluno matriculado em algum curso da trilha → ela aparece em "Minhas trilhas") ou **matrícula explícita** de trilha (tabela nova + admin)? Sugestão: derivada, sem tabela nova.
-3. **% da trilha:** média simples do % de seus cursos (sugestão) ou concluídos/total?
-4. **Trilha só aparece se** o aluno tem pelo menos um curso dela, ou também as do perfil dele (`TrackProfile`/`StudentLearningProfile`) com 0%?
-5. **Último acesso da trilha:** o maior `updated_at` entre as sessões dos cursos dela (sugestão).
-6. **Interruptores `etq` ("Mostrar etiquetas") e `qt` ("contagem de cursos da trilha")**: a decisão cita 4 interruptores e o protótipo tem 6. Ficam fixos **ligados** (sugestão) ou o dono quer a opção removida/oculta?
+1. **Onde guardar:** colunas novas em `tracks` e `courses` (migração) **ou** tabelas filhas (ex.: `track_info`, `course_chapters`)? Sugestão: colunas de texto em `tracks` (`theme`, `target_audience`, `prerequisite`, `exit_competency`) e em `courses` (`course_type`, `long_description`) mais tabela `course_chapters(course_id, position, title, minutes)`.
+2. **Público-alvo:** vem dos **perfis da trilha** (`TrackProfile`, já existem) ou é texto livre novo? Sugestão: reaproveitar os perfis como chips (zero dado novo).
+3. **Pré-requisito:** é uma **outra trilha** (guardar `prerequisite_track_id`, o chip `T1` do protótipo vira link) ou texto livre? Nenhuma fonte tem o dado: quem preenche e quando? Sem resposta, o grupo fica oculto.
+4. **Tema** só existe em 15 de 54 trilhas: aceitar oculto nas demais, ou preencher (por quem)?
+5. **Tipo do curso:** mapear `theoretical` → "Teórico", `workshop` → "Prático"; os 30 cursos sem tipo ficam sem a etiqueta, ou assumem um padrão?
+6. **Capítulos sem minutos:** o protótipo mostra "N min" por capítulo. Mostrar só o título (sugestão) ou o dono fornece os minutos?
+7. **Carga:** importar de `trails.json`/`courses_merge.json` com script único (sugestão) ou cadastro manual pelo painel admin (fora deste bloco)?
 
 ## Depende de
-- Respostas acima. Nenhuma fase de outro bloco.
+- Respostas acima e o relatório da Fase 01 do Bloco 06 (diagnóstico dos dados), que recomenda ou responde as perguntas 1 a 7.
 
 ## Escopo (provisório)
-- Pode mexer: novo arquivo de rota em `backend/routes/` (ou o de estudantes), helper focado (ex.: `backend/journey.py` com a lógica pura de percentual e status), `backend/schemas.py`, `backend/tests/test_journey.py` (novo); migração só se a pergunta 2 pedir matrícula explícita (`backend/migrate_*.py`).
-- Não mexer: `GET /progress/{student_id}/{course_id}` e `GET /students/{code}/courses` (continuam como estão), `src/`, `public/scorm/`.
+- Pode mexer: `backend/models.py`, novo `backend/migrate_trilha_ficha.py`, `backend/c1_importer.py` (ou script de carga novo), `backend/tests/test_track_info.py` (novo).
+- Não mexer: `src/`, `public/scorm/`, rotas existentes (a rota nova é da Fase 03), os `.json` da raiz.
 
 ## Cobertura de testes (obrigatória, `unittest`)
-- Helper puro: percentual (concluído, nunca acessado, em andamento), status nos limites 0, 1, 99 e 100, horas estudadas arredondadas.
-- Rota: aluno com 2 cursos (um concluído, um em andamento) e 1 trilha; % e `last_access_at` corretos.
-- Autorização: outro aluno não lê a jornada alheia; admin lê.
-- Aluno sem nada devolve listas vazias e `summary` zerado; evento devolve `tracks: []`.
-- Trilha com curso inativo ou removido não quebra o cálculo.
+- A migração é idempotente (rodar duas vezes não falha nem duplica).
+- A carga preenche tema, competência, tipo e capítulos a partir de amostras dos JSON; campo ausente vira vazio, não erro.
+- Capítulos saem na ordem original; carga repetida não duplica capítulos.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. As 6 perguntas têm resposta registrada no topo da fase e o plano foi ajustado.
-- [ ] 2. `GET /students/{code}/journey` devolve cursos, trilhas e resumo no formato decidido, em uma chamada.
-- [ ] 3. Autorização testada (próprio aluno e admin sim; outro aluno não).
+- [ ] 1. As 7 perguntas têm resposta registrada no topo desta fase e o plano foi ajustado a elas.
+- [ ] 2. O script de migração cria os campos/tabelas decididos e roda duas vezes sem erro, num banco de teste.
+- [ ] 3. Após a carga, trilha e curso de amostra trazem os campos decididos; campo sem fonte fica vazio.
 - [ ] 4. `python -m unittest discover -s tests -v` (dentro de `backend/`) passa com os testes novos.
 
 ## Handoff de deploy
-Backend: **deploy na VPS e reinício da API**; migração e backup **só se** a pergunta 2 exigir tabela nova. Sem efeito visível até as Fases 03 a 05. Sem upload de frontend.
+Exige **backup do banco, execução manual da migração e da carga na VPS e reinício da API** (serviço a confirmar com o dono). Sem efeito visível até as Fases 03 a 05. Sem upload de frontend.

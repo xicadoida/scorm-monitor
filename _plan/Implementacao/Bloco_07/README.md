@@ -1,37 +1,57 @@
-# Bloco 07 · Visão de Trilha (7) e pop-up do curso (7.1): prévia com 4 estilos e ordem livre
+# Bloco 07 · Acesso ao modo admin: prévia com 9 estilos e ordem livre
 
-**Objetivo:** ver e comparar a tela da trilha (lista dos cursos, ficha da trilha) e o pop-up que abre ao clicar em "Acessar" num curso. **Só a prévia**: não há `Fase_NN.md`; o planejamento sai depois da escolha do dono.
+**Objetivo:** substituir a caixa "Ambiente" e os dois botões soltos (relatório e painel) que o administrador vê hoje no dashboard por algo mais bonito e igualmente visível. **Só a prévia**: não há código de site; o planejamento sai depois da escolha do dono.
 
-Origem: pedido do dono de uma versão básica, só de visualização, dos itens 7 e 7.1 de `_plan/figma_links.md`, com uma versão fiel ao Figma e criatividade nas outras, usando o cabeçalho do Figma (item E1, "Header Isolado"). Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `983:1202` (Visão de Trilha) e `1010:781` (pop-up).
+**Fundo N2:** B1 a B6 usam como fundo (cabeçalho, título, busca e cartões) o **N2 do Bloco 05** (`Bloco_05/modelos/catalogo.html`, "Cartão com capa"): página cinza-azulada, fonte do site, cabeçalho com Início, Cursos, Trilhas, Minha jornada e Conta, e 8 cartões claros com capa em degradê, etiquetas de ferramenta, área, perfil e horas, em 4 colunas (2 e 1 em telas menores). Cores `#0F3B6F` e `#E63616` no IAClube. Só o controle de admin muda de um estilo para outro. O interruptor **"Fundo F1 do Bloco 05"** volta ao fundo anterior (Montserrat, página branca, 6 cartões em 3 colunas). **A0 continua com a página atual do site** (azul `#152A47`), porque é a réplica do problema de hoje. Nas abas só Cursos, Minha jornada e Conta funcionam; Início e Trilhas mostram um aviso.
 
-Este bloco é o destino do botão "Acessar" do cartão de trilha do Bloco 05 (que, por premissa, mostra por ora "Em breve").
+**Cabeçalho:** em todos os estilos, menos o A0, é o do Figma (item E1, nó `1539:318`: 109,45 px de altura, abas de 20,15 px), o mesmo do F1; antes o fundo N2 usava uma faixa mais fina.
+
+**Pré-fase (Fase 00):** linha de base só de leitura, pedida depois da escolha do estilo: inventário do que o bloco toca, o que o protótipo define e o React não respeita (o dono vê o cabeçalho quase da largura da tela num monitor ultra-wide) e o impacto nas Fases 02 a 04, que o planejador atualiza depois do relatório. A conferência dos três JSONs de dados virou o Bloco 06. Ver `Fase_00.md`. Não altera o site.
+
+Origem: pedido do dono (a caixa de seleção resolve, mas é feia; os 3 itens não precisam continuar 3 botões nem naquele lugar; o administrador precisa notar o modo admin ao entrar com um e-mail privilegiado). Referência: tela atual, `src/pages/Dashboard.jsx` (linhas 760 a 813) e `src/components/Navbar.jsx`. Não há desenho no Figma para isto.
 
 ## A prévia
-`modelos/trilha.html` (abre com duplo clique; autônoma, sem servidor, dados fictícios onde indicado). Menu fechado = botão "Protótipo ▸" no canto superior esquerdo; começa aberto.
+`modelos/modo-admin.html` (abre com duplo clique; autônoma, dados fictícios, sem rede). Menu "Protótipo" fechado ou aberto no canto superior esquerdo.
 
 | Controle | Opções |
 |---|---|
-| **Tela** | 7 Visão de Trilha · 7.1 Pop-up do curso (também abre pelo botão "Acessar"; fecha com X, clique fora ou Esc) |
-| **Curso do pop-up** | 1 a 5 (habilitado só com o pop-up aberto) |
-| **Estilo** | **V1 Fiel ao Figma** (ficha à esquerda, cursos numerados em pílula com botão Acessar) · **V2 Percurso** (ficha em cartão, cursos num caminho vertical numerado terminando em estrela) · **V3 Mural** (faixa de capa da trilha, ficha em faixa horizontal, os 5 cursos em cartões do N2 com o número do passo) · **V4 Ficha do V2 + cursos do V1** (do V2 só o bloco da esquerda: título, chip e nome da trilha sem a etiqueta de cursos e horas, e a ficha em cartão branco; à direita, a lista de cursos do V1) |
-| **Ordem** | qualquer ordem dos 3 itens (Título da trilha, Ficha da trilha, Cursos da trilha): arrastar, ▲ ▼, Original, Inverter, Sortear. No V1 e no V2, ficha e cursos vizinhos ficam lado a lado; no V3 sempre empilham |
-| **Interruptores** | Cores do Figma (`#0F3B6F` / `#E63616`), ligado como decidido no Bloco 05 · **Numerar os cursos** (ligado). Desligado, a trilha fica sem ordem: no V1 e no V2 os passos viram bolinhas sem número (a estrela do fim do V2 continua), e no V3 a capa mostra a inicial da ferramenta no lugar do número. Os números dos capítulos dentro do pop-up não mudam |
-| | **Fundo da pílula dos cursos** (só V4; ligado): desligado, a pílula do nome do curso fica sem fundo e só ganha fundo no hover |
+| **Estilo** | **A0** Atual (réplica) · **B1** Faixa de comando · **B2** Escudo na barra · **B3** Botão flutuante + gaveta · **B4** Aba pendurada (parecido com o B2) · **B5** Dock flutuante (parecido com o B3) · **B6** Aba pendurada + gaveta (mistura de B4 e B3) |
+| **Ordem** | qualquer ordem dos 3 itens: Ambiente, Relatório do professor, Painel admin (arrastar, ▲ ▼, Original, Inverter, Sortear). Vale para o estilo escolhido |
+| **Painel (B2 a B6)** | abrir ou fechar o painel que cada estilo tem (no B5, recolher a barra) |
+| **Barra de pesquisa** (só no fundo N2) | **S0** Atual (pílula branca) · **S1** Lupa e atalho · **S2** Linha · **S3** Pílula com botão · **S4** Cartão elevado · **S5** Azul cheio |
+| **Interruptores** | conta sem privilégio (aluno: nada aparece) · muitos ambientes (8 em vez de 3) · a troca de ambiente falha (mostra o aviso de erro) · fundo F1 em vez do N2 |
 
-A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.c<curso>.s<fichas>[-f]`. Exemplo do pop-up do primeiro curso no V1: `#012-V1-t1.c0.s1`.
+Dentro da página: as abas do cabeçalho funcionam (Todos os cursos, Meus cursos, Conta) e **trocar de ambiente muda as cores de verdade** (espera simulada de 700 ms, botões desabilitados e "Trocando…"). Relatório e Painel só mostram um aviso. Ambientes: IAClube, "Test" (as cores reais do evento de teste do banco local, `#ffa200` e `#00e1ff`, que são um bom teste de contraste) e mais 6 fictícios.
 
-## O que veio do Figma e o que é sugestão
-- **Do desenho (nó 983:1202):** título "Trilhas de Aprendizagem", chip `T2` e "Pesquisa com IA", ficha (Tema, Público-alvo com 4 chips, Pré-requisito `T1`, Competência de saída), os 5 cursos com os nomes escritos como no Figma (inclusive "NotebookLM- Essentials" e "Deep Research -Hands On"), botão "Acessar".
-- **Do desenho (nó 1010:781):** pop-up de 674 px, raio 32, fundo preto a 50 %, etiqueta de tipo ("Teórico"), título "Perplexity" em vermelho, chip "3h", descrição, "Capítulos do curso" com 4 capítulos e minutos, botão "Ir para o curso", X. O clique na tela abre o pop-up; passar o mouse nas etiquetas do pop-up as preenche (interação do Figma).
-- **Cabeçalho:** o do Figma (item E1, nó `1539:318`): 109,45 px de altura, logo de 129,55 × 56,09 px, abas de 20,15 px em Montserrat, igual ao F1 do Bloco 05. As abas são as do desenho 7: Início, Cursos, Trilhas, Minha jornada, Conta. O desenho 7.1 escreve "Todos os cursos" e "Meus Cursos" nas abas; tratei como diferença do desenho.
-- **Fonte:** Montserrat embutida, a mesma do Bloco 05.
-- **Sugestão minha (não está no Figma):** V2 e V3 inteiros, a estrela no fim do caminho, a ferramenta e as horas dentro do cartão do curso, o total de horas da trilha (17h), `tipo`, horas, descrição e capítulos dos cursos 2 a 5 (**fictícios**; só o curso 1 vem do desenho).
+### Os estilos
+- **A0 Atual:** a linha de hoje, logo abaixo do cabeçalho: "Ambiente" + `<select>` + botão preto + botão verde. Em 15 px (no site é 13 px).
+- **B1 Faixa de comando:** faixa navy no topo da página, com selo amarelo **ADMIN**. Os ambientes viram botões com a amostra das duas cores de cada um; o atual fica branco. Relatório e Painel ao lado (Painel em amarelo). Acompanha a rolagem. Passando de 4 ambientes, os outros vão para "Mais N ▾". No celular recolhe em "ADMIN · ambiente atual · Abrir".
+- **B2 Escudo na barra:** nenhuma linha nova. Um botão branco com escudo amarelo e a palavra **Admin**, dentro do cabeçalho, antes do "sair". Abre um painel com a lista de ambientes (círculo, nome, tipo, amostra de cores e visto) e os dois atalhos. Fecha com Esc ou clique fora.
+- **B3 Botão flutuante + gaveta:** botão grande no canto inferior direito, navy com contorno amarelo, mostrando "Admin" e o ambiente atual. Abre uma gaveta lateral com o ambiente atual em destaque, os ambientes em círculos (iguais aos da tela de escolha de ambiente) e dois cartões de atalho. No celular vira folha inferior. Fecha com Esc, no X ou clicando fora.
+
+- **B4 Aba pendurada (parecido com o B2):** a aba amarela "ADMIN · ambiente atual ▾" fica pendurada na borda de baixo do cabeçalho, sempre à mostra. Ao abrir, um painel desce **empurrando a página** (não cobre nada): ambientes em cartões-pílula (o atual fica azul) e os dois atalhos como botões grandes. Começa aberto.
+- **B5 Dock flutuante (parecido com o B3):** sem gaveta. Uma barra no pé da tela com o selo Admin, **os ambientes como círculos clicáveis** (clique troca na hora; o atual tem anel amarelo e o nome ao lado; o nome aparece ao passar o mouse nos outros), e os dois atalhos. O botão ▾ recolhe a barra numa pílula "Admin · ambiente". Com muitos ambientes, os círculos rolam na horizontal. No celular os atalhos ficam só com ícone. Começa aberta.
+
+- **B7 Dock azul (o B5 em azul):** a mesma barra do B5, com o fundo em azul `#0F3B6F`. Onde era amarelo agora é o vermelho do botão Inscrever (`#E63616`): contorno da barra, selo Admin, anel do ambiente atual e a pílula "Admin · ambiente" da versão recolhida; letras e símbolos sobre o vermelho ficam brancos. O botão Painel admin também fica vermelho com letra e símbolo brancos.
+
+- **B8 Dock branca (o B7 com a barra clara):** a barra tem fundo branco, contorno azul e sem as barrinhas entre os grupos. Os ambientes são bolinhas brancas com borda azul `#0F3B6F`; o selecionado perde a borda e fica só com o anel vermelho. Nome e tipo do ambiente em azul `#0F3B6F`; Relatório e o botão de recolher invertem (fundo branco, contorno, letra e símbolo azuis). O selo Admin e o botão Painel admin não mudam (vermelho, letra e símbolo brancos). A pílula recolhida também fica branca, com o círculo do escudo vermelho.
+
+- **B6 Aba pendurada + gaveta (mistura do B4 com o B3):** a mesma aba amarela do B4, pendurada no cabeçalho, mas ao clicar abre a **gaveta lateral** do B3 (ambiente atual em destaque, ambientes em círculos, dois cartões de atalho; folha inferior no celular). Sem botão flutuante no canto. Começa com a gaveta fechada.
+
+**Aviso de erro da troca (B1 a B6):** igual ao aviso de senha inválida do login (Bloco 04): fundo vermelho contido `#9B1C1C`, texto branco e "!" grande à esquerda, com tremidinha ao aparecer (desligada para quem pede menos movimento). O A0 mantém o texto vermelho de hoje.
+
+Decisão de visibilidade (todos os B): o "chrome" do admin usa sempre o navy e o amarelo do IAClube, nunca as cores do evento, para continuar legível e reconhecível em qualquer tema (laranja e ciano do "Test" inclusive).
+
+A escolha fica na URL: `#<ordem>-<estilo>-t<aba>.a<ambiente>.s<fichas>.o<painel>[-f]` (ex.: `#012-B2-t0.a1.s0000.o1.b3-f`; a 4ª ficha é o fundo F1 e `b3` é a barra de pesquisa S3).
+
+**Barra de pesquisa e espaçamento (fundo N2):** as 5 variações novas (S1 a S5) são sugestão minha e a S0 é a de hoje; no fundo F1 e no A0 a barra não muda (no F1 ela é a do desenho do Figma). A linha do título com a busca ganhou 20 px a mais de espaço até os cartões (de 16 para 36 px). As barras ainda não filtram os cartões.
+
+## Conferido (Edge sem janela)
+Fundo N2: 1440 px em B1, B2 aberto, B4 aberto, B5 aberto e B6, e 500 px em B1. Fundo F1 (conferido antes da troca): 1440 px em B1 a B6, aviso de erro em B1 a B3, e 500 px em B1, B2, B4 e B5. Em N2 o B3 e o aviso de erro foram testados só por script. 1280 px: B2 em evento (o botão Admin cabe no cabeçalho F1). 1000 px: A0 e B2. 500 px: B1 (recolhida), B2 (painel aberto), B4 (painel aberto) e B5 (dock). B3 em 500 px foi conferido na versão anterior, antes do fundo F1. Interação testada por script: trocar de ambiente em B1, B2 e A0 (estado "Trocando…", troca das cores, falha com aviso e ambiente mantido), abrir e fechar o painel do B2 e do B3, Esc fecha o B2, atalho do B3 fecha a gaveta.
 
 ## Fora da prévia (decidir depois)
-- O menu flutuante não vai para o site. Nada chama API.
-- Textos de 13 px do Figma (rótulos da ficha, chip de horas) sobem para 15 px, pela regra de no mínimo 15 px. O V1 usa 17 px no que o desenho usa 17 px.
-- O V1 deixa uma folga de 56 px entre a ficha e a lista (o desenho tem cerca de 130 px a 1440 px); ajustável.
-- A trilha mostra o mesmo conteúdo para qualquer ambiente; trilhas só existem no IAClube (premissa do Bloco 05).
-- Dados que a tela real vai precisar e que a API de trilhas do Bloco 05 ainda não entrega: tema, público-alvo, pré-requisito, competência de saída, lista ordenada de cursos da trilha, tipo (teórico ou prático) e capítulos de cada curso. Isso entra no planejamento depois da escolha.
-- "Ir para o curso" e o chip `T1` do pré-requisito só mostram um aviso (simulado).
-- Arrastar e soltar na ordem não foi testado por captura; o pop-up não prende o foco do teclado (só fecha com Esc).
+- O menu flutuante do protótipo não vai para o site. Escudo, ícones, textos de apoio ("Presença e notas das turmas", "Eventos, cursos e alunos") e os 6 ambientes fictícios são sugestão minha.
+- Não foi simulado o painel dentro do curso (player SCORM) nem a tela do Painel admin. O B3 é o único que, por ser flutuante, faria sentido também dentro do curso; os outros dois dependem do cabeçalho.
+- O botão "Visualizar ambiente" do Painel admin (Bloco 01, Fase 03) e o caminho de volta do evento ao painel continuam como planejados.
+- Cabeçalho: o novo menu do Bloco 02 (as cinco abas) é o que B2 usa. No fundo F1, entre 1181 e 1399 px as pílulas ficam sem largura fixa (ajuste meu) para o botão Admin caber; em 500 px o botão cai para a segunda linha do cabeçalho.
+- Não afeta aluno: com o interruptor "conta sem privilégio", nada do modo admin aparece em nenhum estilo (a regra de quem é admin continua `is_admin`).

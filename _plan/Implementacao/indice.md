@@ -41,6 +41,7 @@
 | 08 | [03](Bloco_08/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
 | 08 | [04](Bloco_08/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
 | 08 | [05](Bloco_08/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
+| 09 | [01](Bloco_09/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente.
 
@@ -57,5 +58,7 @@ Bloco 06: acesso ao modo admin (caixa "Ambiente" e botões de relatório e paine
 Bloco 07: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_07/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05.
 
 Bloco 08: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_08/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas.
+
+Bloco 09: bloco de planejamento, sem código. Glossário em `Bloco_09/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.

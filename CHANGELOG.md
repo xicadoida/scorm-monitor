@@ -5,8 +5,28 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 08 planejado: Minha jornada, Meus Cursos e Minhas Trilhas
+## 2026-12-22 · Bloco 09: glossário do modo administrador atual
 **Estado:** pendente
+
+Só documentos de `_plan/`, sem código do site. Pasta `Bloco_09/glossario/` com `_sumario.md` (99 funcionalidades com ID estável e mapa das telas) e cinco arquivos de detalhe (acesso e quadro de rotas, alunos e cursos, turmas e frequência, eventos e acessos, relatório, catálogo, SCORM e manutenção). Serve para sobrepor ao novo administrador e achar o que ficaria para trás. `indice.md` ganha a linha do bloco. `painel.csv` e `fila.csv` ficam de fora: têm alterações do Bloco 05 em andamento. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/indice.md _plan/Implementacao/Bloco_09
+git commit -m "docs: adiciona o glossario do modo administrador atual (Bloco 09)
+
+- _sumario.md com 99 funcionalidades, IDs estaveis e mapa das telas
+- detalhe por area: acesso e rotas, alunos e cursos, turmas e frequencia, eventos e acessos, relatorio, catalogo e SCORM
+- cada item com o que faz, objetivo aparente, regras, dados e pontos de atencao
+- indice.md com o Bloco 09
+- nao altera codigo do site"
+
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 08 planejado: Minha jornada, Meus Cursos e Minhas Trilhas
+**Estado:** commitado (f772296)
 
 Só documentos de `_plan/`, sem código do site. Fases 01 a 05. A Fase 02 (rota da jornada com progresso por curso e por trilha) fica bloqueada por 6 perguntas ao dono; a Fase 03 (funções puras) pode começar antes. O protótipo tem 6 interruptores e a decisão cita 4: etiquetas e contagem de cursos ficam ligados por premissa. Não exige deploy nem upload.
 
@@ -27,7 +47,7 @@ git push
 ---
 
 ## 2026-12-22 · Bloco 07 planejado: Visão de Trilha (V4) e pop-up do curso
-**Estado:** pendente
+**Estado:** commitado (f04a18c)
 
 Só documentos de `_plan/`, sem código do site. Fases 01 a 05. As Fases 02 e 03 (backend) ficam bloqueadas por 7 perguntas ao dono: tema, público-alvo, pré-requisito, tipo e capítulos não existem no banco. Não exige deploy nem upload.
 
@@ -47,7 +67,7 @@ git push
 ---
 
 ## 2026-12-22 · Bloco 06 planejado: dock do administrador (B8)
-**Estado:** pendente
+**Estado:** commitado (f7b1eca)
 
 Só documentos de `_plan/`, sem código do site. Fases 02 a 04 do Bloco 06 (dados e regras do dock, componente AdminDock, troca no Dashboard) e Fase 01 marcada como decidida. Esta entrada também leva os três arquivos compartilhados (`indice.md`, `painel.csv`, `fila.csv`), que ganham as linhas dos Blocos 06, 07 e 08. Não exige deploy nem upload.
 

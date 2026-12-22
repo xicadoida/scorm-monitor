@@ -1,0 +1,214 @@
+/* Cabeçalho recolhível do curso (Figma 1539:318). Fica por cima do curso (position: fixed) e
+   nunca empurra o iframe. Fechado, o contêiner sobe para fora da tela e só a alça aparece. */
+
+.player-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  font-family: var(--lms-font);
+  transform: translateY(-100%);
+  transition: transform 200ms ease;
+  pointer-events: none;
+}
+
+.player-header.is-open {
+  transform: translateY(0);
+}
+
+.player-header-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1999;
+  background: rgba(0, 0, 0, 0.4);
+  animation: player-header-fade 200ms ease;
+}
+
+@keyframes player-header-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.player-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 84px;
+  padding: 14px 32px;
+  background: var(--lms-navy, #0f3b6f);
+  border-radius: 0 0 28px 28px;
+  pointer-events: auto;
+  /* Some do foco e do leitor de tela só depois de terminar de subir. */
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+
+.player-header.is-open .player-header-bar {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.player-header-logo {
+  height: 44px;
+  max-width: 240px;
+  object-fit: contain;
+}
+
+.player-header-logo-empty {
+  width: 1px;
+  height: 44px;
+}
+
+.player-header-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.player-header-item {
+  box-sizing: border-box;
+  min-width: 120px;
+  padding: 9px 22px;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.player-header-item:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.player-header-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.player-header-item:focus-visible,
+.player-header-logout:focus-visible,
+.player-header-handle:focus-visible .player-header-handle-pill {
+  outline: 2px solid #f6c149;
+  outline-offset: 2px;
+}
+
+/* Alça: botão de 64x44 px (área de toque) com a pílula visível de 56x22 px no topo. */
+.player-header-handle {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 64px;
+  height: 44px;
+  margin-left: -32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.player-header-handle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 22px;
+  border-radius: 0 0 14px 14px;
+  background: var(--lms-navy, #0f3b6f);
+  color: #fff;
+  opacity: 0.6;
+  transition: opacity 160ms ease;
+}
+
+.player-header-handle:hover .player-header-handle-pill,
+.player-header-handle:focus-visible .player-header-handle-pill,
+.player-header.is-open .player-header-handle-pill {
+  opacity: 1;
+}
+
+/* Dica de primeira vez: a pílula pulsa 3 voltas de 1 s (= 3 s, igual a PLAYER_HINT_DURATION_MS)
+   e a etiqueta aparece ao lado da alça. */
+.player-header-handle-pill.is-hint {
+  opacity: 1;
+  animation: player-header-pulse 1s ease-in-out 3;
+}
+
+@keyframes player-header-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.player-header-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: 40px;
+  padding: 4px 12px;
+  border-radius: 0 0 10px 10px;
+  background: var(--lms-navy, #0f3b6f);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .player-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .player-header-menu {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .player-header-item {
+    width: 100%;
+  }
+
+  .player-header-logout {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-header,
+  .player-header-bar,
+  .player-header-handle-pill {
+    transition: none;
+  }
+
+  /* Menos movimento: a dica aparece parada. */
+  .player-header-handle-pill.is-hint {
+    animation: none;
+  }
+
+  .player-header-backdrop {
+    animation: none;
+  }
+}

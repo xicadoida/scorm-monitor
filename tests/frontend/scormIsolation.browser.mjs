@@ -4,6 +4,12 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
+
+// O botão "Voltar para cursos" foi substituído pelo cabeçalho recolhível do player.
+async function backToCourses(page) {
+  await page.getByRole('button', { name: 'Abrir menu da plataforma', exact: true }).click()
+  await page.getByRole('button', { name: 'Início', exact: true }).click()
+}
 const lms = process.argv[3]
 const content = process.argv[4]
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
@@ -62,7 +68,7 @@ try {
   assert.equal(updates2004.some(update => update.status === 'passed'), true)
   passed.push('PASS: SCORM 2004 retoma e encaminha localização/nota/conclusão sem bearer no SCO')
 
-  await page.getByRole('button', { name: 'Voltar para cursos', exact: true }).click()
+  await backToCourses(page)
   await page.getByText('SCORM fictício 2004', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   const reopened = await result(await courseFrame('/scorm/synthetic-2004/index.html'))
   assert.equal(reopened.resume, 'fixture-2004-updated')
@@ -116,7 +122,7 @@ try {
     window.fixtureLateSource = document.querySelector('iframe[title=SCORM]').contentWindow
     window.fixtureLateMessage = window.fixtureMessages.find(event => event.data?.method === 'LMSSetValue').data
   })
-  await page.getByRole('button', { name: 'Voltar para cursos', exact: true }).click()
+  await backToCourses(page)
   await page.getByText('SCORM fictício 12', { exact: true }).waitFor()
   const before = await page.evaluate(() => window.fixtureRequests.filter(request => request.path.endsWith('/update')).length)
   await page.evaluate(content => window.dispatchEvent(new MessageEvent('message', { origin: content, source: window.fixtureLateSource, data: window.fixtureLateMessage })), content)
@@ -147,7 +153,7 @@ try {
   await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html?playerOrigin=${encodeURIComponent(content)}&race=1`)
   await page.getByText('SCORM fictício 12', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   await page.waitForFunction(() => window.fixtureDelayedProgress.length >= 2)
-  await page.getByRole('button', { name: 'Voltar para cursos', exact: true }).click()
+  await backToCourses(page)
   const held = []
   let hold = true
   await page.route(`${content}/scorm-player.html`, route => {

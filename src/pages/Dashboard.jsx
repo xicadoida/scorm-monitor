@@ -70,13 +70,15 @@ function Dashboard({
   API_URL,
   event,
   reloadCourses,
-  onSwitchEnvironment
+  onSwitchEnvironment,
+  initialTab = "inicio"
 }) {
   const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
   // Sem evento (variante IAClube) a home é a da Fase 07; com evento, a home de evento.
-  // Nas duas a aba inicial é "inicio".
+  // A aba inicial é "inicio", ou a chave pedida em `initialTab` (usada ao voltar do curso
+  // pelo cabeçalho do player). Só vale na montagem.
   const isIAClubeHome = !event
-  const [activeTab, setActiveTab] = useState("inicio")
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [progressData, setProgressData] = useState({})
   // Lista de cursos para a qual o progresso já chegou: enquanto diferir de `safeCourses`,
   // a home mostra cartões esqueleto.

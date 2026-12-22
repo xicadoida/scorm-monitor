@@ -5,6 +5,12 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
+// O botão "Voltar para cursos" foi substituído pelo cabeçalho recolhível do player.
+async function backToCourses(page) {
+  await page.getByRole('button', { name: 'Abrir menu da plataforma', exact: true }).click()
+  await page.getByRole('button', { name: 'Início', exact: true }).click()
+}
+
 const config = JSON.parse(await readFile(process.env.LMS_GATEWAY_CONFIG, 'utf8'))
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
 const browser = await chromium.launch({ channel: 'msedge', headless: true,
@@ -142,7 +148,7 @@ try {
   const replayUrl = new URL(a.grant.src)
   const replay = await context.request.get(`http://127.0.0.1:${replayUrl.port}${replayUrl.pathname}${replayUrl.search}`, { maxRedirects: 0, headers: { Host: replayUrl.host } })
   assert.equal(replay.status(), 403)
-  await a.page.getByRole('button', { name: 'Voltar para cursos', exact: true }).click()
+  await backToCourses(a.page)
   for (let i = 0; i < 30; i++) {
     if ((await resource(a.grant, '/scorm/synthetic-12/index.html')).status() === 403) break
     await a.page.waitForTimeout(50)

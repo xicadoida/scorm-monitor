@@ -8,6 +8,9 @@ import RegisterPage from './pages/RegisterPage'
 import EnvironmentChooser from './pages/EnvironmentChooser'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
 import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
+import PlayerHeader from './components/PlayerHeader'
+import { buildPlayerNavItems } from './utils/playerNav'
+import { decideHistoryOnPage, decidePopstate } from './utils/appHistory'
 import { canOfferChooser, environmentPath, fetchEnvironments, hasEventEnvironments, shouldShowChooser } from './utils/environmentChooser'
 
 function getVerificationTokenFromLocation() {
@@ -17,6 +20,14 @@ function getVerificationTokenFromLocation() {
 
 function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '', scormGatewayOrigin = import.meta.env.VITE_SCORM_GATEWAY_ORIGIN || '' } = {}) {
   const [currentPage, setCurrentPage] = useState("dashboard")
+  // Aba que o dashboard abre ao ser montado (o cabeçalho do player escolhe uma). Volta a
+  // "inicio" assim que a página muda para qualquer coisa que não seja o dashboard.
+  const [dashboardTab, setDashboardTab] = useState("inicio")
+  const [lastPage, setLastPage] = useState(currentPage)
+  if (lastPage !== currentPage) {
+    setLastPage(currentPage)
+    if (currentPage !== "dashboard") setDashboardTab("inicio")
+  }
   const [courses, setCourses] = useState([])
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -76,6 +87,30 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     }
   }, [selectedCourse, API_URL, scormPlayerOrigin, scormGatewayOrigin])
 
+
+  // Mesma saída para o dashboard e para o cabeçalho do player.
+  async function logout() {
+    try {
+      await fetch(`${API_URL}/auth/logout`, { method: "POST" })
+    } catch {
+      // Mesmo sem rede, nao manter uma sessao local que a pessoa pediu para encerrar.
+    } finally {
+      localStorage.removeItem("loggedStudent")
+      localStorage.removeItem("accessToken")
+      setLoggedStudent(null)
+      setSelectedStudent(null)
+      setCurrentPage("login")
+    }
+  }
+
+  // Cores do evento (variáveis CSS) para o dashboard e para o cabeçalho do player.
+  function buildEventThemeVars(event) {
+    if (!event) return {}
+    return {
+      ...(event.color_primary && { "--lms-navy": event.color_primary }),
+      ...(event.color_secondary && { "--lms-orange": event.color_secondary })
+    }
+  }
 
   async function finishBackendSession(id) {
     if (!id) return
@@ -434,7 +469,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     const sendSessionUpdate = (payload) => {
       if (currentSessionId) {
         updateBackendSession(currentSessionId, payload, contentGrantId).catch(() => {
-          if (!cancelled) setPlayerError('Acesso expirado ou progresso indisponível. Volte aos cursos.')
+          if (!cancelled) setPlayerError('Acesso expirado ou progresso indisponível. Use o menu no topo para voltar.')
         })
       } else {
         pendingSessionUpdate = { ...pendingSessionUpdate, ...payload }
@@ -479,7 +514,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         finishBackendSession(id).catch(() => {})
       }
     }).catch(() => {
-      if (!cancelled) setPlayerError('Não foi possível iniciar a sessão do curso. Volte aos cursos e tente novamente.')
+      if (!cancelled) setPlayerError('Não foi possível iniciar a sessão do curso. Use o menu no topo para voltar.')
     })
 
     const api = new Scorm12API({
@@ -672,7 +707,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         })
         setProtectedLaunch({ courseCode: courseId, launch })
       }).catch(() => {
-        if (!cancelled) setPlayerError('Não foi possível autorizar o conteúdo protegido. Volte aos cursos.')
+        if (!cancelled) setPlayerError('Não foi possível autorizar o conteúdo protegido. Use o menu no topo para voltar.')
       })
     } else if (scormLaunch.mode === 'isolated' && iframe) {
       const resumeRequest = progressRequestRef.current
@@ -682,7 +717,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           await sessionReady
           return await resumeRequest
         },
-        onError: () => setPlayerError('Não foi possível iniciar a comunicação SCORM isolada. Volte aos cursos e tente novamente.'),
+        onError: () => setPlayerError('Não foi possível iniciar a comunicação SCORM isolada. Use o menu no topo para voltar.'),
       })
     } else {
       // Compatibilidade legada. Este ramo não oferece isolamento da origem
@@ -720,6 +755,48 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       }
     }
   }, [studentId, selectedCourse, currentPage, scormLaunch, scormGatewayOrigin, courseId, API_URL])
+
+  // Histórico do navegador: curso, painel e relatório ganham uma entrada no mesmo endereço, para o
+  // Voltar levar ao dashboard em vez de sair do site. As regras estão em utils/appHistory.js.
+  const historyEntryRef = useRef(false)
+  // Endereço no momento em que a entrada foi criada; a troca de ambiente o altera (pushState em switchEvent.js).
+  const historyEntryUrlRef = useRef("")
+  useEffect(() => {
+    const url = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    const action = decideHistoryOnPage({
+      page: currentPage,
+      pushed: historyEntryRef.current,
+      urlChanged: url !== historyEntryUrlRef.current,
+    })
+    if (action === "push") {
+      window.history.pushState({ lms: currentPage }, "")
+      historyEntryRef.current = true
+      historyEntryUrlRef.current = url
+    } else if (action === "replace") {
+      window.history.replaceState({ lms: currentPage }, "", url)
+    } else if (action === "leave") {
+      // Marca antes: o popstate do próprio back() chega com a entrada já descartada.
+      historyEntryRef.current = false
+      window.history.back()
+    } else if (action === "forget") {
+      historyEntryRef.current = false
+    }
+  }, [currentPage])
+
+  useEffect(() => {
+    function handlePopState(event) {
+      const action = decidePopstate({ page: currentPage, state: event.state })
+      if (action === "go-dashboard") {
+        // A entrada da tela já foi desempilhada pelo navegador.
+        historyEntryRef.current = false
+        setCurrentPage("dashboard")
+      } else if (action === "discard-forward") {
+        window.history.back()
+      }
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [currentPage])
 
   if (currentPage === "report" && isAdmin) {
     return (
@@ -817,15 +894,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   if (currentPage === "dashboard") {
     const event = loggedStudent?.event
 
-    const eventThemeVars = event
-      ? {
-          ...(event.color_primary && { "--lms-navy": event.color_primary }),
-          ...(event.color_secondary && { "--lms-orange": event.color_secondary })
-        }
-      : {}
-
     return (
-      <div style={eventThemeVars}>
+      <div style={buildEventThemeVars(event)}>
         <Dashboard
           onOpenAdmin={() => setCurrentPage("admin")}
           selectedStudent={selectedStudent}
@@ -836,19 +906,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           reloadCourses={reloadCourses}
           onSwitchEnvironment={switchEnvironment}
           onOpenReport={() => setCurrentPage("report")}
-          onLogout={async () => {
-            try {
-              await fetch(`${API_URL}/auth/logout`, { method: "POST" })
-            } catch {
-              // Mesmo sem rede, nao manter uma sessao local que a pessoa pediu para encerrar.
-            } finally {
-              localStorage.removeItem("loggedStudent")
-              localStorage.removeItem("accessToken")
-              setLoggedStudent(null)
-              setSelectedStudent(null)
-              setCurrentPage("login")
-            }
-          }}
+          onLogout={logout}
+          initialTab={dashboardTab}
           onOpenCourse={(course) => {
             setPlayerError('')
             setProtectedLaunch(null)
@@ -860,22 +919,17 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     )
   }
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
-      <button
-        onClick={() => setCurrentPage("dashboard")}
-        style={{
-          position: "absolute",
-          top: "10px",
-          right: "10px",
-          zIndex: 1000,
-          padding: "10px 16px",
-          border: "none",
-          borderRadius: "8px",
-          cursor: "pointer"
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column", ...buildEventThemeVars(loggedStudent?.event) }}>
+      {/* Único caminho de volta dentro do curso: aparece também no erro, no bloqueio e no carregamento. */}
+      <PlayerHeader
+        event={loggedStudent?.event}
+        items={buildPlayerNavItems(loggedStudent?.event)}
+        onNavigate={(tab) => {
+          setDashboardTab(tab)
+          setCurrentPage("dashboard")
         }}
-      >
-        Voltar para cursos
-      </button>
+        onLogout={logout}
+      />
 
       <div style={{ flex: 1 }}>
         {scormLaunch?.mode === 'blocked' || playerError ? (

@@ -5,8 +5,29 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-21 · Pasta de planejamento `_plan/` passa a ser versionada
+## 2026-12-21 · Bloco 03 implementado e verificado (cabecalho recolhivel do curso e botao Voltar)
 **Estado:** pendente
+
+Um commit, so de frontend (Fases 01, 02 e 03). Entram tambem o Retorno e a Verificacao do bloco em `_plan/`. Fica de fora: `.gitignore`, `README.md`, `zLimpar.md`, `_plan/painel.csv` e `_plan/fila.csv` (tem linhas dos Blocos 05 e 07, de outro planejamento) e os arquivos dos Blocos 05 e 07. Se quiser as linhas do Bloco 03 no painel, comite o `painel.csv` junto com o planejamento dos outros blocos.
+
+```
+git add CHANGELOG.md src/components/PlayerHeader.jsx src/components/PlayerHeader.css src/utils/playerNav.js src/utils/appHistory.js src/App.jsx src/pages/Dashboard.jsx tests/frontend/playerNav.test.mjs tests/frontend/appHistory.test.mjs tests/frontend/appHistory.browser.mjs tests/frontend/scormGateway.browser.mjs tests/frontend/scormIsolation.browser.mjs _plan/Retorno/Bloco_03 _plan/Verificacao/Bloco_03
+git commit -m "feat: adiciona cabecalho recolhivel no curso e botao Voltar da plataforma
+
+- adiciona o PlayerHeader, aba com seta dupla que desce por cima do curso com o menu da plataforma
+- liga o cabecalho a todas as telas de curso e remove o botao cinza Voltar para cursos
+- leva o menu do cabecalho a aba escolhida do dashboard, com dica na primeira vez
+- faz o Voltar do navegador voltar a tela anterior da plataforma em vez de sair do site
+- ajusta os testes de navegador SCORM para abrir o cabecalho e cobre com testes Node
+- exige upload manual de dist/assets e dist/index.html"
+
+git push
+```
+
+---
+
+## 2026-12-21 · Pasta de planejamento `_plan/` passa a ser versionada
+**Estado:** commitado (a129385)
 
 Só a pasta `_plan/` inteira: Blocos 01 a 06 em `Implementacao/` (fases, README, `decisao.md` e os protótipos HTML de `modelos/` dos Blocos 04, 05 e 06), `Retorno/` e `Verificacao/` dos Blocos 01 e 02, `figma_links.md`, `fila.csv` e `painel.csv`. Os Blocos 04, 05 e 06 são só protótipos aguardando a escolha do dono: nada em `src/`, `public/` ou `backend/` foi alterado por eles e nada foi publicado. O `CHANGELOG.md` não entra aqui (vai no primeiro commit da entrada do Bloco 02). A mudança do `.gitignore` (linha `_plan/` removida) **não** entra neste commit; ela já está feita no arquivo e fica para um commit à parte, junto com o que mais estiver sujo nele. Atenção: o `.gitignore` do último commit ainda tem marcas de conflito de merge (`<<<<<<<`, `=======`, `>>>>>>>`).
 
@@ -26,7 +47,7 @@ git push
 ---
 
 ## 2026-12-21 · Bloco 02 implementado e verificado (nova porta de entrada e novas homes)
-**Estado:** pendente
+**Estado:** commitado (d7e2438, 4b9aca0)
 
 Dois commits, backend primeiro (Fases 01, 02, 04 e 06) e frontend depois (Fases 03, 05, 07 e 08). O frontend depende do backend no ar. Fica de fora: `.gitignore`, `README.md`, `zLimpar.md` e as capturas, que ja estavam sujos antes do bloco. `_plan/` tem entrada e commit proprios (acima).
 

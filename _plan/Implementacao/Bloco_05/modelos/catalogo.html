@@ -9,7 +9,7 @@
 /* Marca: src/styles/theme.js. Os dois "figma" vêm do desenho (nós 44:1223 e 950:3172) e diferem do tema do site. */
 :root {
   --navy: #152A47; --orange: #EF4923; --orange-hover: #D63F1A; --yellow: #F2B134;
-  --white: #FFFFFF; --page: #EEF1F6; --muted: #94A3B8; --texto: #1F2937;
+  --white: #FFFFFF; --page: #F2F2F2; --muted: #94A3B8; --texto: #1F2937;
   --figma-navy: #0F3B6F; --figma-red: #E63616; --figma-input: #F2F2F2; --figma-line: #152F4D; --borda: #D1D5DB;
   --c-navy: var(--navy); --c-red: var(--orange);
 }
@@ -61,6 +61,8 @@ button, input { font-family: inherit; }
 .hf .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
 .hf .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
 .hf .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
+/* item selecionado do header: só o fundo e a letra branca, sem borda */
+.hf .pv-pill.on { background: var(--c-red); border-color: transparent; color: var(--white); }
 .hf .pv-pill[data-aba="0"] { width: 96px; } .hf .pv-pill[data-aba="1"] { width: 101px; } .hf .pv-pill[data-aba="2"] { width: 163.75px; }
 .hf .pv-pill[data-aba="3"] { width: 189px; } .hf .pv-pill[data-aba="4"] { width: 163.75px; }
 .hf .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
@@ -106,7 +108,14 @@ button, input { font-family: inherit; }
 .n2 .tag { font-size: 15px; background: var(--page); color: var(--c-navy); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
 
 /* N2 · cartão de trilha diferenciado do curso (4 propostas: T1 Caminho, T2 Pilha, T3 Degraus, T4 Mapa) */
-.n2 .capa.tv1, .n2 .capa.tv2, .n2 .capa.tv3, .n2 .capa.tv4 { position: relative; }
+.n2 .capa.tv1, .n2 .capa.tv2, .n2 .capa.tv3, .n2 .capa.tv4, .n2 .capa.tv5 { position: relative; }
+/* T5: igual ao T1, mas a única etiqueta é a da área da trilha, no canto inferior esquerdo, na linha do botão Acessar */
+.n2 .rod5 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.n2 .rod5 .bt { margin-top: 0; align-self: auto; flex: none; }
+/* um pouco mais escura que o fundo da página (10% do azul sobre ele), pra a pílula aparecer e o texto não parecer solto */
+.n2 .rod5 .tag { min-width: 0; background: #DBE1EC; background: color-mix(in srgb, var(--page) 90%, var(--c-navy)); }
+/* T5: o caminho ocupa no máximo 2/3 da largura do cartão (começa a 18 px da borda, termina em 2/3) */
+.n2 .capa.tv5 .cam { right: auto; width: calc(66.667% - 18px); }
 .n2 .capa .qt { position: absolute; right: 12px; top: 12px; background: rgba(0,0,0,.28); color: var(--white); border-radius: 999px; padding: 2px 10px; font-size: 15px; font-weight: 800; }
 .n2 .capa .cam { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: center; }
 .n2 .capa .cam i { width: 14px; height: 14px; border-radius: 50%; background: var(--yellow); flex: none; }
@@ -310,9 +319,10 @@ var TVS = [
   ['T1 Caminho', 'A capa mostra a rota da trilha: um ponto por curso ligados por uma linha, terminando numa bandeira (a mesma ideia do N4). O nº de pontos é o nº de cursos.'],
   ['T2 Pilha', 'O cartão aparece com folhas empilhadas atrás: lembra um conjunto de cursos. O curso continua um cartão único e liso.'],
   ['T3 Degraus', 'A capa tem uma escada de barras, uma por curso, crescendo até a última (amarela): passa a ideia de progressão e de nível.'],
-  ['T4 Mapa', 'A capa tem um percurso em zigue-zague com paradas numeradas e uma estrela no fim: mostra a ordem dos cursos.']
+  ['T4 Mapa', 'A capa tem um percurso em zigue-zague com paradas numeradas e uma estrela no fim: mostra a ordem dos cursos.'],
+  ['T5 Caminho com área', 'Igual ao T1 (rota de pontos na capa), mas com uma única etiqueta: a área da trilha, no canto inferior esquerdo, alinhada ao botão Acessar. Sem etiqueta de perfil nem de quantidade. Não depende do interruptor de etiquetas.']
 ];
-var est = { ordem: ORIGINAL.slice(), estilo: 'N2', tela: 1, tv: 1, amb: 0, f: 0, b: 0, sw: { figma: 1, pagnum: 1, vazio: 0, num: 1, etq: 1 }, aberto: true };
+var est = { ordem: ORIGINAL.slice(), estilo: 'N2', tela: 1, tv: 5, amb: 0, f: 2, b: 1, sw: { figma: 1, pagnum: 1, vazio: 0, num: 0, etq: 0 }, aberto: true };
 var FILTROS = [
   ['Desligado', 'Sem filtros, como no desenho do Figma e na decisão do Bloco 05.'],
   ['Chips', 'Uma fileira de chips com as 8 áreas; ao escolher uma, aparece a fileira dos perfis dela. Clicar de novo desmarca.'],
@@ -342,7 +352,7 @@ function ler() {
     var m = /^([tasvfb])(.+)$/.exec(t); if (!m) return;
     if (m[1] === 't') est.tela = m[2] === '1' ? 1 : 0;
     if (m[1] === 'a') est.amb = m[2] === '1' ? 1 : 0;
-    if (m[1] === 'v' && /^[0-4]$/.test(m[2])) est.tv = +m[2];
+    if (m[1] === 'v' && /^[0-5]$/.test(m[2])) est.tv = +m[2];
     if (m[1] === 'f' && /^[0-2]$/.test(m[2])) est.f = +m[2];
     if (m[1] === 'b' && /^[0-1]$/.test(m[2])) est.b = +m[2];
     if (m[1] === 's') CHAVES.forEach(function (c, i) { if (i < m[2].length) est.sw[c[0]] = m[2][i] === '1' ? 1 : 0; });
@@ -371,9 +381,42 @@ function nav() {
     + abas.map(function (a, i) { return '<button type="button" class="pv-pill' + (i === ativo ? ' on' : '') + '" data-aba="' + i + '">' + a + '</button>'; }).join('')
     + '<button type="button" class="pv-sair" aria-label="Sair" data-fake="Sair (simulado)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></nav></header>';
 }
+/* quebra dinâmica do título (N2), em duas etapas:
+   1) quantas linhas e qual limite: até 25 caracteres por linha, espaços incluídos, voltando ao espaço anterior (o espaço onde a linha quebra conta;
+      só a última linha não tem espaço no fim). Se der mais de 2 linhas, tenta fechar em 2 deixando cada linha crescer até 35; não cabendo, tenta 3 com até 35, e assim por diante;
+      se nada couber, fica com a quebra de 25.
+   2) balanceamento: com o nº de linhas e o limite já decididos, escolhe onde quebrar para as linhas ficarem com tamanhos parecidos
+      (minimiza a soma dos quadrados dos tamanhos; as quebras possíveis respeitam o limite). Palavra maior que o limite fica sozinha na linha. */
+function quebra(t) {
+  var w = String(t).split(/\s+/).filter(Boolean), N = w.length;
+  function envolver(L) {
+    var ls = [], cur = '';
+    w.forEach(function (p, i) { if (!cur) cur = p; else if ((cur + ' ' + p).length + (i < N - 1 ? 1 : 0) <= L) cur += ' ' + p; else { ls.push(cur); cur = p; } });
+    if (cur) ls.push(cur);
+    return ls;
+  }
+  var base = envolver(25), alvo = base, lim = 25, n, L, r;
+  busca: for (n = 2; n < base.length; n++) for (L = 26; L <= 35; L++) { r = envolver(L); if (r.length <= n) { alvo = r; lim = L; break busca; } }
+  var m = alvo.length;
+  if (m < 2) return alvo.join('<br>');
+  /* tam(a, b): tamanho da linha com as palavras a..b-1; custo infinito se passar do limite (linha de uma palavra só sempre vale) */
+  function tam(a, b) { return w.slice(a, b).join(' ').length; }
+  function custo(a, b) { var c = tam(a, b); return b - a > 1 && c + (b < N ? 1 : 0) > lim ? Infinity : c * c; }
+  var dp = [], de = [], i, j, k;
+  for (j = 0; j <= m; j++) { dp.push([]); de.push([]); for (i = 0; i <= N; i++) { dp[j].push(Infinity); de[j].push(0); } }
+  dp[0][0] = 0;
+  for (j = 1; j <= m; j++) for (i = j; i <= N; i++) for (k = j - 1; k < i; k++) {
+    var c = dp[j - 1][k] + custo(k, i);
+    if (c < dp[j][i]) { dp[j][i] = c; de[j][i] = k; }
+  }
+  if (dp[m][N] === Infinity) return alvo.join('<br>');
+  var out = [], fim = N;
+  for (j = m; j >= 1; j--) { var ini = de[j][fim]; out.unshift(w.slice(ini, fim).join(' ')); fim = ini; }
+  return out.join('<br>');
+}
 function cardTrilhaN2(x, bt) {
   var tot = x.q, q = Math.min(tot, 8), v = est.tv, i, d = '';
-  if (v === 1) d = '<div class="cam">' + new Array(q + 1).join('<i></i><b></b>').replace(/<b><\/b>$/, '') + '</div>';
+  if (v === 1 || v === 5) d = '<div class="cam">' + new Array(q + 1).join('<i></i><b></b>').replace(/<b><\/b>$/, '') + '</div>';
   if (v === 3) { d = '<div class="deg">'; for (i = 0; i < q; i++) d += '<i style="height:' + (est.sw.num ? Math.round(34 + 66 * i / Math.max(q - 1, 1)) : 62) + '%"></i>'; d += '</div>'; }
   if (v === 4) {
     var pts = [], dots = '';
@@ -385,7 +428,8 @@ function cardTrilhaN2(x, bt) {
     d = '<div class="mapa"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>' + dots + '</div>';
   }
   var c = '<div class="pv-card trilha"><div class="capa tv' + v + '"><span class="pv-badge">' + x.c + '</span><span class="qt">' + tot + ' cursos</span>' + d + '</div>'
-    + '<div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span></div>' + bt + '</div></div>';
+    + (v === 5 ? '<div class="cor"><h3>' + quebra(x.n) + '</h3><div class="rod5"><span class="tag">' + x.a + '</span>' + bt + '</div></div></div>'
+      : '<div class="cor"><h3>' + quebra(x.n) + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span></div>' + bt + '</div></div>');
   return v === 2 ? '<div class="pv-pilha">' + c + '</div>' : c;
 }
 function card(x, i) {
@@ -395,7 +439,7 @@ function card(x, i) {
   if (e === 'N4') return '<div class="pv-card"><div class="fx">' + (tr ? '<span class="pv-badge">' + x.c + '</span><div class="rota">' + new Array(Math.min(x.q, 8) + 1).join('<i></i><b></b>').replace(/<b><\/b>$/, '') + '</div>' : '<span class="ic">' + x.f.charAt(0) + '</span><span class="rot2">' + x.f + '</span>') + '</div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span></div></div><div class="rod"><span class="horas">' + (tr ? x.q + '<small>cursos</small>' : x.h + '<small>horas</small>') + '</span>' + bt + '</div></div>';
   if (e === 'N5') return '<div class="pv-card k' + ((i % 4) + Math.floor(i / 4)) % 4 + '">' + (tr ? '<span class="pv-badge">' + x.c + '</span>' : '') + '<div class="num">' + (tr ? x.q + '<small>cursos</small>' : (x.h < 10 ? '0' : '') + x.h + '<small>h</small>') + '</div><h3>' + x.n + '</h3><p class="sub">' + (tr ? x.a + ' · ' + x.p : x.f + ' · ' + x.a) + '</p><button type="button" class="bt" aria-label="' + (tr ? 'Acessar' : 'Inscrever') + ' ' + x.n.replace(/"/g, '') + '" data-fake="' + (tr ? 'Abrir trilha (simulado)' : 'Inscrição (simulada)') + '"><span class="lb">' + (tr ? 'Acessar' : 'Inscrever') + '</span><span aria-hidden="true">→</span></button></div>';
   if (e === 'N2' && tr && est.tv > 0) return cardTrilhaN2(x, bt);
-  if (e === 'N2') return '<div class="pv-card"><div class="capa"><span class="pv-badge">' + (tr ? x.c : x.f) + '</span></div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span><span class="tag">' + (tr ? x.q + ' cursos' : x.h + 'h') + '</span></div>' + bt + '</div></div>';
+  if (e === 'N2') return '<div class="pv-card"><div class="capa"><span class="pv-badge">' + (tr ? x.c : x.f) + '</span></div><div class="cor"><h3>' + quebra(x.n) + '</h3><div class="meta"><span class="tag">' + x.a + '</span><span class="tag">' + x.p + '</span><span class="tag">' + (tr ? x.q + ' cursos' : x.h + 'h') + '</span></div>' + bt + '</div></div>';
   if (e === 'F1') return tr
     ? '<div class="pv-card"><span class="pv-badge">' + x.c + '</span><h3>' + x.n + '</h3><p class="sub">' + x.a + '</p><p class="sub">' + x.p + '</p>' + bt + '</div>'
     : '<div class="pv-card"><h3>' + x.n + '</h3><p class="sub">' + (x.h < 10 ? '0' : '') + x.h + 'h</p>' + bt + '</div>';
@@ -580,6 +624,63 @@ function tudo() { pintar(); atualizarMenu(); gravar(); }
 document.addEventListener('click', function (e) { if (ddAberto && !e.target.closest('.dd')) { ddAberto = ''; pintar(); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ddAberto) { var k = ddAberto; ddAberto = ''; pintar(); var tg = $('#dd-t-' + k); tg && tg.focus(); } });
 ler(); montar(); tudo();
+})();
+</script>
+<!-- azuis-do-fundo -->
+<style id="az-css">
+.pt-bar .az { margin-top: 4px; padding: 8px 10px 10px; background: #1b1b1b; border: 1px solid #333; border-radius: 12px; }
+.pt-bar .az .az-l { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+.pt-bar .az .az-l:first-of-type { margin-top: 0; }
+.pt-bar .az .az-n { flex: 1; min-width: 0; color: #ddd; }
+.pt-bar .az .az-n small { display: block; color: #999; font-size: 11px; }
+.pt-bar .az input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid #555; border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.pt-bar .az .az-h { width: 74px; flex: none; font: 12px ui-monospace, Consolas, monospace; color: #fff; background: #000; border: 1px solid #444; border-radius: 6px; padding: 4px 6px; }
+.pt-bar .az button { flex: none; }
+</style>
+<script>
+(function () {
+  var raiz = document.documentElement;
+  var estilo = document.createElement('style'); estilo.id = 'az-fundo'; document.head.appendChild(estilo);
+  var def = {}, cur = { navy: null, fundo: null };
+  function hex(c) {
+    c = (c || '').trim();
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c.toUpperCase();
+    if (/^#[0-9a-f]{3}$/i.test(c)) return ('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]).toUpperCase();
+    var m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);
+    if (!m) return '#000000';
+    return '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + (+n).toString(16)).slice(-2); }).join('').toUpperCase();
+  }
+  function lerNavy() { var pg = document.querySelector('.pv-pg') || raiz; return hex(getComputedStyle(pg).getPropertyValue('--c-navy')); }
+  function lerFundo() { return hex(getComputedStyle(document.body).backgroundColor); }
+  function aplicar() {
+    if (cur.navy) { raiz.style.setProperty('--navy', cur.navy); raiz.style.setProperty('--figma-navy', cur.navy); }
+    else { raiz.style.removeProperty('--navy'); raiz.style.removeProperty('--figma-navy'); }
+    if (cur.fundo) { raiz.style.setProperty('--page', cur.fundo); estilo.textContent = 'body, body[class] { background: ' + cur.fundo + ' !important; } body.f1m::before { background: ' + cur.fundo + ' !important; }'; }
+    else { raiz.style.removeProperty('--page'); estilo.textContent = ''; }
+  }
+  var host = document.getElementById('url');
+  if (!host) return;
+  var no = host.parentNode;
+  var cx = document.createElement('div');
+  cx.innerHTML = '<div class="rot">Azuis do fundo</div><div class="az">'
+    + '<div class="az-l"><div class="az-n">Azul dos blocos<small>cabeçalho, cartões, botões (em uso)</small></div><input type="color" id="az-nc" aria-label="Azul dos blocos"><input class="az-h" id="az-nh" maxlength="7" aria-label="Código do azul dos blocos"><button type="button" id="az-nr">Padrão</button></div>'
+    + '<div class="az-l"><div class="az-n">Fundo da página<small>atrás dos cartões (em uso)</small></div><input type="color" id="az-fc" aria-label="Fundo da página"><input class="az-h" id="az-fh" maxlength="7" aria-label="Código do fundo da página"><button type="button" id="az-fr">Padrão</button></div></div>';
+  while (cx.firstChild) no.appendChild(cx.firstChild);
+  var $ = function (i) { return document.getElementById(i); };
+  function mostrar() {
+    var n = lerNavy(), f = lerFundo();
+    $('az-nc').value = n.toLowerCase(); $('az-nh').value = n;
+    $('az-fc').value = f.toLowerCase(); $('az-fh').value = f;
+  }
+  function pegar(k, v) { v = (v || '').trim(); if (v[0] !== '#') v = '#' + v; if (!/^#[0-9a-f]{6}$/i.test(v)) return; cur[k] = v.toUpperCase(); aplicar(); mostrar(); }
+  $('az-nc').addEventListener('input', function () { pegar('navy', this.value); });
+  $('az-fc').addEventListener('input', function () { pegar('fundo', this.value); });
+  $('az-nh').addEventListener('change', function () { pegar('navy', this.value); mostrar(); });
+  $('az-fh').addEventListener('change', function () { pegar('fundo', this.value); mostrar(); });
+  $('az-nr').addEventListener('click', function () { cur.navy = null; aplicar(); mostrar(); });
+  $('az-fr').addEventListener('click', function () { cur.fundo = null; aplicar(); mostrar(); });
+  if (typeof window.tudo === 'function') { var t0 = window.tudo; window.tudo = function () { var r = t0.apply(this, arguments); mostrar(); return r; }; }
+  mostrar();
 })();
 </script>
 </body>

@@ -9,7 +9,7 @@
 /* Marca: src/styles/theme.js. Os 3 "a0-" vêm do Dashboard.jsx atual (só a réplica A0 usa). Cores dos ambientes são dados fictícios (ver AMBS). */
 :root {
   --navy: #152A47; --orange: #EF4923; --orange-hover: #D63F1A; --yellow: #F2B134;
-  --white: #FFFFFF; --page: #EEF1F6; --muted: #94A3B8; --erro: #FF6B6B; --erro-forte: #9B1C1C; --texto: #1F2937;
+  --white: #FFFFFF; --page: #F2F2F2; --muted: #94A3B8; --erro: #FF6B6B; --erro-forte: #9B1C1C; --texto: #1F2937;
   --borda: #D1D5DB; --sub: #B9C2D0;
   --a0-preto: #111827; --a0-verde: #059669; --a0-borda: #CBD5E0;
   --figma-navy: #0F3B6F; --figma-red: #E63616; --figma-input: #F2F2F2; --figma-line: #152F4D;
@@ -17,8 +17,8 @@
 }
 /* B1, B2 e B3 usam o fundo do F1 do Bloco 05 (desenho do Figma: Montserrat, branco, cores #0F3B6F e #E63616) */
 body.figm { --navy: var(--figma-navy); --orange: var(--figma-red); }
-body.f1m { background: var(--white); font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; }
-body.f1m::before { background: var(--white); }
+body.f1m { background: var(--page); font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; }
+body.f1m::before { background: var(--page); }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--page); color: var(--texto); font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; }
@@ -105,7 +105,12 @@ svg { display: block; }
 .bq5 input { color: var(--white); }
 .bq5 input::placeholder { color: var(--white); opacity: .85; }
 .bq5:focus-within { box-shadow: 0 0 0 3px var(--yellow); }
+/* S6 · lupa que abre: a B5 do Bloco 05 (botão redondo que abre na caixa de texto; com texto digitado fica aberta) */
+.bq6 { width: 48px; height: 48px; padding: 0 12px; gap: 10px; border: 2px solid var(--lms-navy); border-radius: 999px; background: var(--white); overflow: hidden; transition: width .25s; cursor: text; }
+.bq6:focus-within, .bq6.tem { width: 300px; }
+.bq6 input { font-size: 15px; font-weight: 600; }
 @media (max-width: 640px) { .bq { width: 100% !important; } }
+@media (prefers-reduced-motion: reduce) { .bq6 { transition: none; } }
 
 /* ---- B1 faixa de comando ---- */
 .b1 { position: sticky; top: 52px; z-index: 60; background: var(--navy); color: var(--white); border-radius: 18px; border-bottom: 4px solid var(--yellow); padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 20px; box-shadow: 0 6px 18px rgba(21,42,71,.25); }
@@ -254,6 +259,30 @@ svg { display: block; }
 .b5-mini { display: inline-flex; align-items: center; gap: 10px; background: var(--navy); color: var(--white); border: 3px solid var(--yellow); border-radius: 999px; padding: 6px 18px 6px 6px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 26px rgba(21,42,71,.4); max-width: calc(100vw - 24px); }
 .b5-mini .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--yellow); color: var(--navy); display: grid; place-items: center; flex: none; }
 .b5 .pv-aviso { width: min(560px, calc(100vw - 24px)); }
+/* ---- B7 dock azul: o B5 com paleta azul e o vermelho do botão Inscrever no lugar do amarelo (letras e símbolos brancos sobre o vermelho) ---- */
+.b7 { --b7-azul: #0F3B6F; --b7-azul-esc: #0A2C55; --b7-verm: var(--figma-red); }
+.b7 .b5-dock { background: var(--b7-azul); border-color: var(--b7-verm); box-shadow: 0 14px 34px rgba(15,59,111,.5); }
+.b7 .b5-dock .selo { background: var(--b7-verm); color: var(--white); }
+.b7 .b5-dock .sep { background: rgba(255,255,255,.28); }
+.b7 .b5-dock .pt.sel .cir { border-color: var(--b7-verm); box-shadow: 0 0 0 3px var(--white); }
+.b7 .b5-dock .pt[data-tip]:hover::after, .b7 .b5-dock .pt[data-tip]:focus-visible::after { background: var(--white); color: var(--b7-azul); }
+.b7 .b5-dock .ac:hover, .b7 .b5-dock .rec:hover { background: var(--b7-azul-esc); }
+.b7 .b5-dock .ac.pnl { background: var(--b7-verm); border-color: var(--b7-verm); color: var(--white); }
+.b7 .b5-dock .ac.pnl .ico { color: var(--white); }
+.b7 .b5-dock .ac.pnl:hover { filter: brightness(1.08); background: var(--b7-verm); }
+.b7 .b5-mini { background: var(--b7-azul); border-color: var(--b7-verm); box-shadow: 0 10px 26px rgba(15,59,111,.45); }
+.b7 .b5-mini .ic { background: var(--b7-verm); color: var(--white); }
+/* ---- B8 dock branca: o B7 com a barra de fundo branco; só o selo Admin e o botão Painel admin continuam como no B7 ---- */
+.b8 { --b8-azul: #0F3B6F; }
+.b8 .b5-dock { background: var(--white); color: var(--b8-azul); border-color: var(--b8-azul); box-shadow: 0 14px 34px rgba(15,59,111,.28); }
+.b8 .b5-dock .sep { display: none; }
+.b8 .b5-dock .pt .cir { background: var(--white); border-color: var(--b8-azul); }
+.b8 .b5-dock .pt.sel .cir { border-color: var(--b7-verm); box-shadow: none; }
+.b8 .b5-dock .pt[data-tip]:hover::after, .b8 .b5-dock .pt[data-tip]:focus-visible::after { background: var(--b8-azul); color: var(--white); }
+.b8 .b5-dock .nome { color: var(--b8-azul); }
+.b8 .b5-dock .ac:not(.pnl), .b8 .b5-dock .rec { background: var(--white); color: var(--b8-azul); border-color: var(--b8-azul); }
+.b8 .b5-dock .ac:not(.pnl):hover, .b8 .b5-dock .rec:hover { background: #E8EEF6; }
+.b8 .b5-mini { background: var(--white); color: var(--b8-azul); border-color: var(--b8-azul); box-shadow: 0 10px 26px rgba(15,59,111,.28); }
 @media (max-width: 900px) { .b5-dock .ac span { display: none; } .b5-dock .ac { padding: 0 12px; width: 48px; justify-content: center; } .b5-dock .nome small { display: none; } }
 @media (max-width: 560px) { .b5-dock { gap: 8px; } .b5-dock .selo span { display: none; } .b5-dock .selo { padding: 0 10px; } .b5-dock .nome { display: none; } }
 
@@ -269,6 +298,8 @@ svg { display: block; }
 .hf .pv-nav img.lg { width: 129.55px; height: 56.09px; flex: none; position: relative; top: -2.9px; }
 .hf .pv-nav .gr { gap: 22.84px; flex-wrap: nowrap; margin-left: auto; }
 .hf .pv-pill { height: 42.63px; padding: 0 16.4px 0 12.6px; border-radius: 20.15px; font-size: 20.15px; font-weight: 700; line-height: 1; border: 1px solid var(--white); display: inline-flex; align-items: center; justify-content: center; }
+/* item selecionado do header: só o fundo e a letra branca, sem borda */
+.hf .pv-pill.on { background: var(--lms-orange); border-color: transparent; color: var(--white); }
 .hf .pv-pill[data-aba="0"] { width: 96px; } .hf .pv-pill[data-aba="1"] { width: 101px; } .hf .pv-pill[data-aba="2"] { width: 163.75px; }
 .hf .pv-pill[data-aba="3"] { width: 189px; } .hf .pv-pill[data-aba="4"] { width: 163.75px; }
 .hf .pv-sair { position: relative; width: 32.35px; height: 33.13px; padding: 0; flex: none; }
@@ -379,12 +410,14 @@ var ESTILOS = {
   B4: ['Aba pendurada', 'Parecido com o B2, mas a aba amarela "ADMIN · ambiente" fica pendurada na borda do cabeçalho (sempre à mostra) e, ao abrir, o painel desce empurrando a página: ambientes em cartões-pílula, atalhos em dois botões grandes.'],
   B6: ['Aba pendurada + gaveta', 'Mistura do B4 com o B3: a aba amarela "ADMIN · ambiente" fica pendurada no cabeçalho e, ao clicar, abre a gaveta lateral (ambientes em círculos e dois cartões de atalho). Sem botão flutuante no canto.'],
   B5: ['Dock flutuante', 'Parecido com o B3, mas sem gaveta: uma barra no pé da tela com o selo Admin, os ambientes como círculos (clique troca na hora; o atual tem anel amarelo e nome ao lado) e os dois atalhos. O botão ▾ recolhe a barra numa pílula.'],
-  B3: ['Botão flutuante + gaveta', 'Botão redondo grande no canto inferior direito (mostra o ambiente atual) que abre uma gaveta lateral com os ambientes em círculos, como na tela de escolha de ambiente, e dois cartões de atalho. No celular vira folha inferior.']
+  B3: ['Botão flutuante + gaveta', 'Botão redondo grande no canto inferior direito (mostra o ambiente atual) que abre uma gaveta lateral com os ambientes em círculos, como na tela de escolha de ambiente, e dois cartões de atalho. No celular vira folha inferior.'],
+  B7: ['Dock azul', 'O B5 com paleta de azul (#0F3B6F) no fundo da barra. Onde era amarelo agora é o vermelho do botão Inscrever (#E63616): contorno da barra, selo Admin, anel do ambiente atual e a pílula fechada; letras e símbolos sobre o vermelho ficam brancos. O botão Painel admin também é vermelho com letra e símbolo brancos.'],
+  B8: ['Dock branca', 'O B7 com a barra de fundo branco. Ambientes em bolinha branca com borda azul (#0F3B6F); o selecionado perde a borda e fica só com o anel vermelho. Nome e tipo do ambiente em azul, e os botões Relatório e recolher invertidos (fundo branco, contorno, letra e símbolo azuis). O selo Admin e o botão Painel admin continuam vermelhos com letra e símbolo brancos.']
 };
 var ITENS = ['Ambiente', 'Relatório do professor', 'Painel admin'];
 var ORIGINAL = [0, 1, 2], N = 3;
 var CHAVES = [['aluno', 'Conta sem privilégio (aluno comum): nada disso aparece'], ['muitos', 'Muitos ambientes (8 em vez de 3)'], ['erro', 'A troca de ambiente falha (aviso de erro)'], ['f1', 'Fundo F1 do Bloco 05 (desligado = fundo N2)']];
-var est = { busca: 0, ordem: ORIGINAL.slice(), estilo: 'B1', tab: 0, amb: 0, sw: { aluno: 0, muitos: 0, erro: 0, f1: 0 }, aberto: true, painel: 0 };
+var est = { busca: 6, ordem: ORIGINAL.slice(), estilo: 'B1', tab: 0, amb: 0, sw: { aluno: 0, muitos: 0, erro: 0, f1: 0 }, aberto: true, painel: 0 };
 var trocando = -1, erro = '', b1aberto = false, b1mais = false;
 
 /* ---- hash: #<ordem>-<estilo>-t<aba>.a<amb>.s<fichas>.o<painel>[-f] ---- */
@@ -399,7 +432,7 @@ function ler() {
   if (ESTILOS[p[1]]) est.estilo = p[1];
   (p[2] || '').split('.').forEach(function (t) {
     var m = /^([tasob])(.+)$/.exec(t); if (!m) return;
-    if (m[1] === 'b') { est.busca = Math.min(5, +m[2] || 0); return; }
+    if (m[1] === 'b') { est.busca = Math.min(6, +m[2] || 0); return; }
     if (m[1] === 't') est.tab = Math.min(2, +m[2] || 0);
     if (m[1] === 'a') est.amb = Math.min(7, +m[2] || 0);
     if (m[1] === 'o') est.painel = m[2] === '1' ? 1 : 0;
@@ -531,9 +564,11 @@ function b4pn() {
 }
 
 /* ---- B5 ---- */
+function dock() { return est.estilo === 'B5' || est.estilo === 'B7' || est.estilo === 'B8'; }
+function clsDock() { return est.estilo === 'B7' ? ' b7' : est.estilo === 'B8' ? ' b7 b8' : ''; }
 function b5() {
   var a = cur();
-  if (!est.painel) return '<div class="b5"><button type="button" class="b5-mini" data-b5 aria-expanded="false"><span class="ic">' + IC.escudo + '</span>Admin · ' + a.nome + ' ▴</button></div>';
+  if (!est.painel) return '<div class="b5' + clsDock() + '"><button type="button" class="b5-mini" data-b5 aria-expanded="false"><span class="ic">' + IC.escudo + '</span>Admin · ' + a.nome + ' ▴</button></div>';
   var partes = est.ordem.map(function (i) {
     if (i === 0) return '<div class="amb" role="group" aria-label="Ambiente"><div class="rol">' + lista().map(function (x, k) {
       return '<button type="button" class="pt' + (k === est.amb ? ' sel' : '') + '" data-amb="' + k + '" data-tip="' + x.nome + '" aria-label="' + x.nome + '" aria-pressed="' + (k === est.amb) + '"' + (trocando >= 0 ? ' disabled' : '') + '>' + cir(x, 48) + '</button>';
@@ -541,7 +576,7 @@ function b5() {
     if (i === 1) return '<button type="button" class="ac" data-rel aria-label="Relatório do professor">' + IC.rel + '<span>Relatório</span></button>';
     return '<button type="button" class="ac pnl" data-pnl aria-label="Painel admin">' + IC.pnl + '<span>Painel admin</span></button>';
   });
-  return '<div class="b5">' + (erro ? avisoHtml() : '') + '<div class="b5-dock" role="region" aria-label="Modo administrador"><span class="selo">' + IC.escudo + '<span>Admin</span></span><i class="sep"></i>'
+  return '<div class="b5' + clsDock() + '">' + (erro ? avisoHtml() : '') + '<div class="b5-dock" role="region" aria-label="Modo administrador"><span class="selo">' + IC.escudo + '<span>Admin</span></span><i class="sep"></i>'
     + partes.join('<i class="sep"></i>') + '<button type="button" class="rec" data-b5 aria-label="Recolher a barra" aria-expanded="true">▾</button></div></div>';
 }
 
@@ -553,7 +588,7 @@ function conteudoF1() {
   return '<div class="pv-top"><h1 class="pv-tit">' + (meus ? 'Minha jornada' : pl + (est.amb ? ' do ' + cur().nome : '')) + '</h1>' + (meus ? '' : '<input class="pv-busca" type="search" placeholder="Pesquise o ' + it.toLowerCase() + '" aria-label="Pesquisar">') + '</div><div class="pv-grade">'
     + NOMES.slice(0, meus ? 3 : 6).map(function (n, i) { return '<div class="pv-card"><h3>' + n + '</h3><p class="sub">' + (meus ? [70, 35, 10][i] + '%' : h2([2, 4, 6, 3, 8, 5][i])) + '</p><button type="button" class="bt" data-fake="' + (meus ? 'Continuar (simulado)' : 'Inscrição (simulada)') + '">' + (meus ? 'Continuar' : 'Inscrever') + '</button></div>'; }).join('') + '</div>';
 }
-var BUSCAS = [['S0', 'Atual', 'Pílula branca com borda fina cinza (a que está no site hoje).'], ['S1', 'Lupa e atalho', 'Retângulo arredondado, lupa à esquerda e tecla "/" à direita (modelo de busca de aplicativo).'], ['S2', 'Linha', 'Sem caixa: só uma linha grossa embaixo e a lupa na cor de destaque.'], ['S3', 'Pílula com botão', 'Contorno azul grosso e botão redondo de lupa na ponta.'], ['S4', 'Cartão elevado', 'Cartão branco com sombra e a lupa dentro de um círculo colorido.'], ['S5', 'Azul cheio', 'Pílula na cor do cabeçalho, texto branco e lupa amarela.']];
+var BUSCAS = [['S0', 'Atual', 'Pílula branca com borda fina cinza (a que está no site hoje).'], ['S1', 'Lupa e atalho', 'Retângulo arredondado, lupa à esquerda e tecla "/" à direita (modelo de busca de aplicativo).'], ['S2', 'Linha', 'Sem caixa: só uma linha grossa embaixo e a lupa na cor de destaque.'], ['S3', 'Pílula com botão', 'Contorno azul grosso e botão redondo de lupa na ponta.'], ['S4', 'Cartão elevado', 'Cartão branco com sombra e a lupa dentro de um círculo colorido.'], ['S5', 'Azul cheio', 'Pílula na cor do cabeçalho, texto branco e lupa amarela.'], ['B5', 'Lupa que abre (a do Bloco 05)', 'Botão redondo com lupa e contorno azul; ao clicar abre na caixa de texto e, com texto digitado, fica aberta. É a busca decidida no Bloco 05.']];
 var LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 function buscaHtml(ph) {
   var i = '<input type="search" placeholder="' + ph + '" aria-label="Pesquisar">';
@@ -563,9 +598,11 @@ function buscaHtml(ph) {
     case 3: return '<label class="bq bq3">' + i + '<button type="button" class="go" aria-label="Pesquisar" data-fake="Pesquisa (simulada)">' + LUPA + '</button></label>';
     case 4: return '<label class="bq bq4"><span class="ic">' + LUPA + '</span>' + i + '</label>';
     case 5: return '<label class="bq bq5">' + LUPA + i + '</label>';
+    case 6: return '<label class="bq bq6">' + LUPA + i + '</label>';
     default: return '<input class="pv-busca" type="search" placeholder="' + ph + '" aria-label="Pesquisar">';
   }
 }
+document.addEventListener('input', function (ev) { var l = ev.target.closest && ev.target.closest('.bq6'); if (l) l.classList.toggle('tem', !!ev.target.value); });
 function conteudoN2() {
   var pl = plural(), it = cur().item;
   if (est.tab === 2) return '<p class="pv-tit">Conta</p><div class="pv-conta"><p><b>Admin de demonstração</b></p><p>admin@exemplo.com (fictício)</p></div>';
@@ -606,7 +643,7 @@ function pintar() {
   document.body.classList.toggle('f1m', f1());
   $('#raiz').innerHTML = '<div class="pv-pg' + (f1() ? ' f1' : moldado() ? ' n2' : '') + (moldado() ? ' hf' : '') + (ad && est.estilo === 'B1' ? ' com-b1' : '') + (ad && (est.estilo === 'B4' || est.estilo === 'B6') ? ' com-b4' : '') + '" id="pg" style="--lms-navy:' + c[0] + ';--lms-orange:' + c[1] + '">'
     + (ad && est.estilo === 'B1' ? b1() : '') + nav() + (ad && est.estilo === 'B4' && est.painel ? b4pn() : '') + (ad && est.estilo === 'A0' ? a0() : '') + conteudo() + '</div>'
-    + (ad && est.estilo === 'B3' ? b3() : '') + (ad && est.estilo === 'B5' ? b5() : '') + (ad && est.estilo === 'B6' ? b6() : '');
+    + (ad && est.estilo === 'B3' ? b3() : '') + (ad && dock() ? b5() : '') + (ad && est.estilo === 'B6' ? b6() : '');
 }
 
 /* ---- eventos da página (delegados) ---- */
@@ -634,9 +671,9 @@ function fechaSolto(t) {
   if (est.estilo === 'B2' && est.painel && !(t.closest && t.closest('.b2-wrap'))) { est.painel = 0; tudo(); }
   else if (b1mais && !(t.closest && t.closest('.amb'))) { b1mais = false; tudo(); }
 }
-function fechaPainel(manter) { if (est.painel && !(manter && est.estilo === 'B5')) { est.painel = 0; erro = ''; tudo(); } }
+function fechaPainel(manter) { if (est.painel && !(manter && dock())) { est.painel = 0; erro = ''; tudo(); } }
 document.addEventListener('change', function (ev) { if (ev.target.id === 'a0sel') trocar(+ev.target.value); });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { if (est.painel && est.estilo !== 'B5') fechaPainel(); else if (b1mais) { b1mais = false; tudo(); } } });
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { if (est.painel && !dock()) fechaPainel(); else if (b1mais) { b1mais = false; tudo(); } } });
 
 /* ---- menu ---- */
 function montar() {
@@ -644,7 +681,7 @@ function montar() {
     '<div class="rot">Estilo</div><div class="linha" id="m-est"></div><div class="desc" id="m-desc"></div>'
   + '<div class="rot">Barra de pesquisa (fundo N2)</div><div class="linha" id="m-bus"></div><div class="desc" id="m-busd"></div>'
   + '<div class="rot">Ordem dos 3 itens</div><ol id="m-ordem"></ol><div class="linha" style="margin-top:6px"><button type="button" id="m-orig">Original</button><button type="button" id="m-inv">Inverter</button><button type="button" id="m-sort">Sortear</button></div>'
-  + '<div class="rot">Painel (B2 a B6)</div><div class="linha"><button type="button" id="m-pnl">Abrir / fechar o painel</button></div>'
+  + '<div class="rot">Painel (B2 a B8)</div><div class="linha"><button type="button" id="m-pnl">Abrir / fechar o painel</button></div>'
   + '<div class="rot">Interruptores</div><div id="m-sw"></div>'
   + '<div class="rot">URL do estado</div><input class="url" id="url" readonly><div class="linha" style="margin-top:6px"><button type="button" id="m-copiar">Copiar</button></div>'
   + '<div class="nota">O menu "Protótipo" só existe aqui. Os atalhos Relatório e Painel apenas mostram um aviso; a troca de ambiente muda as cores de verdade (700 ms de espera simulada).</div>';
@@ -654,13 +691,13 @@ function montar() {
   $('#abrir').addEventListener('click', function () { est.aberto = !est.aberto; menu(); gravar(); });
   $('#corpo').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.e) { est.estilo = b.dataset.e; erro = ''; b1mais = false; est.painel = (b.dataset.e === 'B2' || b.dataset.e === 'B3' || b.dataset.e === 'B6') ? est.painel : (b.dataset.e === 'B4' || b.dataset.e === 'B5') ? 1 : 0; tudo(); }
+    if (b.dataset.e) { est.estilo = b.dataset.e; erro = ''; b1mais = false; est.painel = (b.dataset.e === 'B2' || b.dataset.e === 'B3' || b.dataset.e === 'B6') ? est.painel : (b.dataset.e === 'B4' || b.dataset.e === 'B5' || b.dataset.e === 'B7' || b.dataset.e === 'B8') ? 1 : 0; tudo(); }
     else if (b.dataset.s) { est.busca = +b.dataset.s; tudo(); }
     else if (b.dataset.k) { est.sw[b.dataset.k] = est.sw[b.dataset.k] ? 0 : 1; erro = ''; if (est.amb >= lista().length) est.amb = 0; tudo(); }
     else if (b.id === 'm-orig') { est.ordem = ORIGINAL.slice(); tudo(); }
     else if (b.id === 'm-inv') { est.ordem = est.ordem.slice().reverse(); tudo(); }
     else if (b.id === 'm-sort') { var o = est.ordem.slice(); for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } est.ordem = o; tudo(); }
-    else if (b.id === 'm-pnl') { if (est.estilo === 'B2' || est.estilo === 'B3' || est.estilo === 'B4' || est.estilo === 'B5' || est.estilo === 'B6') { est.painel = est.painel ? 0 : 1; erro = ''; tudo(); } else aviso('A0 e B1 não têm painel'); }
+    else if (b.id === 'm-pnl') { if (est.estilo === 'B2' || est.estilo === 'B3' || est.estilo === 'B4' || est.estilo === 'B5' || est.estilo === 'B6' || est.estilo === 'B7' || est.estilo === 'B8') { est.painel = est.painel ? 0 : 1; erro = ''; tudo(); } else aviso('A0 e B1 não têm painel'); }
     else if (b.dataset.mv) { mover(+b.dataset.p, +b.dataset.p + +b.dataset.d); }
     else if (b.id === 'm-copiar') { try { navigator.clipboard.writeText(location.href); aviso('URL copiada'); } catch (e) { $('#url').select(); } }
   });
@@ -683,6 +720,63 @@ function atualizarMenu() {
 }
 function tudo() { pintar(); atualizarMenu(); gravar(); }
 ler(); if (est.amb >= lista().length) est.amb = 0; montar(); tudo();
+})();
+</script>
+<!-- azuis-do-fundo -->
+<style id="az-css">
+.pt-bar .az { margin-top: 4px; padding: 8px 10px 10px; background: #1b1b1b; border: 1px solid #333; border-radius: 12px; }
+.pt-bar .az .az-l { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+.pt-bar .az .az-l:first-of-type { margin-top: 0; }
+.pt-bar .az .az-n { flex: 1; min-width: 0; color: #ddd; }
+.pt-bar .az .az-n small { display: block; color: #999; font-size: 11px; }
+.pt-bar .az input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid #555; border-radius: 6px; background: none; cursor: pointer; flex: none; }
+.pt-bar .az .az-h { width: 74px; flex: none; font: 12px ui-monospace, Consolas, monospace; color: #fff; background: #000; border: 1px solid #444; border-radius: 6px; padding: 4px 6px; }
+.pt-bar .az button { flex: none; }
+</style>
+<script>
+(function () {
+  var raiz = document.documentElement;
+  var estilo = document.createElement('style'); estilo.id = 'az-fundo'; document.head.appendChild(estilo);
+  var def = {}, cur = { navy: null, fundo: null };
+  function hex(c) {
+    c = (c || '').trim();
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c.toUpperCase();
+    if (/^#[0-9a-f]{3}$/i.test(c)) return ('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]).toUpperCase();
+    var m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);
+    if (!m) return '#000000';
+    return '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + (+n).toString(16)).slice(-2); }).join('').toUpperCase();
+  }
+  function lerNavy() { var pg = document.querySelector('.pv-pg') || raiz; return hex(getComputedStyle(pg).getPropertyValue('--c-navy')); }
+  function lerFundo() { return hex(getComputedStyle(document.body).backgroundColor); }
+  function aplicar() {
+    if (cur.navy) { raiz.style.setProperty('--navy', cur.navy); raiz.style.setProperty('--figma-navy', cur.navy); }
+    else { raiz.style.removeProperty('--navy'); raiz.style.removeProperty('--figma-navy'); }
+    if (cur.fundo) { raiz.style.setProperty('--page', cur.fundo); estilo.textContent = 'body, body[class] { background: ' + cur.fundo + ' !important; } body.f1m::before { background: ' + cur.fundo + ' !important; }'; }
+    else { raiz.style.removeProperty('--page'); estilo.textContent = ''; }
+  }
+  var host = document.getElementById('url');
+  if (!host) return;
+  var no = host.parentNode;
+  var cx = document.createElement('div');
+  cx.innerHTML = '<div class="rot">Azuis do fundo</div><div class="az">'
+    + '<div class="az-l"><div class="az-n">Azul dos blocos<small>cabeçalho, cartões, botões (em uso)</small></div><input type="color" id="az-nc" aria-label="Azul dos blocos"><input class="az-h" id="az-nh" maxlength="7" aria-label="Código do azul dos blocos"><button type="button" id="az-nr">Padrão</button></div>'
+    + '<div class="az-l"><div class="az-n">Fundo da página<small>atrás dos cartões (em uso)</small></div><input type="color" id="az-fc" aria-label="Fundo da página"><input class="az-h" id="az-fh" maxlength="7" aria-label="Código do fundo da página"><button type="button" id="az-fr">Padrão</button></div></div>';
+  while (cx.firstChild) no.appendChild(cx.firstChild);
+  var $ = function (i) { return document.getElementById(i); };
+  function mostrar() {
+    var n = lerNavy(), f = lerFundo();
+    $('az-nc').value = n.toLowerCase(); $('az-nh').value = n;
+    $('az-fc').value = f.toLowerCase(); $('az-fh').value = f;
+  }
+  function pegar(k, v) { v = (v || '').trim(); if (v[0] !== '#') v = '#' + v; if (!/^#[0-9a-f]{6}$/i.test(v)) return; cur[k] = v.toUpperCase(); aplicar(); mostrar(); }
+  $('az-nc').addEventListener('input', function () { pegar('navy', this.value); });
+  $('az-fc').addEventListener('input', function () { pegar('fundo', this.value); });
+  $('az-nh').addEventListener('change', function () { pegar('navy', this.value); mostrar(); });
+  $('az-fh').addEventListener('change', function () { pegar('fundo', this.value); mostrar(); });
+  $('az-nr').addEventListener('click', function () { cur.navy = null; aplicar(); mostrar(); });
+  $('az-fr').addEventListener('click', function () { cur.fundo = null; aplicar(); mostrar(); });
+  if (typeof window.tudo === 'function') { var t0 = window.tudo; window.tudo = function () { var r = t0.apply(this, arguments); mostrar(); return r; }; }
+  mostrar();
 })();
 </script>
 </body>

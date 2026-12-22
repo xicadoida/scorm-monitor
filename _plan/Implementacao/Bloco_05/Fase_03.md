@@ -1,6 +1,6 @@
 # Bloco 05 · Fase 03: Backend, rota de trilhas (GET /tracks)
 
-Status: pendente
+Status: implementada em 3666aae (`backend/routes/tracks.py`, `backend/tests/test_tracks_route.py`); **ajustada pelas decisões de 22/12/2026**, ver "Revisão de 22/12/2026" abaixo.
 
 ## Pedido
 Criar a rota `GET /tracks`, só de leitura, que lista as trilhas de aprendizagem para a tela "Todas as trilhas" (tela 5 do Figma, estilo N2). As trilhas já existem no banco (`tracks`, `track_courses`, `track_profiles`, importadas pela migração C1), mas nenhuma rota as expõe.
@@ -18,6 +18,13 @@ Criar a rota `GET /tracks`, só de leitura, que lista as trilhas de aprendizagem
 - Não devolver a lista de cursos da trilha nesta fase (a tela "Visão de Trilha", tela 7, é de outro bloco e define o que precisa).
 - Sem migração e sem escrita. Sem deploy nesta fase: backend novo exige deploy na VPS e reinício da API.
 - No banco local de desenvolvimento as tabelas de catálogo estão vazias: a rota deve devolver `{"tracks": []}` sem erro.
+
+## Revisão de 22/12/2026 (decisões do dono)
+- **Já existe:** `GET /tracks` devolve `id`, `code`, `name`, `courses_count`, `areas` e `profiles`. Hoje `areas` é derivada das áreas dos cursos da trilha (lista ordenada por nome) e `profiles` vem de `track_profiles`. O banco **não tem** vínculo trilha-área nem perfil-área (`tracks` e `learning_profiles` não têm coluna de área).
+- **O que muda no uso (cartão T5):** o cartão da trilha mostra **uma única etiqueta, a de área**, no canto inferior esquerdo. Sem etiqueta de perfil e sem etiqueta de quantidade (o "N cursos" fica na capa, como insígnia). Logo, o cartão precisa de **uma área por trilha**, e a derivação atual (lista de áreas dos cursos, com o frontend pegando a primeira) pode escolher a área errada: no protótipo a trilha pertence à área que a lista em `areas.json` (`trails`). Isso é resolvido na **Fase 08**, que pode adicionar o campo `area` (nome da área única da trilha) a `GET /tracks`, mantendo `areas`, `profiles`, `courses_count`, `code` e `name`.
+- **O que passa a importar:** `areas` e `profiles` alimentam os filtros D4 da aba Trilhas; `courses_count` e `code` alimentam as insígnias da capa.
+- Não muda: escopo só IAClube (sessão de evento recebe `{"tracks": []}`), trilha sem curso contável fora da lista, contagem de consultas constante.
+- Deploy: o já escrito exige deploy do backend na VPS e reinício da API (conferir se foi feito); a revisão da Fase 08 traz o seu próprio deploy.
 
 ## Depende de
 - Nada.

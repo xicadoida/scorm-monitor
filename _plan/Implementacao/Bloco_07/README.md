@@ -1,4 +1,4 @@
-# Bloco 07 · Visão de Trilha (7) e pop-up do curso (7.1): prévia com 3 estilos e ordem livre
+# Bloco 07 · Visão de Trilha (7) e pop-up do curso (7.1): prévia com 4 estilos e ordem livre
 
 **Objetivo:** ver e comparar a tela da trilha (lista dos cursos, ficha da trilha) e o pop-up que abre ao clicar em "Acessar" num curso. **Só a prévia**: não há `Fase_NN.md`; o planejamento sai depois da escolha do dono.
 
@@ -13,9 +13,10 @@ Este bloco é o destino do botão "Acessar" do cartão de trilha do Bloco 05 (qu
 |---|---|
 | **Tela** | 7 Visão de Trilha · 7.1 Pop-up do curso (também abre pelo botão "Acessar"; fecha com X, clique fora ou Esc) |
 | **Curso do pop-up** | 1 a 5 (habilitado só com o pop-up aberto) |
-| **Estilo** | **V1 Fiel ao Figma** (ficha à esquerda, cursos numerados em pílula com botão Acessar) · **V2 Percurso** (ficha em cartão, cursos num caminho vertical numerado terminando em estrela) · **V3 Mural** (faixa de capa da trilha, ficha em faixa horizontal, os 5 cursos em cartões do N2 com o número do passo) |
+| **Estilo** | **V1 Fiel ao Figma** (ficha à esquerda, cursos numerados em pílula com botão Acessar) · **V2 Percurso** (ficha em cartão, cursos num caminho vertical numerado terminando em estrela) · **V3 Mural** (faixa de capa da trilha, ficha em faixa horizontal, os 5 cursos em cartões do N2 com o número do passo) · **V4 Ficha do V2 + cursos do V1** (do V2 só o bloco da esquerda: título, chip e nome da trilha sem a etiqueta de cursos e horas, e a ficha em cartão branco; à direita, a lista de cursos do V1) |
 | **Ordem** | qualquer ordem dos 3 itens (Título da trilha, Ficha da trilha, Cursos da trilha): arrastar, ▲ ▼, Original, Inverter, Sortear. No V1 e no V2, ficha e cursos vizinhos ficam lado a lado; no V3 sempre empilham |
 | **Interruptores** | Cores do Figma (`#0F3B6F` / `#E63616`), ligado como decidido no Bloco 05 · **Numerar os cursos** (ligado). Desligado, a trilha fica sem ordem: no V1 e no V2 os passos viram bolinhas sem número (a estrela do fim do V2 continua), e no V3 a capa mostra a inicial da ferramenta no lugar do número. Os números dos capítulos dentro do pop-up não mudam |
+| | **Fundo da pílula dos cursos** (só V4; ligado): desligado, a pílula do nome do curso fica sem fundo e só ganha fundo no hover |
 
 A escolha fica na URL: `#<ordem>-<estilo>-t<tela>.c<curso>.s<fichas>[-f]`. Exemplo do pop-up do primeiro curso no V1: `#012-V1-t1.c0.s1`.
 

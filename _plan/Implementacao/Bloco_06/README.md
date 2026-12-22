@@ -1,4 +1,4 @@
-# Bloco 06 · Acesso ao modo admin: prévia com 7 estilos e ordem livre
+# Bloco 06 · Acesso ao modo admin: prévia com 9 estilos e ordem livre
 
 **Objetivo:** substituir a caixa "Ambiente" e os dois botões soltos (relatório e painel) que o administrador vê hoje no dashboard por algo mais bonito e igualmente visível. **Só a prévia**: não há código de site; o planejamento sai depois da escolha do dono.
 
@@ -29,6 +29,10 @@ Dentro da página: as abas do cabeçalho funcionam (Todos os cursos, Meus cursos
 
 - **B4 Aba pendurada (parecido com o B2):** a aba amarela "ADMIN · ambiente atual ▾" fica pendurada na borda de baixo do cabeçalho, sempre à mostra. Ao abrir, um painel desce **empurrando a página** (não cobre nada): ambientes em cartões-pílula (o atual fica azul) e os dois atalhos como botões grandes. Começa aberto.
 - **B5 Dock flutuante (parecido com o B3):** sem gaveta. Uma barra no pé da tela com o selo Admin, **os ambientes como círculos clicáveis** (clique troca na hora; o atual tem anel amarelo e o nome ao lado; o nome aparece ao passar o mouse nos outros), e os dois atalhos. O botão ▾ recolhe a barra numa pílula "Admin · ambiente". Com muitos ambientes, os círculos rolam na horizontal. No celular os atalhos ficam só com ícone. Começa aberta.
+
+- **B7 Dock azul (o B5 em azul):** a mesma barra do B5, com o fundo em azul `#0F3B6F`. Onde era amarelo agora é o vermelho do botão Inscrever (`#E63616`): contorno da barra, selo Admin, anel do ambiente atual e a pílula "Admin · ambiente" da versão recolhida; letras e símbolos sobre o vermelho ficam brancos. O botão Painel admin também fica vermelho com letra e símbolo brancos.
+
+- **B8 Dock branca (o B7 com a barra clara):** a barra tem fundo branco, contorno azul e sem as barrinhas entre os grupos. Os ambientes são bolinhas brancas com borda azul `#0F3B6F`; o selecionado perde a borda e fica só com o anel vermelho. Nome e tipo do ambiente em azul `#0F3B6F`; Relatório e o botão de recolher invertem (fundo branco, contorno, letra e símbolo azuis). O selo Admin e o botão Painel admin não mudam (vermelho, letra e símbolo brancos). A pílula recolhida também fica branca, com o círculo do escudo vermelho.
 
 - **B6 Aba pendurada + gaveta (mistura do B4 com o B3):** a mesma aba amarela do B4, pendurada no cabeçalho, mas ao clicar abre a **gaveta lateral** do B3 (ambiente atual em destaque, ambientes em círculos, dois cartões de atalho; folha inferior no celular). Sem botão flutuante no canto. Começa com a gaveta fechada.
 

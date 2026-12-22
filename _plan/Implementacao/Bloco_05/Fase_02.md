@@ -1,9 +1,9 @@
 # Bloco 05 · Fase 02: Backend, dados do catálogo em GET /courses/public
 
-Status: pendente
+Status: implementada em 3666aae (rota e testes); **ajustada pelas decisões de 22/12/2026**, ver "Revisão de 22/12/2026" abaixo. O que já existe não deve ser presumido correto: a Fase 08 confere e corrige a regra de área e perfil.
 
 ## Pedido
-A lista pública de cursos (`GET /courses/public`, usada pela aba "Todos os Cursos" e pela home do IAClube) passa a devolver, para cada curso, os dados que o cartão "Cartão com capa" (estilo N2, escolhido no Bloco 05) mostra: ferramenta, horas, imagem de capa, descrição curta e os nomes de ferramentas, áreas e perfis ligados ao curso. Só leitura: nenhum dado é criado ou alterado.
+A lista pública de cursos (`GET /courses/public`, usada pela aba "Todos os Cursos" e pela home do IAClube) passa a devolver, para cada curso, os dados que o cartão "Cartão com capa" (estilo N2, escolhido no Bloco 05) e os filtros dele precisam: imagem de capa e os nomes de áreas e perfis ligados ao curso (mais ferramenta, horas e descrição curta, que o cartão não usa mais, mas continuam na resposta). Só leitura: nenhum dado é criado ou alterado.
 
 ## Premissas
 - Rota e cabeçalho: `list_public_courses` em `backend/routes/courses.py`. Ela já filtra por sessão (curso ativo; do evento da sessão, ou sem evento) e **esse escopo não muda**. Os campos de hoje (`id`, `title`, `course_code`, `scorm_path`, `active`, `event_id`, `color_primary`, `passing_score`) continuam, com os mesmos nomes e tipos, porque o frontend e a home já os usam.
@@ -13,6 +13,13 @@ A lista pública de cursos (`GET /courses/public`, usada pela aba "Todos os Curs
 - **Sem consulta por curso**: carregar os vínculos com uma consulta por tabela de vínculo (`course_id IN (...)`), não uma consulta por curso. A quantidade de consultas não pode crescer com o número de cursos.
 - `GET /courses` (rota do administrador) **não muda**.
 - Sem migração: nenhuma tabela ou coluna é criada. Sem deploy nesta fase: backend novo exige deploy na VPS e reinício da API, mas não migração.
+
+## Revisão de 22/12/2026 (decisões do dono)
+- **Já existe** (3666aae): `list_public_courses` devolve `tool`, `duration_hours`, `thumbnail_url`, `short_description`, `tools`, `areas`, `profiles`; auxiliar `load_course_catalog_labels` em `backend/catalog_utils.py`; testes em `backend/tests/test_public_courses_catalog.py`.
+- **O que muda no uso:** o cartão de curso do N2 **não mostra mais nenhuma etiqueta** (nem ferramenta, nem área, nem perfil, nem horas). Os campos `tool`, `tools`, `duration_hours` e `short_description` deixam de alimentar o cartão. **Não remover** da resposta (outros trechos podem usá-los e remover quebra o contrato sem ganho); apenas o frontend para de usá-los no cartão. A capa (`thumbnail_url`) continua.
+- **O que passa a importar:** `areas` e `profiles` do curso agora alimentam os **filtros D4 (Área e Perfil)** da aba Cursos, além da busca B5 que usa só o título. Hoje esses campos vêm das tabelas `course_areas` e `course_profiles`; a regra do dono é "o curso pertence às áreas e perfis das trilhas em que aparece". Se os dados importados não seguem essa regra, a correção é da **Fase 08** (que mexe na mesma função); esta fase não muda mais código.
+- Os testes existentes continuam valendo; qualquer mudança em `areas`/`profiles` exige atualizá-los na Fase 08.
+- Deploy: nada novo nesta fase; o que já foi escrito exige deploy do backend na VPS e reinício da API (ainda não confirmado como feito; conferir antes de publicar o frontend).
 
 ## Depende de
 - Nada.

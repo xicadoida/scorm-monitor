@@ -1,0 +1,21 @@
+﻿Ordem,Bloco,Fase,Status,Título,Observação
+1,01,01,⏳,"Backend, troca de ambiente do administrador",Aguardando: o usuário chamar
+2,01,02,⏳,"Frontend, seletor de ambiente para o administrador",Aguardando: depende da fase 01 do bloco 01
+3,01,03,⏳,"Painel admin, atalho Visualizar ambiente no evento",Aguardando: depende da fase 02 do bloco 01
+4,01,commit,⏸️,Commit do Bloco 01,Pausa: commitar tudo do bloco 01 antes de seguir para o bloco 02
+5,02,01,⏳,"Backend, dados da marca do evento",Aguardando: o usuário chamar
+6,02,02,⏳,"Backend, envio de imagens do evento (arquivo ou link)",Aguardando: depende da fase 01 do bloco 02
+7,02,03,⏳,"Admin, campos de imagem com dica, arquivo ou link",Aguardando: depende da fase 02 do bloco 02
+8,02,04,⏳,"Backend, lista pública de ambientes",Aguardando: depende da fase 01 do bloco 02
+9,02,05,⏳,"Frontend, tela de escolha de ambiente (Figma 1)",Aguardando: depende da fase 04 do bloco 02
+10,02,06,⏳,"Backend, último acesso e nota no progresso",Aguardando: sem dependência
+11,02,07,⏳,"Frontend, home do IAClube (Figma 3)",Aguardando: depende da fase 06 do bloco 02
+12,02,08,⏳,"Frontend, home de evento (Figma 9)","Aguardando: depende das fases 01, 06 e 07 do bloco 02"
+13,02,commit,⏸️,Commit do Bloco 02,Pausa: commitar tudo do bloco 02 antes de seguir para o bloco 03
+14,03,01,⏳,"Frontend, cabeçalho recolhível do curso (componente)",Aguardando: recomendado depois do bloco 02
+15,03,02,⏳,"Frontend, ligar o cabeçalho ao curso e remover o botão cinza",Aguardando: depende da fase 01 do bloco 03
+16,03,03,⏳,"Frontend, botão Voltar do navegador dentro da plataforma",Aguardando: depende da fase 02 do bloco 03
+17,03,commit,⏸️,Commit do Bloco 03,Pausa: commitar tudo do bloco 03 antes de seguir para o bloco 04
+18,04,01,💡,"Login, descrição do problema e escolha pelo protótipo","Aguardando: decisão parcial em decisao.md (E3, interruptores ligados, link de confirmação em duas linhas). Faltam: confirmar ordem dos elementos, tela própria ou pop-up, aviso no admin ao salvar cor, mais variantes. Depois: planejador escreve as fases de código"
+19,05,01,⏸️,"Telas 4 e 5, descrição do problema e escolha pelo protótipo","Pausada: aguarda escolha do dono em decisao.md"
+20,06,01,⏸️,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo","Pausada: aguarda escolha do dono em decisao.md"

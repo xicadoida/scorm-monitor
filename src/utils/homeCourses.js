@@ -2,10 +2,14 @@
 // "Últimos acessos" e "Outros cursos". Sem React nem DOM, para testar com Node.
 // Compartilhado pelas homes do IAClube e de evento (a de evento é outra fase).
 
-/** Abas do menu da home do IAClube. "Meus Cursos" não é aba: abre pelo link da home. */
+/**
+ * Abas do menu da home do IAClube. "Meus Cursos" não é aba: abre pelo link da home.
+ * "Trilhas" só existe no IAClube (evento não tem trilha): a lista de evento é `buildEventTabs`.
+ */
 export const IACLUBE_TABS = [
   { key: "inicio", label: "Início" },
   { key: "todos-cursos", label: "Cursos" },
+  { key: "trilhas", label: "Trilhas" },
   { key: "conta", label: "Conta" }
 ]
 

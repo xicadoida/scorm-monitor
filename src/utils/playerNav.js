@@ -8,7 +8,7 @@ export const IACLUBE_LOGO_SRC = "/logo-iaclube.png"
 
 /**
  * Itens (pílulas) do menu do cabeçalho do curso, sem o botão de sair.
- * IAClube (sem evento): Início, Meus Cursos, Cursos, Conta. Evento: Início, Meus {itens},
+ * IAClube (sem evento): Início, Meus Cursos, Cursos, Trilhas, Conta. Evento: Início, Meus {itens},
  * Todos os {itens}, Conta, com {itens} vindo de `item_name`. As chaves são as abas do Dashboard.
  * Os rótulos saem das mesmas listas das homes (IACLUBE_TABS e buildEventTabs), para não divergir.
  * @param {{item_name?: string | null} | null | undefined} event evento atual; vazio vale IAClube

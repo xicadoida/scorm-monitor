@@ -3,6 +3,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
+import { CatalogCard } from '../components/catalog/CatalogCard'
+import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { buildEnvironmentOptions } from '../utils/switchEvent'
 import {
   IACLUBE_TABS,
@@ -12,6 +14,7 @@ import {
   formatHours
 } from '../utils/homeCourses'
 import { buildEventTabs, buildItemLabels, courseStatus } from '../utils/homeEvent'
+import { buildCourseCard, buildTrackCard, catalogEmptyMessage, filterByTitle, paginate } from '../utils/catalogCards'
 import {
   pageBackground,
   sectionTitle,
@@ -38,12 +41,6 @@ import {
   successMessage
 } from '../styles/theme'
 
-// O grid usa colunas fluidas (auto-fill, minmax 260px) — a 1180px de largura
-// ele passa de 3 pra 4 colunas. Ajusta quantos cards cabem por página pra
-// sempre fechar linhas cheias (3x2 = 6, 4x2 = 8) em vez de deixar a última
-// linha pela metade.
-const COLUMNS_4_BREAKPOINT = 1180
-
 // Página de evento: o rodapé fica fora do espaçamento (largura total) e desce até o fim da tela.
 const eventPageStyle = {
   ...pageBackground,
@@ -53,11 +50,6 @@ const eventPageStyle = {
 }
 
 const eventContentStyle = { flex: 1, padding: "32px" }
-
-function getCoursesPerPage() {
-  if (typeof window === "undefined") return 6
-  return window.innerWidth >= COLUMNS_4_BREAKPOINT ? 8 : 6
-}
 
 function Dashboard({
   selectedStudent,
@@ -92,25 +84,18 @@ function Dashboard({
   const [publicSearch, setPublicSearch] = useState("")
   const [publicPage, setPublicPage] = useState(1)
   const [enrollingCode, setEnrollingCode] = useState(null)
-  const [coursesPerPage, setCoursesPerPage] = useState(getCoursesPerPage)
+
+  // Aba "Trilhas" (só IAClube). `tracksStatus`: "loading" até a primeira resposta, depois "loaded" ou "error".
+  const [tracks, setTracks] = useState([])
+  const [tracksStatus, setTracksStatus] = useState("loading")
+  const [trackSearch, setTrackSearch] = useState("")
+  const [trackPage, setTrackPage] = useState(1)
+  const [trackNoticeOpen, setTrackNoticeOpen] = useState(false)
 
   // Seletor de ambiente (só administrador): eventos vêm de GET /events.
   const [environmentEvents, setEnvironmentEvents] = useState([])
   const [switchingEnvironment, setSwitchingEnvironment] = useState(false)
   const [switchError, setSwitchError] = useState("")
-
-  useEffect(() => {
-    function handleResize() {
-      const nextSize = getCoursesPerPage()
-      if (nextSize !== coursesPerPage) {
-        setCoursesPerPage(nextSize)
-        setPublicPage(1)
-      }
-    }
-
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [coursesPerPage])
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -135,6 +120,10 @@ function Dashboard({
   const showProgress = event?.show_progress !== false
 
   const eventTabs = useMemo(() => buildEventTabs(event?.item_name), [event?.item_name])
+
+  // Trilhas não existem em evento: ao trocar de ambiente estando nessa aba, volta para o início.
+  // Ajuste durante a renderização (e não em efeito) para a aba nunca chegar a ser desenhada em evento.
+  if (!isIAClubeHome && activeTab === "trilhas") setActiveTab("inicio")
 
   useEffect(() => {
     async function loadProgress() {
@@ -249,6 +238,29 @@ function Dashboard({
     loadPublicCourses()
   }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
 
+  useEffect(() => {
+    if (!isIAClubeHome || activeTab !== "trilhas" || !selectedStudent) return undefined
+    // Resposta de uma abertura anterior da aba não deve sobrescrever a atual.
+    let cancelled = false
+
+    async function loadTracks() {
+      try {
+        const response = await fetch(`${API_URL}/tracks`)
+        if (!response.ok) throw new Error("Resposta inválida de /tracks.")
+
+        const data = await response.json()
+        if (cancelled) return
+        setTracks(Array.isArray(data.tracks) ? data.tracks : [])
+        setTracksStatus("loaded")
+      } catch {
+        if (!cancelled) setTracksStatus("error")
+      }
+    }
+
+    loadTracks()
+    return () => { cancelled = true }
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
     [safeCourses]
@@ -286,22 +298,20 @@ function Dashboard({
       if (enrolledCodes.has(course.course_code)) return 1
       return 0
     }
-    return publicCourses
-      .filter(course =>
-        course.title.toLowerCase().includes(publicSearch.toLowerCase())
-      )
-      .sort((a, b) => getPublicPriority(a) - getPublicPriority(b))
+    // Cada entrada leva o cartão N2 (para a busca) e o curso original (para os botões).
+    const entries = publicCourses.map(course => ({ ...buildCourseCard(course), course }))
+    return filterByTitle(entries, publicSearch)
+      .sort((a, b) => getPublicPriority(a.course) - getPublicPriority(b.course))
   }, [publicCourses, publicSearch, enrolledCodes, progressData])
 
-  const publicTotalPages = Math.max(
-    1,
-    Math.ceil(availablePublicCourses.length / coursesPerPage)
-  )
+  const publicPagination = paginate(availablePublicCourses, publicPage)
 
-  const pagePublicCourses = availablePublicCourses.slice(
-    (publicPage - 1) * coursesPerPage,
-    publicPage * coursesPerPage
+  // Busca por título no cliente, sobre os cartões já montados por `buildTrackCard`.
+  const visibleTracks = useMemo(
+    () => filterByTitle(tracks.map(buildTrackCard), trackSearch),
+    [tracks, trackSearch]
   )
+  const trackPagination = paginate(visibleTracks, trackPage)
 
   // Home do IAClube: as duas seções saem das mesmas listas da tela de cursos.
   const latestCourses = useMemo(
@@ -575,42 +585,115 @@ function Dashboard({
     )
   }
 
+  // Cartão N2 da aba "Todos os cursos". O botão e a etiqueta de status seguem a regra antiga:
+  // "Acessar" se matriculado, "Inscrever" se não, "Inscrevendo..." (desabilitado) durante a
+  // inscrição; o status aparece só para curso em que o aluno está matriculado.
+  function renderCatalogCard({ course, key, title, label, imageUrl, tags }) {
+    const isEnrolled = enrolledCodes.has(course.course_code)
+    const isEnrolling = enrollingCode === course.course_code
+
+    let actionLabel = "Inscrever"
+    if (isEnrolled) actionLabel = "Acessar"
+    else if (isEnrolling) actionLabel = "Inscrevendo..."
+
+    return (
+      <CatalogCard
+        key={key}
+        title={title}
+        label={label}
+        imageUrl={imageUrl}
+        tags={tags}
+        actionLabel={actionLabel}
+        onAction={isEnrolled ? () => onOpenCourse(course) : () => handleEnroll(course)}
+        disabled={!isEnrolled && isEnrolling}
+        footer={isEnrolled ? (
+          <span className="catalog-status">{courseStatus(progressData[course.course_code])}</span>
+        ) : null}
+      />
+    )
+  }
+
   function renderTodosCursos() {
+    const emptyMessage = catalogEmptyMessage(availablePublicCourses.length, publicSearch, itemSingularLower)
+
     return (
       <>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "12px",
-            marginBottom: "16px"
-          }}
-        >
-          <p style={sectionTitle}>
-            {event ? `${itemPlural} do ${event.name}` : itemPlural}
-          </p>
+        <div className="catalog-header">
+          <h2 className="catalog-title">{itemPlural}</h2>
 
           <input
+            className="catalog-search"
             value={publicSearch}
             onChange={e => { setPublicSearch(e.target.value); setPublicPage(1) }}
             placeholder={`Pesquise o ${itemSingularLower}`}
-            style={searchInput}
+            aria-label={`Pesquise o ${itemSingularLower}`}
           />
         </div>
 
-        <div style={courseGrid}>
-          {pagePublicCourses.map(c => renderCourseCard(c, { context: "todos" }))}
+        {emptyMessage ? (
+          <p className="catalog-empty">{emptyMessage}</p>
+        ) : (
+          <CatalogGrid label={itemPlural}>
+            {publicPagination.items.map(renderCatalogCard)}
+          </CatalogGrid>
+        )}
 
-          {availablePublicCourses.length === 0 && (
-            <p style={emptyStateText}>
-              Nenhum {itemSingularLower} encontrado.
-            </p>
-          )}
+        {renderPagination(publicPagination.page, publicPagination.totalPages, setPublicPage)}
+      </>
+    )
+  }
+
+  // Cartão de trilha (T0, igual ao do curso). A tela de detalhe da trilha é de outro bloco:
+  // o botão só abre/fecha o aviso "Em breve", sem navegar.
+  function renderTrackCard({ key, title, label, imageUrl, tags }) {
+    return (
+      <CatalogCard
+        key={key}
+        title={title}
+        label={label}
+        imageUrl={imageUrl}
+        tags={tags}
+        actionLabel="Acessar"
+        onAction={() => setTrackNoticeOpen(open => !open)}
+      />
+    )
+  }
+
+  function renderTrilhas() {
+    let emptyMessage = null
+    if (tracksStatus === "loading") emptyMessage = "Carregando trilhas..."
+    else if (tracksStatus === "error") emptyMessage = "Não foi possível carregar as trilhas."
+    else if (visibleTracks.length === 0) {
+      emptyMessage = trackSearch.trim() ? "Nenhuma trilha encontrada." : "Nenhuma trilha cadastrada ainda."
+    }
+
+    return (
+      <>
+        <div className="catalog-header">
+          <h2 className="catalog-title">Trilhas de Aprendizagem</h2>
+
+          <input
+            className="catalog-search"
+            value={trackSearch}
+            onChange={e => { setTrackSearch(e.target.value); setTrackPage(1) }}
+            placeholder="Pesquise a trilha"
+            aria-label="Pesquise a trilha"
+          />
         </div>
 
-        {renderPagination(publicPage, publicTotalPages, setPublicPage)}
+        {trackNoticeOpen && (
+          <p role="status" className="catalog-notice">Em breve: a visão da trilha será a próxima tela.</p>
+        )}
+
+        {emptyMessage ? (
+          <p className="catalog-empty" role={tracksStatus === "error" ? "alert" : undefined}>{emptyMessage}</p>
+        ) : (
+          <CatalogGrid label="Trilhas">
+            {trackPagination.items.map(renderTrackCard)}
+          </CatalogGrid>
+        )}
+
+        {!emptyMessage && renderPagination(trackPagination.page, trackPagination.totalPages, setTrackPage)}
       </>
     )
   }
@@ -773,7 +856,11 @@ function Dashboard({
       <div style={isIAClubeHome ? undefined : eventContentStyle}>
         <Navbar
           activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
-          onTabChange={tab => { setActiveTab(tab); if (tab !== activeTab) setPublicPage(1) }}
+          onTabChange={tab => {
+            setActiveTab(tab)
+            setTrackNoticeOpen(false)
+            if (tab !== activeTab) { setPublicPage(1); setTrackPage(1) }
+          }}
           logoUrl={event?.logo_url}
           tabs={isIAClubeHome ? IACLUBE_TABS : eventTabs}
           lmsFont
@@ -885,6 +972,7 @@ function Dashboard({
         )}
         {activeTab === "meus-cursos" && renderMeusCursos()}
         {activeTab === "todos-cursos" && renderTodosCursos()}
+        {isIAClubeHome && activeTab === "trilhas" && renderTrilhas()}
         {activeTab === "conta" && renderConta()}
       </div>
 

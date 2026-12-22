@@ -8,13 +8,20 @@ import {
   playerLogoSrc,
   shouldShowPlayerHint,
 } from '../../src/utils/playerNav.js'
+import { buildEventTabs } from '../../src/utils/homeEvent.js'
+import { IACLUBE_TABS } from '../../src/utils/homeCourses.js'
 
-test('buildPlayerNavItems no IAClube lista Início, Meus Cursos, Cursos e Conta', () => {
+test('buildPlayerNavItems no IAClube lista Início, Meus Cursos, Cursos, Trilhas e Conta', () => {
   for (const event of [null, undefined]) {
     const items = buildPlayerNavItems(event)
-    assert.deepEqual(items.map(i => i.label), ['Início', 'Meus Cursos', 'Cursos', 'Conta'])
-    assert.deepEqual(items.map(i => i.key), ['inicio', 'meus-cursos', 'todos-cursos', 'conta'])
+    assert.deepEqual(items.map(i => i.label), ['Início', 'Meus Cursos', 'Cursos', 'Trilhas', 'Conta'])
+    assert.deepEqual(items.map(i => i.key), ['inicio', 'meus-cursos', 'todos-cursos', 'trilhas', 'conta'])
   }
+})
+
+test('IACLUBE_TABS traz Trilhas entre Cursos e Conta', () => {
+  assert.deepEqual(IACLUBE_TABS.map(t => t.key), ['inicio', 'todos-cursos', 'trilhas', 'conta'])
+  assert.equal(IACLUBE_TABS.find(t => t.key === 'trilhas').label, 'Trilhas')
 })
 
 test('buildPlayerNavItems em evento usa item_name nos rótulos', () => {
@@ -27,11 +34,10 @@ test('buildPlayerNavItems em evento usa item_name nos rótulos', () => {
   )
 })
 
-test('buildPlayerNavItems usa as mesmas chaves nos dois ambientes', () => {
-  assert.deepEqual(
-    buildPlayerNavItems(null).map(i => i.key),
-    buildPlayerNavItems({ item_name: 'Curso' }).map(i => i.key)
-  )
+test('buildPlayerNavItems em evento não tem Trilhas, só o IAClube', () => {
+  assert.ok(buildPlayerNavItems(null).some(i => i.key === 'trilhas'))
+  assert.ok(!buildPlayerNavItems({ item_name: 'Curso' }).some(i => i.key === 'trilhas'))
+  assert.ok(!buildEventTabs('Curso').some(i => i.key === 'trilhas'))
 })
 
 test('playerLogoSrc usa a logo do IAClube só sem evento e deixa evento sem logo vazio', () => {

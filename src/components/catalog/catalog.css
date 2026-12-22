@@ -1,0 +1,180 @@
+/*
+ * Catálogo N2 ("Cartão com capa"): título e busca, grade e cartão das telas "Todos os cursos" e
+ * "Todas as trilhas". As cores vêm de --lms-navy e --lms-orange (do ambiente, definidas em App.jsx);
+ * nenhum texto fica abaixo de 15px.
+ */
+
+/* Título e busca na mesma linha; 36px até a grade. */
+.catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 36px;
+  font-family: var(--lms-font);
+}
+
+.catalog-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--lms-orange);
+}
+
+.catalog-search {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 12px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--lms-font);
+  font-size: 15px;
+  color: var(--lms-navy);
+}
+
+/* Grade: 4 colunas; 2 até 1099px; 1 até 560px. */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1099px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(21, 42, 71, 0.12);
+  font-family: var(--lms-font);
+  color: var(--lms-navy);
+}
+
+.catalog-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: 120px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.catalog-cover-fallback {
+  background: linear-gradient(135deg, var(--lms-navy), var(--lms-orange));
+}
+
+.catalog-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fica acima da imagem, que é absoluta. */
+.catalog-label {
+  position: relative;
+  z-index: 1;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lms-navy);
+}
+
+.catalog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 18px;
+}
+
+.catalog-card-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--lms-navy);
+  overflow-wrap: anywhere;
+}
+
+.catalog-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef1f6;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+}
+
+.catalog-button {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lms-orange);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.catalog-button:hover:not(:disabled) {
+  background: #c42d10;
+}
+
+.catalog-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Etiqueta de status de matrícula ("Em andamento"...), dentro do corpo do cartão, acima do botão. */
+.catalog-status {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-orange);
+}
+
+/* Estado vazio do catálogo (sem itens ou busca sem resultado). */
+.catalog-empty {
+  margin: 0;
+  font-family: var(--lms-font);
+  font-size: 15px;
+  color: var(--lms-navy);
+}
+
+/* Aviso passageiro (ex.: "Em breve" no botão da trilha), entre o cabeçalho e a grade. */
+.catalog-notice {
+  margin: 0 0 24px;
+  font-family: var(--lms-font);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-orange);
+}

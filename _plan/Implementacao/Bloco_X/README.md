@@ -19,3 +19,6 @@ Cada funcionalidade tem **ID estável** (ex.: `ALU-03`). A comparação com a ve
 
 ## Como usar na comparação (Fase 02)
 Para cada ID do sumário, marcar na versão nova: **existe igual**, **existe diferente**, **foi removida de propósito** ou **falta**. O que cair em "falta" vira pendência do dono.
+
+## Requisitos futuros anotados
+Ideias do dono para a nova versão do admin (estados do curso, fluxo SCORM até o deploy, aviso de curso duplicado, identidade do curso gerada pela aplicação) estão em [requisitos_futuros.md](requisitos_futuros.md). Não são planejamento: só registro.

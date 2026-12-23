@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 06 fechado: carga dos JSONs no banco local verificada
+## 2026-12-22 · Bloco 07 Fase 00: linha de base antes do dock do administrador
 **Estado:** pendente
+
+```
+git add CHANGELOG.md _plan/painel.csv _plan/Retorno/Bloco_07/Fase_00.md _plan/Verificacao/Bloco_07/Fase_00.md _plan/_duvidas/Bloco_07_linha_de_base.md
+git commit -m "docs: registra a linha de base do Bloco 07 antes do dock
+
+- relatorio da Fase 00: inventario, prototipo x React e impacto nas Fases 02 a 04
+- verificacao aprovada com ressalvas
+- defeito achado: botoes e filtros do catalogo sem cor na plataforma padrao, ainda nao corrigido
+- decisoes resolvidas: corrigir os botoes, limitar o site a 1376 px e deixar o cabecalho do Figma para fase propria
+- CHANGELOG marca o fechamento do Bloco 06 como commitado"
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 06 fechado: carga dos JSONs no banco local verificada
+**Estado:** commitado (f658848)
 
 ```
 git add CHANGELOG.md .gitignore backend/load_catalog_json_local.py backend/tests/test_load_catalog_json_local.py _plan/Implementacao/Bloco_06/Fase_02.md _plan/Implementacao/Bloco_06/tabela_implicacoes.md _plan/Implementacao/Bloco_07/Fase_00.md _plan/Retorno/Bloco_06/Fase_02.md _plan/Verificacao/Bloco_06/Fase_02.md _plan/fila.csv _plan/painel.csv

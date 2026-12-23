@@ -2,7 +2,7 @@
 | :--- | :---: | :---: | :---: |
 | 1 | 🟡 | Pop-up  Multilogin | [link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1078-755&m=dev) |
 | 2 | 🟡 | Login | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1-3&m=dev) |
-| 3 | 🟡 | Home | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=42-1542&m=dev) |
+| 3 | ❓ | Home | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=42-1542&m=dev) |
 | 4 | 🟠 | Todos os cursos | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=44-1223&m=dev) |
 | 5 | 🟠 | Todos as trilhas | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=950-3172&m=dev) |
 | 6 | ⏸️ | Minha jornada | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1001-209&m=dev) |
@@ -13,7 +13,7 @@
 | | | | |
 | | | Visão "em" evento | |
 | 8 | 🟡 | Login | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1875&m=dev) |
-| 9 | 🟡 | Home | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1751&m=dev) |
+| 9 | ❓ | Home | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1751&m=dev) |
 | | | | |
 | E1 | 🟡 | Header Isolado | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1539-318&m=dev) |
 
@@ -26,6 +26,7 @@
 - 🔁 implementado, mas o dono mudou a decisão: precisa ser refeito (ver `decisao.md` do bloco e `fila.csv`);
 - ⏸️ decidido e planejado em fases, mas parado: aguarda respostas do dono (ver `fila.csv`);
 - 💡 protótipo pronto, aguarda a escolha do dono para virar fases;
+- ❓ implementado, mas precisa de revisão (a home, itens 3 e 9, será revisada no próximo bloco);
 - 🔴 ainda não implementado;
 - vazio: nada feito.
 

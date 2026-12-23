@@ -5,8 +5,44 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Planejamento: Blocos 08 a 12, fila, painel e figma atualizados
+## 2026-12-23 · Planejamento: Blocos 13 (contratos do catálogo) e triagem_limpeza, com índice, painel e fila
 **Estado:** pendente
+
+Só documentos de `_plan/Implementacao/` e registros. Bloco 13 planeja o contrato de dados do catálogo e as rotas por item, de áreas e de exportação (Fase 02 bloqueada até o dono aprovar o contrato). Bloco_triagem_limpeza (sem data, sob demanda) traz a triagem do que é exemplo ou rascunho, com `triagem.csv` e prompt reutilizável; a Fase 02 só roda com ordem expressa do dono. Não exige deploy nem upload.
+
+```
+git add _plan/Implementacao/Bloco_13/ _plan/Implementacao/Bloco_triagem_limpeza/ _plan/Implementacao/indice.md _plan/painel.csv _plan/fila.csv
+git commit -m "docs: planeja o Bloco 13 (contratos do catalogo) e o bloco de triagem e limpeza
+
+- Bloco 13: contrato de dados do catalogo e rotas por item, de areas e de exportacao
+- Bloco_triagem_limpeza: triagem.csv, prompt reutilizavel e fase de limpeza bloqueada
+- indice, painel e fila ganham as linhas dos dois blocos
+- nao altera codigo"
+git push
+```
+
+---
+
+## 2026-12-23 · Planejamento: Fases 06 e 07 do Bloco 08 (cabeçalho e ajustes de trilha)
+**Estado:** pendente
+
+Só documentos de planejamento. A Fase 06 do Bloco 08 revisa o cabeçalho (`Navbar`) contra os protótipos e o Figma E1, corrigindo só o que os protótipos concordam; a Fase 07 está em `Fase_07.md`. `figma_links.md` ajustado nas notas do cabeçalho E1 e da Home. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_08/Fase_06.md _plan/Implementacao/Bloco_08/Fase_07.md _plan/figma_links.md
+git commit -m "docs: planeja as Fases 06 e 07 do Bloco 08 e atualiza notas do Figma
+
+- Fase 06: revisao medida do cabecalho contra os prototipos e o Figma E1
+- Fase 07 do Bloco 08 adicionada ao planejamento
+- figma_links com notas do cabecalho E1 e da Home atualizadas
+- nao altera codigo"
+git push
+```
+
+---
+
+## 2026-12-23 · Planejamento: Blocos 08 a 12, fila, painel e figma atualizados
+**Estado:** commitado (f5f26d8)
 
 Só documentos de `_plan/`, sem código. O Bloco 08 (Visão de Trilha) tem as Fases 02 a 06 com retornos e verificações da Fase 02 e da Fase 03. O Bloco 09 vira o diagnóstico da tela de Início, e Minha jornada passa ao Bloco 10. Ícones ficam no Bloco 11 e a prévia da aba Conta no Bloco 12. Fila, painel, figma_links e legenda seguem o estado de 23/12. Não exige deploy nem upload.
 

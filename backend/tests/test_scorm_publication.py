@@ -7,6 +7,7 @@ from unittest.mock import patch
 from sqlalchemy.orm import Session, sessionmaker
 
 from models import Course, CourseSession, Enrollment, Event, ScormPublication
+import scorm_publication
 from publication_fixtures import PublicationFixture
 from scorm_publication import PublicationBusy, PublicationError, RecoveryRequired, publish_course, recover_publication
 
@@ -411,3 +412,41 @@ class PublicationTests(PublicationFixture, unittest.TestCase):
         self.assertEqual(self.recover(), 'rolled_back')
         self.assertEqual(self.recover(), 'nothing_pending')
         self.assert_old()
+
+
+class LocalPublicationTests(PublicationFixture, unittest.TestCase):
+    """Sem senha de FTP e com FTP no próprio computador, o pacote vai para uma pasta local."""
+
+    def setUp(self):
+        self.setup_publication()
+        self.folder = self.root / 'site' / '_local'
+        for patcher in (
+            patch.dict('os.environ', {'SCORM_FTP_HOST': '127.0.0.1', 'FTP_PASSWORD': ''}),
+            patch.object(scorm_publication, 'LOCAL_SCORM_DIR', self.folder),
+            patch.object(scorm_publication, 'LOCAL_WORK_DIR', self.root / 'work'),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_publishes_replaces_and_keeps_only_the_current_version(self):
+        first = publish_course(self.package, 'course', {'title': 'Local'}, self.sessions)
+        self.assertEqual(first['scorm_path'], '/scorm/_local/course/scormdriver/indexAPI.html')
+        self.assertFalse(first['recovery_pending'])
+        (self.package / 'scormdriver/indexAPI.html').write_bytes(b'second version')
+        second = publish_course(self.package, 'course', None, self.sessions)
+        self.assertFalse(second['recovery_pending'])
+        self.assertEqual((self.folder / 'course/scormdriver/indexAPI.html').read_bytes(), b'second version')
+        self.assertEqual([item.name for item in self.folder.iterdir()], ['course'])
+        self.assertEqual(list((self.root / 'work').iterdir()), [])
+
+    def test_clears_an_attempt_that_never_reached_the_server(self):
+        with self.sessions() as db:
+            db.add(ScormPublication(course_code='course', token='a' * 32, state='pending',
+                                    target_key=scorm_publication.target_key()))
+            db.commit()
+        self.assertEqual(recover_publication('course', self.sessions), 'rolled_back')
+
+    def test_with_password_the_ftp_is_used(self):
+        with patch.dict('os.environ', {'FTP_PASSWORD': 'synthetic'}):
+            self.assertFalse(scorm_publication.local_mode())
+

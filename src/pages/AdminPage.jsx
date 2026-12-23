@@ -542,7 +542,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     const data = await response.json()
 
     if (!data.success) {
-      alert(data.message || "Não foi possível trocar o arquivo SCORM.")
+      alert(data.message || data.detail || "Não foi possível trocar o arquivo SCORM.")
       return
     }
 

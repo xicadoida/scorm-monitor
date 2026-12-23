@@ -7,7 +7,8 @@ Não contar tempo de quem deixou o curso aberto e saiu. O dono levantou deslogar
 
 ## Premissas
 - "Atividade" é mouse, teclado, toque ou rolagem na página **e dentro do curso**, além de vídeo ou áudio tocando. Sem isso, quem lê ou assiste dentro do curso seria tratado como parado.
-- Curso na mesma origem: o app escuta o documento do curso. Curso em origem isolada: o player de conteúdo avisa o app por mensagem, no mesmo canal já usado pela ponte SCORM.
+- Medido em 23/12/2026: na mesma origem, que é o modo atual, o app recebe mouse, clique e rolagem de dentro do curso (Rise 1.2 e iSpring 2004). Não usar as mensagens SCORM como sinal: o iSpring não informa mudança de tela.
+- Curso na mesma origem: o app escuta o documento do curso, inclusive os quadros criados depois da abertura. Curso em origem isolada: o player de conteúdo avisa o app por mensagem, no mesmo canal já usado pela ponte SCORM.
 - Antes de parar, a tela pergunta "Você ainda está aí?".
 
 ## Depende de

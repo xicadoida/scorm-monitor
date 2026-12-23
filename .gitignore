@@ -80,3 +80,6 @@ _doc
 temp_capturas_de_tela/
 # Imagens de evento enviadas no ambiente local
 backend/.local_uploads/
+
+# Pacotes SCORM enviados no ambiente local
+public/scorm/_local/

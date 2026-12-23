@@ -11,7 +11,10 @@ import io
 import os
 from pathlib import Path
 import posixpath
+import shutil
 import ssl
+import tempfile
+import time
 from uuid import uuid4
 
 from sqlalchemy.exc import IntegrityError
@@ -24,6 +27,16 @@ from scorm_package import validate_course_code
 from ftp_storage import list_directory, UnsafeListing
 
 MARKER = '.iaclube-publication'
+# Ambiente local: o pacote fica dentro do site do Vite, para o curso abrir na mesma origem.
+LOCAL_SCORM_DIR = Path(__file__).resolve().parent.parent / 'public' / 'scorm' / '_local'
+LOCAL_SCORM_URL = '/scorm/_local'
+# Pastas temporárias da publicação local, fora do projeto (ver ``LocalFolder``).
+LOCAL_WORK_DIR = Path(tempfile.gettempdir()) / 'iaclube-scorm-local'
+
+
+def local_mode():
+    """Desenvolvimento: sem senha de FTP e com o FTP apontado para o próprio computador (README)."""
+    return not os.getenv('FTP_PASSWORD') and os.getenv('SCORM_FTP_HOST', '').strip().lower() in {'127.0.0.1', 'localhost'}
 
 
 class PublicationError(Exception):
@@ -57,6 +70,9 @@ def target_key():
 @contextmanager
 def open_ftp():
     settings = config()
+    if local_mode():
+        yield LocalFolder(LOCAL_SCORM_DIR, LOCAL_WORK_DIR, settings['base'])
+        return
     ftp = ftplib.FTP_TLS(context=ssl.create_default_context()) if settings['tls'] else ftplib.FTP()
     try:
         ftp.connect(settings['host'], settings['port'], timeout=30)
@@ -157,6 +173,71 @@ class Remote:
                 raise PublicationError('Integridade de staging não confirmada.')
         if not self.owned(path, token):
             raise RecoveryRequired('Identidade de staging não confirmada.')
+
+
+def _persist(action):
+    """Repete uma operação de arquivo: no Windows o observador do Vite segura pastas por um instante."""
+    for attempt in range(20):
+        try:
+            return action()
+        except OSError:
+            if attempt == 19:
+                raise
+            time.sleep(0.25)
+
+
+class LocalFolder(Remote):
+    """A mesma interface do ``Remote`` sobre pastas do projeto, para o fluxo ser um só.
+
+    Só a versão publicada fica em ``public``. As pastas que começam com ponto
+    (staging, backup) ficam em ``work``, fora do projeto: o Vite vigia o projeto
+    inteiro, e o Windows não deixa renomear pasta vigiada. Por isso, entrar ou
+    sair do site é copiar e apagar.
+    """
+
+    def __init__(self, public, work, base):
+        self.public = Path(public)
+        self.work = Path(work)
+        self.base = base
+        self.public.mkdir(parents=True, exist_ok=True)
+        self.work.mkdir(parents=True, exist_ok=True)
+
+    def _path(self, path):
+        relative = posixpath.relpath(path, self.base)
+        if relative == '..' or relative.startswith('../'):
+            raise RecoveryRequired('Caminho fora da pasta local de cursos.')
+        hidden = relative != '.' and relative.startswith('.')
+        return (self.work if hidden else self.public) / relative
+
+    def listing(self, path):
+        folders = [self._path(path)]
+        if folders[0] == self.public:
+            folders.append(self.work)
+        return {item.name: 'dir' if item.is_dir() else 'file' for folder in folders for item in folder.iterdir()}
+
+    def owned(self, path, token):
+        marker = self._path(path) / MARKER
+        return marker.is_file() and marker.read_bytes() == token.encode('ascii')
+
+    def mkdir(self, path):
+        self._path(path).mkdir()
+
+    def rename(self, source, destination):
+        if self.exists(destination):
+            raise RecoveryRequired('Destino de troca já existe.')
+        origin, target = self._path(source), self._path(destination)
+        if origin.is_relative_to(self.work) and target.is_relative_to(self.work):
+            origin.rename(target)
+            return
+        _persist(lambda: shutil.copytree(origin, target, dirs_exist_ok=True))
+        _persist(lambda: shutil.rmtree(origin))
+
+    def remove(self, path):
+        _persist(lambda: shutil.rmtree(self._path(path)))
+
+    def stage(self, root, path, token):
+        shutil.copytree(root, self._path(path))
+        (self._path(path) / MARKER).write_text(token, encoding='ascii')
 
 
 def paths(operation):
@@ -273,7 +354,7 @@ def publish_course(root, code, metadata=None, session_factory=SessionLocal, remo
                 Event.active.is_(True),
             ).first():
                 raise PublicationError('Evento do curso foi arquivado durante a publicação.')
-            base_url = os.getenv('SCORM_PUBLIC_BASE_URL', 'https://lms.iaclube.help/scorm').rstrip('/')
+            base_url = LOCAL_SCORM_URL if local_mode() else os.getenv('SCORM_PUBLIC_BASE_URL', 'https://lms.iaclube.help/scorm').rstrip('/')
             course.scorm_path = f'{base_url}/{code}/{manifest.launcher}'
             course.updated_at = datetime.utcnow()
             touch_catalog(db)

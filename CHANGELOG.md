@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Plano do tempo de estudo (Bloco 14) e da última trilha na home
+## 2026-12-23 · Envio de pacote SCORM no ambiente local
 **Estado:** pendente
+
+Só muda o ambiente local; em produção o envio segue por FTP.
+
+```
+git add CHANGELOG.md .gitignore backend/scorm_publication.py backend/tests/test_scorm_publication.py src/pages/AdminPage.jsx _plan/_duvidas/envio_de_imagens_local.md _plan/_duvidas/Bloco_14_tempo_de_estudo.md _plan/Implementacao/Bloco_14/Fase_04.md
+git commit -m "fix: permite enviar e trocar pacote SCORM no ambiente local
+
+- sem senha de FTP no local, o pacote vai para public/scorm/_local
+- a tela do admin mostra o motivo quando a troca falha
+- registra a medicao de deteccao e peso do tempo de estudo"
+git push
+```
+
+---
+
+## 2026-12-23 · Plano do tempo de estudo (Bloco 14) e da última trilha na home
+**Estado:** commitado (4986423)
 
 Só documentos.
 

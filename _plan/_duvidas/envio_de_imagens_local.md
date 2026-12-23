@@ -8,6 +8,7 @@ Aberto em 23/12/2026: enviar a logo de apoio no ambiente local deu `530 Login in
 | Nº | Estado | Resumo |
 |---|---|---|
 | [1](#d1) | ✅ | Para onde vai a imagem enviada no local |
+| [2](#d2) | ✅🤖 | Para onde vai o pacote SCORM no local |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 decidida pelo Claude
 
@@ -25,5 +26,14 @@ Aberto em 23/12/2026: enviar a logo de apoio no ambiente local deu `530 Login in
 ⭐ **Recomendação:** A.
 
 📝 **Decisão:** 🤖 A. O dono relatou que o erro continuava: "Esse erro aqui está persistindo." Vale só sem `FTP_PASSWORD` e com `SCORM_FTP_HOST` apontado para o próprio computador, como no README. A imagem vai para `backend/.local_uploads/`.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d2"></a>
+## 2 · ✅🤖 Para onde vai o pacote SCORM no local
+
+**Contexto:** "Trocar SCORM" no local falhava: o envio tentava um FTP que o README aponta, de propósito, para uma porta sem servidor. Cada tentativa deixava a publicação travada.
+
+📝 **Decisão:** 🤖 mesma regra das imagens (item 1). O pacote vai para `public/scorm/_local/<código>/`, ignorada pelo git. As pastas temporárias ficam na pasta temporária do sistema, porque o Vite vigia o projeto e o Windows não deixa renomear pasta vigiada. ⚠️ Um `npm run build` copia essa pasta para `dist/`; no upload manual (só `dist/assets/` e `index.html`) ela não vai.
 
 [⬆️ Voltar ao índice](#indice)

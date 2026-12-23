@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 11: prévia da aba Conta com 6 layouts
+## 2026-12-23 · Bloco 07 implementado: cores, largura, cabeçalho do Figma e dock do administrador
 **Estado:** pendente
+
+```
+git add CHANGELOG.md src/ tests/frontend/ _plan/Retorno/Bloco_07/ _plan/Verificacao/Bloco_07/ _plan/Implementacao/Bloco_07/Fase_07.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: implementa o Bloco 07 (catalogo, cabecalho do Figma e dock do admin)
+
+- botoes, filtros e capas do catalogo voltam a ter cor na plataforma padrao
+- dashboard limitado a 1376 px, cabecalho do Figma e fundo #F2F2F2 em todas as abas
+- dock do administrador substitui a caixa Ambiente e os dois botoes, com troca de ambiente e aviso de erro
+- testes novos de cores, largura, cabecalho e dock; testes de navegador atualizados para o dock
+- planos, relatorios, verificacoes, fila e painel do bloco atualizados
+- so frontend: publicar exige upload manual de dist, sem deploy na VPS"
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 11: prévia da aba Conta com 6 layouts
+**Estado:** commitado (888ac84)
 
 ```
 git add _plan/Implementacao/Bloco_11/

@@ -27,12 +27,15 @@ try {
   const settle = () => page.waitForTimeout(150)
   const onDashboard = () => page.getByRole('button', { name: 'Painel admin' }).waitFor({ timeout: 3000 })
   const initial = await state()
+  // O dock do administrador só existe no dashboard.
+  const noDock = async () => assert.equal(await page.getByRole('region', { name: 'Modo administrador' }).count(), 0)
 
   // 1 e 2. Relatório: cria entrada no mesmo endereço; Voltar leva ao dashboard sem recarregar.
-  await page.getByRole('button', { name: 'Ver relatório do professor' }).click()
+  await page.getByRole('button', { name: 'Relatório', exact: true }).click()
   await page.getByRole('button', { name: 'Voltar', exact: true }).waitFor({ timeout: 3000 })
   let now = await state()
   assert.deepEqual([now.length, now.lms, now.path], [initial.length + 1, 'report', initial.path])
+  await noDock()
   await page.goBack()
   await onDashboard()
   assert.equal(await page.evaluate(() => window.sameDocument), true)
@@ -43,6 +46,7 @@ try {
   await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 3000 })
   now = await state()
   assert.deepEqual([now.length, now.lms, now.path], [initial.length + 1, 'admin', initial.path])
+  await noDock()
   await page.goBack()
   await onDashboard()
   assert.equal(await page.evaluate(() => window.sameDocument), true)
@@ -54,6 +58,7 @@ try {
   await page.getByRole('button', { name: 'Abrir menu da plataforma' }).waitFor({ timeout: 3000 })
   now = await state()
   assert.deepEqual([now.length, now.lms, now.path], [initial.length + 1, 'player', initial.path])
+  await noDock()
   await page.goBack()
   await onDashboard()
   assert.equal(await page.evaluate(() => window.sameDocument), true)
@@ -80,7 +85,7 @@ try {
   await onDashboard()
   assert.equal(await page.evaluate(() => window.sameDocument), true)
   // A navegação continua funcionando depois do avanço ignorado.
-  await page.getByRole('button', { name: 'Ver relatório do professor' }).click()
+  await page.getByRole('button', { name: 'Relatório', exact: true }).click()
   await page.getByRole('button', { name: 'Voltar', exact: true }).waitFor({ timeout: 3000 })
   await page.goBack()
   await onDashboard()

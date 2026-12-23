@@ -101,85 +101,12 @@ export const successMessage = {
   marginBottom: "12px"
 }
 
-// ---- Navbar ----
-
-export const navbar = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  background: "var(--lms-navy, " + colors.navy + ")",
-  borderRadius: "999px",
-  padding: "10px 24px",
-  marginBottom: "32px",
-  flexWrap: "wrap",
-  gap: "12px"
-}
-
-export const navbarLogo = {
-  height: "38px"
-}
-
-export const navPillBase = {
-  padding: "10px 20px",
-  borderRadius: "999px",
-  fontSize: "14px",
-  fontWeight: "bold",
-  cursor: "pointer",
-  border: `1.5px solid ${colors.white}`,
-  background: "transparent",
-  color: colors.white,
-  whiteSpace: "nowrap"
-}
-
-export const navPillActive = {
-  ...navPillBase,
-  background: "var(--lms-orange, " + colors.orange + ")",
-  border: "1.5px solid var(--lms-orange, " + colors.orange + ")"
-}
-
-// Topo da home de evento: sem barra de fundo, pílulas na cor primária do evento.
-export const navbarBare = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  marginBottom: "32px",
-  flexWrap: "wrap",
-  gap: "12px"
-}
-
-export const navbarBareLogo = {
-  height: "48px",
-  maxWidth: "240px",
-  objectFit: "contain"
-}
-
-export const navPillEvent = {
-  ...navPillBase,
-  border: "1.5px solid var(--lms-navy, " + colors.navy + ")",
-  color: "var(--lms-navy, " + colors.navy + ")"
-}
-
-export const navPillEventActive = {
-  ...navPillEvent,
-  background: "var(--lms-navy, " + colors.navy + ")",
-  color: colors.white
-}
-
-export const logoutButton = {
-  background: "transparent",
-  border: "none",
-  cursor: "pointer",
-  padding: "8px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center"
-}
-
 // ---- Página / seções ----
 
 export const pageBackground = {
   minHeight: "100vh",
-  background: colors.pageBackground,
+  // Fundo de todas as abas do dashboard (o login usa colors.pageBackground).
+  background: "#F2F2F2",
   padding: "32px",
   fontFamily: "'Segoe UI', Arial, sans-serif"
 }

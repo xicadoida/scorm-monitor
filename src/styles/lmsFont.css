@@ -1,5 +1,149 @@
 /* Fonte das telas novas (Montserrat, servida pelo próprio build; sem servidor externo).
-   O resto do app mantém a fonte atual: só quem usa var(--lms-font) muda. */
+   O resto do app mantém a fonte atual: só quem usa var(--lms-font) muda.
+   Também define as cores padrão da marca (não as de evento) e guarda o layout do dashboard: largura
+   útil e cabeçalho. */
 :root {
   --lms-font: 'Montserrat Variable', 'Segoe UI', Arial, sans-serif;
+  /* Mesmos valores de colors.navy e colors.orange (theme.js). Necessários porque catalog.css usa
+     as variáveis sem reserva; o estilo inline do evento (App.jsx) continua sobrescrevendo. */
+  --lms-navy: #0F3B6F;
+  --lms-orange: #E63616;
+}
+
+/* O rodapé tem um azul próprio (#152A47) e só troca pela cor do evento. Como --lms-navy agora sempre
+   existe, a reserva de var() não basta: esta regra só vale onde o evento define a cor inline.
+   O ":" no seletor evita casar com estilos inline que apenas leem var(--lms-navy). */
+[style*="--lms-navy:"] {
+  --lms-footer-navy: var(--lms-navy);
+}
+
+/* A margem padrão do navegador virava moldura branca e rolagem extra no player, que mede 100vh. */
+body {
+  margin: 0;
+}
+
+/* Largura útil do cabeçalho e do conteúdo do dashboard; o fundo e o rodapé ficam fora, em largura total. */
+.lms-page {
+  max-width: 1376px;
+  margin: 0 auto;
+}
+
+/* Cabeçalho do dashboard (Figma E1, medidas em 1376 px úteis). As cores vêm das variáveis, então
+   o evento troca o azul e o vermelho pelas dele. */
+.lms-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+  height: 109.45px;
+  margin-bottom: 32px;
+  padding: 0 53px 0 48px;
+  border-radius: 34.26px;
+  background: var(--lms-navy);
+  font-family: var(--lms-font);
+}
+
+.lms-nav-logo {
+  flex: none;
+  position: relative;
+  top: -2.9px;
+  width: 129.55px;
+  height: 56.09px;
+  object-fit: contain;
+}
+
+/* A logo do evento tem proporção própria: fixa só a altura. */
+.lms-nav--event .lms-nav-logo {
+  top: 0;
+  width: auto;
+  max-width: 240px;
+}
+
+/* A quebra é só reserva para rótulos longos de evento; nos do IAClube fica em uma linha. */
+.lms-nav-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 22.84px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.lms-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 42.63px;
+  padding: 0 16.4px 0 12.6px;
+  border: 1px solid #FFFFFF;
+  border-radius: 20.15px;
+  background: transparent;
+  color: #FFFFFF;
+  font: 700 20.15px/1 var(--lms-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lms-nav-tab.is-active {
+  border-color: transparent;
+  background: var(--lms-orange);
+}
+
+/* Larguras do desenho para os rótulos do IAClube. */
+.lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="inicio"] { width: 96px; }
+.lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="todos-cursos"] { width: 101px; }
+.lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="trilhas"],
+.lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="conta"] { width: 163.75px; }
+
+.lms-nav-logout {
+  flex: none;
+  position: relative;
+  width: 32.35px;
+  height: 33.13px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.lms-nav-logout svg {
+  position: absolute;
+  left: -1.95px;
+  top: -1.94px;
+  width: 36.98px;
+  height: 37.02px;
+}
+
+@media (max-width: 1399px) {
+  .lms-nav { padding: 0 32px 0 36px; }
+  .lms-nav-items { gap: 12px; }
+  /* !important vence as larguras fixas acima. */
+  .lms-nav-tab { width: auto !important; padding: 0 15px; font-size: 17px; }
+}
+
+@media (max-width: 1180px) {
+  .lms-nav { padding: 0 24px; }
+}
+
+@media (max-width: 1024px) {
+  .lms-nav { flex-wrap: wrap; height: auto; padding: 16px 20px; border-radius: 28px; }
+  .lms-nav-items { justify-content: flex-start; margin-left: 0; }
+}
+
+@media (max-width: 640px) {
+  /* Rótulo longo de evento (item_name comprido) quebra em vez de ser cortado e rolar a página. */
+  .lms-nav-tab {
+    height: auto;
+    min-height: 38px;
+    max-width: 100%;
+    padding: 4px 12px;
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

@@ -76,12 +76,10 @@ test('Dashboard.jsx: textos e comportamentos da aba Trilhas estão no código', 
   }
 })
 
-test('aba Trilhas: busca B5, filtros D4 e fundo #F2F2F2; outras abas mantêm o fundo do tema', () => {
+test('aba Trilhas: busca B5 e filtros D4', () => {
   const html = render({ initialTab: 'trilhas' })
   assert.match(html, /catalog-search-b5/)
   assert.match(html, /catalog-dd-trigger/)
-  assert.match(html, /background:#F2F2F2/i)
-  assert.doesNotMatch(render({ initialTab: 'inicio' }), /background:#F2F2F2/i)
 })
 
 test('filtros de trilha: área única e perfil, com contagem', async () => {

@@ -19,6 +19,14 @@ No `Dashboard.jsx`, remover o bloco atual do administrador (caixa "Ambiente" com
 - Nada de backend, nada de `App.jsx`. `public/` e `src/components/Navbar.jsx` não mudam.
 - Sobre o fundo `#F2F2F2` e o item selecionado do cabeçalho sem borda (decisão global dos Blocos 05 a 09): **fora desta fase**; nenhum bloco planeja o cabeçalho e o fundo do site (ver Fase 05 do Bloco 05, que registra o mesmo). Fica como pendência do dono.
 
+- 🤖 **Celular em evento com nome de item longo:** abaixo de 385 px o texto das abas do cabeçalho é cortado e há rolagem horizontal (`.lms-nav-tab` usa `white-space: nowrap`). Corrigir nesta fase em `src/styles/lmsFont.css`, permitindo quebrar o texto nas telas estreitas, e conferir 360 e 375 px.
+- **Antes de encerrar:** abrir o app no navegador sem janela e clicar em todas as abas; nenhuma pode ficar em branco nem lançar erro de JavaScript.
+
+- 🤖 **Dois defeitos da dica do dock (achados na verificação da Fase 06), corrigir aqui** (pode mexer em `src/components/AdminDock.jsx` e `.css`): (a) se a dica passa de uma bolinha para outra sem fechar, a posição não é recalculada e ela pode sair da tela (perto de `AdminDock.jsx:103`; reproduzir em 500 px com foco numa bolinha e o mouse em outra); (b) quando o foco por Tab rola a faixa, o `onScroll` apaga a dica recém-aberta (perto de `AdminDock.jsx:122`), e até 560 px o usuário de teclado fica sem o nome.
+- 🤖 **Antes de `GET /events` responder** (ou se ele falhar), o ambiente atual do dock mostra o **nome** do evento (`event.name`), como o dashboard faz hoje, e não o slug.
+
+- 🤖 **Aviso de erro aberto não pode cobrir o fim da página:** enquanto o aviso da troca estiver visível, o espaço reservado no fim cresce o suficiente (aviso mais dock) para a paginação e o rodapé continuarem clicáveis, em 1440 e 360 px. Sem botão de fechar e sem mudar o desenho do aviso.
+
 ## Depende de
 - Fases 05 e 06 deste bloco (e, antes delas, 02 e 03). Bloco 01 (troca de ambiente) já feito.
 
@@ -36,6 +44,8 @@ No `Dashboard.jsx`, remover o bloco atual do administrador (caixa "Ambiente" com
 - [ ] 4. `tests/frontend/switchEvent.browser.mjs`, a fixture e `appHistory.browser.mjs` foram atualizados para o dock (sem `selectOption` nem seletor `Ambiente`); `node --test tests/frontend/*.test.mjs` passa e os testes de navegador rodaram ou o Retorno diz por que não.
 - [ ] 5. Com `isAdmin`, o conteúdo do dashboard tem espaço extra no fim para o dock não cobrir a paginação; sem `isAdmin`, nada muda no layout.
 - [ ] 6. `npm run lint` e `npm run build` passam; o bundle não aponta para `127.0.0.1:8000`; `git diff` não toca `App.jsx`, `Navbar.jsx`, `backend/` nem `public/`.
+
+- [ ] 7. Com o aviso de erro aberto, a paginação da aba Cursos continua clicável no fim da rolagem, em 1440 e 360 px.
 
 ## Handoff de deploy
 **Só frontend:** build e upload manual de `dist/assets/` em `public_html/assets/` e depois de `dist/index.html` (preservar SCORM e `.htaccess`). Sem deploy no VPS e sem migração. Nada é publicado sem autorização do dono.

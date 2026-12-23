@@ -21,14 +21,68 @@ try {
   })
   await page.goto(`${process.argv[3]}/tests/frontend/fixtures/switch-event.html`, { waitUntil: 'domcontentloaded' })
 
-  // 1. Seletor com plataforma padrão e só os eventos ativos que têm endereço.
-  const select = page.getByLabel('Ambiente')
-  await select.waitFor({ timeout: 5000 })
-  await page.waitForFunction(() => document.querySelectorAll('select[aria-label="Ambiente"] option').length === 2)
-  assert.deepEqual(await select.locator('option').allTextContents(), ['Plataforma padrão', 'Evento Teste'])
+  const dock = page.getByRole('region', { name: 'Modo administrador' })
+  const environments = dock.getByRole('group', { name: 'Ambiente' }).getByRole('button')
+  const environment = name => dock.getByRole('button', { name, exact: true })
+  const isCurrent = async name => assert.equal(await environment(name).getAttribute('aria-pressed'), 'true')
+  const switchRequests = () => page.evaluate(() => window.fixtureRequests.filter(item => item.endsWith('/auth/switch-event')).length)
 
+  // Fim da rolagem em tela larga e estreita: `check` confere o que o dock não pode cobrir.
+  const atPageEnd = async check => {
+    const original = page.viewportSize()
+    for (const width of [1440, 360]) {
+      await page.setViewportSize({ width, height: 800 })
+      // O espaço reservado acompanha a altura do aviso um quadro depois da mudança de largura.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await check(width)
+    }
+    await page.setViewportSize(original)
+  }
+  // Altura do espaço reservado, logo depois do rodapé.
+  const reservedHeight = () => page.getByRole('contentinfo').evaluate(footer => footer.nextElementSibling.offsetHeight)
+
+  // 1. Dock com o IAClube e só os eventos ativos que têm endereço.
+  await environment('Evento Teste').waitFor({ timeout: 5000 })
+  assert.deepEqual(await environments.evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label'))), ['IAClube', 'Evento Teste'])
+  await isCurrent('IAClube')
+
+  // Clicar no ambiente atual não pede troca.
+  await environment('IAClube').click()
+  assert.equal(await switchRequests(), 0)
+
+  // Recusa do servidor no dashboard: mantém o ambiente e mostra o aviso do dock com a mensagem.
+  await page.evaluate(() => { window.failNextSwitch = true })
+  await environment('Evento Teste').click()
+  await dock.getByRole('alert').filter({ hasText: 'Ambiente nao encontrado' }).waitFor({ timeout: 5000 })
+  assert.equal(await dock.getByRole('alert').locator('strong').textContent(), 'Não foi possível trocar de ambiente.')
+  assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-padrao')
+  assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/tests/frontend/fixtures/switch-event.html')
+  await isCurrent('IAClube')
+
+  // Com o aviso aberto, a paginação da aba Cursos continua clicável no fim da rolagem.
+  await page.evaluate(() => { window.publicCourses = Array.from({ length: 40 }, (_, i) => ({ course_code: `PUB${i}`, title: `Curso público ${i}` })) })
+  await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+  const pageButtons = page.getByRole('button', { name: /^(‹|›|\d+)$/ })
+  await page.getByRole('button', { name: '›', exact: true }).waitFor({ timeout: 5000 })
+  await atPageEnd(async width => {
+    assert.equal(await dock.getByRole('alert').count(), 1)
+    const covered = await pageButtons.evaluateAll(buttons => buttons.filter(button => {
+      const box = button.getBoundingClientRect()
+      return !button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+    }).map(button => button.textContent))
+    assert.deepEqual(covered, [], `paginação coberta em ${width} px`)
+  })
+
+  // Durante a troca: "Trocando…", bolinhas desabilitadas e aviso anterior apagado.
+  await page.evaluate(() => { window.switchGate = new Promise(resolve => { window.releaseSwitch = resolve }) })
   // 3. Evento: token, sessão guardada, tema, cursos e endereço.
-  await select.selectOption('test')
+  await environment('Evento Teste').click()
+  await dock.getByText('Trocando…').waitFor({ timeout: 5000 })
+  assert.equal(await environment('Evento Teste').isDisabled(), true)
+  assert.equal(await environment('IAClube').isDisabled(), true)
+  assert.equal(await dock.getByRole('alert').count(), 0)
+  await page.evaluate(() => { window.releaseSwitch(); window.switchGate = null })
   await page.getByRole('button', { name: 'Meus Cursos' }).click()
   await page.getByText('Curso do evento').waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-test')
@@ -39,11 +93,35 @@ try {
   // 5. Recarregar mantém a sessão de administrador no evento, sem tela de login.
   await page.evaluate(() => history.replaceState({}, '', '/tests/frontend/fixtures/switch-event.html'))
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByLabel('Ambiente').waitFor({ timeout: 5000 })
-  assert.equal(await page.getByLabel('Ambiente').inputValue(), 'test')
+  await environment('Evento Teste').waitFor({ timeout: 5000 })
+  await isCurrent('Evento Teste')
+  // Evento com rodapé: no fim da rolagem, o dock fica abaixo do rodapé, sem cobri-lo.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const footerBox = await page.getByRole('contentinfo').boundingBox()
+  const dockBox = await dock.boundingBox()
+  // 1 px de folga: a página tem altura fracionária e a rolagem é em px inteiros.
+  assert.ok(footerBox.y + footerBox.height <= dockBox.y + 1, 'o dock cobre o rodapé do evento')
+  // O mesmo com o aviso aberto; sem aviso, o espaço reservado é o de sempre.
+  assert.equal(await reservedHeight(), 96)
+  await page.evaluate(() => { window.failNextSwitch = true })
+  await environment('IAClube').click()
+  await dock.getByRole('alert').waitFor({ timeout: 5000 })
+  await atPageEnd(async width => {
+    const footer = await page.getByRole('contentinfo').boundingBox()
+    const box = await dock.boundingBox()
+    assert.ok(footer.y + footer.height <= box.y + 1, `o aviso cobre o rodapé do evento em ${width} px`)
+  })
+  assert.ok(await reservedHeight() > 96)
+  // A próxima tentativa apaga o aviso e o espaço volta ao normal.
+  await page.evaluate(() => { window.switchGate = new Promise(resolve => { window.releaseSwitch = resolve }) })
+  await environment('IAClube').click()
+  await dock.getByText('Trocando…').waitFor({ timeout: 5000 })
+  assert.equal(await reservedHeight(), 96)
+  await page.evaluate(() => { window.failNextSwitch = true; window.releaseSwitch(); window.switchGate = null })
+  await dock.getByRole('alert').waitFor({ timeout: 5000 })
 
   // 4. Plataforma padrão: tema, cursos e endereço padrão.
-  await page.getByLabel('Ambiente').selectOption('')
+  await environment('IAClube').click()
   await page.getByRole('button', { name: 'Meus Cursos' }).click()
   await page.getByText('Curso padrão').waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-padrao')
@@ -51,7 +129,9 @@ try {
   assert.equal(await page.evaluate(() => document.querySelector('#root > div').style.getPropertyValue('--lms-navy')), '')
 
   // Fase 03: atalho "Visualizar ambiente" no painel admin (administrador está na plataforma padrão).
-  await page.getByRole('button', { name: 'Painel admin' }).click()
+  await dock.getByRole('button', { name: 'Painel admin' }).click()
+  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 5000 })
+  assert.equal(await dock.count(), 0)
   await page.getByRole('button', { name: 'Eventos', exact: true }).click()
   await page.getByText('Evento Teste').first().waitFor({ timeout: 5000 })
   const viewButtons = page.getByRole('button', { name: 'Visualizar ambiente' })
@@ -83,24 +163,24 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('loggedStudent')).event.name), 'Evento Teste')
   assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/test')
   assert.equal(await page.evaluate(() => document.querySelector('#root > div').style.getPropertyValue('--lms-navy')), '#123456')
-  assert.equal(await page.getByLabel('Ambiente').inputValue(), 'test')
+  await isCurrent('Evento Teste')
   assert.match(await page.locator('img').first().getAttribute('src'), /^data:image\/gif/)
 
-  // 4. Do dashboard do evento, "Painel admin" abre o painel e o seletor volta à plataforma padrão.
-  await page.getByRole('button', { name: 'Painel admin' }).click()
+  // 4. Do dashboard do evento, "Painel admin" abre o painel e o dock volta à plataforma padrão.
+  await dock.getByRole('button', { name: 'Painel admin' }).click()
   await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 5000 })
   await page.getByRole('button', { name: '← Voltar ao painel' }).click()
-  await page.getByLabel('Ambiente').selectOption('')
+  await environment('IAClube').click()
   await page.getByRole('button', { name: 'Meus Cursos' }).click()
   await page.getByText('Curso padrão').waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/')
 
-  // 2. Aluno comum não vê o seletor.
+  // 2. Aluno comum não vê o dock.
   await page.evaluate(() => history.replaceState({}, '', '/tests/frontend/fixtures/switch-event.html'))
   await page.evaluate(() => localStorage.setItem('loggedStudent', JSON.stringify({ student_code: 'ALU1', name: 'Aluna', email: 'aluna@exemplo.invalid', is_admin: false, event: null })))
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Meus Cursos' }).waitFor({ timeout: 5000 })
-  assert.equal(await page.getByLabel('Ambiente').count(), 0)
+  assert.equal(await dock.count(), 0)
 
   assert.deepEqual(errors, [])
   assert.deepEqual(unexpectedRequests, [])

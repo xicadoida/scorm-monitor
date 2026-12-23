@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import AdminDock from '../components/AdminDock'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
 import { CatalogCard } from '../components/catalog/CatalogCard'
@@ -8,7 +9,7 @@ import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
-import { buildEnvironmentOptions } from '../utils/switchEvent'
+import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
 import {
   IACLUBE_TABS,
   buildLatestAccess,
@@ -55,8 +56,9 @@ const eventPageStyle = {
 
 const eventContentStyle = { flex: 1, padding: "32px" }
 
-// Fundo das abas "Cursos" e "Trilhas" (a etiqueta de área do cartão de trilha mistura 10% de navy com ele).
-const CATALOG_PAGE_BACKGROUND = "#F2F2F2"
+// Altura reservada no pé da página, só para o administrador, para o dock fixo não cobrir a paginação
+// nem o rodapé. O aviso de erro do dock soma a própria altura a ela.
+const ADMIN_DOCK_SPACE = 96
 
 function Dashboard({
   selectedStudent,
@@ -104,10 +106,11 @@ function Dashboard({
   const [trackFilters, setTrackFilters] = useState(EMPTY_CATALOG_FILTERS)
   const [trackNoticeOpen, setTrackNoticeOpen] = useState(false)
 
-  // Seletor de ambiente (só administrador): eventos vêm de GET /events.
+  // Dock do administrador (troca de ambiente): eventos vêm de GET /events.
   const [environmentEvents, setEnvironmentEvents] = useState([])
   const [switchingEnvironment, setSwitchingEnvironment] = useState(false)
   const [switchError, setSwitchError] = useState("")
+  const [dockErrorSpace, setDockErrorSpace] = useState(0)
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -201,7 +204,7 @@ function Dashboard({
         const data = response.ok ? await response.json() : []
         setEnvironmentEvents(Array.isArray(data) ? data : [])
       } catch {
-        // Sem a lista, o seletor ainda oferece a plataforma padrão e o ambiente atual.
+        // Sem a lista, o dock ainda oferece a plataforma padrão e o ambiente atual.
         setEnvironmentEvents([])
       }
     }
@@ -209,10 +212,15 @@ function Dashboard({
     loadEnvironmentEvents()
   }, [isAdmin, API_URL])
 
-  // O ambiente atual sempre aparece, mesmo que a lista ainda não tenha chegado.
-  const environmentOptions = buildEnvironmentOptions(environmentEvents)
-  if (event?.slug && !environmentOptions.some(option => option.value === event.slug)) {
-    environmentOptions.push({ value: event.slug, label: event.name || event.slug })
+  // Enquanto o ambiente atual não está na lista (GET /events pendente, com falha ou sem ele), entra o
+  // evento da sessão, para o dock mostrar o nome dele e não o slug.
+  function buildDockEnvironments() {
+    const listed = buildAdminDockEnvironments(environmentEvents)
+    const missing = event?.slug && !listed.some(environment => environment.value === event.slug)
+    const events = missing
+      ? [...environmentEvents, { ...event, active: true, archived_at: null }]
+      : environmentEvents
+    return buildAdminDockEnvironments(events, event?.slug)
   }
 
   async function handleSwitchEnvironment(eventSlug) {
@@ -919,138 +927,93 @@ function Dashboard({
     )
   }
 
-  // As abas "Cursos" e "Trilhas" usam o fundo #F2F2F2 do protótipo N2; as demais abas mantêm o do tema.
-  const pageStyle = {
-    ...(isIAClubeHome ? pageBackground : eventPageStyle),
-    ...(activeTab === "todos-cursos" || (isIAClubeHome && activeTab === "trilhas") ? { background: CATALOG_PAGE_BACKGROUND } : {})
-  }
-
   return (
-    <div style={pageStyle}>
+    <div style={isIAClubeHome ? pageBackground : eventPageStyle}>
       <div style={isIAClubeHome ? undefined : eventContentStyle}>
-        <Navbar
-          activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
-          onTabChange={tab => {
-            setActiveTab(tab)
-            setTrackNoticeOpen(false)
-            if (tab !== activeTab) { setPublicPage(1); setTrackPage(1) }
-          }}
-          logoUrl={event?.logo_url}
-          tabs={isIAClubeHome ? IACLUBE_TABS : eventTabs}
-          lmsFont
-          bare={!isIAClubeHome}
-          onLogout={() => {
-            localStorage.removeItem("loggedStudent")
-            onLogout()
-          }}
-        />
-
-        {isAdmin && (
-          <div style={{ display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap", alignItems: "center" }}>
-            <label style={{ display: "flex", gap: "8px", alignItems: "center", fontSize: "13px" }}>
-              Ambiente
-              <select
-                value={event?.slug || ""}
-                onChange={e => handleSwitchEnvironment(e.target.value)}
-                disabled={switchingEnvironment}
-                aria-label="Ambiente"
-                style={{ padding: "8px 12px", borderRadius: "10px", border: "1px solid #CBD5E0", fontSize: "13px" }}
-              >
-                {environmentOptions.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              type="button"
-              onClick={onOpenReport}
-              style={{
-                padding: "8px 16px",
-                border: "none",
-                borderRadius: "10px",
-                background: "#111827",
-                color: "white",
-                cursor: "pointer",
-                fontSize: "13px"
-              }}
-            >
-              Ver relatório do professor
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              style={{
-                padding: "8px 16px",
-                border: "none",
-                borderRadius: "10px",
-                background: "#059669",
-                color: "white",
-                cursor: "pointer",
-                fontSize: "13px"
-              }}
-            >
-              Painel admin
-            </button>
-          </div>
-        )}
-
-        {isAdmin && switchError && (
-          <p role="alert" style={{ ...errorMessage, marginBottom: "16px" }}>{switchError}</p>
-        )}
-
-        {!isIAClubeHome && activeTab === "inicio" && (
-          <HomeEvento
-            latestCourses={latestCourses}
-            progressData={progressData}
-            loading={eventHomeLoading}
-            showProgress={showProgress}
-            itemSingularLower={itemSingularLower}
-            itemPlural={itemPlural}
-            onOpenCourse={onOpenCourse}
-            onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
-          />
-        )}
-        {isIAClubeHome && activeTab === "inicio" && (
-          <HomeIAClube
-            latestCourses={latestCourses}
-            otherCourses={otherCourses}
-            progressData={progressData}
-            loading={homeLoading}
-            enrollingCode={enrollingCode}
-            onOpenCourse={onOpenCourse}
-            onEnroll={handleEnroll}
-            onSeeAllMine={() => setActiveTab("meus-cursos")}
-            onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
-          />
-        )}
-        {isIAClubeHome && activeTab === "meus-cursos" && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("inicio")}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              marginBottom: "16px",
-              cursor: "pointer",
-              color: "var(--lms-navy, #0F3B6F)",
-              fontFamily: "var(--lms-font)",
-              fontSize: "14px",
-              fontWeight: 600
+        <div className="lms-page">
+          <Navbar
+            activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
+            onTabChange={tab => {
+              setActiveTab(tab)
+              setTrackNoticeOpen(false)
+              if (tab !== activeTab) { setPublicPage(1); setTrackPage(1) }
             }}
-          >
-            ← Voltar ao início
-          </button>
-        )}
-        {activeTab === "meus-cursos" && renderMeusCursos()}
-        {activeTab === "todos-cursos" && renderTodosCursos()}
-        {isIAClubeHome && activeTab === "trilhas" && renderTrilhas()}
-        {activeTab === "conta" && renderConta()}
+            logoUrl={event?.logo_url}
+            tabs={isIAClubeHome ? IACLUBE_TABS : eventTabs}
+            eventMode={!isIAClubeHome}
+            onLogout={() => {
+              localStorage.removeItem("loggedStudent")
+              onLogout()
+            }}
+          />
+
+          {!isIAClubeHome && activeTab === "inicio" && (
+            <HomeEvento
+              latestCourses={latestCourses}
+              progressData={progressData}
+              loading={eventHomeLoading}
+              showProgress={showProgress}
+              itemSingularLower={itemSingularLower}
+              itemPlural={itemPlural}
+              onOpenCourse={onOpenCourse}
+              onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+            />
+          )}
+          {isIAClubeHome && activeTab === "inicio" && (
+            <HomeIAClube
+              latestCourses={latestCourses}
+              otherCourses={otherCourses}
+              progressData={progressData}
+              loading={homeLoading}
+              enrollingCode={enrollingCode}
+              onOpenCourse={onOpenCourse}
+              onEnroll={handleEnroll}
+              onSeeAllMine={() => setActiveTab("meus-cursos")}
+              onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+            />
+          )}
+          {isIAClubeHome && activeTab === "meus-cursos" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("inicio")}
+              style={{
+                background: "none",
+                border: "none",
+                padding: 0,
+                marginBottom: "16px",
+                cursor: "pointer",
+                color: "var(--lms-navy, #0F3B6F)",
+                fontFamily: "var(--lms-font)",
+                fontSize: "14px",
+                fontWeight: 600
+              }}
+            >
+              ← Voltar ao início
+            </button>
+          )}
+          {activeTab === "meus-cursos" && renderMeusCursos()}
+          {activeTab === "todos-cursos" && renderTodosCursos()}
+          {isIAClubeHome && activeTab === "trilhas" && renderTrilhas()}
+          {activeTab === "conta" && renderConta()}
+        </div>
       </div>
 
       <Footer event={event} />
+
+      {isAdmin && (
+        <>
+          <div aria-hidden="true" style={{ height: ADMIN_DOCK_SPACE + dockErrorSpace, flex: "none" }} />
+          <AdminDock
+            environments={buildDockEnvironments()}
+            switching={switchingEnvironment}
+            error={switchError ? buildSwitchErrorView(switchError) : null}
+            onSwitch={handleSwitchEnvironment}
+            onOpenReport={onOpenReport}
+            onOpenAdmin={onOpenAdmin}
+            onErrorSpace={setDockErrorSpace}
+          />
+        </>
+      )}
     </div>
   )
 }

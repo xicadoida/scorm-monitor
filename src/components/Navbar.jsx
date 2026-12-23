@@ -1,14 +1,5 @@
-import {
-  navbar,
-  navbarLogo,
-  navbarBare,
-  navbarBareLogo,
-  navPillBase,
-  navPillActive,
-  navPillEvent,
-  navPillEventActive,
-  logoutButton
-} from '../styles/theme'
+// Cabeçalho do dashboard (Figma E1). Medidas, cores e quebras por largura ficam nas classes
+// `.lms-nav*` de styles/lmsFont.css; aqui não há navegação, só o aviso de qual aba foi clicada.
 
 const DEFAULT_TABS = [
   { key: "todos-cursos", label: "Todos os Cursos" },
@@ -17,43 +8,34 @@ const DEFAULT_TABS = [
 ]
 
 /**
- * Barra de navegação com os botões de aba e o de sair.
- * `tabs` troca a lista de abas (padrão: Todos os Cursos, Meus Cursos, Conta);
- * `lmsFont` aplica a fonte `--lms-font` (só nas telas novas);
- * `bare` é o topo da home de evento: sem barra de fundo, pílulas na cor primária e, sem
- * `logoUrl`, o espaço da logo fica vazio (a logo do IAClube só aparece fora desse modo).
+ * Mostra a logo, os botões de aba e o de sair.
+ * `tabs` troca a lista de abas (padrão: Todos os Cursos, Meus Cursos, Conta) e `tabLabels`
+ * troca rótulos por chave. `eventMode` é o cabeçalho de evento: abas na largura do rótulo e,
+ * sem `logoUrl`, o espaço da logo fica vazio (a logo do IAClube só aparece fora desse modo).
  */
-function Navbar({ activeTab, onTabChange, onLogout, logoUrl, tabLabels, tabs: customTabs, lmsFont = false, bare = false }) {
+function Navbar({ activeTab, onTabChange, onLogout, logoUrl, tabLabels, tabs: customTabs, eventMode = false }) {
   const tabs = (customTabs || DEFAULT_TABS).map(tab => ({
     ...tab,
     label: tabLabels?.[tab.key] || tab.label
   }))
-  const fontStyle = lmsFont ? { fontFamily: "var(--lms-font)" } : {}
 
   return (
-    <nav style={{ ...(bare ? navbarBare : navbar), ...fontStyle }}>
-      {bare ? (
-        logoUrl ? <img src={logoUrl} alt="Logo" style={navbarBareLogo} /> : <div aria-hidden="true" />
+    <nav className={eventMode ? "lms-nav lms-nav--event" : "lms-nav"}>
+      {eventMode && !logoUrl ? (
+        <div aria-hidden="true" />
       ) : (
-        <img
-          src={logoUrl || "/logo-iaclube.png"}
-          alt="Logo"
-          style={navbarLogo}
-        />
+        <img className="lms-nav-logo" src={logoUrl || "/logo-iaclube.png"} alt="Logo" />
       )}
 
-      <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+      <div className="lms-nav-items">
         {tabs.map(tab => (
           <button
             key={tab.key}
             type="button"
+            data-tab={tab.key}
+            className={activeTab === tab.key ? "lms-nav-tab is-active" : "lms-nav-tab"}
+            aria-current={activeTab === tab.key ? "page" : undefined}
             onClick={() => onTabChange(tab.key)}
-            style={{
-              ...(bare
-                ? (activeTab === tab.key ? navPillEventActive : navPillEvent)
-                : (activeTab === tab.key ? navPillActive : navPillBase)),
-              ...fontStyle
-            }}
           >
             {tab.label}
           </button>
@@ -61,24 +43,15 @@ function Navbar({ activeTab, onTabChange, onLogout, logoUrl, tabLabels, tabs: cu
 
         <button
           type="button"
+          className="lms-nav-logout"
           onClick={onLogout}
-          style={{ ...logoutButton, color: bare ? "var(--lms-navy, #0F3B6F)" : "white" }}
           title="Sair"
           aria-label="Sair"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
+          {/* Desenho do Figma: o traço passa um pouco da caixa do botão. */}
+          <svg viewBox="0 0 36.981 37.0192" fill="none" stroke="currentColor" strokeWidth="3.8922" strokeLinecap="round" aria-hidden="true">
+            <path d="M12.844 18.7258H34.2944M30.4887 22.5748L34.2944 18.7258L30.4887 14.5741" />
+            <path d="M19.0718 1.9461H5.62207C3.35158 2.75115 2.39443 3.56891 1.9461 6.487V30.3592C2.67799 33.7059 3.74228 34.6058 6.40051 35.0731H19.0718" />
           </svg>
         </button>
       </div>

@@ -2,7 +2,8 @@ import { getFooterLogos, shouldShowFooter } from '../utils/homeEvent'
 
 const wrapperStyle = {
   padding: "24px 32px",
-  background: "var(--lms-navy, #152A47)",
+  // --lms-footer-navy só existe em evento com cor primária própria (ver styles/lmsFont.css).
+  background: "var(--lms-footer-navy, #152A47)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",

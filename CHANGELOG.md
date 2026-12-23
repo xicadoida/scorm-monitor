@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Bloco 08 implementado: visão de trilha, pop-up do curso e ajustes do cabeçalho
+## 2026-12-23 · Pendências de VPS reunidas no Bloco X
 **Estado:** pendente
+
+Só documentos. Não exige publicação.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_X/README.md _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/Implementacao/indice.md _plan/painel.csv _plan/_duvidas/Bloco_08_ficha_da_trilha.md
+git commit -m "docs: reune as pendencias de VPS no Bloco X
+
+- lista unica do que falta na VPS, adiada por decisao do dono
+- indice e painel marcam em cada bloco que a VPS fica no Bloco X
+- duvida sobre o banco da VPS fica em stand-by"
+git push
+```
+
+---
+
+## 2026-12-23 · Bloco 08 implementado: visão de trilha, pop-up do curso e ajustes do cabeçalho
+**Estado:** commitado (f5ddee0)
 
 Publicação, nesta ordem: na VPS, backup do banco, `migrate_add_track_area.py` (pendente desde o Bloco 05), `migrate_add_trilha_ficha.py` e reinício da API; não rodar a C1-02 de novo se ela já rodou. A migração nova é só para SQLite: confirmar o banco da VPS antes. Depois, upload manual de `dist/assets/` e `dist/index.html`.
 

@@ -22,3 +22,6 @@ Para cada ID do sumário, marcar na versão nova: **existe igual**, **existe dif
 
 ## Requisitos futuros anotados
 Ideias do dono para a nova versão do admin (estados do curso, fluxo SCORM até o deploy, aviso de curso duplicado, identidade do curso gerada pela aplicação) estão em [requisitos_futuros.md](requisitos_futuros.md). Não são planejamento: só registro.
+
+## Pendências de VPS
+Todas as pendências de VPS dos outros blocos estão em [pendencias_vps.md](pendencias_vps.md). Adiadas por decisão do dono (23/12/2026).

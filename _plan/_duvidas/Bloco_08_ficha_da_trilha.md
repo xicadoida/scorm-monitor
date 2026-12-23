@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 08 · Ficha da trilha, dados dos cursos e cabeçalho
 
-Estado geral (23/12/2026): **as 7 perguntas da Fase 02 e as 6 do cabeçalho (Fase 06) foram resolvidas pelo Claude** (🤖), com base no diagnóstico do Bloco 06 (`Retorno/Bloco_06/Fase_01.md`, seção 3.1). Só a [18](#d18) espera o dono, antes de publicar. O resto é revisável.
+Estado geral (23/12/2026): **as 7 perguntas da Fase 02 e as 6 do cabeçalho (Fase 06) foram resolvidas pelo Claude** (🤖), com base no diagnóstico do Bloco 06 (`Retorno/Bloco_06/Fase_01.md`, seção 3.1). Nada espera resposta agora: a [18](#d18) está em stand-by. O resto é revisável.
 
 <a id="indice"></a>
 ## Índice
@@ -24,7 +24,7 @@ Estado geral (23/12/2026): **as 7 perguntas da Fase 02 e as 6 do cabeçalho (Fas
 | [15](#d15) | ✅🤖 | Contorno de foco do teclado |
 | [16](#d16) | ✅🤖 | Letra do menu no evento em notebook |
 | [17](#d17) | ✅🤖 | Botão Avançar reabre trilha antiga |
-| [18](#d18) | 🔴 | Que banco a VPS usa |
+| [18](#d18) | ⏸️ | Que banco a VPS usa |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 decidida pelo Claude
 
@@ -210,10 +210,12 @@ Estado geral (23/12/2026): **as 7 perguntas da Fase 02 e as 6 do cabeçalho (Fas
 ---
 
 <a id="d18"></a>
-## 18 · 🔴 Que banco a VPS usa
+## 18 · ⏸️ Que banco a VPS usa
 
 **Contexto:** a migração nova (`migrate_add_trilha_ficha.py`) só funciona em SQLite. O `docs/GUIA_OPERACIONAL_LMS.md` deixa em aberto se a produção é SQLite ou MySQL. Se for MySQL, publicar a API nova quebra cursos e trilhas até existir outra migração.
 
 ❓ **Pergunta:** o banco da VPS é SQLite ou MySQL? (Olhe o começo da `DATABASE_URL` lá, sem colar a senha em lugar nenhum.)
+
+📝 **Decisão (23/12/2026):** adiada. Dono: "a gente não vai se preocupar com isso no momento. Bota isso aí como preocupação do bloco X." Ver [pendencias_vps.md](../Implementacao/Bloco_X/pendencias_vps.md).
 
 [⬆️ Voltar ao índice](#indice)

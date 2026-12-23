@@ -5,8 +5,56 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Plano do progresso real (Bloco 18) e respostas do Bloco 10
+## 2026-12-23 · Blocos 17 e 18 em espera
 **Estado:** pendente
+
+Só documentos.
+
+```
+git add _plan/Implementacao/Bloco_17 _plan/_duvidas/Bloco_17_prioridade_de_visualizacao.md _plan/Implementacao/Bloco_18/README.md _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "plan: anota o Bloco 17 e deixa os Blocos 17 e 18 em espera
+
+- registra o problema da prioridade de visualizacao e as duvidas
+- marca na fila que os dois ficam para depois das outras pendencias"
+git push
+```
+
+---
+
+## 2026-12-23 · Plano da paginação do catálogo (Bloco 16)
+**Estado:** pendente
+
+Só documentos.
+
+```
+git add _plan/Implementacao/Bloco_16
+git commit -m "plan: planeja a paginacao igual ao prototipo (Bloco 16)
+
+- regra da janela de paginas, componente novo e troca nas abas Cursos e Trilhas"
+git push
+```
+
+---
+
+## 2026-12-23 · Plano do estado e acesso do catálogo (Bloco 15)
+**Estado:** pendente
+
+Só documentos. Planejamento ainda por revisar. Primeiro dos três a rodar: leva o CHANGELOG.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_15 _plan/Implementacao/Bloco_06/README.md
+git commit -m "plan: planeja estado, acesso e importacao do catalogo (Bloco 15)
+
+- quatro fases para revisar antes de implementar
+- publicacao, acesso e evento da trilha, importador e cartao restrito
+- move do Bloco 06 as fases de estado e importador"
+git push
+```
+
+---
+
+## 2026-12-23 · Plano do progresso real (Bloco 18) e respostas do Bloco 10
+**Estado:** commitado (46c32dd)
 
 Só documentos. A pasta do Bloco 10 e os arquivos indice.md, fila.csv e painel.csv levam também planejamento feito em outra sessão (Blocos 12 e 17).
 

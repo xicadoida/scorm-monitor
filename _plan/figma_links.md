@@ -8,8 +8,8 @@
 | 6 | ⏸️ | Minha jornada | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1001-209&m=dev) |
 | 6.1 | ⏸️ | Meus Cursos | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=44-56&m=dev) |
 | 6.2 | ⏸️ | Minhas Trilhas | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1013-2501&m=dev) |
-| 7 | ⏸️ | Visão de Trilha | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=983-1202&m=dev) |
-| 7.1 | ⏸️ | Visão de Trilha -> Pop-UP | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1010-781&m=dev) |
+| 7 | 🟠 | Visão de Trilha | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=983-1202&m=dev) |
+| 7.1 | 🟠 | Visão de Trilha -> Pop-UP | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1010-781&m=dev) |
 | | | | |
 | | | Visão "em" evento | |
 | 8 | 🟡 | Login | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1875&m=dev) |
@@ -29,11 +29,13 @@
 - 🔴 ainda não implementado;
 - vazio: nada feito.
 
-## Notas de status (22/12/2026):
+## Notas de status (23/12/2026):
 
-- **4 e 5 (Bloco 05):** estilo N2 decidido, mas o bloco está sendo refeito (cartão de trilha T5, filtros D4, busca B5, quebra de título). Backend e quebra de título já revisados ou feitos; filtros e as três telas do frontend ainda por fazer.
-- **6, 6.1 e 6.2 (Bloco 09) e 7 e 7.1 (Bloco 08):** decisões tomadas (V2 N2 e V4) e fases escritas; o backend de ambos espera respostas do dono.
-- **E1:** já usado no cabeçalho recolhível do curso (Bloco 03). O `Navbar` do site ainda usa a faixa fina e não segue o E1; isso ficou fora de todos os blocos.
+- **4 e 5 (Bloco 05):** estilo N2 decidido. Backend (Fases 02, 03 e 08), cartões, aba Cursos e aba Trilhas (Fases 04 a 06) implementados com ressalvas, sem upload manual do frontend. Ainda não confirmados: filtros D4 (ícones no Bloco 11) e busca B5 nas duas telas.
+- **6, 6.1 e 6.2 (Bloco 10):** decisão V2 N2 e fases escritas; o backend (Fase 02) espera 6 respostas do dono.
+- **7 e 7.1 (Bloco 08):** decisão V4. Fase 02 (ficha da trilha) verificada com ressalvas; Fase 03 (rota de detalhe) implementada, aguarda verificação; Fases 04 a 06 sem Retorno.
+- **E1:** implementado no `Navbar` do site (Bloco 07 Fase 04) e no cabeçalho recolhível do curso (Bloco 03); o dono vê diferenças em relação aos protótipos, então a Fase 06 do Bloco 08 faz a revisão medida do cabeçalho.
+- **3 e 9 (Home, Bloco 02):** o dono quer a aba Início revista para seguir o padrão visual de Cursos e Trilhas; o Bloco 09 começa por um relatório de diagnóstico (Fase 01).
 - **Dock do administrador (Bloco 07, estilo B8):** não tem desenho no Figma, por isso não aparece na tabela.
 
 ## Observações:

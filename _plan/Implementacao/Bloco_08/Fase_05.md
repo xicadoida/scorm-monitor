@@ -6,12 +6,12 @@ Status: pendente (depende da Fase 04). Referência: `Bloco_08/modelos/trilha.htm
 Ao clicar em um curso da tela da trilha, abrir um pop-up com o detalhe do curso e um botão que leva ao curso.
 
 ## Premissas
-- **Decisão do dono**: tipo e horas **lado a lado** acima do nome do curso. Layout do protótipo: overlay `rgba(0,0,0,.5)`; cartão branco de 674 px (máx. da tela), raio 32; topo com dois chips (tipo "Teórico"/"Prático" e horas, ex.: "3h") e botão X; título do curso em vermelho (≈32 px/800); descrição (18 px); seção "Capítulos do curso" com lista numerada (título e "N min" só quando houver minutos); botão "Ir para o curso".
+- **Decisão do dono**: tipo e horas **lado a lado** acima do nome do curso. Layout do protótipo: overlay `rgba(0,0,0,.5)`; cartão branco de 674 px (máx. da tela), raio 32; topo com dois chips (tipo "Teórico"/"Prático" e horas, ex.: "3h") e botão X; título do curso em vermelho (≈32 px/800); descrição (18 px); seção "Capítulos do curso" com lista numerada (só o título; não há minutos por capítulo); botão "Ir para o curso".
 - Chip de tipo omitido quando o curso não tem tipo; horas omitidas se vazio; capítulos omitidos se vazios (sem título vazio). Texto de interface com **mínimo de 15 px**.
 - Componente de modal **novo e reutilizável** `src/components/Modal.jsx` (não existe nenhum hoje): `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco inicial no botão X e devolvido ao elemento que abriu, fecha com X, clique no overlay e **Esc**, `body` sem rolagem enquanto aberto (restaurar ao fechar/desmontar), rolagem interna se o conteúdo passar da altura. Armadilha de foco (Tab circula dentro do pop-up) é **melhoria sobre o protótipo**: incluir.
 - `src/components/CourseDetailModal.jsx` usa o `Modal` e os dados de `courses[]` da Fase 03 (sem nova chamada).
 - "Ir para o curso": se o aluno já está matriculado, abre o player (`onOpenCourse(course)` como em `App.jsx`); se não, inscreve com o fluxo existente de `handleEnroll(course)` (POST `/students/{code}/enroll/{course_code}`) e só então abre. Durante a inscrição o botão mostra "Inscrevendo…" e desabilita; erro mostra mensagem no próprio pop-up e mantém o pop-up aberto. Reusar o estado de matrícula que o `Dashboard` já tem; não criar outro.
-- Função pura em `src/utils/courseDetail.js`: `courseTypeLabel(type)` ("theoretical"→"Teórico", "workshop"→"Prático", outro→`null`), `formatHours(h)`, `formatChapterMinutes(m)`.
+- Função pura em `src/utils/courseDetail.js`: `courseTypeLabel(type)` ("theoretical"→"Teórico", "workshop"→"Prático", outro→`null`), `formatHours(h)`.
 
 ## Depende de
 - Bloco 08 Fase 04 (a tela chama o pop-up) e Fase 03 (dados).
@@ -21,7 +21,7 @@ Ao clicar em um curso da tela da trilha, abrir um pop-up com o detalhe do curso 
 - Não mexer: `backend/`, player, `public/scorm/`, rotas de matrícula.
 
 ## Cobertura de testes (obrigatória, `node:test`)
-- Funções puras: rótulos de tipo, horas e minutos, incluindo valores vazios.
+- Funções puras: rótulos de tipo e horas, incluindo valores vazios.
 - SSR do pop-up: tipo e horas na mesma linha antes do nome; ausência de tipo/capítulos omite o bloco; `role="dialog"`, `aria-modal`, `aria-labelledby` apontando ao título.
 - Navegador (`*.browser.mjs`, playwright-core + Edge): abre, foco no X, Esc fecha, clique fora fecha, Tab não escapa, rolagem do corpo bloqueada e restaurada, foco volta ao botão de origem.
 - "Ir para o curso" com matrícula faz POST e abre o player; com falha mostra erro e não fecha.

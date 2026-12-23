@@ -38,20 +38,22 @@
 | 07 | [06](Bloco_07/Fase_06.md) | Frontend, componente AdminDock (estilo B8 Dock branca) | pendente | Fase 05 |
 | 07 | [07](Bloco_07/Fase_07.md) | Frontend, trocar o bloco admin do Dashboard pelo dock | pendente | Fases 05 e 06 |
 | 08 | [01](Bloco_08/Fase_01.md) | Visão de Trilha e pop-up do curso, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 08 | [02](Bloco_08/Fase_02.md) | Backend, dados da ficha da trilha e dos cursos (7 perguntas ao dono) | bloqueada | respostas do dono e Bloco 06 Fase 01 |
-| 08 | [03](Bloco_08/Fase_03.md) | Backend, rota de detalhe da trilha (GET /tracks/{code}) | bloqueada | Fase 02 |
+| 08 | [02](Bloco_08/Fase_02.md) | Backend, dados da ficha da trilha e dos cursos | pendente | nada |
+| 08 | [03](Bloco_08/Fase_03.md) | Backend, rota de detalhe da trilha (GET /tracks/{code}) | pendente | Fase 02 |
 | 08 | [04](Bloco_08/Fase_04.md) | Frontend, página Trilhas de Aprendizagem (V4) | pendente | Fase 03 e Bloco 05 |
 | 08 | [05](Bloco_08/Fase_05.md) | Frontend, pop-up 7.1 do curso | pendente | Fases 03 e 04 |
-| 09 | [01](Bloco_09/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 09 | [02](Bloco_09/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
-| 09 | [03](Bloco_09/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
-| 09 | [04](Bloco_09/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
-| 09 | [05](Bloco_09/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
-| 10 | [01](Bloco_10/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
-| 10 | [02](Bloco_10/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
-| 10 | [03](Bloco_10/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
-| 10 | [04](Bloco_10/Fase_04.md) | Frontend, ícone do perfil nos chips Público-alvo da trilha | bloqueada | Fase 02 e Bloco 08 Fases 03 e 04 |
-| 11 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
+| 08 | [06](Bloco_08/Fase_06.md) | Frontend, revisão do cabeçalho (Navbar) contra os protótipos | pendente | Bloco 07 Fases 03 e 04 |
+| 09 | [01](Bloco_09/Fase_01.md) | Diagnóstico da tela de Início × Cursos e Trilhas (só relatório) | pendente | Bloco 05 Fases 04 a 06 e Bloco 07 Fases 02 a 04 |
+| 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
+| 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
+| 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
+| 10 | [04](Bloco_10/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
+| 10 | [05](Bloco_10/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
+| 11 | [01](Bloco_11/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
+| 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
+| 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
+| 11 | [04](Bloco_11/Fase_04.md) | Frontend, ícone do perfil nos chips Público-alvo da trilha | bloqueada | Fase 02 e Bloco 08 Fases 03 e 04 |
+| 12 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
 | 19 | [01](Bloco_19/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente.
@@ -70,9 +72,11 @@ Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e paine
 
 Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_08/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05.
 
-Bloco 09: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_09/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas.
+Bloco 09: revisão da tela de Início (home do IAClube e home do evento) para seguir o padrão visual das abas Cursos e Trilhas (estilo N2, Bloco 05), que o dono considera a referência. Mesmo molde dos Blocos 06 e 07: a Fase 01 é só relatório (inventário, Início × Cursos × Trilhas com medidas reais, impacto e fases propostas); as fases de código nascem depois da leitura do dono. Não mexe no cabeçalho (Bloco 08 Fase 06).
 
-Bloco 10: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06.
+Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas.
+
+Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06.
 
 Bloco 19: bloco de planejamento, sem código. Glossário em `Bloco_19/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
 

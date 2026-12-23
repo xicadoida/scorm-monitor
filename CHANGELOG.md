@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Bloco 07 implementado: cores, largura, cabeçalho do Figma e dock do administrador
+## 2026-12-23 · Planejamento: Blocos 08 a 12, fila, painel e figma atualizados
 **Estado:** pendente
+
+Só documentos de `_plan/`, sem código. O Bloco 08 (Visão de Trilha) tem as Fases 02 a 06 com retornos e verificações da Fase 02 e da Fase 03. O Bloco 09 vira o diagnóstico da tela de Início, e Minha jornada passa ao Bloco 10. Ícones ficam no Bloco 11 e a prévia da aba Conta no Bloco 12. Fila, painel, figma_links e legenda seguem o estado de 23/12. Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/
+git commit -m "docs: atualiza planejamento dos Blocos 08 a 12, fila, painel e figma
+
+- Bloco 08 com fases 02 a 06, retornos e verificacoes das Fases 02 e 03
+- Bloco 09 vira diagnostico da tela de Inicio; Minha jornada segue no Bloco 10
+- icones no Bloco 11 e previa da aba Conta no Bloco 12
+- fila, painel, figma_links e legenda seguem o estado de 23/12
+- nao altera codigo"
+git push
+```
+
+---
+
+## 2026-12-23 · Bloco 07 implementado: cores, largura, cabeçalho do Figma e dock do administrador
+**Estado:** commitado (c3c8868)
 
 ```
 git add CHANGELOG.md src/ tests/frontend/ _plan/Retorno/Bloco_07/ _plan/Verificacao/Bloco_07/ _plan/Implementacao/Bloco_07/Fase_07.md _plan/fila.csv _plan/painel.csv
@@ -40,7 +59,7 @@ git push
 ---
 
 ## 2026-12-22 · Bloco 07: retornos e verificacoes das Fases 02 a 04
-**Estado:** pendente
+**Estado:** commitado (76c006b)
 
 ```
 git add _plan/Retorno/Bloco_07/ _plan/Verificacao/Bloco_07/
@@ -54,7 +73,7 @@ git push
 ---
 
 ## 2026-12-22 · Bloco 07: fases renumeradas na ordem de execução
-**Estado:** pendente
+**Estado:** commitado (ed92c1f, 68dbb52)
 
 ```
 git add CHANGELOG.md _plan/Implementacao/Bloco_07/ _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv

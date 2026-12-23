@@ -1,53 +1,43 @@
-# Bloco 10 · Ícones de áreas e perfis
+# Bloco 10 · Minha jornada (6), Meus Cursos (6.1) e Minhas Trilhas (6.2): prévia com 5 estilos, painel superior e componentes trocáveis, ordem livre
 
-**Objetivo:** trazer para este projeto os ícones SVG das 8 áreas de conhecimento e dos perfis de cada área (hoje em `IAClube-Git`), organizá-los e usá-los **em todos os lugares onde o site cita uma área ou um perfil**, no lugar da letra inicial ou do texto solto. **Só frontend: nenhuma API muda** (decisão do dono, 22/12/2026; se uma API precisar existir, é conversa para depois, quando os JSONs de dados da raiz forem atualizados).
+**Objetivo:** ver e comparar a área "Minha jornada" do aluno: o que ele está fazendo e já fez, em cursos e trilhas, com progresso. **Só a prévia**: não há `Fase_NN.md`; o planejamento sai depois da escolha do dono.
 
-Origem: pedido do dono. Fonte dos arquivos (fora deste repositório, só leitura):
-- `C:\Users\Cadu\Documents\GitHub\IAClube-Git\static\images\areas` (8 SVG, nome = `slug` da área)
-- `C:\Users\Cadu\Documents\GitHub\IAClube-Git\static\images\profiles` (49 SVG, nome = `code` do perfil em minúsculas)
+Origem: pedido do dono de uma versão o mais fiel possível ao Figma e mais versões criativas, para os itens 6, 6.1 e 6.2 de `_plan/figma_links.md`; depois, de variações do elemento `.seg` (abas), do menu Situação e da barra de busca (incluindo o S2 do Bloco 07), de 5 estilos de layout (o Quadro saiu) e de um painel superior separado do estilo. Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `1001:209` (Minha jornada), `44:56` (Meus Cursos) e `1013:2501` (Minhas Trilhas). **Cabeçalho: o E1 "Header Isolado" do Figma (nó `1539:318`), idêntico ao dos Blocos 05, 06 e 07 no computador, em todos os estilos.** Até 1024 px (celular e tablet), só neste bloco, o header vira dois blocos azuis separados, o do logo e o botão de menu (três barras), e os links abrem num painel azul ao tocar no botão (sugestão a partir de imagem de referência do dono).
 
-## Como o ícone é encontrado (sem API)
-O site já recebe, de `GET /catalog/filters` e `GET /tracks`, o **nome** da área e o **nome** do perfil (com a área dele). Os nomes de área são únicos e os de perfil são únicos **dentro de cada área** (conferido no `areas.json`). Um arquivo-índice `src/assets/icons/index.json`, **gerado a partir de `areas.json`** por um script (`tools/build_icon_index.py`), liga `área` e `área + perfil` ao arquivo SVG. Quando o dono atualizar os JSONs da raiz, basta rodar o script de novo. Sem ícone para o item, o site mostra a **inicial**, como hoje.
+## A prévia
+`modelos/jornada.html` (abre com duplo clique; autônoma, sem servidor, dados fictícios). Menu fechado = botão "Protótipo ▸" no canto superior esquerdo; começa aberto.
 
-## Organização das pastas (em `src/assets/icons/`)
-```
-src/assets/icons/
-  README.md          origem, cores, regras, lista de ausentes
-  index.json         gerado por tools/build_icon_index.py (não editar à mão)
-  areas/
-    geral.svg  juridica.svg  saude.svg  ...            (um por área, nome = slug)
-  profiles/
-    geral/                p1.svg ... p7.svg
-    juridica/             pj1.svg ... pj7.svg
-    saude/                ps1.svg ... ps7.svg
-    financas-negocios/    (vazia por enquanto; README explica; pf1 a pf7 chegam depois)
-    ...                   (uma pasta por área, nome = slug da área; arquivo = code em minúsculas)
-```
+| Controle | Opções |
+|---|---|
+| **Tela** | 6 Minha jornada (tudo) · 6.1 Meus Cursos · 6.2 Minhas Trilhas. Também pelas abas da própria tela (como no Figma, onde as três telas são o mesmo lugar com um filtro) |
+| **Estilo** | **V1 Fiel ao Figma** · V2 Cartões N2 · V3 Lista · V4 Linha do tempo · V5 Mestre e detalhe |
+| **Painel superior** (só na tela 6, vale para qualquer estilo) | Nenhum · P1 Gradiente (o que estava no V2) · P2 Figma (cartão azul de 32 px + totais com borda grossa) · P3 Faixa · P4 Últimos acessos · P5 Anéis |
+| **Cartão da trilha** (vale no V2 e no V5; as 5 propostas do Bloco 05) | T0 Igual ao curso · T1 Caminho (pontos ligados, um por curso) · T2 Pilha (folhas empilhadas atrás) · T3 Degraus (barras, uma por curso) · T4 Mapa (zigue-zague com paradas e estrela no fim). No V5 o T1 mostra a fila de pontos preenchida pelo progresso, e o T2 empilha o painel de detalhe. Nos outros estilos o seletor fica desligado |
+| **Abas** (Tudo, Trilhas, Cursos) | G1 Figma (pílula com contorno) · G2 Sublinhado · G3 Contadores · G4 Pílulas soltas · G5 Trilho |
+| **Menu Situação** | D1 Pílula (a do Figma, na largura do texto, seta que gira, painel com bolinhas de cor, contagem e marca) · D2 Texto tracejado · D3 Chips à vista · D4 Cartão com funil e explicação |
+| **Barra de busca** | B1 Figma · **B2 Linha (o S2 do Bloco 07)** · B3 Pílula com botão de lupa (S3) · B4 Cartão elevado (S4) · B5 Lupa que abre (nova) · B6 Azul cheio (S5) |
+| **Ordem** | qualquer ordem dos 3 itens (Título e painel superior, Barra de filtros, Lista): arrastar, ▲ ▼, Original, Inverter, Sortear |
+| **Interruptores** | Cores do Figma (`#0F3B6F` / `#E63616` / amarelo `#F6C149`), ligado como decidido no Bloco 05 · Muitos itens (paginação e rolagem) · Simular jornada vazia · **Trilha com ordem** (desligado por padrão, porque trilha não tem ordem obrigatória; só vale com T3 ou T4: ligado, os degraus crescem e as paradas do mapa são numeradas) |
 
-## O que já existe no site (onde os ícones entram)
-- **Menus D4 "Área" e "Perfil"** do catálogo (abas Cursos e Trilhas): cada item tem hoje um círculo amarelo de 34 px com **a inicial** do nome (`CatalogFilters.jsx`, `.dd-p .ini` no protótipo `Bloco_05/modelos/catalogo.html`).
-- **Etiqueta de área do cartão de trilha** (T5, `CatalogTrackCard.jsx`, `catalog-area-tag`): hoje só texto.
-- **Ficha da trilha, "Público-alvo"** (Bloco 08, Fase 04): chips de perfis; ainda não implementada.
-- Fora do escopo: o filtro "Perfil" do painel admin de relatórios (`person_type`) é outro conceito.
+Funcionam de verdade: as abas, o menu Situação (teclado: setas, Enter, Esc), a busca por nome, a paginação e, no V5, a escolha do item. Situação e busca não entram na URL. A escolha fica em `#<ordem>-<estilo>-t<tela>.p<painel>.g<abas>.d<situação>.b<busca>.v<cartão da trilha>.s<fichas>[-f]` (ex.: `#012-V2-t2.p0.g0.d0.b1.v3.s1001`; as fichas são Figma, Muitos itens, Vazio e Trilha com ordem).
 
-## Fatos conferidos
-- `areas.json` aponta `logo.value` como `.png`, mas os arquivos são `.svg`: o campo não é usado.
-- 56 perfis no `areas.json` e 49 ícones: **faltam `pf1` a `pf7` (Finanças e negócios)**; o designer ainda não os entregou. Fallback: inicial.
-- Todos os SVG têm a cor fixa `#152F4D`, sem fundo, só `viewBox`. O `p2.svg` traz um traço branco entre as figuras.
-- Publicação do frontend é manual: sobem só `dist/assets/` e `dist/index.html`. Por isso os SVG ficam em `src/assets/` (entram em `dist/assets/`) e **não** em `public/`.
+## Os estilos
+- **V1 Fiel ao Figma.** Tela 6: título, abas `Tudo 10 · Trilhas 6 · Cursos 4`, Situação e busca à direita, "Minhas trilhas" (carrossel de cartões de borda azul com etiqueta `T1`) e seção de cursos (carrossel de cartões azuis de 420 px). **Os carrosséis são cortados na borda, sem barra de rolagem e sem botões de navegação** (como no desenho): arraste com o mouse, deslize no celular ou use as setas do teclado com o carrossel focado. 6.1: grade de 3 colunas, 6 por página. 6.2: grade de 4 colunas, 8 por página. Paginação com círculo vermelho. Passar o mouse nas abas as preenche (interação do Figma).
+- **V2 Cartões N2 (sugestão).** Seções com cartões do N2 (capa em degradê, etiqueta, anel de progresso; a trilha mostra a rota de pontos, sem números) e "Ver todas" para a 6.1 ou 6.2. Grade de 4 colunas com paginação.
+- **V3 Lista (sugestão, no lugar do Quadro).** Uma linha por item: tipo, nome e meta, barra, situação e botão. Paginação de 10.
+- **V4 Linha do tempo (sugestão).** Grupos por último acesso (Hoje, Esta semana, Neste mês, Mais antigos, Ainda não iniciados) numa linha vertical, cartões com anel de progresso.
+- **V5 Mestre e detalhe (sugestão).** Lista à esquerda e, à direita, o item escolhido: anel grande, duração, último acesso, situação, passos da trilha e botões. No celular, empilha.
 
-## Fases
-| Fase | Título | Status |
-|---|---|---|
-| 01 | Trazer e organizar os SVG, e gerar o índice `index.json` | pendente |
-| 02 | Frontend, funções do índice e componente `AreaProfileIcon` | pendente |
-| 03 | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente |
-| 04 | Frontend, ícone do perfil nos chips "Público-alvo" da ficha da trilha | bloqueada (Bloco 08) |
+## O que veio do Figma e o que é sugestão
+- **Do desenho:** título, abas com contagem (G1), lista Situação (D1) e busca (B1), cartões de trilha e de curso, paginação de 1 a 5, a navegação entre as 3 telas e o **cabeçalho E1**. O painel P2 é inspirado nos cartões do desenho, mas o desenho não tem painel superior.
+- **Sugestão minha:** V2 a V5; os painéis P1 a P5; as abas G2 a G5; os menus D2 a D4; as buscas B2 a B6 (B2, B3, B4 e B6 vêm dos S2, S3, S4 e S5 do Bloco 07; B5 é nova); os botões Continuar, Iniciar e Revisar (o desenho só tem "Acessar"); o título "Meus cursos" (em branco no desenho 6); os totais, nomes, horas, percentuais e datas de acesso (tudo **fictício**).
+- **Situação no D1:** a largura do botão acompanha a palavra "Situação" (o desenho tem 126 px). O desenho mostra três estados ("Situação", "Em andamento" preenchido e "Todos"); aqui o botão fica preenchido quando há filtro.
+- **Barra de progresso:** no desenho é toda amarela mesmo em 90 %. Aqui o amarelo vai só até o percentual.
+- **Contagens:** abre com 6 trilhas e 4 cursos, como no desenho (`Tudo 10`). "Muitos itens" passa para 17 trilhas e 18 cursos.
+- Fonte Montserrat. Textos de 14 px do Figma sobem para 15 px (regra de no mínimo 15 px).
 
-Ordem: 01 → 02 → 03; a 04 espera o Bloco 08.
-
-## Fora deste bloco
-- Desenhar os ícones de Finanças: quando chegarem, salvar em `src/assets/icons/profiles/financas-negocios/` e rodar o script do índice.
-- Recolorir os SVG para acompanhar as cores do evento (hoje `#152F4D`, sempre sobre o círculo amarelo do menu).
-- Qualquer API ou campo novo de código (ver nota acima).
-- Prioridade: abaixo do Bloco 06 (dados); os ícones só aparecem para quem tem as áreas e os perfis no banco.
+## Fora da prévia (decidir depois)
+- O menu flutuante não vai para o site. Nada chama API; os botões só mostram um aviso (simulado).
+- Dados que a tela real vai precisar: progresso (%) e situação por curso e por trilha, horas, **data do último acesso** (o `figma_links.md` pede os cartões na ordem do último acessado; os estilos V3, V4, V5 e o painel P4 dependem dela) e a lista de trilhas do aluno. Há progresso por curso; por trilha não existe e precisa ser definido (por exemplo, média dos cursos da trilha).
+- Combinar tudo vale, mas nem toda combinação foi pensada: P4 e V4 repetem a ideia de "últimos acessos"; P3 foi desenhado para a Lista; P5 para o Mestre e detalhe.
+- Não testado: arrastar e soltar na ordem do menu; arrastar o carrossel do V1 com o mouse e deslizar com o dedo (só conferido o visual); aparelho real.

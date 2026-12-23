@@ -1,40 +1,46 @@
-# Bloco 10 · Fase 03: Frontend, ícones nos menus D4 (Área e Perfil) e na etiqueta de área da trilha
+# Bloco 10 · Fase 03: Frontend, regras da jornada (funções puras: status, resumo, ordenação, filtro e busca)
 
-Status: pendente
+Status: pendente. Pode ser feita **em paralelo** com a Fase 02, trabalhando sobre o formato proposto de `journey`; ajustar se a Fase 02 mudar o formato.
 
 ## Pedido
-Usar os ícones nos lugares do catálogo que hoje mostram área ou perfil: os menus **Área** e **Perfil** (abas Cursos e Trilhas) e a etiqueta de área do cartão de trilha.
+Concentrar em funções JavaScript puras e testadas toda a lógica da tela "Minha jornada", para os componentes (Fase 04) só desenharem.
 
 ## Premissas
-- **Sem API nova.** O ícone é achado pelo **nome** (Fase 02): `areaIconUrl(nome da área)` e `profileIconUrl(nome do perfil, nome da área do perfil)`. Os menus já recebem de `GET /catalog/filters` as áreas (`name`) e os perfis (`name`, `area`).
-- **Menus D4** (`src/components/catalog/CatalogFilters.jsx`; referência: `_plan/Implementacao/Bloco_05/modelos/catalogo.html`, classe `.dd-p .ini`): o círculo amarelo de 34 px que hoje traz a **inicial** passa a trazer o **ícone** (`AreaProfileIcon`, cerca de 22 px, azul `#152F4D` sobre o amarelo), com a inicial como fallback. Itens "Todas as áreas" e "Todos os perfis" continuam como hoje. Nada muda no texto, nas contagens nem na lógica de escolha (`catalogFilters.js`).
-- **Etiqueta de área do cartão de trilha** (T5, `src/components/catalog/CatalogTrackCard.jsx`, `catalog-area-tag`): ícone de 18 px antes do nome da área; sem arquivo, só o texto como hoje; sem área, nada. **Proposta de aparência** (o protótipo T5 não tinha ícone): o dono confere a olho no fim da fase.
-- O cartão de **curso** não tem etiqueta de área nem de perfil (decisão do Bloco 05): **não** ganha ícone.
-- Texto de interface continua com no mínimo 15 px; o ícone não altera o tamanho do texto.
-- Não mudar filtros por nome, contagens, paginação nem busca.
+- **Decisão do dono** (`decisao.md`): painel P3 "Continue de onde parou"; abas G2 (Tudo, Trilhas, Cursos, com contagem); menu D4 "Situação" (Todas, Em andamento, Não iniciado, Concluído, com contagem); busca B5; cartões N2 (curso) e T1 Caminho (trilha). Ordem dos cartões em "Minhas trilhas" e "Meus cursos": **sempre pelo último acesso** (mais recente primeiro; sem acesso, no fim, por nome).
+- Arquivo novo `src/utils/journey.js` (dois espaços, camelCase, sem React/DOM) com:
+  - `journeyStatus(p)` → `"con"` se `p >= 100`, `"nao"` se `p <= 0`, senão `"and"`.
+  - `actionLabel(p)` → "Iniciar" (0), "Revisar" (100), "Continuar" (demais).
+  - `buildSummary(courses, tracks)` → `{inProgress, completed, hoursStudied}` (horas = soma `h*p/100` arredondada) e `featured` = o item em andamento (`0<p<100`) com último acesso mais recente entre trilhas e cursos (`null` se nenhum; o painel mostra "Nada em andamento").
+  - `sortByLastAccess(items)` (estável; sem acesso no fim).
+  - `filterJourney(items, { status, query })`: status `"todas"` ou um dos três; busca por nome **ignorando acento e maiúscula** (melhoria sobre o protótipo; `"cálculo"` acha `"calculo"`).
+  - `countByStatus(items)` → `{todas, and, nao, con}` (contagem do menu D4).
+  - `tabCounts(courses, tracks)` → `{tudo, trilhas, cursos}`.
+  - `journeyEmptyMessage({hasAny, hasQuery})` → "Você ainda não começou nenhum curso ou trilha." / "Nenhum resultado para esta busca." / `null`.
+- Situação e busca **não** vão para a URL (como no protótipo). A aba ativa pode ir (ver Fase 05).
+- Paginação reaproveita `paginate`/`CATALOG_PER_PAGE=8` de `src/utils/catalogCards.js` (Bloco 05); se esse arquivo mudar de nome, usar o equivalente. Não duplicar.
+- Resiliência: item sem `progress` ou sem `last_access_at` não quebra (trata como 0 / sem acesso); `progress` é limitado a 0–100.
 
 ## Depende de
-- Fase 02. Bloco 05 implementado (filtros D4 e cartão T5).
+- Formato da Fase 02 (pode começar antes, ver acima); `catalogCards.js` do Bloco 05 para a paginação.
 
 ## Escopo
-- Pode mexer: `src/components/catalog/CatalogFilters.jsx`, `src/components/catalog/CatalogTrackCard.jsx`, `src/components/catalog/catalog.css` (só regras de círculo e etiqueta), `src/utils/catalogFilters.js` (só se precisar levar `area` aos itens de perfil), `src/pages/Dashboard.jsx` (só o necessário), testes em `tests/frontend/`.
-- Não mexer: `backend/`, `public/`, os SVG, `index.json`, regras de filtro e de contagem.
-- Atenção: esses arquivos tiveram alterações do Bloco 05 (outra execução); ler o estado atual e não desfazer nada.
+- Pode mexer: `src/utils/journey.js` (novo), `tests/frontend/journey.test.mjs` (novo).
+- Não mexer: componentes, `Dashboard.jsx`, `homeCourses.js` (`estimateProgress` fica para outras telas), `backend/`.
 
-## Cobertura de testes
-- Atualizar `tests/frontend/catalogFilters.test.mjs` para os itens de menu levarem o necessário ao ícone (nome e área) sem mudar contagens e seleção.
-- Teste de renderização (`renderToStaticMarkup`, se já usado no repositório): item de menu e etiqueta com ícone mostram `<img>`; sem arquivo mostram a inicial; trilha sem área não renderiza a etiqueta.
-- `node --test tests/frontend/*.test.mjs` completo passando.
+## Cobertura de testes (obrigatória, `node:test`)
+- `journeyStatus` e `actionLabel` nos limites 0, 1, 99, 100, valores fora da faixa e `undefined`.
+- `buildSummary`: com vários itens escolhe o certo para `featured`; só concluídos e só não iniciados dão `featured: null`; horas arredondadas.
+- `sortByLastAccess`: ordem, empate estável, sem acesso no fim.
+- `filterJourney`: status, busca com e sem acento, combinação dos dois, busca vazia.
+- `countByStatus`, `tabCounts` e as mensagens de vazio nos três casos.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Os menus Área e Perfil, nas abas Cursos e Trilhas, mostram o ícone no círculo amarelo quando existe arquivo e a inicial quando não existe (por exemplo, perfis de Finanças).
-- [ ] 2. A etiqueta de área do cartão de trilha mostra o ícone e o nome; sem arquivo, só o nome; sem área, nada.
-- [ ] 3. Contagens, escolha, "Limpar filtros", busca e paginação se comportam como antes (testes de `catalogFilters` e `catalogCards` seguem verdes).
-- [ ] 4. `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam; o `dist/` gerado não aponta para `127.0.0.1:8000`.
-- [ ] 5. Conferência visual do dono (pendente do dono): ícone legível no círculo amarelo e na etiqueta, em tela larga e em 500 px.
+- [ ] 1. `src/utils/journey.js` exporta as sete funções da premissa, puras (sem React/DOM).
+- [ ] 2. `tests/frontend/journey.test.mjs` cobre todos os casos acima e `node --test tests/frontend/*.test.mjs` passa.
+- [ ] 3. `npm run lint` e `npm run build` passam e o diff só toca os dois arquivos novos.
 
 ## Handoff de deploy
-- **Frontend:** subir à mão `dist/assets/` para `public_html/assets/` e depois `dist/index.html`, preservando SCORM e `.htaccess`. **Backend:** nada a publicar (nenhuma API muda).
+Só frontend, sem efeito visível. **Sem deploy no VPS e sem upload** por esta fase; o upload manual vem com as Fases 04 e 05.

@@ -10,5 +10,5 @@ Registrada depois de explorar `modelos/trilha.html`. O planejador lê este arqui
 - **Ordem dos elementos:** a original, sem mudança (Título, Ficha, Cursos).
 - **Pop-up do curso (7.1):** o tipo do curso e as horas ficam lado a lado, na mesma linha, acima do nome do curso.
 - **URL do estado do protótipo (derivada):** `#012-V4-t0.c0.s100`
-- **Global (Blocos 05 a 09):** fundo padrão das páginas `#F2F2F2`; item selecionado do header sem borda (fundo vermelho e letra branca).
+- **Global (Blocos 05 a 10):** fundo padrão das páginas `#F2F2F2`; item selecionado do header sem borda (fundo vermelho e letra branca).
 - **Observações:** a URL foi montada pela regra do README (fichas na ordem Figma, Numerar, Fundo da pílula); conferir abrindo `modelos/trilha.html` com esse hash.

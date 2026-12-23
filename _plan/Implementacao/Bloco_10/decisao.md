@@ -1,4 +1,4 @@
-# Decisão do dono · Bloco 09 (Minha jornada, Meus Cursos e Minhas Trilhas)
+# Decisão do dono · Bloco 10 (Minha jornada, Meus Cursos e Minhas Trilhas)
 
 Registrada depois de explorar `modelos/jornada.html`. Mesmo formato do `decisao.md` do Bloco 05.
 

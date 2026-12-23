@@ -1,45 +1,38 @@
-# Bloco 08 · Fase 02: Backend, dados da ficha da trilha e dos cursos (tema, público-alvo, pré-requisito, competência, tipo, descrição e capítulos)
+# Bloco 08 · Fase 02: Backend, dados da ficha da trilha e dos cursos (tema, competências, tipo, descrição e capítulos)
 
-Status: bloqueada (7 perguntas ao dono, abaixo). Plano provisório até as respostas.
+Status: pendente.
 
 ## Pedido
-A tela V4 (Fase 04) mostra, para cada trilha, **Tema, Público-alvo, Pré-requisito e Competência de saída**; e o pop-up 7.1 (Fase 05) mostra, para cada curso, **tipo (Teórico/Prático), horas, descrição e capítulos**. O banco hoje **não guarda** esses dados: `Track` só tem `id`, `code`, `name`, `active`; `Course` não tem tipo, descrição longa nem capítulos. Esta fase decide onde esses dados vivem e os grava.
+A tela V4 (Fase 04) mostra, para cada trilha, Tema, Público-alvo, Pré-requisito e Competência de saída; o pop-up 7.1 (Fase 05) mostra, para cada curso, tipo (Teórico/Prático), horas, descrição e capítulos. O banco não guarda tema, competências, tipo, descrição longa nem capítulos. Esta fase cria esses campos e os carrega no banco local.
 
 ## Premissas
-- Fontes existentes na raiz do projeto (não versionadas): `trails.json` (por trilha: `code`, `name`, `summary`, `description`, `theme` (15 de 54 preenchidos), `competencies` (54 de 54), `courses` (slugs), `planned_courses`) e `courses_merge.json` (por curso: `type` = `theoretical` 53 / `workshop` 50 / vazio 30, `description`, `chapters` (105 de 133 cursos, só `{number, name}`, **sem minutos**), `duration_minutes`). **Nenhum dos dois traz Público-alvo nem Pré-requisito.**
-- O importador `backend/c1_importer.py` já lê dados do catálogo; reaproveitar o padrão dele em vez de criar outro.
-- Mudança de esquema segue a regra do projeto: script `backend/migrate_*.py` avulso, executado à mão, com backup antes; sem criação automática de tabela em produção.
-- Campos que faltam na fonte aparecem **vazios** na API e a tela **omite** o grupo (não inventar texto).
+- 🤖 **Esquema:** colunas anuláveis `tracks.theme`, `courses.description` (texto longo) e `courses.course_type` (`theoretical` | `workshop` | NULL). Tabelas filhas `track_competencies(track_id, position, text)` e `course_chapters(course_id, position, title)`, chave primária `(pai, position)`. Nada de `target_audience`, `prerequisite` ou minutos: não há fonte para eles.
+- 🤖 **Público-alvo** são os perfis da trilha (`TrackProfile`, já carregados). Sem dado novo.
+- **Migração:** novo `backend/migrate_add_trilha_ficha.py`, no mesmo padrão de `backend/migrate_add_track_area.py` (`--database`, `--confirm-target`, uma transação, idempotente, recusa caminho relativo). `AUTO_CREATE_SCHEMA` é `false`; o script é o único que altera o esquema.
+- 🤖 **Carga:** estender `backend/load_catalog_json_local.py` (mesma prévia por padrão, `--apply` grava, só SQLite local). Fontes na raiz: `trails.json` (`theme`, `competencies`) e `courses_merge.json` (`type`, `description`, `chapters` com `number` e `name`). Casamento de curso igual ao do script (`lms_slug` ou, sem ele, `slug`); só cursos públicos, como hoje.
+- Campo ausente na fonte fica NULL/lista vazia, sem erro, e não apaga valor já gravado. Lista presente na fonte substitui a lista gravada daquele curso ou trilha (recarregar não duplica nem deixa sobra).
+- O script deve recusar, com mensagem clara, banco sem a migração desta fase (como já faz com `area_id`).
+- Depois dos testes, fazer **backup** de `.venv-c001/local-dev.db` e rodar a migração e a carga (`--apply`) nele. Os modelos novos quebram a API contra um banco sem a migração, então isso é parte da entrega.
 
-## Perguntas em aberto (só o dono responde)
-1. **Onde guardar:** colunas novas em `tracks` e `courses` (migração) **ou** tabelas filhas (ex.: `track_info`, `course_chapters`)? Sugestão: colunas de texto em `tracks` (`theme`, `target_audience`, `prerequisite`, `exit_competency`) e em `courses` (`course_type`, `long_description`) mais tabela `course_chapters(course_id, position, title, minutes)`.
-2. **Público-alvo:** vem dos **perfis da trilha** (`TrackProfile`, já existem) ou é texto livre novo? Sugestão: reaproveitar os perfis como chips (zero dado novo).
-3. **Pré-requisito:** é uma **outra trilha** (guardar `prerequisite_track_id`, o chip `T1` do protótipo vira link) ou texto livre? Nenhuma fonte tem o dado: quem preenche e quando? Sem resposta, o grupo fica oculto.
-4. **Tema** só existe em 15 de 54 trilhas: aceitar oculto nas demais, ou preencher (por quem)?
-5. **Tipo do curso:** mapear `theoretical` → "Teórico", `workshop` → "Prático"; os 30 cursos sem tipo ficam sem a etiqueta, ou assumem um padrão?
-6. **Capítulos sem minutos:** o protótipo mostra "N min" por capítulo. Mostrar só o título (sugestão) ou o dono fornece os minutos?
-7. **Carga:** importar de `trails.json`/`courses_merge.json` com script único (sugestão) ou cadastro manual pelo painel admin (fora deste bloco)?
+- 🤖 **Compatibilidade C1 (replanejado após o retorno parcial):** `c1_importer.py` precisa aceitar as colunas e tabelas desta fase ao validar o esquema, e `migrate_c1_02.py` não pode exigir `track_competencies` e `course_chapters` de um banco que ainda não passou pela C1-02 (ordem na VPS: C1-02, depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`). Só o mínimo na validação de esquema; o comportamento de importação não muda. Cobrir com teste o banco sem as tabelas novas.
 
-## Depende de
-- Respostas acima e o relatório da Fase 01 do Bloco 06 (diagnóstico dos dados), que recomenda ou responde as perguntas 1 a 7.
-
-## Escopo (provisório)
-- Pode mexer: `backend/models.py`, novo `backend/migrate_trilha_ficha.py`, `backend/c1_importer.py` (ou script de carga novo), `backend/tests/test_track_info.py` (novo).
-- Não mexer: `src/`, `public/scorm/`, rotas existentes (a rota nova é da Fase 03), os `.json` da raiz.
+## Escopo
+- Pode mexer: `backend/models.py`, `backend/migrate_add_trilha_ficha.py` (novo), `backend/load_catalog_json_local.py`, `backend/tests/test_migrate_trilha_ficha.py` (novo), `backend/tests/test_load_catalog_json_local.py`, `.venv-c001/local-dev.db` (com backup), `backend/c1_importer.py` (só a validação de esquema), `backend/migrate_c1_02.py` (só a lista de tabelas exigidas), testes deles.
+- Não mexer: `src/`, `public/scorm/`, rotas (a rota nova é da Fase 03), os `.json` da raiz.
 
 ## Cobertura de testes (obrigatória, `unittest`)
-- A migração é idempotente (rodar duas vezes não falha nem duplica).
-- A carga preenche tema, competência, tipo e capítulos a partir de amostras dos JSON; campo ausente vira vazio, não erro.
-- Capítulos saem na ordem original; carga repetida não duplica capítulos.
+- A migração roda duas vezes sem erro nem duplicação; recusa caminho relativo.
+- A carga preenche tema, competências, tipo, descrição e capítulos a partir de amostras; campo ausente fica vazio.
+- Capítulos e competências saem na ordem original; carga repetida não duplica.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. As 7 perguntas têm resposta registrada no topo desta fase e o plano foi ajustado a elas.
-- [ ] 2. O script de migração cria os campos/tabelas decididos e roda duas vezes sem erro, num banco de teste.
-- [ ] 3. Após a carga, trilha e curso de amostra trazem os campos decididos; campo sem fonte fica vazio.
-- [ ] 4. `python -m unittest discover -s tests -v` (dentro de `backend/`) passa com os testes novos.
+- [ ] 1. A migração cria as 3 colunas e as 2 tabelas das premissas e roda duas vezes sem erro, num banco de teste.
+- [ ] 2. A carga preenche os campos a partir dos JSONs; repetir a carga não cria nem atualiza linha.
+- [ ] 3. `.venv-c001/local-dev.db` está migrado e carregado (tema em 15 trilhas, competências em 54, capítulos e tipo nos cursos das trilhas), com backup ao lado.
+- [ ] 4. `python -m unittest discover -s tests -v` (dentro de `backend/`) passa sem falhas, incluindo os testes novos e os de C1.
 
 ## Handoff de deploy
-Exige **backup do banco, execução manual da migração e da carga na VPS e reinício da API** (serviço a confirmar com o dono). Sem efeito visível até as Fases 03 a 05. Sem upload de frontend.
+Na VPS, o código novo exige **backup do banco e a migração antes de reiniciar a API**; sem a migração a API falha ao ler cursos e trilhas. A carga local **não vai para produção**: lá a ficha fica vazia até haver importação (Bloco 19). Sem upload de frontend.

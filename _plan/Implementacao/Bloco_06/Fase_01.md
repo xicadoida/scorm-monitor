@@ -2,7 +2,7 @@
 
 Status: pendente
 
-> Esta fase **não altera o site, o backend nem o banco**. Ela levanta **onde os dados estão hoje** e entrega um relatório que **realimenta o plano**: ao final, o planejador cria as fases seguintes do Bloco 06 e **atualiza as perguntas bloqueadas da Fase 02 do Bloco 08** (e a Fase 02 do Bloco 09, se afetada).
+> Esta fase **não altera o site, o backend nem o banco**. Ela levanta **onde os dados estão hoje** e entrega um relatório que **realimenta o plano**: ao final, o planejador cria as fases seguintes do Bloco 06 e **atualiza as perguntas bloqueadas da Fase 02 do Bloco 08** (e a Fase 02 do Bloco 10, se afetada).
 
 ## Pedido
 Dizer, com evidência, o que os três JSONs trazem, o que o banco e o importador de hoje comportam, o que falta e qual é o melhor caminho: **adaptar o banco aos JSONs** ou **manter o banco e converter na importação**. Desenhar também, só em texto, o contrato da futura importação pelo admin (soltar o JSON e a base se atualizar).
@@ -36,7 +36,7 @@ Dizer, com evidência, o que os três JSONs trazem, o que o banco e o importador
 
 ### 3. Impacto nas fases (seção obrigatória)
 - **Bloco 08, Fase 02:** resposta ou recomendação para cada uma das 7 perguntas bloqueantes dela, à luz do achado; dizer o que da Fase 02 vira desnecessário, muda ou fica.
-- **Bloco 08, Fase 03 e Bloco 09, Fase 02:** o que muda no que elas esperam do banco.
+- **Bloco 08, Fase 03 e Bloco 10, Fase 02:** o que muda no que elas esperam do banco.
 - **Bloco 05 (catálogo):** o que já está compatível e o que não está.
 - **Fases novas deste bloco** (título e uma linha cada, sem criar `Fase_NN.md`), em ordem: **(1) carga dos JSONs no banco local para alimentar os cartões, mesmo que temporária (prioridade absoluta do dono)**, (2) esquema/migração, (3) importador, (4) tela de importação do admin (Bloco 19, em espera).
 - **Perguntas ao dono** (só as necessárias, com recomendação).

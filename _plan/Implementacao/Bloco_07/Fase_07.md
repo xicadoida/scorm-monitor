@@ -17,7 +17,7 @@ No `Dashboard.jsx`, remover o bloco atual do administrador (caixa "Ambiente" com
 - Os testes de navegador precisam de `playwright-core`, que não está em `node_modules`; **não instalar** sem pedido, dizer no Retorno que não rodaram.
 - Texto do aviso de erro: o título é fixo e o detalhe é a mensagem que `requestEventSwitch` devolve (por exemplo "Apenas administradores podem trocar de ambiente.").
 - Nada de backend, nada de `App.jsx`. `public/` e `src/components/Navbar.jsx` não mudam.
-- Sobre o fundo `#F2F2F2` e o item selecionado do cabeçalho sem borda (decisão global dos Blocos 05 a 09): **fora desta fase**; nenhum bloco planeja o cabeçalho e o fundo do site (ver Fase 05 do Bloco 05, que registra o mesmo). Fica como pendência do dono.
+- Sobre o fundo `#F2F2F2` e o item selecionado do cabeçalho sem borda (decisão global dos Blocos 05 a 10): **fora desta fase**; nenhum bloco planeja o cabeçalho e o fundo do site (ver Fase 05 do Bloco 05, que registra o mesmo). Fica como pendência do dono.
 
 - 🤖 **Celular em evento com nome de item longo:** abaixo de 385 px o texto das abas do cabeçalho é cortado e há rolagem horizontal (`.lms-nav-tab` usa `white-space: nowrap`). Corrigir nesta fase em `src/styles/lmsFont.css`, permitindo quebrar o texto nas telas estreitas, e conferir 360 e 375 px.
 - **Antes de encerrar:** abrir o app no navegador sem janela e clicar em todas as abas; nenhuma pode ficar em branco nem lançar erro de JavaScript.

@@ -1,4 +1,4 @@
-# Bloco 09 · Fase 05: Frontend, telas Minha jornada (6), Meus Cursos (6.1) e Minhas Trilhas (6.2) no Dashboard
+# Bloco 10 · Fase 05: Frontend, telas Minha jornada (6), Meus Cursos (6.1) e Minhas Trilhas (6.2) no Dashboard
 
 Status: pendente (depende das Fases 02, 03 e 04).
 
@@ -17,7 +17,7 @@ Ligar os componentes e a rota `GET /students/{code}/journey` à navegação do a
 - `AGENTS.md`: nada de credencial em `VITE_*`; usar `API_URL` já existente.
 
 ## Depende de
-- Bloco 09 Fases 02, 03 e 04; Bloco 05 (paginação e busca).
+- Bloco 10 Fases 02, 03 e 04; Bloco 05 (paginação e busca).
 
 ## Escopo
 - Pode mexer: `src/pages/Dashboard.jsx` (nova aba e renders), `src/pages/HomeIAClube.jsx` (o link), `src/utils/homeCourses.js` (aba), `src/utils/appHistory.js` (só o necessário), `src/pages/Journey.jsx` + CSS (novos, para tirar peso do Dashboard), testes em `tests/frontend/`.

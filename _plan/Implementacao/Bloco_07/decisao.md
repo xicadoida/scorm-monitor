@@ -10,7 +10,7 @@ Registrada depois de explorar `modelos/modo-admin.html`. O planejador lê este a
 - **Barra de pesquisa:** **S6 · B5 Lupa que abre** (a mesma decidida no Bloco 05: botão redondo com lupa que abre na caixa de texto e fica aberta enquanto houver texto). É o padrão do protótipo.
 - **Ordem dos 3 itens (Ambiente, Relatório, Painel):** a original, sem mudança (o dono não pediu outra).
 - **URL do estado do protótipo (derivada):** `#012-B8-t0.a0.s0000.o1.b6`
-- **Global (Blocos 05 a 09):** fundo padrão das páginas `#F2F2F2`; item selecionado do header sem borda (fundo vermelho e letra branca).
+- **Global (Blocos 05 a 10):** fundo padrão das páginas `#F2F2F2`; item selecionado do header sem borda (fundo vermelho e letra branca).
 - **Não respondido (premissa do planejamento):** aviso do ambiente atual sempre visível para o admin: **sim** (o selo mostra o ambiente); aparece dentro do curso (player): **não**; com muitos ambientes, os círculos rolam na horizontal (já é assim no B8); mais variantes: **não**.
 - **Observações:**
   - B1 a B7 e A0 ficam só como referência.

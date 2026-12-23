@@ -1,46 +1,27 @@
-# Bloco 10 · Fase 01: Trazer, organizar os ícones SVG e gerar o índice
+# Bloco 10 · Fase 01: Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo
 
-Status: pendente
+Status: decidida (a escolha está em `decisao.md`; esta fase não altera o site)
 
 ## Pedido
-Copiar os SVG de áreas e perfis do projeto `IAClube-Git` para este repositório, em pastas organizadas, documentá-los e gerar o `index.json` que liga área e perfil ao arquivo. Sem código React.
+Planejar as telas 6 (Minha jornada), 6.1 (Meus Cursos) e 6.2 (Minhas Trilhas) do Figma: a área do aluno com os cursos e as trilhas dele, o progresso, o filtro por situação e a busca. Hoje existe só a tela "Meus Cursos" (`renderMeusCursos` em `Dashboard.jsx`), sem trilhas e sem a aba "Minha jornada".
 
 ## Premissas
-- **Origem (só leitura, fora do repositório):** `C:\Users\Cadu\Documents\GitHub\IAClube-Git\static\images\areas` (8 arquivos) e `...\static\images\profiles` (49 arquivos). Ler o `README.md` de cada pasta (origem Figma, tabela de correspondência) antes de copiar.
-- **Destino e organização** (decisão do dono: organizado, sem bagunça):
-  - `src/assets/icons/areas/<slug>.svg` (ex.: `saude.svg`);
-  - `src/assets/icons/profiles/<slug-da-área>/<code minúsculo>.svg` (ex.: `profiles/saude/ps1.svg`). O `code` do perfil está no `areas.json` (`PS1`); a área dona vem do mesmo arquivo. Criar a pasta de **cada** das 8 áreas; a de `financas-negocios` fica vazia com um `.gitkeep`.
-  - **Não** usar `public/`: a publicação manual sobe só `dist/assets/` e `dist/index.html`.
-- **Copiar sem alterar o conteúdo** dos SVG (a cor `#152F4D` fica como está). Não copiar os `README.md` de origem.
-- **Script gerador** `tools/build_icon_index.py` (Python, biblioteca padrão; ao lado dos outros scripts de `tools/`): lê `areas.json` da raiz e as pastas de ícones e escreve `src/assets/icons/index.json` no formato:
-  ```
-  { "areas":   [ { "slug", "name", "file": "areas/saude.svg" | null } ],
-    "profiles":[ { "code", "name", "area": "<nome da área>", "areaSlug", "file": "profiles/saude/ps1.svg" | null } ] }
-  ```
-  `file` é `null` quando não há SVG (hoje: `pf1` a `pf7`). Saída determinística (mesma ordem do `areas.json`, `indent=2`, UTF-8, quebra de linha `\n`), para o `git diff` ser limpo. Sem rede, sem escrever em outro lugar. `--check` não grava e sai com código diferente de zero se o `index.json` não bater com `areas.json` e as pastas.
-- **Conferência** (o script imprime): 8 de 8 áreas com ícone; 49 de 56 perfis; lista dos sem ícone; e **erro** se houver SVG sem entidade no `areas.json` ou entidade duplicada por nome (áreas) ou por área+nome (perfis).
-- **Segurança dos arquivos:** cada SVG deve ser XML bem formado, ter `viewBox` e **não** conter `<script>`, `<foreignObject>`, `href`/`xlink:href` externos nem atributos `on*`. Se algum tiver, não copiar e registrar.
-- Sem dado de aluno, sem credencial, sem publicar.
+- **Decisão do dono** (`decisao.md`): estilo **V2 · Cartões N2**; painel superior **P3 Faixa**; cartão de trilha **T1 Caminho**; abas **G2 Sublinhado**; menu Situação **D4 Cartão com funil e explicação**; busca **B5 Lupa que abre**; ordem original (Título e painel, Barra de filtros, Lista); só "Cores do Figma" ligado. URL do protótipo: `#012-V2-t0.p3.g1.d3.b4.v1.s1000`.
+- O protótipo tem dois interruptores a mais do que a decisão cita ("Mostrar etiquetas" e "Mostrar a contagem de cursos da trilha", ambos ligados no estado inicial). Premissa: ficam **ligados** (é o estado em que o dono viu o protótipo).
+- Dados que o site ainda não tem: progresso real de curso (hoje só 0, 50 ou 100 estimado), progresso de **trilha** por aluno (não existe) e horas estudadas. As Fases 02 e 03 tratam disso.
+- Fases deste bloco: 02 backend (rota da jornada), 03 funções puras, 04 componentes, 05 integração no dashboard.
 
 ## Depende de
-- Nada.
+- Bloco 05 (componentes do N2, B5 e padrão do D4), recomendado.
 
 ## Escopo
-- Pode mexer: criar `src/assets/icons/**` (SVG, `index.json`, `README.md`, `.gitkeep`) e `tools/build_icon_index.py`.
-- Não mexer: `src/` fora de `src/assets/icons/`, `public/`, `backend/`, `areas.json` e demais JSON da raiz, a pasta de origem em `IAClube-Git`.
-
-## `src/assets/icons/README.md` deve dizer
-Origem (Figma "IA club", página "ICONES PERFIS", via `IAClube-Git`); cor `#152F4D` de uma cor só e sem fundo; árvore de pastas e regra de nomes; como regenerar (`python tools/build_icon_index.py` na raiz, e `--check` para conferir); a lista dos 7 ausentes (`pf1` a `pf7`, ainda não entregues pelo designer); o aviso do `p2.svg` (traço branco); e que `index.json` não se edita à mão.
+- Pode mexer: nada (fase de descrição).
+- Não mexer: `src/`, `public/`, `backend/`.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Existem 8 SVG em `src/assets/icons/areas/` e 49 em `src/assets/icons/profiles/<slug>/`, cada perfil dentro da pasta da área dele; a pasta de Finanças existe e está vazia (só `.gitkeep`).
-- [ ] 2. `python tools/build_icon_index.py` gera `src/assets/icons/index.json` com 8 áreas (todas com `file`) e 56 perfis (49 com `file`, 7 `null`); `--check` passa logo em seguida; rodar duas vezes não muda o arquivo.
-- [ ] 3. Cada SVG é XML válido com `viewBox` e sem `<script>`, `<foreignObject>`, referência externa ou atributo `on*`; os bytes são iguais aos da origem.
-- [ ] 4. `src/assets/icons/README.md` existe com os itens acima.
-- [ ] 5. `git status` mostra mudanças só em `src/assets/icons/` e `tools/build_icon_index.py` (nada em `public/`, `backend/`, JSON da raiz ou na origem).
-
-## Handoff de deploy
-- Nada a publicar nesta fase isolada. Os SVG só chegam ao site com a Fase 03 e o upload manual do frontend. Sem deploy VPS.
+- [ ] 1. `decisao.md` existe com estilo, painel, cartão da trilha, abas, menu Situação, busca, interruptores e URL do estado.
+- [ ] 2. `modelos/jornada.html` abre sem servidor e mostra os 5 estilos.
+- [ ] 3. Nenhum arquivo de `src/`, `public/` ou `backend/` foi alterado por esta fase.

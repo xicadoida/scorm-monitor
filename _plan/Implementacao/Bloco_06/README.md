@@ -4,9 +4,9 @@
 
 Arquivos de origem (raiz do repositório): `areas.json` (8 áreas, com perfis e trilhas), `trails.json` (54 trilhas, com cursos e competências) e `courses_merge.json` (133 cursos, com capítulos, ferramentas, tipo e acesso). O dono chamou o último de "Course_Merge"; o nome real é `courses_merge.json`.
 
-Por que um bloco próprio: essa estrutura alimenta o catálogo (Bloco 05), a visão de trilha (Bloco 08, Fase 02 bloqueada por perguntas sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos), a jornada (Bloco 09) e a futura importação no admin. Resolver numa fase escondida dentro do Bloco 07 (dock do admin) não ajudaria nenhum desses.
+Por que um bloco próprio: essa estrutura alimenta o catálogo (Bloco 05), a visão de trilha (Bloco 08, Fase 02 bloqueada por perguntas sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos), a jornada (Bloco 10) e a futura importação no admin. Resolver numa fase escondida dentro do Bloco 07 (dock do admin) não ajudaria nenhum desses.
 
-**Prioridade absoluta (decisão do dono, 22/12/2026):** este bloco foi posto entre o 05 e os demais (os antigos 06, 07 e 08 passaram a 07, 08 e 09; o glossário do admin virou o 19, em espera). Motivo: sem dados reais ou de exemplo alimentando os cartões do catálogo, não dá para validar se o planejamento produz resultado efetivo. Por isso, além do diagnóstico, o bloco deve levar a uma **carga dos JSONs no banco local e nos cartões, mesmo que temporária**, antes dos blocos 07 a 09.
+**Prioridade absoluta (decisão do dono, 22/12/2026):** este bloco foi posto entre o 05 e os demais (os antigos 06, 07 e 08 passaram a 07, 08 e 09; o glossário do admin virou o 19, em espera. Em 23/12/2026 entrou um novo Bloco 09, a revisão da tela de Início, e a Minha jornada virou o 10, os ícones o 11 e a aba Conta o 12). Motivo: sem dados reais ou de exemplo alimentando os cartões do catálogo, não dá para validar se o planejamento produz resultado efetivo. Por isso, além do diagnóstico, o bloco deve levar a uma **carga dos JSONs no banco local e nos cartões, mesmo que temporária**, antes dos blocos 07 a 10.
 
 Origem: pedido do dono durante o planejamento do Bloco 07 ("revisar as estruturas de dados para se adaptarem melhor a essas estruturas que estamos entregando"). Não há desenho no Figma.
 

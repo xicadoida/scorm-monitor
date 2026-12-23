@@ -76,3 +76,16 @@ export function applyEventSession({ storage, history, session }) {
   storage.setItem('accessToken', session.accessToken)
   history.pushState({}, '', pathForEvent(session.student.event?.slug))
 }
+
+/**
+ * Troca o evento guardado na sessao pelo que a API tem agora. A sessao leva uma copia
+ * do evento tirada no login, entao o que o admin edita no painel nao chega sozinho.
+ * @param {object | null} student sessao atual
+ * @param {Array<object>} events resposta de GET /events
+ * @returns {object | null} o proprio `student` quando o evento dele nao esta na lista
+ */
+export function withFreshEvent(student, events) {
+  if (!student?.event || !Array.isArray(events)) return student
+  const current = events.find(item => item?.id === student.event.id)
+  return current ? { ...student, event: current } : student
+}

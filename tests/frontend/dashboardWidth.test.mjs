@@ -15,7 +15,7 @@ test('dashboard_limita_e_centraliza_a_largura_util', () => {
 
 test('cabecalho_fica_no_conteiner_e_rodape_fica_fora', () => {
   const dashboard = read('pages/Dashboard.jsx')
-  const container = dashboard.match(/<div className="lms-page">([\s\S]*?)<Footer event=\{event\} \/>/)?.[1] ?? ''
+  const container = dashboard.match(/<div className="lms-page">([\s\S]*?)<Footer event=\{event\}/)?.[1] ?? ''
   assert.match(container, /<Navbar/)
   assert.match(container, /renderConta\(\)\}\s*<\/div>\s*<\/div>\s*$/)
 })
@@ -24,4 +24,11 @@ test('estilos_do_modelo_vite_nao_sao_importados', () => {
   for (const file of ['main.jsx', 'App.jsx', 'pages/Dashboard.jsx']) {
     assert.doesNotMatch(read(file), /import\s+['"][^'"]*\/(index|App)\.css['"]/)
   }
+})
+
+test('rodape_vai_ate_o_pe_da_pagina_mesmo_com_o_dock', () => {
+  const dashboard = read('pages/Dashboard.jsx')
+  assert.match(dashboard, /<Footer event=\{event\} bottomSpace=\{isAdmin \? ADMIN_DOCK_SPACE/)
+  assert.match(dashboard, /!shouldShowFooter\(event\) && \(\s*<div aria-hidden="true"/)
+  assert.match(read('components/Footer.jsx'), /paddingBottom: 24 \+ bottomSpace/)
 })

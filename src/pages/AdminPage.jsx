@@ -2237,6 +2237,24 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   // Caixa "Mostrar na tela de escolha de ambiente" dos formulários de criar e editar.
   // Sem endereço público ela fica desligada e desabilitada, com o motivo ao lado.
+  // Opções de exibição do evento, iguais nos formulários de criar e de editar.
+  function renderDisplayCheckboxes(form, setForm) {
+    const options = [
+      ["show_progress", "Mostrar barra de progresso nos cards"],
+      ["show_footer", "Mostrar rodapé com logos de apoio"]
+    ]
+    return options.map(([field, label]) => (
+      <label key={field}>
+        <input
+          type="checkbox"
+          checked={form[field]}
+          onChange={e => setForm({ ...form, [field]: e.target.checked })}
+        />
+        {" "}{label}
+      </label>
+    ))
+  }
+
   function renderChooserCheckbox(id, form, setForm) {
     const reason = chooserBlockReason(form.slug)
     return (
@@ -2285,6 +2303,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             onChange={link => setEventForm({ ...eventForm, logo_url: link })}
             onRemove={() => setEventForm({ ...eventForm, logo_url: "" })}
             uploadDisabledReason={UPLOAD_AFTER_CREATE_NOTICE}
+            linkNote="O link vale ao clicar em Criar evento."
             error={createImageErrors.logo}
           />
 
@@ -2296,6 +2315,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             onChange={link => setEventForm({ ...eventForm, icon_url: link })}
             onRemove={() => setEventForm({ ...eventForm, icon_url: "" })}
             uploadDisabledReason={UPLOAD_AFTER_CREATE_NOTICE}
+            linkNote="O link vale ao clicar em Criar evento."
             error={createImageErrors.icon}
           />
 
@@ -2342,33 +2362,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           />
 
           <div style={{ display: "flex", gap: "20px", marginBottom: "12px" }}>
-            <label>
-              <input
-                type="checkbox"
-                checked={eventForm.show_progress}
-                onChange={e =>
-                  setEventForm({
-                    ...eventForm,
-                    show_progress: e.target.checked
-                  })
-                }
-              />
-              {" "}Mostrar barra de progresso nos cards
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                checked={eventForm.show_footer}
-                onChange={e =>
-                  setEventForm({
-                    ...eventForm,
-                    show_footer: e.target.checked
-                  })
-                }
-              />
-              {" "}Mostrar rodapé com logos de apoio (CCOM/RNP/UnB)
-            </label>
+            {renderDisplayCheckboxes(eventForm, setEventForm)}
           </div>
 
           {renderChooserCheckbox("evento-novo-escolha", eventForm, setEventForm)}
@@ -2451,6 +2445,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
               <form onSubmit={saveEventChanges} style={subsectionStyle}>
                 <input placeholder="Nome do evento" value={eventEditForm.name} onChange={e => setEventEditForm({ ...eventEditForm, name: e.target.value })} style={inputStyle} />
                 <input placeholder="Endereço público (ex.: arctel)" value={eventEditForm.slug} onChange={e => setEventEditForm({ ...eventEditForm, slug: e.target.value })} style={inputStyle} />
+                <input placeholder='Nome no lugar de "Curso" (opcional, ex: Módulo)' value={eventEditForm.item_name} onChange={e => setEventEditForm({ ...eventEditForm, item_name: e.target.value })} style={inputStyle} />
                 <EventImageField
                   id="evento-edicao-logo"
                   label="Logo completa"
@@ -2459,6 +2454,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                   onChange={link => setEventEditForm({ ...eventEditForm, logo_url: link })}
                   onRemove={() => setEventEditForm({ ...eventEditForm, logo_url: "" })}
                   onUploadFile={file => uploadEventImage("logo", file)}
+                  linkSubmitLabel="Salvar link"
                   error={editImageErrors.logo}
                 />
                 <EventImageField
@@ -2469,6 +2465,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                   onChange={link => setEventEditForm({ ...eventEditForm, icon_url: link })}
                   onRemove={() => setEventEditForm({ ...eventEditForm, icon_url: "" })}
                   onUploadFile={file => uploadEventImage("icon", file)}
+                  linkSubmitLabel="Salvar link"
                   error={editImageErrors.icon}
                 />
                 <p style={{ color: "#64748b", fontSize: "12px", marginTop: 0 }}>
@@ -2477,6 +2474,9 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                 <div style={{ display: "flex", gap: "12px", marginBottom: "12px" }}>
                   <label style={{ flex: 1 }}>Cor principal<input type="color" value={eventEditForm.color_primary} onChange={e => setEventEditForm({ ...eventEditForm, color_primary: e.target.value })} style={{ display: "block", width: "100%", height: "36px" }} /></label>
                   <label style={{ flex: 1 }}>Cor secundária<input type="color" value={eventEditForm.color_secondary} onChange={e => setEventEditForm({ ...eventEditForm, color_secondary: e.target.value })} style={{ display: "block", width: "100%", height: "36px" }} /></label>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", margin: "8px 0" }}>
+                  {renderDisplayCheckboxes(eventEditForm, setEventEditForm)}
                 </div>
                 {renderChooserCheckbox("evento-edicao-escolha", eventEditForm, setEventEditForm)}
                 {editImageErrors.form && <p role="alert" style={{ color: "#b91c1c" }}>{editImageErrors.form}</p>}

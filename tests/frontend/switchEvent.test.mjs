@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   buildEnvironmentOptions,
   pathForEvent,
   requestEventSwitch,
   applyEventSession,
+  withFreshEvent,
 } from '../../src/utils/switchEvent.js'
 
 const eventA = { id: 1, name: 'Evento A', slug: 'a', active: true, archived_at: null }
@@ -116,4 +118,21 @@ test('aplicar sessao grava token, aluno e endereco do ambiente', () => {
   applyEventSession({ storage, history, session: { student: { event: null }, accessToken: 'tok-b' } })
   assert.equal(stored.accessToken, 'tok-b')
   assert.equal(pushed.at(-1)[2], '/')
+})
+
+test('evento da sessao e atualizado pelo id, sem mexer em outra sessao', () => {
+  const student = { student_code: 'A', event: { id: 1, show_footer: false } }
+  const updated = withFreshEvent(student, [{ id: 2 }, { id: 1, show_footer: true }])
+  assert.equal(updated.event.show_footer, true)
+  assert.equal(updated.student_code, 'A')
+  assert.equal(withFreshEvent(student, [{ id: 2 }]), student)
+  assert.equal(withFreshEvent(student, { detail: 'erro' }), student)
+  const platform = { student_code: 'A' }
+  assert.equal(withFreshEvent(platform, [{ id: 1 }]), platform)
+})
+
+test('criar e editar evento mostram as mesmas opcoes de exibicao', () => {
+  const admin = readFileSync(new URL('../../src/pages/AdminPage.jsx', import.meta.url), 'utf8')
+  assert.match(admin, /renderDisplayCheckboxes\(eventForm, setEventForm\)/)
+  assert.match(admin, /renderDisplayCheckboxes\(eventEditForm, setEventEditForm\)/)
 })

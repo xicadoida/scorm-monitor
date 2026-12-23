@@ -7,14 +7,14 @@ Aberto em 23/12/2026: enviar a logo de apoio no ambiente local deu `530 Login in
 
 | Nº | Estado | Resumo |
 |---|---|---|
-| [1](#d1) | 🔴 | Para onde vai a imagem enviada no local |
+| [1](#d1) | ✅ | Para onde vai a imagem enviada no local |
 
-🔴 aberta · 🟡 respondida com pendência · ✅ fechada
+🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 decidida pelo Claude
 
 ---
 
 <a id="d1"></a>
-## 1 · 🔴 Para onde vai a imagem enviada no local
+## 1 · ✅ Para onde vai a imagem enviada no local
 
 **Contexto:** o envio de imagem de evento (logo, ícone, logo de apoio) usa o FTP da Hostinger, com endereço e usuário fixos em `backend/routes/events.py` e a senha em `FTP_PASSWORD`. As variáveis `SCORM_FTP_*` do README não valem para esse envio. No local sem a senha, o servidor real recusa (530). ⚠️ Com a senha definida, o teste local gravaria arquivo no site de verdade.
 
@@ -24,6 +24,6 @@ Aberto em 23/12/2026: enviar a logo de apoio no ambiente local deu `530 Login in
 
 ⭐ **Recomendação:** A.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** 🤖 A. O dono relatou que o erro continuava: "Esse erro aqui está persistindo." Vale só sem `FTP_PASSWORD` e com `SCORM_FTP_HOST` apontado para o próprio computador, como no README. A imagem vai para `backend/.local_uploads/`.
 
 [⬆️ Voltar ao índice](#indice)

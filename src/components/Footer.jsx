@@ -39,13 +39,14 @@ const logoStyle = {
  * Rodapé de apoio do evento: faixa de largura total na cor primária com as logos de `footer_logos`.
  * Não renderiza nada se o rodapé está desligado ou não há logo (ver `shouldShowFooter`).
  * Deve ficar fora do espaçamento da página, no fim dela, para ocupar a largura toda.
- * @param {{event?: object | null}} props `event` da sessão
+ * @param {{event?: object | null, bottomSpace?: number}} props `event` da sessão; `bottomSpace`
+ *   alonga a faixa para baixo quando algo fixo (o dock do admin) passa por cima do pé da página
  */
-function Footer({ event }) {
+function Footer({ event, bottomSpace = 0 }) {
   if (!shouldShowFooter(event)) return null
 
   return (
-    <footer style={wrapperStyle}>
+    <footer style={bottomSpace ? { ...wrapperStyle, paddingBottom: 24 + bottomSpace } : wrapperStyle}>
       <span style={labelStyle}>Apoio</span>
       <div style={logosStyle}>
         {getFooterLogos(event).map((logo, index) => (

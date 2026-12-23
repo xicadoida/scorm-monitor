@@ -55,6 +55,8 @@ export function ImageThumb({ src }) {
  * @param {() => void} [props.onRemove] se existir, mostra a miniatura de `value` com "Remover"
  * @param {(file: File) => Promise<void>} [props.onUploadFile] envia o arquivo escolhido
  * @param {() => void} [props.onSubmitLink] se existir, mostra "Adicionar" ao lado do link (lista de logos de apoio)
+ * @param {string} [props.linkSubmitLabel] mostra ao lado do link um botão que envia o formulário
+ * @param {string} [props.linkNote] diz quando o link passa a valer, se não há botão ao lado
  * @param {string} [props.uploadDisabledReason] por que o envio de arquivo não está disponível
  * @param {string} [props.error] erro devolvido pela API, mostrado junto ao campo
  */
@@ -67,6 +69,8 @@ function EventImageField({
   onRemove,
   onUploadFile,
   onSubmitLink,
+  linkSubmitLabel = '',
+  linkNote = '',
   uploadDisabledReason = '',
   error = ''
 }) {
@@ -165,6 +169,9 @@ function EventImageField({
           {onSubmitLink && (
             <button type="button" onClick={onSubmitLink} disabled={!link.ok}>Adicionar link</button>
           )}
+          {/* Sem `disabled`: como primeiro botão de envio do formulário, desligado ele travaria o Enter. */}
+          {linkSubmitLabel && <button type="submit">{linkSubmitLabel}</button>}
+          {linkNote && <p style={noteStyle}>{linkNote}</p>}
         </div>
       )}
 

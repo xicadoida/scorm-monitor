@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Dúvida sobre o envio de imagens no ambiente local
+## 2026-12-23 · Correções de evento: rodapé, edição e envio de imagem no local
 **Estado:** pendente
+
+Frontend e backend. No ambiente publicado, o rodapé precisa só do upload manual de `dist/`; o envio local de imagem não muda nada em produção.
+
+```
+git add CHANGELOG.md .gitignore backend/routes/events.py backend/tests/test_event_images.py src/App.jsx src/pages/AdminPage.jsx src/pages/Dashboard.jsx src/components/Footer.jsx src/components/EventImageField.jsx src/utils/switchEvent.js tests/frontend/switchEvent.test.mjs tests/frontend/dashboardWidth.test.mjs _plan/_duvidas/envio_de_imagens_local.md _plan/_duvidas/Bloco_09_tela_de_inicio.md
+git commit -m "fix: permite ligar o rodape na edicao do evento e enviar imagem no local
+
+- formulario de edicao ganha rodape, barra de progresso e nome do item
+- a sessao atualiza o evento ao sair do painel
+- o rodape vai ate o pe da pagina mesmo com o dock do administrador
+- logo e icone na edicao ganham o botao Salvar link
+- sem senha de FTP no ambiente local, a imagem fica numa pasta do projeto"
+git push
+```
+
+---
+
+## 2026-12-23 · Dúvida sobre o envio de imagens no ambiente local
+**Estado:** commitado (52dda31)
 
 Só documentos.
 

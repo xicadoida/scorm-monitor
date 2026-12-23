@@ -1,8 +1,10 @@
 from datetime import datetime
 import os
+from pathlib import Path
 import re
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import func
 
 from database import SessionLocal
@@ -42,6 +44,17 @@ FTP_LOGO_DIR = "/public_html/event-logos"
 PUBLIC_LOGO_URL = "https://lms.iaclube.help/event-logos"
 FTP_PORT = 21
 FTP_TLS = False
+
+# Desenvolvimento: sem senha de FTP e com o FTP de SCORM apontado para o próprio
+# computador (como no README), a imagem fica numa pasta local e a API a serve.
+# Fora dessa combinação nada muda.
+LOCAL_IMAGES = not FTP_PASS and os.getenv("SCORM_FTP_HOST", "").strip().lower() in {
+    "127.0.0.1",
+    "localhost",
+}
+LOCAL_IMAGE_DIR = Path(__file__).resolve().parent.parent / ".local_uploads" / "event-logos"
+LOCAL_IMAGE_URL = os.getenv("LOCAL_API_URL", "http://127.0.0.1:8000").rstrip("/") + "/local-event-logos"
+_LOCAL_IMAGE_NAME = re.compile(r"evento-\d+-(logo|icone|apoio)-[0-9a-f]{12}\.(png|jpg|webp|svg|ico)")
 SHOW_IN_CHOOSER_NEEDS_SLUG = (
     "Defina o endereço (slug) do evento antes de mostrá-lo na escolha de ambiente."
 )
@@ -64,7 +77,9 @@ def _serialize_event(event, db=None):
 
 
 def store_event_image(event_id, kind, extension, data):
-    """Grava a imagem do evento por FTP e devolve a URL pública.
+    """Grava a imagem do evento e devolve a URL pública.
+
+    Em produção vai por FTP; com ``LOCAL_IMAGES`` fica em ``LOCAL_IMAGE_DIR``.
 
     ``kind`` é ``logo``, ``icone`` ou ``apoio`` e entra no nome do arquivo
     (``evento-{id}-{kind}-{aleatório}{ext}``). Levanta a exceção do FTP em
@@ -72,6 +87,10 @@ def store_event_image(event_id, kind, extension, data):
     homologação (``staging_main``) as troca depois da importação.
     """
     filename = build_image_filename(event_id, kind, extension)
+    if LOCAL_IMAGES:
+        LOCAL_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+        (LOCAL_IMAGE_DIR / filename).write_bytes(data)
+        return f"{LOCAL_IMAGE_URL}/{filename}"
     ftp_upload(
         host=FTP_HOST,
         port=FTP_PORT,
@@ -83,6 +102,15 @@ def store_event_image(event_id, kind, extension, data):
         data=data,
     )
     return f"{PUBLIC_LOGO_URL}/{filename}"
+
+
+@router.get("/local-event-logos/{filename}")
+def get_local_event_logo(filename: str):
+    """Serve a imagem gravada em desenvolvimento. Fora dele responde 404."""
+    path = LOCAL_IMAGE_DIR / filename
+    if not (LOCAL_IMAGES and _LOCAL_IMAGE_NAME.fullmatch(filename) and path.is_file()):
+        raise HTTPException(status_code=404, detail="Imagem não encontrada.")
+    return FileResponse(path, headers={"X-Content-Type-Options": "nosniff"})
 
 
 def _clean_image_link(value, label):

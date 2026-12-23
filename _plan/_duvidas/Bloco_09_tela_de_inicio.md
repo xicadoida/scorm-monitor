@@ -9,7 +9,7 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 |---|---|---|
 | [1](#d1) | ✅ | A pilha da trilha fica (só na home) |
 | [2](#d2) | ✅ | Corrigir também as abas Cursos e Trilhas |
-| [3](#d3) | 🟡 | Rodapé do site real: conferir quando houver evento com rodapé |
+| [3](#d3) | ✅ | Rodapé do site real: conferir quando houver evento com rodapé |
 | [4](#d4) | ✅ | Erro: sem "contatar administrador" (oculto) |
 | [5](#d5) | 🤖 | Trilha na home usa a rota da jornada |
 | [6](#d6) | 🤖 | Outros módulos do evento: sorteio por abertura |
@@ -57,7 +57,7 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d3"></a>
-## 3 · 🟡 Rodapé do site real: conferir quando houver evento com rodapé
+## 3 · ✅ Rodapé do site real: conferir quando houver evento com rodapé
 
 **Contexto:** o print `localhost_5173_ (10).png` mostrava a **prévia** do evento com o rodapé no meio da página e fora da coluna do conteúdo; isso já foi corrigido na prévia. Mas a mensagem dizia "só no do admin". Se o problema também acontece no **site real** (por exemplo, com o dock do administrador numa página de evento), isso é outro defeito e precisa de uma fase de correção.
 
@@ -71,6 +71,8 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 📝 **Decisão:** "Agora o protótipo está certo, não tenho como saber no momento se o que está implementado aqui está certo ou errado pq das instâncias que existem nenhuma delas está com o rodapé ativo." Não abre fase de correção agora. O rodapé do site real fica sem conferência até existir um evento com rodapé ativo.
 
 📢 **Pendências:** a Fase 05 (home do evento) passa a conferir o rodapé com um evento fictício que tenha rodapé (no pé da página, alinhado à coluna do conteúdo, a 1440 e 500 px); se aparecer defeito, o relatório registra e o planejador abre fase. 🔗
+
+📝 **Conferido no site local (23/12/2026):** B. O dono mandou o print `localhost_5173_ (13).png` e disse que "o problema do deslocamento ainda permanece". 🤖 Era o espaço do dock do administrador abaixo do rodapé. Corrigido: o espaço passou para dentro da faixa, que vai até o pé da página (medido a 2560, 1280 e 500 px).
 
 [⬆️ Voltar ao índice](#indice)
 

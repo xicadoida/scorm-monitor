@@ -24,7 +24,7 @@ import {
   formatHours,
   mergeCovers
 } from '../utils/homeCourses'
-import { buildEventTabs, buildItemLabels, courseStatus } from '../utils/homeEvent'
+import { buildEventTabs, buildItemLabels, courseStatus, shouldShowFooter } from '../utils/homeEvent'
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, filterByTitle, paginate } from '../utils/catalogCards'
 import { EMPTY_CATALOG_FILTERS, applyCatalogFilters, countByOption } from '../utils/catalogFilters'
 import {
@@ -1129,11 +1129,14 @@ function Dashboard({
         </div>
       </div>
 
-      <Footer event={event} />
+      <Footer event={event} bottomSpace={isAdmin ? ADMIN_DOCK_SPACE + dockErrorSpace : 0} />
 
       {isAdmin && (
         <>
-          <div aria-hidden="true" style={{ height: ADMIN_DOCK_SPACE + dockErrorSpace, flex: "none" }} />
+          {/* Com rodapé, o espaço do dock fica dentro dele, para a faixa chegar ao pé da página. */}
+          {!shouldShowFooter(event) && (
+            <div aria-hidden="true" style={{ height: ADMIN_DOCK_SPACE + dockErrorSpace, flex: "none" }} />
+          )}
           <AdminDock
             environments={buildDockEnvironments()}
             switching={switchingEnvironment}

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -406,6 +407,7 @@ class StoreEventImageTests(unittest.TestCase):
     def test_uses_module_ftp_settings_at_call_time(self):
         calls = []
         with patch.object(events_routes, "ftp_upload", lambda **kw: calls.append(kw)), \
+                patch.object(events_routes, "LOCAL_IMAGES", False), \
                 patch.object(events_routes, "FTP_LOGO_DIR", "/pasta/logos"), \
                 patch.object(events_routes, "PUBLIC_LOGO_URL", "https://cdn.invalid/logos"):
             url = events_routes.store_event_image(7, "icone", ".png", b"abc")
@@ -415,6 +417,23 @@ class StoreEventImageTests(unittest.TestCase):
         filename = calls[0]["filename"]
         self.assertRegex(filename, r"^evento-7-icone-[0-9a-f]{12}\.png$")
         self.assertEqual(url, f"https://cdn.invalid/logos/{filename}")
+
+    def test_local_mode_saves_to_folder_and_serves_without_ftp(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(events_routes, "LOCAL_IMAGES", True), \
+                patch.object(events_routes, "LOCAL_IMAGE_DIR", Path(folder) / "logos"), \
+                patch.object(events_routes, "ftp_upload", side_effect=AssertionError("FTP")):
+            url = events_routes.store_event_image(7, "apoio", ".png", b"abc")
+            filename = url.rsplit("/", 1)[1]
+            self.assertTrue(url.startswith(events_routes.LOCAL_IMAGE_URL + "/"))
+            response = events_routes.get_local_event_logo(filename)
+            self.assertEqual(Path(response.path).read_bytes(), b"abc")
+            for bad in ("outro.png", "evento-7-apoio-000000000000.png"):
+                with self.assertRaises(HTTPException):
+                    events_routes.get_local_event_logo(bad)
+            with patch.object(events_routes, "LOCAL_IMAGES", False), \
+                    self.assertRaises(HTTPException):
+                events_routes.get_local_event_logo(filename)
 
 
 if __name__ == "__main__":

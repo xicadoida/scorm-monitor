@@ -7,7 +7,7 @@ import AdminPage from './pages/AdminPage'
 import RegisterPage from './pages/RegisterPage'
 import EnvironmentChooser from './pages/EnvironmentChooser'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
-import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
+import { requestEventSwitch, applyEventSession, withFreshEvent } from './utils/switchEvent'
 import PlayerHeader from './components/PlayerHeader'
 import { buildPlayerNavItems } from './utils/playerNav'
 import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/appHistory'
@@ -399,6 +399,21 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     setLandingEvent(session.student.event || null)
     setLoggedStudent(session.student)
     setSelectedStudent(session.student)
+  }
+
+  // Ao sair do painel, busca o evento de novo: rodapé, cores e logos podem ter mudado.
+  async function refreshSessionEvent() {
+    if (!loggedStudent?.event) return
+    try {
+      const response = await fetch(`${API_URL}/events`)
+      const events = await response.json()
+      // Casa pelo id, então uma troca de ambiente no meio do caminho não é desfeita.
+      setLoggedStudent(current => withFreshEvent(current, events))
+      const stored = JSON.parse(localStorage.getItem("loggedStudent") || "null")
+      if (stored) localStorage.setItem("loggedStudent", JSON.stringify(withFreshEvent(stored, events)))
+    } catch {
+      // Sem resposta, a sessão segue com os dados que já tinha.
+    }
   }
 
   const reloadCourses = useCallback(async () => {
@@ -925,7 +940,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     return (
       <AdminPage
         API_URL={API_URL}
-        onBack={() => setCurrentPage("dashboard")}
+        onBack={() => {
+          setCurrentPage("dashboard")
+          refreshSessionEvent()
+        }}
         // Reaproveita a troca do seletor; a página só muda depois da resposta ok,
         // então uma falha deixa o admin no painel com a mensagem de erro.
         onViewEvent={async (event) => {

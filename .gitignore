@@ -78,3 +78,5 @@ _doc
 
 # _plan/ agora é versionado (planejamento, retornos, verificações e protótipos HTML).
 temp_capturas_de_tela/
+# Imagens de evento enviadas no ambiente local
+backend/.local_uploads/

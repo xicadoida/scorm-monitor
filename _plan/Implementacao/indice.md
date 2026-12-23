@@ -77,12 +77,12 @@
 | 16 | [01](Bloco_16/Fase_01.md) | Frontend, regra da janela de páginas (função pura) | pendente | nada |
 | 16 | [02](Bloco_16/Fase_02.md) | Frontend, componente CatalogPagination fiel ao protótipo | pendente | Fase 01 |
 | 16 | [03](Bloco_16/Fase_03.md) | Frontend, trocar o passador nas abas Cursos e Trilhas e conferir contra o protótipo | pendente | Fase 02 |
-| 17 | (sem fase ainda) | Prioridade de visualização por área e perfis preferidos (problema anotado, sem abordagem) | aguarda decisão do dono | 6 dúvidas em `_duvidas/Bloco_17_prioridade_de_visualizacao.md` |
-| 18 | [01](Bloco_18/Fase_01.md) | Bateria de medição do que o pacote Rise 360 grava (relatório) | pendente | nada |
-| 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | pendente | nada |
-| 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | pendente | Fase 02 |
-| 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | pendente | Fase 01 |
-| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | pendente | Fase 04 |
+| 17 | (sem fase ainda) | Prioridade de visualização por área e perfis preferidos (problema anotado, sem abordagem) | em espera (dono) | 6 dúvidas em `_duvidas/Bloco_17_prioridade_de_visualizacao.md` |
+| 18 | [01](Bloco_18/Fase_01.md) | Bateria de medição do que o pacote Rise 360 grava (relatório) | em espera (dono) | nada |
+| 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | em espera (dono) | nada |
+| 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | em espera (dono) | Fase 02 |
+| 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
+| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |

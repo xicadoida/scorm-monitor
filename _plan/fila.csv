@@ -85,10 +85,10 @@
 84,16,01,⏳,"Frontend, regra da janela de páginas (função pura)","Aguardando: pronta para executar"
 85,16,02,⏳,"Frontend, componente CatalogPagination","Aguardando: depende da Fase 01"
 86,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas","Aguardando: depende da Fase 02"
-87,18,01,⏳,"Medição do que o pacote Rise 360 grava",Aguardando: pronta para executar (/orquestrador 18 all)
-88,18,02,⏳,"Backend, zerar o progresso de um aluno num curso",Aguardando: pronta para executar
-89,18,03,⏳,"Painel admin, botão de zerar",Aguardando: depende da Fase 02
-90,18,04,⏳,"Backend, percentual real do curso",Aguardando: depende da Fase 01
-91,18,05,⏳,"Telas com o percentual real e roteiro de teste",Aguardando: depende da Fase 04
-92,17,—,💡,Prioridade de visualização por área e perfis preferidos,Aguardando a decisão do dono (6 dúvidas; sem fase ainda)
+87,18,01,⏸️,"Medição do que o pacote Rise 360 grava","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
+88,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
+89,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
+90,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
+91,18,05,⏸️,"Telas com o percentual real e roteiro de teste","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
+92,17,—,⏸️,Prioridade de visualização por área e perfis preferidos,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
 93,10,06,⏳,"Favoritar uma trilha",Aguardando: depende das Fases 02 e 05

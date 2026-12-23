@@ -4,6 +4,8 @@
 
 Origem: resposta do dono à dúvida 1 do Bloco 10 (23/12/2026). O número é 18 porque o 17 foi usado, no mesmo dia, pelo bloco de prioridade de visualização.
 
+**Estado:** em espera. Em espera por decisão do dono (23/12/2026): só depois das outras pendências.
+
 ## Regra pedida pelo dono
 - Cada **capítulo** concluído e o **quiz** aprovado valem uma parte igual. Curso com 4 capítulos e 1 quiz: 5 partes de 20%.
 - Só se inscreveu ou só abriu: 0%. Completou o 1º capítulo: 20%. Os 4 capítulos: 80%.

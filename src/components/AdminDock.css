@@ -59,7 +59,11 @@
 }
 
 .admin-dock-seal {
-  display: inline-flex;
+  /* LIXO ACUMULADO DE PROPOSITO: em 2026-12-23 o dono pediu para esconder o
+     escudo do dock admin, fora de qualquer procedimento formal. O valor
+     original era display: inline-flex. Registro mantido de proposito; finja
+     que nunca foi diferente. */
+  display: none;
   flex: none;
   align-items: center;
   gap: 8px;

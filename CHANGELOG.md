@@ -5,8 +5,21 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Bloco 09 implementado: tela de Início no estilo H3 (menos a trilha)
+## 2026-12-23 · Dúvida sobre o envio de imagens no ambiente local
 **Estado:** pendente
+
+Só documentos.
+
+```
+git add CHANGELOG.md _plan/_duvidas/envio_de_imagens_local.md
+git commit -m "docs: registra a duvida sobre o envio de imagens no ambiente local"
+git push
+```
+
+---
+
+## 2026-12-23 · Bloco 09 implementado: tela de Início no estilo H3 (menos a trilha)
+**Estado:** commitado (74fdb21)
 
 Só frontend: publicar é o upload manual de `dist/assets/` e `dist/index.html`. A trilha na home (Fase 06) fica para depois da rota da jornada (Bloco 10 Fase 02).
 

@@ -1,67 +1,33 @@
-# Bloco 09 · Fase 01: Diagnóstico da tela de Início × Cursos e Trilhas (só relatório)
+# Bloco 09 · Fase 01: Espaço acima do cabeçalho em 52 px
 
 Status: pendente
 
 ## Pedido
-O dono vê que a aba Início (home do IAClube e home do evento) não conversa com as abas Cursos e Trilhas, que são o padrão de referência. Antes de planejar qualquer mudança de código, produzir um **relatório claro de diagnóstico** que mostre, com medidas reais, onde a home e as duas abas divergem e o que a home precisaria para seguir o padrão. **Esta fase não altera o site.**
+O dono quer o espaço entre o topo da página e o cabeçalho **pelo menos 25% menor**. O valor de referência dos protótipos é 72 px; o novo é **52 px** (28% menos). A mudança vale para **todas** as abas do dashboard (Início, Cursos, Trilhas, Conta, e as de evento), IAClube e evento. **O cabeçalho em si não muda.**
 
 ## Premissas
-- **Padrão de referência (decisão do dono, 23/12/2026):** a aba Cursos e a aba Trilhas no estilo N2 (Bloco 05; código em `src/components/catalog/`: `CatalogCard.jsx`, `CatalogTrackCard.jsx`, `CatalogGrid.jsx`, `CatalogTitle.jsx`, `catalog.css`), e o protótipo `_plan/Implementacao/Bloco_05/modelos/catalogo.html` (estilos A0 atual, F1 fiel ao Figma e N2). A home deve se aproximar deles, não o contrário.
-- **O que é a home hoje:** `src/components/home/HomeIAClube.jsx` (seções "Últimos acessos" e "Outros cursos", link "Ver todos os meus cursos →"), `HomeCourseCard.jsx`, `HomeEvento.jsx`, `HomeEventCard.jsx` e `Home.css`, chamados por `src/pages/Dashboard.jsx` quando a aba é `inicio`. A home do IAClube usa o desenho Figma nó `42:1542`; a do evento, o nó `1101:1751` (ver `_plan/figma_links.md`).
-- **Capturas de tela do dono** em `temp_capturas_de_tela/` (fora do plano, só leitura): `localhost_5173_ (7).png` é o Início atual (23/12/2026, com o cabeçalho e a largura de 1376 px já aplicados pelo Bloco 07); `(5)` e `(6)` são Cursos e Trilhas, tiradas **antes** da largura e do cabeçalho novos: refaça as medições no app, não nas capturas. Capturas novas do implementador ficam no scratchpad, fora do repositório.
-- **Cabeçalho (`Navbar`) fica fora:** é a Fase 06 do Bloco 08. Aqui o cabeçalho só entra como contexto (largura e espaçamento em relação ao conteúdo).
-- Largura útil, fundo `#F2F2F2` e cores padrão já foram tratados no Bloco 07 (Fases 02 a 04); partir desse estado.
-- Texto de interface com no mínimo 15 px nos protótipos; no site, registrar o tamanho real.
+- **Regra do dono (23/12/2026):** o cabeçalho é um objeto fixo, com a mesma posição horizontal, tamanho e margens em qualquer largura; o fundo da página é sempre `#F2F2F2`. Esta fase altera **só o espaço acima**.
+- Valor novo: **52 px** no computador (acima de 560 px de largura) e **46 px** em telas de até 560 px (era 64 px nos protótipos). Laterais e espaço abaixo continuam como estão (hoje 32 px).
+- Onde está hoje (confirmar no código antes de mexer): `pageBackground.padding` em `src/styles/theme.js` (32 px) e `eventContentStyle.padding` em `src/pages/Dashboard.jsx` (32 px). A Fase 06 do Bloco 08 previu 72 px; se o código já estiver em 72 px, o valor final desta fase é **52 px** (decisão posterior do dono) e vale sobre aquela.
+- O espaço de 52 px é do conteúdo do dashboard, não do fundo: o fundo `#F2F2F2` continua cobrindo a tela inteira, inclusive acima do cabeçalho.
+- Se outra tela além do Dashboard usa `pageBackground` (login, admin), ela **não** muda.
 
 ## Depende de
-- Bloco 05 Fases 04 a 06 (cartão N2, abas Cursos e Trilhas) e Bloco 07 Fases 02 a 04, já implementadas.
-- Nenhuma decisão aberta do dono.
+- Bloco 07 Fases 03 e 04 (largura de 1376 px e cabeçalho E1), implementadas.
+- Nenhuma decisão aberta.
 
 ## Escopo
-- Pode mexer: criar `_plan/Retorno/Bloco_09/Fase_01.md` (o relatório); arquivos temporários e capturas só no scratchpad, nunca no repositório.
-- Não mexer: `src/`, `public/`, `public/scorm/`, `backend/`, `index.html`, qualquer banco, protótipos em `_plan/Implementacao/*/modelos/`, `Fase_NN.md` de qualquer bloco.
-
-## O que o relatório deve conter (modelo fixo, uma tabela por seção, sem prosa longa)
-
-### 1. Onde estamos: inventário da home e do padrão
-Tabela: item, arquivo e linhas, o que faz hoje, situação (existe e serve / existe e precisa mudar / não existe). Cobrir no mínimo:
-- Os componentes da home do IAClube e da home do evento (lista acima) e as linhas do `Dashboard.jsx` que os chamam, com as props e as funções de dados (`buildLatestAccess`, `buildOtherCourses`, `estimateProgress`, `formatHours` em `src/utils/homeCourses.js`).
-- O cartão de curso do catálogo (`CatalogCard`) e o da trilha (`CatalogTrackCard`): props, estados (capa ausente, botão desativado, rodapé) e se já aceitam o que a home precisa (barra de progresso, percentual, rótulo "Acessar" ou "Inscrever", estado de inscrição em andamento).
-- A grade (`CatalogGrid`) e a paginação, o título (`CatalogTitle`, quebra de título), e o que de `Home.css` e `catalog.css` é duplicado.
-- Os estados da home: carregando (esqueleto), vazio, erro, e o equivalente nas abas Cursos e Trilhas.
-- Os testes existentes que tocam a home (`tests/frontend/*`) e os que quebrariam se o cartão mudasse.
-
-### 2. Início × Cursos × Trilhas: o que é igual e o que é diferente
-Tabela: item, Início (arquivo, linha, valor medido), Cursos e Trilhas (arquivo, linha, valor medido), protótipo (arquivo e trecho), situação (igual / diferente / sem definição no protótipo). Medir no app aberto no navegador sem janela, a **1440 px** e conferir a **1280, 1024, 768 e 500 px**, para a home do IAClube e para uma home de evento (dado fictício). Cobrir no mínimo:
-- Cartão: fundo, capa, raio, altura, quebra de título, tamanho e fonte do título e do subtítulo ("0h"), botão (tamanho, raio, posição), barra de progresso e percentual, etiquetas.
-- Grade: colunas por largura, espaçamento, largura total do conteúdo em relação ao cabeçalho.
-- Títulos de seção e de página (tamanho, peso, cor, fonte, margem) e o link "Ver todos os meus cursos →" (tamanho de letra real, onde fica, se o padrão do catálogo tem equivalente).
-- Cabeçalho da seção: busca, filtros Área e Perfil, paginação (a home usa ou não; se deveria).
-- Home do evento: cartões coloridos por status e nota (`HomeEventCard`) contra o cartão do catálogo no evento; cores `--lms-navy` e `--lms-orange`.
-- Acessibilidade e responsividade: foco visível, `aria-label`, rolagem horizontal, letra abaixo de 15 px.
-- **Espaço vazio:** o que a home mostra quando há 1 cartão em "Últimos acessos" (a captura mostra 1 de 3 colunas).
-
-### 3. Impacto e proposta (seção obrigatória)
-- Lista **manter / alterar / acrescentar / remover** para a home do IAClube e para a do evento, cada linha com o motivo e o número da linha das seções 1 ou 2 que a gerou.
-- **Fases novas propostas** (título e uma linha cada, na ordem de execução), por exemplo: cartão da home reaproveitando `CatalogCard`; seções e títulos; home do evento. Sem escrever os `Fase_NN.md`: isso é do planejador, depois da leitura do dono.
-- **Riscos** que o dono precisa saber (testes que quebram, impacto no evento, conflito com o Bloco 10, que também usa cartões N2).
-- **Perguntas ao dono** (só as que realmente precisam dele, cada uma com a recomendação do implementador).
-
-## Depois do relatório (fluxo)
-1. O verificador confere o relatório contra o checklist abaixo.
-2. O dono lê a seção 3 e responde às perguntas.
-3. O **planejador** (que, neste caso, pode ler `Retorno/` e `Verificacao/` desta fase, como na exceção de replanejamento) cria as fases de implementação do Bloco 09 e registra tudo no `indice.md`, `painel.csv` e `fila.csv`.
-4. Só então as fases de código são liberadas para o implementador.
+- Pode mexer: `src/styles/theme.js` (só o espaçamento superior do dashboard), `src/pages/Dashboard.jsx` (só o espaçamento superior de `eventContentStyle` e do contêiner do IAClube), `src/styles/lmsFont.css` (só se o corte de 560 px for feito em CSS), teste novo ou ajustado em `tests/frontend/`.
+- Não mexer: `src/components/Navbar.jsx`, as medidas do cabeçalho (altura 109,45 px, raio, padding, logo, abas), `AdminDock`, `backend/`, `public/`, cor de fundo, qualquer protótipo.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. `_plan/Retorno/Bloco_09/Fase_01.md` existe com as três seções (inventário, Início × Cursos × Trilhas, impacto e proposta), cada achado com arquivo e linha.
-- [ ] 2. A seção 1 cobre todos os itens listados, incluindo as props reais de `CatalogCard` e `CatalogTrackCard` e se aceitam barra de progresso e botão "Inscrever/Acessar".
-- [ ] 3. A seção 2 traz medidas reais (px) a 1440 px para cartão, grade, títulos e link, para a home do IAClube e a de evento, e a conferência de 1280, 1024, 768 e 500 px sem rolagem horizontal, sem inventar valor que não foi medido.
-- [ ] 4. A seção 3 traz manter/alterar/acrescentar/remover para as duas homes, as fases novas propostas, os riscos e as perguntas (com recomendação).
-- [ ] 5. `git status` e `git diff` não mostram alteração em `src/`, `public/`, `backend/`, bancos ou em qualquer `Fase_NN.md`.
+- [ ] 1. O topo do cabeçalho (`.lms-nav`) fica a **52 px** do topo da página a 1440, 1280, 1024 e 768 px, e a **46 px** a 500 px, na aba Início do IAClube e na de um evento (medido no navegador sem janela, com sessão e API fictícias).
+- [ ] 2. A posição horizontal, a largura e a altura do cabeçalho são **idênticas** antes e depois (esquerda 32 px e 1376 px de largura a 1440 px; altura 109,45 px), conferidas nas abas Início, Cursos, Trilhas e Conta.
+- [ ] 3. O fundo continua `#F2F2F2` (computado) em todas as abas, sem faixa branca acima do cabeçalho, e não há rolagem horizontal a 1440, 1280, 1024, 768 e 500 px.
+- [ ] 4. `node --test tests/frontend/*.test.mjs` e `npm run lint` passam; o teste de largura (`dashboardWidth.test.mjs`) e o do cabeçalho (`dashboardHeader.test.mjs`) continuam verdes.
 
 ## Handoff de deploy
-- Nada a publicar: fase só de leitura e relatório. Sem deploy VPS, sem upload do frontend, sem migração.
+- Só frontend: upload manual de `dist/assets/` e `dist/index.html` na Hostinger, depois de `npm run build` com `VITE_API_URL=https://api.iaclube.help`. Sem deploy no backend e sem migração. Nada é publicado sem autorização.

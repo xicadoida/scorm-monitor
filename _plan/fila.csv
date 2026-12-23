@@ -1,67 +1,73 @@
 ﻿Ordem,Bloco,Fase,Status,Título,Observação
-1,01,01,✅,"Backend, troca de ambiente do administrador","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fda03ac)"
-2,01,02,✅,"Frontend, seletor de ambiente para o administrador","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)"
-3,01,03,✅,"Painel admin, atalho Visualizar ambiente no evento","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)"
-4,01,commit,✅,Commit do Bloco 01,"Feito: fda03ac e 28213c4"
-5,02,01,✅,"Backend, dados da marca do evento","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
-6,02,02,✅,"Backend, envio de imagens do evento (arquivo ou link)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
-7,02,03,✅,"Admin, campos de imagem com dica, arquivo ou link","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
-8,02,04,✅,"Backend, lista pública de ambientes","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
-9,02,05,✅,"Frontend, tela de escolha de ambiente (Figma 1)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
-10,02,06,✅,"Backend, último acesso e nota no progresso","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)"
-11,02,07,✅,"Frontend, home do IAClube (Figma 3)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
-12,02,08,✅,"Frontend, home de evento (Figma 9)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)"
-13,02,commit,✅,Commit do Bloco 02,"Feito: d7e2438 e 4b9aca0"
-14,03,01,✅,"Frontend, cabeçalho recolhível do curso (componente)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
-15,03,02,✅,"Frontend, ligar o cabeçalho ao curso e remover o botão cinza","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
-16,03,03,✅,"Frontend, botão Voltar do navegador dentro da plataforma","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)"
-17,03,commit,✅,Commit do Bloco 03,"Feito: 2ac0a6e"
+1,01,01,✅,"Backend, troca de ambiente do administrador",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fda03ac)
+2,01,02,✅,"Frontend, seletor de ambiente para o administrador",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)
+3,01,03,✅,"Painel admin, atalho Visualizar ambiente no evento",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (28213c4)
+4,01,commit,✅,Commit do Bloco 01,Feito: fda03ac e 28213c4
+5,02,01,✅,"Backend, dados da marca do evento",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)
+6,02,02,✅,"Backend, envio de imagens do evento (arquivo ou link)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)
+7,02,03,✅,"Admin, campos de imagem com dica, arquivo ou link",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)
+8,02,04,✅,"Backend, lista pública de ambientes",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)
+9,02,05,✅,"Frontend, tela de escolha de ambiente (Figma 1)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)
+10,02,06,✅,"Backend, último acesso e nota no progresso",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (d7e2438)
+11,02,07,✅,"Frontend, home do IAClube (Figma 3)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)
+12,02,08,✅,"Frontend, home de evento (Figma 9)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (4b9aca0)
+13,02,commit,✅,Commit do Bloco 02,Feito: d7e2438 e 4b9aca0
+14,03,01,✅,"Frontend, cabeçalho recolhível do curso (componente)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)
+15,03,02,✅,"Frontend, ligar o cabeçalho ao curso e remover o botão cinza",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)
+16,03,03,✅,"Frontend, botão Voltar do navegador dentro da plataforma",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (2ac0a6e)
+17,03,commit,✅,Commit do Bloco 03,Feito: 2ac0a6e
 18,04,01,✅,"Login, descrição do problema e escolha pelo protótipo","Decisão tomada em decisao.md: estilo E3, interruptores ligados, link de confirmação em duas linhas"
-19,04,02,✅,"Frontend, regras de cor do login (funções puras)","Implementada e aprovada (painel.csv). Commitada (fe40d35)"
-20,04,03,✅,"Frontend, tela de login no estilo E3 (IAClube e evento)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
-21,04,04,✅,"Frontend, telas próprias de ""Esqueci a senha"" e de confirmação de e-mail","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
-22,04,05,✅,"Frontend, bolinha de ambientes no login","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)"
+19,04,02,✅,"Frontend, regras de cor do login (funções puras)",Implementada e aprovada (painel.csv). Commitada (fe40d35)
+20,04,03,✅,"Frontend, tela de login no estilo E3 (IAClube e evento)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)
+21,04,04,✅,"Frontend, telas próprias de ""Esqueci a senha"" e de confirmação de e-mail",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)
+22,04,05,✅,"Frontend, bolinha de ambientes no login",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (fe40d35)
 23,05,01,✅,"Telas 4 e 5, descrição do problema e escolha pelo protótipo","Decisão tomada em decisao.md e REVISADA em 22/12/2026: estilo N2, cartão de trilha T5, filtros D4 e busca B5 nas duas telas, cartões de curso sem etiqueta, quebra dinâmica de título. Substitui 'filtros desligados' e 'T0'"
-24,05,02,✅,"Backend, dados do catálogo em GET /courses/public","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41)"
-25,05,03,✅,"Backend, rota de trilhas (GET /tracks)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41). Falta deploy VPS com migrate_add_track_area.py"
-26,05,04,✅,"Frontend, cartão e grade do estilo N2 (componentes)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend"
-27,05,05,✅,"Frontend, aba Cursos no estilo N2 (IAClube e evento)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend"
-28,05,06,✅,"Frontend, nova aba Trilhas no estilo N2 (só IAClube)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend"
-29,05,07,✅,"Frontend, quebra dinâmica de título (breakTitle, utilitário testado)","Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (0c7ef1c)"
-30,05,08,✅,"Backend, dados para filtros D4 e área única da trilha (T5)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41). Falta deploy VPS com migrate_add_track_area.py"
-31,05,commit,✅,Commit do Bloco 05,"Feito: 168ff41 e 0c7ef1c"
-32,06,01,✅,Diagnóstico de linha de base dos dados (3 JSONs × banco × importador),"Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (7d737fc)"
-33,06,02,✅,Carga dos JSONs no banco local (para os cartões do catálogo),"Verificada: APROVADO COM RESSALVAS (detalhes em painel.csv); aceita pelo dono após ver as telas. Banco local só; nada a publicar"
-34,06,commit,✅,Commit do Bloco 06 (Fases 01 e 02),"Fase 01 e script: 7d737fc; fechamento da Fase 02: comando no CHANGELOG.md"
-35,07,01,✅,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo","Decidida: estilo B8 Dock branca (decisao.md)"
-36,07,00,✅,"Pré-fase: linha de base (inventário, protótipo × React, impacto nas fases do dock)","Implementada e verificada: APROVADO COM RESSALVAS; Fases 02 a 04 atualizadas com o relatório. Commitada (3010cbf)"
-37,07,02,✅,"Frontend, cores padrão do catálogo (botões e filtros invisíveis)","Implementada e verificada: APROVADO. Falta upload manual do frontend"
-38,07,03,✅,"Frontend, largura máxima de 1376 px no dashboard","Implementada e verificada: APROVADO (detalhes em painel.csv). Falta upload manual do frontend"
-39,07,04,✅,"Frontend, cabeçalho do Figma (E1) e fundo #F2F2F2","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend"
-40,07,05,✅,"Frontend, dados e regras do dock do administrador (funções puras)","Implementada e verificada: APROVADO (detalhes em painel.csv). Falta upload manual do frontend"
-41,07,06,✅,"Frontend, componente AdminDock (estilo B8 Dock branca)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend"
-42,07,07,✅,"Frontend, trocar o bloco admin do Dashboard pelo dock","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend"
-43,07,commit,✅,Commit do Bloco 07,"Planos e relatórios: ed92c1f e 76c006b; código: comando no CHANGELOG.md"
-44,08,01,✅,"Visão de Trilha e pop-up do curso, descrição e escolha pelo protótipo","Decidida: estilo V4 (decisao.md)"
-45,08,02,✅,"Backend, dados da ficha da trilha e dos cursos","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-46,08,03,✅,"Backend, rota de detalhe da trilha (GET /tracks/{code})","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-47,08,04,✅,"Frontend, página Trilhas de Aprendizagem (V4)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-48,08,05,✅,"Frontend, pop-up 7.1 do curso","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-49,08,06,✅,"Frontend, revisão do cabeçalho (Navbar) contra os protótipos","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-50,08,07,✅,Correção do histórico ao sair e testes defasados,"Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+24,05,02,✅,"Backend, dados do catálogo em GET /courses/public",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41)
+25,05,03,✅,"Backend, rota de trilhas (GET /tracks)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41). Falta deploy VPS com migrate_add_track_area.py
+26,05,04,✅,"Frontend, cartão e grade do estilo N2 (componentes)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend
+27,05,05,✅,"Frontend, aba Cursos no estilo N2 (IAClube e evento)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend
+28,05,06,✅,"Frontend, nova aba Trilhas no estilo N2 (só IAClube)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (0c7ef1c). Falta upload manual do frontend
+29,05,07,✅,"Frontend, quebra dinâmica de título (breakTitle, utilitário testado)",Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (0c7ef1c)
+30,05,08,✅,"Backend, dados para filtros D4 e área única da trilha (T5)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (168ff41). Falta deploy VPS com migrate_add_track_area.py
+31,05,commit,✅,Commit do Bloco 05,Feito: 168ff41 e 0c7ef1c
+32,06,01,✅,Diagnóstico de linha de base dos dados (3 JSONs × banco × importador),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (7d737fc)
+33,06,02,✅,Carga dos JSONs no banco local (para os cartões do catálogo),Verificada: APROVADO COM RESSALVAS (detalhes em painel.csv); aceita pelo dono após ver as telas. Banco local só; nada a publicar
+34,06,commit,✅,Commit do Bloco 06 (Fases 01 e 02),Fase 01 e script: 7d737fc; fechamento da Fase 02: comando no CHANGELOG.md
+35,07,01,✅,"Acesso ao modo admin, descrição do problema e escolha pelo protótipo",Decidida: estilo B8 Dock branca (decisao.md)
+36,07,00,✅,"Pré-fase: linha de base (inventário, protótipo × React, impacto nas fases do dock)",Implementada e verificada: APROVADO COM RESSALVAS; Fases 02 a 04 atualizadas com o relatório. Commitada (3010cbf)
+37,07,02,✅,"Frontend, cores padrão do catálogo (botões e filtros invisíveis)",Implementada e verificada: APROVADO. Falta upload manual do frontend
+38,07,03,✅,"Frontend, largura máxima de 1376 px no dashboard",Implementada e verificada: APROVADO (detalhes em painel.csv). Falta upload manual do frontend
+39,07,04,✅,"Frontend, cabeçalho do Figma (E1) e fundo #F2F2F2",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend
+40,07,05,✅,"Frontend, dados e regras do dock do administrador (funções puras)",Implementada e verificada: APROVADO (detalhes em painel.csv). Falta upload manual do frontend
+41,07,06,✅,"Frontend, componente AdminDock (estilo B8 Dock branca)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend
+42,07,07,✅,"Frontend, trocar o bloco admin do Dashboard pelo dock",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend
+43,07,commit,✅,Commit do Bloco 07,Planos e relatórios: ed92c1f e 76c006b; código: comando no CHANGELOG.md
+44,08,01,✅,"Visão de Trilha e pop-up do curso, descrição e escolha pelo protótipo",Decidida: estilo V4 (decisao.md)
+45,08,02,✅,"Backend, dados da ficha da trilha e dos cursos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+46,08,03,✅,"Backend, rota de detalhe da trilha (GET /tracks/{code})",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+47,08,04,✅,"Frontend, página Trilhas de Aprendizagem (V4)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+48,08,05,✅,"Frontend, pop-up 7.1 do curso",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+49,08,06,✅,"Frontend, revisão do cabeçalho (Navbar) contra os protótipos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+50,08,07,✅,Correção do histórico ao sair e testes defasados,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
 51,08,commit,⏳,Commit do Bloco 08,Aguardando: o dono roda o comando do CHANGELOG.md
-52,09,01,⏳,"Diagnóstico da tela de Início × Cursos e Trilhas (só relatório)","Aguardando: relatório; as fases de código nascem depois da resposta do dono"
-53,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
-54,10,02,⏸️,"Backend, rota da jornada do aluno (progresso por curso e trilha)","Pausada: 6 perguntas ao dono (Fase_02.md)"
-55,10,03,⏳,"Frontend, regras da jornada (funções puras)","Aguardando: pode começar antes da Fase 02"
-56,10,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
-57,10,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
-58,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
-59,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon","Aguardando: depende da Fase 01"
-60,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha","Aguardando: depende da Fase 02"
-61,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha","Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08"
-62,12,—,💡,"Aba Conta: prévia com 6 estilos e ordem livre","Aguardando a escolha do dono (sem fase ainda)"
-63,13,01,⏳,"Contrato de dados do catálogo (proposta em documento)","Aguardando: depende do relatório do Bloco 06 Fase 01 (feito); termina com perguntas ao dono"
-64,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo","Pausada: depende da Fase 01 e da aprovação do contrato pelo dono"
-65,triagem_limpeza,01,⏸️,"Triagem: rodada de classificação (relatório e triagem.csv)","Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-66,triagem_limpeza,02,⏸️,"Triagem: execução da limpeza do que o dono aprovou","Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+52,09,01,⏳,"Frontend, espaço acima do cabeçalho em 52 px","Aguardando: o cabeçalho não muda, só o espaço acima"
+53,09,02,⏳,"Frontend, regras puras da home","Aguardando: funções e testes, sem tela"
+54,09,03,⏳,"Frontend, componentes da home",Aguardando a Fase 02
+55,09,04,⏳,"Frontend, home do IAClube no estilo H3",Aguardando as Fases 01 a 03
+56,09,05,⏳,"Frontend, home do evento no estilo H3",Aguardando as Fases 01 a 04
+57,09,06,⏸️,"Frontend, trilha na home (destaque e cartão pequeno)",Em espera: rota da jornada (Bloco 10 Fase 02)
+58,09,07,⏳,"Frontend, acertos no catálogo (hover, carregando, erro)",Aguardando as Fases 03 e 04 (o dono autorizou)
+59,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
+60,10,02,⏸️,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Pausada: 6 perguntas ao dono (Fase_02.md)
+61,10,03,⏳,"Frontend, regras da jornada (funções puras)",Aguardando: pode começar antes da Fase 02
+62,10,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
+63,10,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
+64,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
+65,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
+66,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
+67,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
+68,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+69,13,01,⏳,Contrato de dados do catálogo (proposta em documento),Aguardando: depende do relatório do Bloco 06 Fase 01 (feito); termina com perguntas ao dono
+70,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo",Pausada: depende da Fase 01 e da aprovação do contrato pelo dono
+71,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+72,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"

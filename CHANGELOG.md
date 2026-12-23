@@ -5,8 +5,29 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Pendências de VPS reunidas no Bloco X
+## 2026-12-23 · Planejamento: Bloco 09 reescrito (tela de Início no estilo H3) com prévia e dúvidas respondidas
 **Estado:** pendente
+
+Só documentos, sem código. O Bloco 09 deixa de ser diagnóstico e vira a implementação da tela de Início no estilo H3 "Destaque", escolhido na prévia `Bloco_09/modelos/inicio.html` (5 estilos, IAClube e evento). São 7 fases: espaço acima do cabeçalho em 52 px, regras puras, componentes, home do IAClube, home do evento, trilha na home (bloqueada pela rota da jornada do Bloco 10) e acertos no catálogo. As dúvidas D1 a D4 foram respondidas pelo dono; a D3 (rodapé do site real) fica para conferir quando houver evento com rodapé. O retorno e a verificação antigos do Bloco 09 foram apagados (nunca tinham sido commitados). Não exige deploy nem upload.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_09/ _plan/Implementacao/indice.md _plan/figma_links.md _plan/fila.csv _plan/painel.csv _plan/_duvidas/Bloco_09_tela_de_inicio.md
+git commit -m "docs: replaneja o Bloco 09 (tela de Inicio no estilo H3) com a previa
+
+- Bloco 09 vira a implementacao da home em 7 fases, no lugar do diagnostico
+- previa modelos/inicio.html com 5 estilos, IAClube e evento, estados e ordem livre
+- duvidas D1 a D4 respondidas pelo dono; D3 (rodape do site real) fica para conferir
+- cabecalho fixo, fundo F2F2F2 e espaco acima do cabecalho de 52 px como regras do bloco
+- fase 06 (trilha na home) bloqueada pela rota da jornada do Bloco 10
+- indice, painel, fila e figma_links atualizados
+- nao altera codigo"
+git push
+```
+
+---
+
+## 2026-12-23 · Pendências de VPS reunidas no Bloco X
+**Estado:** commitado (bdd373f)
 
 Só documentos. Não exige publicação.
 

@@ -36,7 +36,7 @@
 - **6, 6.1 e 6.2 (Bloco 10):** decisão V2 N2 e fases escritas; o backend (Fase 02) espera 6 respostas do dono.
 - **7 e 7.1 (Bloco 08):** decisão V4. Fase 02 (ficha da trilha) verificada com ressalvas; Fase 03 (rota de detalhe) implementada, aguarda verificação; Fases 04 a 06 sem Retorno.
 - **E1:** implementado no `Navbar` do site (Bloco 07 Fase 04) e no cabeçalho recolhível do curso (Bloco 03); o dono vê diferenças em relação aos protótipos, então a Fase 06 do Bloco 08 faz a revisão medida do cabeçalho.
-- **3 e 9 (Home, Bloco 02):** o dono quer a aba Início revista para seguir o padrão visual de Cursos e Trilhas; o Bloco 09 começa por um relatório de diagnóstico (Fase 01).
+- **3 e 9 (Home, Bloco 02):** o dono quer a aba Início revista para seguir o padrão visual de Cursos e Trilhas; o Bloco 09 implementa a home no estilo H3 "Destaque", escolhido na prévia (7 fases planejadas; só a Fase 06, da trilha na home, espera a rota da jornada do Bloco 10).
 - **Dock do administrador (Bloco 07, estilo B8):** não tem desenho no Figma, por isso não aparece na tabela.
 
 ## Observações:

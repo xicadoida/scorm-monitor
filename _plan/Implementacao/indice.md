@@ -44,7 +44,13 @@
 | 08 | [05](Bloco_08/Fase_05.md) | Frontend, pop-up 7.1 do curso | pendente | Fases 03 e 04 |
 | 08 | [06](Bloco_08/Fase_06.md) | Frontend, revisão do cabeçalho (Navbar) contra os protótipos | pendente | Bloco 07 Fases 03 e 04 |
 | 08 | [07](Bloco_08/Fase_07.md) | Correção do histórico ao sair e testes defasados | pendente | Fases 04 e 05 |
-| 09 | [01](Bloco_09/Fase_01.md) | Diagnóstico da tela de Início × Cursos e Trilhas (só relatório) | pendente | Bloco 05 Fases 04 a 06 e Bloco 07 Fases 02 a 04 |
+| 09 | [01](Bloco_09/Fase_01.md) | Frontend, espaço acima do cabeçalho em 52 px | pendente | Bloco 07 Fases 03 e 04 |
+| 09 | [02](Bloco_09/Fase_02.md) | Frontend, regras puras da home (limites, Resumo, destaque, capas, Outros módulos do evento) | pendente | nada |
+| 09 | [03](Bloco_09/Fase_03.md) | Frontend, componentes da home (barra, destaque, cartão pequeno, Resumo, aviso) | pendente | Fase 02 |
+| 09 | [04](Bloco_09/Fase_04.md) | Frontend, home do IAClube no estilo H3 | pendente | Fases 01 a 03 |
+| 09 | [05](Bloco_09/Fase_05.md) | Frontend, home do evento no estilo H3 | pendente | Fases 01 a 04 |
+| 09 | [06](Bloco_09/Fase_06.md) | Frontend, trilha na home (destaque, cartão pequeno e pilha) | bloqueada | Bloco 10 Fase 02 |
+| 09 | [07](Bloco_09/Fase_07.md) | Frontend, acertos no catálogo (hover do evento, carregando e erro) | pendente | Fases 03 e 04 |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
 | 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
 | 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
@@ -77,7 +83,7 @@ Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e paine
 
 Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_08/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05. VPS: não é preocupação agora (ver Bloco X).
 
-Bloco 09: revisão da tela de Início (home do IAClube e home do evento) para seguir o padrão visual das abas Cursos e Trilhas (estilo N2, Bloco 05), que o dono considera a referência. Mesmo molde dos Blocos 06 e 07: a Fase 01 é só relatório (inventário, Início × Cursos × Trilhas com medidas reais, impacto e fases propostas); as fases de código nascem depois da leitura do dono. Não mexe no cabeçalho (Bloco 08 Fase 06). VPS: não é preocupação agora (ver Bloco X).
+Bloco 09: tela de Início (home do IAClube e do evento) no estilo H3 "Destaque", escolhido pelo dono na prévia `Bloco_09/modelos/inicio.html` (23/12/2026). Último acesso em destaque (curso ou trilha), 2 laterais, "Outros cursos/módulos" em cartões N2 e um Resumo em números (Frequência no evento). Cabeçalho fixo, fundo `#F2F2F2` e espaço acima do cabeçalho de 52 px. Fases 01 a 05 são só frontend; a 06 (trilha na home, com pilha) depende da rota da jornada do Bloco 10; a 07 (acertos no catálogo) está autorizada. Perguntas respondidas. Dúvidas em `_plan/_duvidas/Bloco_09_tela_de_inicio.md`.
 
 Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
 

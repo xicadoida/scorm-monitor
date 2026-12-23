@@ -5,8 +5,21 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Envio de pacote SCORM no ambiente local
+## 2026-12-23 · Decisões do tempo de estudo (Bloco 14)
 **Estado:** pendente
+
+Só documentos.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_14 _plan/Implementacao/indice.md _plan/_duvidas/Bloco_14_tempo_de_estudo.md _plan/painel.csv
+git commit -m "plan: destrava a parada de contagem por inatividade do Bloco 14"
+git push
+```
+
+---
+
+## 2026-12-23 · Envio de pacote SCORM no ambiente local
+**Estado:** commitado (f773364)
 
 Só muda o ambiente local; em produção o envio segue por FTP.
 

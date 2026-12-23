@@ -1,21 +1,21 @@
 # Bloco 14 · Tempo de estudo: o que decidir
 
-Status: D1 e D2 travam só a Fase 04. As Fases 01 a 03 podem ser executadas.
+Status: tudo respondido em 23/12/2026. As Fases 01 a 04 podem ser executadas.
 
 <a id="indice"></a>
 ## Índice
 
 | Nº | Estado | Resumo |
 |---|---|---|
-| [1](#d1) | 🔴 | Parado: parar de contar ou deslogar |
-| [2](#d2) | 🔴 | Quantos minutos sem atividade |
+| [1](#d1) | ✅ | Parado: parar de contar ou deslogar |
+| [2](#d2) | ✅ | Quantos minutos sem atividade |
 | [3](#d3) | 🤖 | Horas convertidas só de curso concluído |
 | [4](#d4) | ✅🤖 | Dá para detectar e quanto pesa |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
 
 <a id="d1"></a>
-## 1 · 🔴 Parado: parar de contar ou deslogar
+## 1 · ✅ Parado: parar de contar ou deslogar
 
 **Contexto:** você levantou deslogar quem ficar 40 minutos sem interagir. Deslogar fecha o curso no meio; parar de contar resolve o número sem tirar o aluno de onde está.
 
@@ -25,12 +25,12 @@ Status: D1 e D2 travam só a Fase 04. As Fases 01 a 03 podem ser executadas.
 
 ⭐ **Recomendação:** A.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** A. "Se não seria um problema, eu acredito então que a pergunta 1 e a pergunta 2 são a recomendada que você dá, a letra A."
 
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d2"></a>
-## 2 · 🔴 Quantos minutos sem atividade
+## 2 · ✅ Quantos minutos sem atividade
 
 **Contexto:** quanto maior o tempo, mais hora parada entra na conta; quanto menor, mais aviso incomoda quem está lendo.
 
@@ -40,7 +40,7 @@ Status: D1 e D2 travam só a Fase 04. As Fases 01 a 03 podem ser executadas.
 
 ⭐ **Recomendação:** A. Vídeo tocando já conta como atividade.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** A, 10 minutos. "Se não seria um problema, eu acredito então que a pergunta 1 e a pergunta 2 são a recomendada que você dá, a letra A."
 
 [⬆️ Voltar ao índice](#indice)
 

@@ -23,6 +23,6 @@ A saída é o player avisar o servidor de tempos em tempos (batimento) e o servi
 | 01 | Backend: coluna, batimento e rota do tempo de estudo | pendente |
 | 02 | Frontend: o player envia o batimento | pendente |
 | 03 | Frontend: cartão "Horas de estudo" clicável com as duas medidas | pendente |
-| 04 | Parar de contar (ou deslogar) quem fica parado | bloqueada (D1 e D2) |
+| 04 | Parar de contar quem fica 10 minutos parado (sem deslogar) | pendente |
 
 Dúvidas: `_plan/_duvidas/Bloco_14_tempo_de_estudo.md`.

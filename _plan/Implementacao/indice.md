@@ -93,7 +93,7 @@ Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/g
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
 
-Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e horas na plataforma (tempo com o curso aberto), no cartão clicável do Início. Fases 01 a 03 prontas para executar; a 04 (parar quem fica ocioso) espera D1 e D2 de `_plan/_duvidas/Bloco_14_tempo_de_estudo.md`. VPS: ver Bloco X.
+Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e horas na plataforma (tempo com o curso aberto), no cartão clicável do Início. Fases 01 a 04 prontas para executar; a 04 para de contar, sem deslogar, após 10 minutos sem atividade (`_plan/_duvidas/Bloco_14_tempo_de_estudo.md`). VPS: ver Bloco X.
 
 Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, bloqueada até o contrato ser aprovado. Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação). VPS: não é preocupação agora (ver Bloco X).
 

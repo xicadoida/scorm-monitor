@@ -54,10 +54,11 @@
 | 09 | [08](Bloco_09/Fase_08.md) | Frontend, última trilha no cartão pequeno de baixo | pendente | Fase 06 |
 | 09 | [09](Bloco_09/Fase_09.md) | Frontend, cabeçalho atual do Figma (IAClube e evento) | pendente | Fase 08 |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (2 decisões ao dono, D1 e D2) | bloqueada | decisões D1 e D2 do dono |
+| 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno | pendente | Bloco 09 Fase 06 |
 | 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
 | 10 | [04](Bloco_10/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
 | 10 | [05](Bloco_10/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
+| 10 | [06](Bloco_10/Fase_06.md) | Favoritar uma trilha | pendente | Fases 02 e 05 |
 | 11 | [01](Bloco_11/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
 | 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
@@ -76,6 +77,12 @@
 | 16 | [01](Bloco_16/Fase_01.md) | Frontend, regra da janela de páginas (função pura) | pendente | nada |
 | 16 | [02](Bloco_16/Fase_02.md) | Frontend, componente CatalogPagination fiel ao protótipo | pendente | Fase 01 |
 | 16 | [03](Bloco_16/Fase_03.md) | Frontend, trocar o passador nas abas Cursos e Trilhas e conferir contra o protótipo | pendente | Fase 02 |
+| 17 | (sem fase ainda) | Prioridade de visualização por área e perfis preferidos (problema anotado, sem abordagem) | aguarda decisão do dono | 6 dúvidas em `_duvidas/Bloco_17_prioridade_de_visualizacao.md` |
+| 18 | [01](Bloco_18/Fase_01.md) | Bateria de medição do que o pacote Rise 360 grava (relatório) | pendente | nada |
+| 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | pendente | nada |
+| 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | pendente | Fase 02 |
+| 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | pendente | Fase 01 |
+| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | pendente | Fase 04 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -98,7 +105,7 @@ Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decis
 
 Bloco 09: tela de Início (home do IAClube e do evento) no estilo H3 "Destaque", escolhido pelo dono na prévia `Bloco_09/modelos/inicio.html` (23/12/2026). Último acesso em destaque (curso ou trilha), 2 laterais, "Outros cursos/módulos" em cartões N2 e um Resumo em números (Frequência no evento). Cabeçalho fixo, fundo `#F2F2F2` e espaço acima do cabeçalho de 52 px. Fases 01 a 05 são só frontend; a 06 (backend) e a 08 (tela) põem a última trilha no cartão pequeno de baixo, com rota própria, sem depender do Bloco 10; a 07 (acertos no catálogo) está autorizada. Perguntas respondidas. Dúvidas em `_plan/_duvidas/Bloco_09_tela_de_inicio.md`.
 
-Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 2 decisões do dono (D1 e D2, em `_duvidas/Bloco_10_minha_jornada.md`; as outras 6 dúvidas foram resolvidas); Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
+Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) está liberada (o dono respondeu D1 e D2 em `_duvidas/Bloco_10_minha_jornada.md`; as outras 6 dúvidas foram resolvidas); Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06. VPS: não é preocupação agora (ver Bloco X).
 
@@ -115,3 +122,7 @@ Bloco de triagem e limpeza (sem data, sob demanda): triagem do que é exemplo, a
 Bloco 15: estado, acesso e importação do catálogo. Chaves `publication` (`pending`, `published`, `hidden`) e `access` (`open`, `closed`, `paid`) em curso e trilha, evento da trilha, cursos planejados, regras de visibilidade e de entrada nas rotas, importador dos 3 JSONs e cartão de acesso restrito (vitrine com cadeado). Origem: respostas do dono às dúvidas do Bloco 06. **Planejamento escrito, aguardando revisão do dono** antes de qualquer implementação. VPS: ver Bloco X.
 
 Bloco 16: paginação (o passador de páginas) do catálogo. O site mostra todas as páginas, com setas ‹ ›, círculos com borda cinza e centralizado; o protótipo (Bloco 05, estado N2 · T5 · D4 · B5) mostra janela com reticências (`1 2 … 7`), triângulos, círculos de 36 px sem borda, atual preenchida e alinhado à direita. Fases: regra da janela, componente `CatalogPagination` e troca nas abas Cursos e Trilhas com conferência lado a lado. Só frontend. Causa: as Fases 04 a 06 do Bloco 05 mandavam não redesenhar a paginação. VPS: não se aplica.
+
+Bloco 18: progresso real do curso. O percentual passa a vir do que o pacote Rise 360 grava (capítulos concluídos e quiz aprovado), com bateria de medição antes, e o administrador pode zerar o progresso de um aluno num curso para testar. Origem: dúvida 1 do Bloco 10. VPS: ver Bloco X.
+
+Bloco 17: prioridade de visualização por área e perfis preferidos. O aluno do IAClube escolhe, na aba Conta (prévia do Bloco 12), uma área e perfis padrão; o bloco trata do que isso faz no resto do site (ordem, destaque ou filtro, telas, convivência com a ordem e os filtros atuais, onde guardar). **Só o problema está anotado**, sem abordagem e sem fases; as abordagens possíveis estão nas 6 dúvidas. VPS: não se aplica ainda.

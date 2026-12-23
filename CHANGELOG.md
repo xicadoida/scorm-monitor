@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Bloco 09: última trilha na home e cabeçalho atual do Figma
+## 2026-12-23 · Plano do progresso real (Bloco 18) e respostas do Bloco 10
 **Estado:** pendente
+
+Só documentos. A pasta do Bloco 10 e os arquivos indice.md, fila.csv e painel.csv levam também planejamento feito em outra sessão (Blocos 12 e 17).
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_18 _plan/Implementacao/Bloco_10 _plan/_duvidas/Bloco_10_minha_jornada.md _plan/_duvidas/Bloco_18_progresso_real.md _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "plan: planeja o progresso real do curso e libera a jornada
+
+- cria o Bloco 18 com medicao do pacote Rise 360, zerar progresso e percentual real
+- registra as respostas 1 e 2 das duvidas do Bloco 10
+- libera a Fase 02 do Bloco 10
+- acrescenta a Fase 06 do Bloco 10, favoritar trilha"
+git push
+```
+
+---
+
+## 2026-12-23 · Bloco 09: última trilha na home e cabeçalho atual do Figma
+**Estado:** commitado (e86692f)
 
 Frontend e backend. O frontend pede upload manual de dist/; o backend, VPS: ver Bloco X (inclui rodar migrate_add_track_visits.py). Os arquivos indice.md, fila.csv e painel.csv levam também linhas de planejamento dos Blocos 06, 10, 15 e 16, feitas em outra sessão.
 

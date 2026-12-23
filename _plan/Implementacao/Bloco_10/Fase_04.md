@@ -15,7 +15,7 @@ Criar os componentes visuais da tela "Minha jornada" conforme a decisão do dono
 - **`JourneyPanel`** (P3 Faixa): "Continue de onde parou" + nome do item + barra com % + botão "Continuar", e a linha `N em andamento`, `N concluídos`, `Nh estudadas`; sem item em andamento mostra "Nada em andamento" e some o botão.
 - **Busca B5:** reutilizar `CatalogSearch` (Bloco 05) com placeholder "Pesquise trilhas ou cursos". Se a Fase 04 do Bloco 05 ainda não existir, esta fase **não** cria outra busca: fica bloqueada até lá.
 - Componentes recebem dados prontos por props (saída de `journey.js`); sem `fetch` dentro deles.
-- Ficha `etq` ("Mostrar etiquetas") e `qt` (contagem de cursos) ficam **ligadas** (resposta pendente da Fase 02, pergunta 6); manter por constante/prop `showToolLabel` e `showCourseCount` para facilitar mudar.
+- Ficha `etq` ("Mostrar etiquetas") e `qt` (contagem de cursos) ficam **ligadas** (decidido como ligadas na dúvida 6 de `_plan/_duvidas/Bloco_10_minha_jornada.md`); manter por constante/prop `showToolLabel` e `showCourseCount` para facilitar mudar.
 
 ## Depende de
 - Bloco 10 Fase 03; Bloco 05 Fases 04 e 07 (CatalogCard, CatalogSearch, breakTitle).

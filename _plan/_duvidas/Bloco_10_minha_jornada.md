@@ -1,0 +1,147 @@
+# Dúvidas · Bloco 10 · Minha jornada (rota da jornada do aluno)
+
+Status geral (23/12/2026): o dono respondeu a 1 e a 2; 6 foram resolvidas pelo Claude (🤖) e podem ser revertidas. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. Nenhuma pergunta aberta.
+
+<a id="indice"></a>
+## Índice
+
+| Nº | Estado | Resumo |
+|---|---|---|
+| [1](#d1) | ✅ | Como calcular o % de um curso |
+| [2](#d2) | ✅ | Trilha por aluno: derivada ou matrícula explícita |
+| ↳ [2.1](#d2-1) | ✅ | Marcar trilha como favorita |
+| [3](#d3) | 🤖 | % da trilha |
+| [4](#d4) | 🤖 | Quais trilhas aparecem para o aluno |
+| [5](#d5) | 🤖 | Último acesso da trilha |
+| [6](#d6) | 🤖 | Interruptores "etiquetas" e "contagem de cursos" |
+| [7](#d7) | 🤖 | O que vale como "horas estudadas" |
+| [8](#d8) | 🤖 | Curso oculto ou restrito na jornada |
+
+🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
+
+---
+
+<a id="d1"></a>
+## 1 · ✅ Como calcular o % de um curso
+
+**Contexto:** a tela mostra um anel com `NN%` em cada curso. O backend **não tem** percentual: o SCORM só garante "concluído ou não" e, às vezes, `lesson_location` e `suspend_data` (formato diferente por pacote). Hoje o site estima **0, 50 ou 100**. Exemplo: o aluno abriu o curso e saiu; o anel mostra 50%, mesmo que ele tenha feito 5% ou 90%.
+
+- **A ⭐ Estimar: 100 se concluído, 0 se nunca abriu, 50 nos demais.** 👍 Já é o comportamento atual, sem trabalho novo no backend. 👎 O número é inventado; todo curso em andamento mostra 50%.
+- **B. Não mostrar número: só o estado (não iniciado, em andamento, concluído).** O anel vira um marcador de etapa. 👍 Nada de número falso. 👎 Muda o desenho decidido (anel com `NN%`); mexe nas Fases 03 e 04.
+- **C. Medir de verdade, lendo o que o pacote Rise 360 informa** (posição da lição contra os capítulos do curso, que o Bloco 08 já guarda). 👍 Percentual real. 👎 🧪 Ninguém conferiu o que os pacotes reais enviam; exige teste com pacote de verdade e pode não valer para outras ferramentas.
+
+⭐ **Recomendação:** A agora, e C como evolução quando houver pacote real para testar. A rota devolve o número já pronto, então trocar a regra depois **não muda a tela**.
+
+❓ **Pergunta:** A, B ou C?
+
+📝 **Decisão:** C, medir de verdade, "só que aí esse é o tipo de coisa que a gente tem que colocar num bloco N+1", com bateria de testes e com um jeito de **zerar o progresso** de um curso para testar de novo. Regra pedida: curso com 4 capítulos e 1 quiz tem 5 partes de 20% cada; 100% só com todos os capítulos e o quiz aprovado pela nota mínima do curso. 🔗 Virou o **Bloco 18**; dúvidas em `Bloco_18_progresso_real.md`.
+
+🤖 Para não travar a Minha jornada, o Bloco 10 sai com a estimativa de hoje (0, 50 ou 100), isolada numa função; o Bloco 18 troca só essa função.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d2"></a>
+## 2 · ✅ Trilha por aluno: derivada ou matrícula explícita
+
+**Contexto:** hoje o aluno se matricula em **cursos**; **não existe matrícula de trilha**. Para "Minhas trilhas" mostrar algo, o sistema precisa decidir quando uma trilha é "do aluno". Exemplo: a Maria está matriculada em 2 dos 4 cursos da trilha T1. T1 aparece para ela?
+
+- **A ⭐ Derivada:** a trilha aparece se o aluno tem **pelo menos um curso dela**. 👍 Sem tabela nova e sem tela de admin; funciona já. 👎 O aluno não "entra" na trilha: ela surge sozinha, e o admin não consegue dizer "esta trilha é dele".
+- **B. Matrícula explícita de trilha** (tabela nova mais tela no admin). 👍 Controle total e trilha com 0% desde o começo. 👎 Mais trabalho e migração; o admin passa a matricular em duas coisas.
+- **C. Derivada, mais as trilhas do perfil de aprendizagem do aluno** (`StudentLearningProfile`) aparecendo com 0%. 👍 Sugere trilhas sem o admin fazer nada. 👎 Mistura "o que você faz" com "o que recomendamos"; depende do aluno ter perfil.
+
+⭐ **Recomendação:** A. Se um dia houver matrícula de trilha, a rota passa a ler dela sem mudar a tela. 🔗 A [4](#d4) depende desta resposta.
+
+❓ **Pergunta:** A, B ou C?
+
+📝 **Decisão:** sem matrícula de trilha. "Não sei até que ponto a gente tem que pensar a trilha como inscrever [...] mas que a gente pelo menos registre quais foram as últimas trilhas que ele acessou."
+
+🤖 **Li assim:** a trilha é do aluno se ele **abriu a tela dela** ou está matriculado em curso dela. É a mesma regra que você escolheu para a home (item 10 do Bloco 09). O registro das visitas **já existe** desde o Bloco 09 (Fases 06 e 08): guarda a data da última visita a cada trilha, então dá para listar as últimas. Conferido em 23/12/2026 numa cópia do banco local, com a API real. No site publicado só vale depois da publicação (VPS: ver Bloco X).
+
+📢 **Pendências:**
+
+| Nº | Estado | Assunto |
+|---|---|---|
+| [2.1](#d2-1) | ✅ | Marcar trilha como favorita |
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d2-1"></a>
+### 2.1 · ✅ Marcar trilha como favorita
+
+**Contexto:** você comparou com um site de livros, em que se marca um título "como algo para não perder que aquilo existe". Hoje não há isso. É função nova: botão na trilha, tabela nova e um lugar onde as marcadas aparecem.
+
+- **A ⭐** Bloco próprio, depois da Minha jornada. 👍 A jornada sai sem esperar e a marca já nasce com onde aparecer. 👎 Demora mais.
+- **B** Entrar no Bloco 10. 👍 A tela nasce completa. 👎 Atrasa a jornada e muda o desenho já escolhido.
+- **C** Não fazer. 👍 As últimas trilhas visitadas já ajudam a não perder. 👎 Trilha que você quer guardar some quando visita outras.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
+
+📝 **Decisão:** um botão de favorito na própria tela da trilha. "Bastaria lá ter um botão de favorito. Para mim já seria suficiente. A gente já tem a tela de trilha mesmo." Planejado em `Bloco_10/Fase_06`, sem bloco novo.
+
+🤖 **Um acréscimo:** na Minha jornada as favoritas vêm primeiro, com uma estrela. Só o botão não teria efeito visível.
+
+[⬆️ Voltar a 2](#d2)
+
+---
+
+<a id="d3"></a>
+## 3 · 🤖 % da trilha
+
+**Contexto:** a trilha precisa de um percentual (anel e botão do cartão T1).
+
+🤖 **Resolvida por mim:** **concluídos sobre o total** de cursos ativos e publicados da trilha (3 de 4 = 75%). Motivo: é a mesma regra que a home já adotou (Bloco 09 Fase 06, "concluídos sobre o total, sem estimar porcentagem de curso"), então o aluno vê o mesmo número nos dois lugares; e **não depende da [1](#d1)**, porque não usa o % do curso. A média dos percentuais dos cursos (sugestão antiga da Fase 02) mudaria sozinha se a regra da 1 mudar e divergiria da home.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d4"></a>
+## 4 · 🤖 Quais trilhas aparecem para o aluno
+
+🤖 **Resolvida por mim, revista depois da [2](#d2):** as trilhas que o aluno **abriu** ou em que tem **pelo menos um curso**; trilha só do perfil fica de fora. Trilha apenas visitada aparece com 0%.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d5"></a>
+## 5 · 🤖 Último acesso da trilha
+
+🤖 **Resolvida por mim:** o maior entre (a) a data em que o aluno **abriu a tela da trilha** e (b) o `updated_at` das sessões dos cursos dela. Motivo: é exatamente a regra decidida pelo dono para a home (Bloco 09 Fase 06, opção C, 23/12/2026). A jornada reaproveita a tabela `track_visits` daquela fase, em vez de criar outra regra.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d6"></a>
+## 6 · 🤖 Interruptores "etiquetas" e "contagem de cursos"
+
+🤖 **Resolvida por mim:** ficam **fixos e ligados**. Motivo: a decisão do dono citou só 4 interruptores (cores do Figma ligado; os outros três desligados), e `etq` ("mostrar etiquetas") e `qt` ("N cursos") não estavam entre eles; ligados é o desenho do Figma. As Fases 04 e 05 mantêm duas constantes (`showToolLabel` e `showCourseCount`), então desligar depois é uma linha.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d7"></a>
+## 7 · 🤖 O que vale como "horas estudadas"
+
+**Contexto:** o painel P3 mostra "Nh estudadas". A Fase 02 previa `duração × progresso/100`, o que dependeria do % inventado da [1](#d1). O Bloco 14 (23/12/2026) já definiu duas medidas corretas.
+
+🤖 **Resolvida por mim:** o painel mostra as **horas convertidas** do Bloco 14 (carga horária dos cursos **concluídos**), e a rota da jornada devolve `summary.hours_converted` vindo da mesma regra. As "horas na plataforma" ficam no cartão do Início (Bloco 14 Fase 03), não aqui. Motivo: um número só, o mesmo em toda a plataforma, e funciona para o passado.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d8"></a>
+## 8 · 🤖 Curso oculto ou restrito na jornada
+
+**Contexto:** o Bloco 15 (Fases 01 e 02, planejadas em 23/12/2026 e em revisão) cria `publication` (`pending`, `published`, `hidden`) e `access` (`open`, `closed`, `paid`).
+
+🤖 **Resolvida por mim:** a jornada **segue as mesmas regras do catálogo**: curso `pending` ou `hidden` não aparece (nem conta nos números); curso `closed` ou `paid` em que o aluno já estava matriculado **aparece**, com o cartão de acesso restrito (Bloco 15 Fase 04) e sem botão de entrada. Trilha sem curso publicado some. Motivo: uma regra só em todo o site. Até o Bloco 15 ser implementado, vale o que existe hoje (nada é filtrado).
+
+[⬆️ Voltar ao índice](#indice)

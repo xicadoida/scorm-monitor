@@ -10,7 +10,7 @@ Concentrar em funções JavaScript puras e testadas toda a lógica da tela "Minh
 - Arquivo novo `src/utils/journey.js` (dois espaços, camelCase, sem React/DOM) com:
   - `journeyStatus(p)` → `"con"` se `p >= 100`, `"nao"` se `p <= 0`, senão `"and"`.
   - `actionLabel(p)` → "Iniciar" (0), "Revisar" (100), "Continuar" (demais).
-  - `buildSummary(courses, tracks)` → `{inProgress, completed, hoursStudied}` (horas = soma `h*p/100` arredondada) e `featured` = o item em andamento (`0<p<100`) com último acesso mais recente entre trilhas e cursos (`null` se nenhum; o painel mostra "Nada em andamento").
+  - `buildSummary(courses, tracks, hoursConverted)` → `{inProgress, completed, hoursStudied}` (`hoursStudied` é o `summary.hours_converted` que a rota devolve, horas dos cursos concluídos pela regra do Bloco 14; a função só repassa, sem calcular) e `featured` = o item em andamento (`0<p<100`) com último acesso mais recente entre trilhas e cursos (`null` se nenhum; o painel mostra "Nada em andamento").
   - `sortByLastAccess(items)` (estável; sem acesso no fim).
   - `filterJourney(items, { status, query })`: status `"todas"` ou um dos três; busca por nome **ignorando acento e maiúscula** (melhoria sobre o protótipo; `"cálculo"` acha `"calculo"`).
   - `countByStatus(items)` → `{todas, and, nao, con}` (contagem do menu D4).
@@ -29,7 +29,7 @@ Concentrar em funções JavaScript puras e testadas toda a lógica da tela "Minh
 
 ## Cobertura de testes (obrigatória, `node:test`)
 - `journeyStatus` e `actionLabel` nos limites 0, 1, 99, 100, valores fora da faixa e `undefined`.
-- `buildSummary`: com vários itens escolhe o certo para `featured`; só concluídos e só não iniciados dão `featured: null`; horas arredondadas.
+- `buildSummary`: com vários itens escolhe o certo para `featured`; só concluídos e só não iniciados dão `featured: null`; repassa as horas recebidas.
 - `sortByLastAccess`: ordem, empate estável, sem acesso no fim.
 - `filterJourney`: status, busca com e sem acento, combinação dos dois, busca vazia.
 - `countByStatus`, `tabCounts` e as mensagens de vazio nos três casos.

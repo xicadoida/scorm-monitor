@@ -9,18 +9,20 @@ Ligar os componentes e a rota `GET /students/{code}/journey` à navegação do a
 - **Decisão do dono**: ordem original: título e painel P3, barra de filtros (abas G2, menu D4 Situação, busca B5), lista.
 - Navegação (estado, sem react-router): nova aba **"Minha jornada"** no menu do IAClube (`IACLUBE_TABS` em `src/utils/homeCourses.js`), no lugar de "Meus Cursos" como destino principal; o botão "Ver todos os meus cursos →" de `HomeIAClube.jsx` passa a abrir a aba Cursos da jornada. Ambiente de evento: manter a tela "Meus Cursos" atual (sem trilhas); **não** migrar o evento neste bloco.
 - Tela 6 (aba **Tudo**): `<h1>` "Minha jornada"; painel P3; duas seções, "Minhas trilhas" e "Meus cursos", cada uma com carrossel acessível (botões ◀ ▶ com `aria-label`, rolagem por teclado) e link "Ver todas (N) →" que muda para a aba Trilhas ou Cursos. Seção vazia some.
-- Telas 6.1 (aba **Cursos**) e 6.2 (aba **Trilhas**): grade N2 de **8 por página** (4/3/2/1 colunas conforme a largura), paginação ◀ 1…N ▶ do Bloco 05 (`CatalogGrid`/paginação), reiniciando na página 1 ao mudar situação ou busca.
+- Telas 6.1 (aba **Cursos**) e 6.2 (aba **Trilhas**): grade N2 de **8 por página** (4/3/2/1 colunas conforme a largura), paginação ◀ 1…N ▶ pelo componente `CatalogPagination` do Bloco 16 (se ainda não existir, o `renderPagination` do `Dashboard.jsx`), reiniciando na página 1 ao mudar situação ou busca.
 - Situação e busca filtram nas três abas; vazio: "Você ainda não começou nenhum curso ou trilha." / "Nenhum resultado para esta busca." (`journeyEmptyMessage`).
 - Dados: **uma** chamada a `/students/{code}/journey` (Fase 02), no lugar do loop de progresso curso a curso nesta tela; estados de carregando e erro com "Tentar de novo". Recarregar após voltar do player para atualizar o progresso.
 - Ações: botão do cartão de curso abre o player (`onOpenCourse`); botão do cartão de trilha abre a tela da trilha do Bloco 08 se existir, senão leva ao primeiro curso não concluído da trilha (decisão provisória, anotar no relatório).
 - Aba ativa vai para o histórico do navegador (Voltar volta à aba anterior), seguindo o padrão de `appHistory.js`, sem quebrar `player`/`admin`/`report`.
 - `AGENTS.md`: nada de credencial em `VITE_*`; usar `API_URL` já existente.
 
+- **O botão já existe:** o Bloco 09 Fase 09 pôs "Minha jornada" em `IACLUBE_TABS` com a chave `meus-cursos`, abrindo a tela atual "Meus Cursos", no site e no menu do curso. Não criar outra aba: trocar o conteúdo que essa chave abre no IAClube (e o link "Voltar ao início" dessa tela deixa de ser preciso).
+
 ## Depende de
 - Bloco 10 Fases 02, 03 e 04; Bloco 05 (paginação e busca).
 
 ## Escopo
-- Pode mexer: `src/pages/Dashboard.jsx` (nova aba e renders), `src/pages/HomeIAClube.jsx` (o link), `src/utils/homeCourses.js` (aba), `src/utils/appHistory.js` (só o necessário), `src/pages/Journey.jsx` + CSS (novos, para tirar peso do Dashboard), testes em `tests/frontend/`.
+- Pode mexer: `src/pages/Dashboard.jsx` (nova aba e renders), `src/components/home/HomeIAClube.jsx` (o link), `src/utils/homeCourses.js` (aba), `src/utils/appHistory.js` (só o necessário), `src/pages/Journey.jsx` + CSS (novos, para tirar peso do Dashboard), testes em `tests/frontend/`.
 - Não mexer: `backend/`, `Navbar.jsx`, player, protótipos.
 
 ## Cobertura de testes (obrigatória)

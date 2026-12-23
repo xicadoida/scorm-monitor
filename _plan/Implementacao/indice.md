@@ -43,6 +43,7 @@
 | 08 | [04](Bloco_08/Fase_04.md) | Frontend, página Trilhas de Aprendizagem (V4) | pendente | Fase 03 e Bloco 05 |
 | 08 | [05](Bloco_08/Fase_05.md) | Frontend, pop-up 7.1 do curso | pendente | Fases 03 e 04 |
 | 08 | [06](Bloco_08/Fase_06.md) | Frontend, revisão do cabeçalho (Navbar) contra os protótipos | pendente | Bloco 07 Fases 03 e 04 |
+| 08 | [07](Bloco_08/Fase_07.md) | Correção do histórico ao sair e testes defasados | pendente | Fases 04 e 05 |
 | 09 | [01](Bloco_09/Fase_01.md) | Diagnóstico da tela de Início × Cursos e Trilhas (só relatório) | pendente | Bloco 05 Fases 04 a 06 e Bloco 07 Fases 02 a 04 |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
 | 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
@@ -54,7 +55,11 @@
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
 | 11 | [04](Bloco_11/Fase_04.md) | Frontend, ícone do perfil nos chips Público-alvo da trilha | bloqueada | Fase 02 e Bloco 08 Fases 03 e 04 |
 | 12 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
-| 19 | [01](Bloco_19/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
+| 13 | [01](Bloco_13/Fase_01.md) | Contrato de dados do catálogo (proposta em documento) | pendente | Bloco 06 Fase 01 |
+| 13 | [02](Bloco_13/Fase_02.md) | Backend, rotas por item, rota de áreas e exportação do catálogo | bloqueada | Fase 01 e aprovação do contrato |
+| X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
+| triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
+| triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente.
 
@@ -78,6 +83,10 @@ Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão
 
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06.
 
-Bloco 19: bloco de planejamento, sem código. Glossário em `Bloco_19/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
+Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
+
+Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, bloqueada até o contrato ser aprovado. Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação).
+
+Bloco de triagem e limpeza (sem data, sob demanda): triagem do que é exemplo, adaptação ou rascunho. Decide o destino de cada item (fica, vira contrato, vira bloco novo, provisório e sai) em `Bloco_triagem_limpeza/triagem.csv`, mantido por um prompt reutilizável (`Bloco_triagem_limpeza/prompt_triagem.md`). A Fase 01 é só relatório e pode rodar sempre; a Fase 02 apaga só o aprovado pelo dono, com backup, e só com ordem expressa.

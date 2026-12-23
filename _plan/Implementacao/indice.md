@@ -31,7 +31,9 @@
 | 06 | [02](Bloco_06/Fase_02.md) | Carga dos JSONs no banco local (para os cartões do catálogo) | pendente | Fase 01 |
 | 07 | [00](Bloco_07/Fase_00.md) | Pré-fase: linha de base (inventário, protótipo × React, impacto nas Fases 02 a 04) | pendente | nada |
 | 07 | [01](Bloco_07/Fase_01.md) | Acesso ao modo admin, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 07 | [02](Bloco_07/Fase_02.md) | Frontend, dados e regras do dock do administrador (funções puras) | pendente | nada |
+| 07 | [05](Bloco_07/Fase_05.md) | Frontend, cores padrão do catálogo (botões e filtros invisíveis); roda antes da 02 | pendente | nada |
+| 07 | [06](Bloco_07/Fase_06.md) | Frontend, largura máxima de 1376 px no dashboard; roda antes da 02 | pendente | Fase 05 |
+| 07 | [02](Bloco_07/Fase_02.md) | Frontend, dados e regras do dock do administrador (funções puras) | pendente | Fases 05 e 06 |
 | 07 | [03](Bloco_07/Fase_03.md) | Frontend, componente AdminDock (estilo B8 Dock branca) | pendente | Fase 02 |
 | 07 | [04](Bloco_07/Fase_04.md) | Frontend, trocar o bloco admin do Dashboard pelo dock | pendente | Fases 02 e 03 |
 | 08 | [01](Bloco_08/Fase_01.md) | Visão de Trilha e pop-up do curso, descrição do problema e escolha pelo protótipo | decidida | nada |
@@ -62,7 +64,7 @@ Bloco 05: telas 4 (Todos os cursos) e 5 (Todas as trilhas) do Figma. Decisão do
 
 Bloco 06 (prioridade absoluta, vem antes dos blocos que usam o catálogo): estrutura de dados do catálogo e importação por JSON. Parte de um diagnóstico de linha de base (Fase 01, só relatório) dos arquivos `areas.json`, `trails.json` e `courses_merge.json` contra o banco e o importador; as fases seguintes (esquema, importador, tela de importação do admin) nascem depois da leitura do relatório. O resultado também destrava as perguntas da Fase 02 do Bloco 08.
 
-Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e painel). Decisão do dono em `Bloco_07/decisao.md`: estilo B8 Dock branca (barra flutuante no pé da tela, selo Admin e botão Painel admin vermelhos, ambientes em bolinhas, recolhível em pílula), só para administrador e fora do curso. Fase 00 (pré-fase, só relatório): linha de base do que o bloco toca (inventário), do que o protótipo define e o React não respeita (largura do cabeçalho em ultra-wide etc.) e do impacto nas Fases 02 a 04, que o planejador atualiza depois. Fases 02 a 04: regras de dados, componente AdminDock e troca no Dashboard.
+Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e painel). Decisão do dono em `Bloco_07/decisao.md`: estilo B8 Dock branca (barra flutuante no pé da tela, selo Admin e botão Painel admin vermelhos, ambientes em bolinhas, recolhível em pílula), só para administrador e fora do curso. Fase 00 (pré-fase, só relatório): linha de base do que o bloco toca (inventário), do que o protótipo define e o React não respeita (largura do cabeçalho em ultra-wide etc.) e do impacto nas Fases 02 a 04, que o planejador atualiza depois. Fases 02 a 04: regras de dados, componente AdminDock e troca no Dashboard. Ordem de execução: 05 (cores do catálogo), 06 (largura), 02, 03, 04.
 
 Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decisão do dono em `Bloco_08/decisao.md`: estilo V4 (título "Trilhas de Aprendizagem", ficha em cartão com chips, cursos em pílulas com botão Acessar; pop-up com tipo e horas lado a lado). Fases 02 e 03 (backend) dependem de 7 respostas do dono sobre onde guardar tema, público-alvo, pré-requisito, tipo e capítulos; Fases 04 e 05 (frontend) criam a página e o pop-up. É o destino do botão "Acessar" do cartão de trilha do Bloco 05.
 

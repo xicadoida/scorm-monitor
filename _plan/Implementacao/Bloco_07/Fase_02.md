@@ -10,15 +10,16 @@ Criar o módulo JavaScript puro que prepara os dados do **dock de administrador*
 - Arquivo novo `src/utils/adminDock.js` (dois espaços, camelCase). Funções exportadas:
   - `buildAdminDockEnvironments(events, currentSlug)`: devolve `[{ value, name, type, initial, iconSrc, color, current }]`.
     - Primeiro item sempre o **IAClube**: `value: ""`, `name: "IAClube"`, `type: "Plataforma padrão"`, `iconSrc` = `PLATFORM_ICON_SRC` de `src/utils/environmentChooser.js`.
-    - Depois, um item por evento que `buildEnvironmentOptions` (`src/utils/switchEvent.js`) já aceita (ativo, sem `archived_at`, com `slug`), na mesma ordem: `type: "Evento"`, `name` = nome do evento (ou o slug), `initial` = `environmentInitial(name)`, `iconSrc` = `environmentIconSrc(...)` quando houver `icon_url`, `color` = `color_primary` (padrão: o azul do tema).
+    - Depois, um item por evento que `buildEnvironmentOptions` (`src/utils/switchEvent.js`) já aceita (ativo, sem `archived_at`, com `slug`), na mesma ordem: `type: "Evento"`, `name` = nome do evento (ou o slug), `initial` = `environmentInitial(name)`, `iconSrc` = `environmentIconSrc(...)` quando houver `icon_url`, `color` = `safeLoginColor(color_primary, colors.navy)` (`src/utils/loginTheme.js`, `src/styles/theme.js`); o item do IAClube usa `colors.navy` (`#0F3B6F`), **não** a cor da bolinha do login (`#152A47`).
     - `current: true` no item cujo `value` é igual a `currentSlug` (`""`, `null` e `undefined` valem como IAClube). Se `currentSlug` não está na lista (evento arquivado depois do login, por exemplo), acrescentar um item atual com o slug como nome, como o `Dashboard.jsx` já faz hoje com `buildEnvironmentOptions`.
   - `buildSwitchErrorView(message)`: devolve `{ title: "Não foi possível trocar de ambiente.", detail }`; `detail` é a mensagem que `requestEventSwitch` já devolve, ou "O ambiente atual foi mantido." quando vazia ou que não é texto.
-- Reaproveitar `environmentInitial`, `environmentIconSrc` e `PLATFORM_ICON_SRC` (`src/utils/environmentChooser.js`) e as cores de `src/utils/environmentSwitcher.js` (a bolinha do login, Bloco 04). Não duplicar essa lógica.
+- Reaproveitar `environmentInitial`, `environmentIconSrc` e `PLATFORM_ICON_SRC` (`src/utils/environmentChooser.js`) e a validação de cor `safeLoginColor`. Não duplicar essa lógica.
+- 🤖 **Ajuste menor:** o que for pequeno, simples e fiel ao protótipo pode ser feito e relatado no Retorno, sem esperar resposta. Não vale para publicar, apagar, algo irreversível ou mudar escopo.
 - A API `GET /events` (rota de administrador) já traz `name`, `slug`, `icon_url`, `color_primary`, `color_secondary`, `active`, `archived_at`. **Nenhuma mudança de backend.** Hoje o frontend perde o ícone e a cor porque `buildEnvironmentOptions` só devolve `{value, label}`; esta fase lê o array `events` completo.
 - Não alterar `buildEnvironmentOptions`, `requestEventSwitch` nem `applyEventSession`.
 
 ## Depende de
-- Blocos 01 e 04 já estão no código. Fase 00 (pré-fase de diagnóstico): o dono lê o relatório antes de liberar esta fase, porque ele pode mudar o cabeçalho sobre o qual o dock trabalha.
+- Blocos 01 e 04 já estão no código. Fases 05 (cores) e 06 (largura), que vêm antes. A Fase 00 (diagnóstico) já foi feita e está refletida aqui.
 
 ## Escopo
 - Pode mexer: `src/utils/adminDock.js` (novo), `tests/frontend/adminDock.test.mjs` (novo).
@@ -28,7 +29,7 @@ Criar o módulo JavaScript puro que prepara os dados do **dock de administrador*
 - Lista só com o IAClube quando `events` é vazio, `null` ou não é lista.
 - IAClube sempre em primeiro; evento inativo, arquivado ou sem slug fora da lista; ordem dos eventos igual à de `buildEnvironmentOptions`.
 - `current` marcado para `""`, `null` e `undefined` (IAClube) e para um slug de evento; slug fora da lista vira item extra atual.
-- `initial` em maiúscula (nome com acento ou começando em minúscula); `iconSrc` só quando o evento tem `icon_url`; cor padrão quando falta `color_primary`.
+- `initial` em maiúscula (nome com acento ou começando em minúscula); `iconSrc` só quando o evento tem `icon_url`; cor padrão quando falta `color_primary` ou quando o texto não é uma cor válida (o campo é livre no banco).
 - `buildSwitchErrorView`: com mensagem, sem mensagem e com valor que não é texto.
 
 ## Checklist de verificação (critérios de aceite)

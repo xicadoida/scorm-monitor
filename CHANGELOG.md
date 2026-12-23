@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 07 Fase 00: linha de base antes do dock do administrador
+## 2026-12-22 · Bloco 07 replanejado: cores do catálogo, largura e fases do dock
 **Estado:** pendente
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_07/ _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "docs: replaneja o Bloco 07 com o relatorio da linha de base
+
+- cria a Fase 05: cores padrao do catalogo, para botoes e filtros voltarem a aparecer
+- cria a Fase 06: largura maxima de 1376 px no dashboard
+- atualiza as Fases 02 a 04 do dock: cores proprias, cor de evento validada e espaco depois do rodape
+- ordem do codigo: 05, 06, 02, 03 e 04
+- indice, fila e painel atualizados
+- CHANGELOG marca a linha de base como commitada"
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 07 Fase 00: linha de base antes do dock do administrador
+**Estado:** commitado (3010cbf)
 
 ```
 git add CHANGELOG.md _plan/painel.csv _plan/Retorno/Bloco_07/Fase_00.md _plan/Verificacao/Bloco_07/Fase_00.md _plan/_duvidas/Bloco_07_linha_de_base.md

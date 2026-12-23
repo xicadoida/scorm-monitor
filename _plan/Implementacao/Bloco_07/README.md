@@ -10,6 +10,8 @@
 
 Origem: pedido do dono (a caixa de seleção resolve, mas é feia; os 3 itens não precisam continuar 3 botões nem naquele lugar; o administrador precisa notar o modo admin ao entrar com um e-mail privilegiado). Referência: tela atual, `src/pages/Dashboard.jsx` (linhas 760 a 813) e `src/components/Navbar.jsx`. Não há desenho no Figma para isto.
 
+**Ordem de execução do código:** Fase 05 (cores do catálogo), Fase 06 (largura de 1376 px), depois 02, 03 e 04. As Fases 05 e 06 vieram do diagnóstico da Fase 00.
+
 ## A prévia
 `modelos/modo-admin.html` (abre com duplo clique; autônoma, dados fictícios, sem rede). Menu "Protótipo" fechado ou aberto no canto superior esquerdo.
 

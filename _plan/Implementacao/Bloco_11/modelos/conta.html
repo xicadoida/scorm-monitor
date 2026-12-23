@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Aba Conta (Bloco 11)</title>
+<style>
+/* Marca: src/styles/theme.js. No evento, --navy e --orange vêm do menu (cores do evento). */
+:root {
+  --navy: #0F3B6F; --orange: #E63616; --yellow: #F6C149; --white: #FFFFFF; --page: #EEF1F6; --muted: #94A3B8;
+  --erro: #FF6B6B; --texto: #1F2937; --borda: #D1D5DB; --linha: #E8ECF1; --suave: #526579;
+  --ok: #63BF7F; --ok-bg: #EAF7EE; --ativ: #497C7E; --ativ-bg: #E8F0F0; --just: #D88400; --just-bg: #FFF5DF;
+  --falta: #E34B4B; --falta-bg: #FDEBEB; --nao: #9AA8BA; --verde: #22B95E; --verde-txt: #1B8F49;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--texto); font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; }
+button, input { font-family: inherit; font-size: 15px; }
+.pv-pg { min-height: 100vh; padding: 64px 32px 40px; max-width: 1280px; margin: 0 auto; }
+
+/* cabeçalho IAClube (pílula azul) e de evento (sem fundo) */
+.pv-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+.ia .pv-nav { background: var(--navy); border-radius: 999px; padding: 10px 28px; }
+.pv-logo { height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 20px; letter-spacing: .5px; }
+.ia .pv-logo { color: var(--white); }
+.ev .pv-logo { color: var(--navy); border: 2px dashed var(--navy); padding: 0 14px; border-radius: 10px; font-size: 15px; }
+.pv-nav .gr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pv-pill { padding: 8px 20px; border-radius: 999px; font-weight: 700; background: transparent; cursor: pointer; white-space: nowrap; }
+.ia .pv-pill { border: 1.5px solid var(--white); color: var(--white); }
+.ev .pv-pill { border: 1.5px solid var(--navy); color: var(--navy); }
+.pv-pill.on { background: var(--orange); border-color: var(--orange); color: var(--white); }
+.pv-sair { color: var(--muted); font-size: 15px; }
+.ia .pv-sair { color: var(--white); }
+.pv-tit { color: var(--orange); font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+
+/* campos e botões */
+.pv-in { width: 100%; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--borda); background: var(--white); color: var(--texto); margin: 0 0 12px; outline: none; }
+.pv-in:focus-visible { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15,59,111,.25); }
+.pv-bt { padding: 11px 26px; border-radius: 999px; border: 0; background: var(--orange); color: var(--white); font-weight: 700; cursor: pointer; }
+.pv-bt.pe { background: transparent; border: 1.5px solid var(--erro); color: var(--falta); }
+.pv-bt.ou { background: transparent; border: 1.5px solid var(--white); color: var(--white); }
+.pv-av { width: 64px; height: 64px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; flex: none; }
+.pv-av.p { width: 44px; height: 44px; font-size: 17px; }
+.pv-nome { margin: 0; font-weight: 700; font-size: 18px; }
+.pv-mail { margin: 2px 0 0; font-size: 15px; opacity: .85; overflow-wrap: anywhere; }
+.pv-av + div { min-width: 0; }
+.pv-ad { margin: 0 0 12px; font-size: 15px; }
+.pv-hd { margin: 0 0 14px; font-size: 18px; font-weight: 700; color: var(--navy); }
+.pv-ms { margin: 0 0 10px; font-size: 15px; color: var(--verde-txt); font-weight: 700; }
+
+/* cartões */
+.pv-nv { background: var(--navy); color: var(--white); border-radius: 16px; padding: 24px; }
+.pv-wh { background: var(--white); border: 1px solid #D9DEE7; border-radius: 16px; padding: 24px; color: var(--navy); }
+.pv-wh .pv-mail { color: var(--suave); }
+.pv-wh.pg { border-color: var(--erro); }
+.pv-nv.pg { border: 1px solid rgba(255,107,107,.5); }
+.pv-nv .pv-ad { color: rgba(255,255,255,.9); }
+.pv-wh .pv-ad { color: var(--suave); }
+.pv-nv .pv-hd { color: var(--white); }
+.pv-sec { margin: 0 0 24px; }
+.pv-sec:last-child { margin-bottom: 0; }
+
+/* frequência */
+.pv-fq { background: var(--white); border: 1px solid #D9DEE7; border-radius: 16px; overflow: hidden; color: var(--navy); min-width: 0; }
+.pv-fq .cab { padding: 22px 28px 18px; border-bottom: 1px solid var(--linha); }
+.pv-fq .eyebrow { margin: 0; font-size: 15px; letter-spacing: 1.6px; color: var(--verde-txt); font-weight: 700; }
+.pv-fq h2 { margin: 6px 0 4px; font-size: 26px; line-height: 1.1; }
+.pv-fq .cab p.m { margin: 0; color: var(--suave); }
+.pv-fq .est { display: grid; grid-template-columns: repeat(3, minmax(70px, 1fr)); gap: 14px; padding: 20px 28px; border-bottom: 1px solid var(--linha); }
+.pv-fq .est strong { font-size: 26px; display: block; }
+.pv-fq .est span { display: block; margin-top: 4px; color: var(--suave); text-transform: uppercase; font-size: 15px; letter-spacing: .5px; }
+.pv-fq .corpo { padding: 14px 28px 22px; }
+.pv-lg { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 10px; color: var(--suave); }
+.pv-lg i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.pv-mod { display: grid; grid-template-columns: 92px minmax(0,1fr) 56px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linha); }
+.pv-mod:first-of-type { border-top: 0; }
+.pv-mod .pt { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv-pt { width: 110px; min-height: 52px; border-radius: 8px; border: 1px solid; text-align: center; padding: 5px 3px; line-height: 1.25; }
+.pv-pt b { display: block; }
+.pv-pt.presente { color: var(--ok); background: var(--ok-bg); } .pv-pt.atividade { color: var(--ativ); background: var(--ativ-bg); }
+.pv-pt.justificada { color: var(--just); background: var(--just-bg); } .pv-pt.falta { color: var(--falta); background: var(--falta-bg); }
+.pv-pt.a_realizar { color: var(--nao); background: var(--white); }
+.pv-pc { text-align: right; font-weight: 700; }
+.pv-pc.ok { color: var(--verde-txt); } .pv-pc.ba { color: var(--falta); } .pv-pc.nd { color: var(--suave); }
+/* modo tabela (interruptor) */
+.pv-tb { width: 100%; border-collapse: collapse; }
+.pv-tb th, .pv-tb td { padding: 10px 8px; text-align: left; border-top: 1px solid var(--linha); }
+.pv-tb th { color: var(--suave); font-size: 15px; font-weight: 700; border-top: 0; }
+.pv-tb td.c { text-align: center; }
+.pv-tb .tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; border: 1px solid; }
+.tag.presente { color: var(--ok); background: var(--ok-bg); } .tag.atividade { color: var(--ativ); background: var(--ativ-bg); }
+.tag.justificada { color: var(--just); background: var(--just-bg); } .tag.falta { color: var(--falta); background: var(--falta-bg); } .tag.a_realizar { color: var(--nao); }
+.pv-tb-w { overflow-x: auto; }
+
+/* ===== C0 atual: duas colunas, cartões azuis à esquerda, frequência branca à direita ===== */
+.c0 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; align-items: start; }
+.c0 .col .pv-nv { max-width: 420px; margin-bottom: 32px; }
+
+/* ===== C1 cartões brancos em grade (frequência larga abaixo ou ao lado) ===== */
+.c1 .grade { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; align-items: start; }
+.c1 .grade > .pv-fq { grid-column: 1 / -1; }
+.c1 .grade > .pv-wh { height: 100%; }
+.c1 .pv-sec { margin: 0; }
+
+/* ===== C2 faixa de perfil no topo + cartões lado a lado ===== */
+.c2 .faixa { display: flex; align-items: center; gap: 20px; background: var(--navy); color: var(--white); border-radius: 24px; padding: 28px 32px; margin-bottom: 24px; flex-wrap: wrap; }
+.c2 .faixa .pv-av { width: 84px; height: 84px; font-size: 32px; }
+.c2 .faixa .pv-nome { font-size: 24px; }
+.c2 .faixa .est2 { margin-left: auto; display: flex; gap: 24px; }
+.c2 .faixa .est2 strong { display: block; font-size: 26px; }
+.c2 .faixa .est2 span { font-size: 15px; opacity: .85; }
+.c2 .grade { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.c2 .pv-fq .est { display: none; }
+.c2 .col { display: flex; flex-direction: column; gap: 24px; }
+
+/* ===== C3 menu lateral interno + painel ===== */
+.c3 .grade { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 32px; align-items: start; }
+.c3 .lat { background: var(--white); border: 1px solid #D9DEE7; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 16px; }
+.pv-li { text-align: left; padding: 12px 16px; border-radius: 12px; border: 0; background: transparent; color: var(--navy); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.pv-li.on { background: var(--navy); color: var(--white); }
+.pv-li.pg { color: var(--falta); } .pv-li.pg.on { background: var(--falta); color: var(--white); }
+.c3 .lat .qt { padding: 10px 16px 6px; border-bottom: 1px solid var(--linha); margin-bottom: 6px; display: flex; gap: 12px; align-items: center; }
+.c3 .painel { max-width: 760px; }
+
+/* ===== C4 abas internas ===== */
+.c4 .abas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 2px solid var(--linha); }
+.pv-ab { padding: 10px 20px; border: 0; background: transparent; font-weight: 700; color: var(--suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.pv-ab.on { color: var(--navy); border-bottom-color: var(--orange); }
+.pv-ab.pg.on { border-bottom-color: var(--falta); color: var(--falta); }
+.c4 .painel { max-width: 860px; }
+
+/* ===== C5 acordeão (uma página, seções recolhíveis) ===== */
+.c5 .acc { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.pv-ac { background: var(--white); border: 1px solid #D9DEE7; border-radius: 16px; overflow: hidden; }
+.pv-ac > button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border: 0; background: transparent; color: var(--navy); font-weight: 700; font-size: 18px; cursor: pointer; text-align: left; }
+.pv-ac > button .res { font-weight: 400; color: var(--suave); font-size: 15px; margin-left: auto; margin-right: 8px; }
+.pv-ac > button::after { content: "▾"; transition: transform .15s; }
+.pv-ac.aberto > button::after { transform: rotate(180deg); }
+.pv-ac .cx { display: none; padding: 0 24px 24px; }
+.pv-ac.aberto .cx { display: block; }
+.pv-ac .cx .pv-fq { border: 0; }
+.pv-ac .cx .pv-fq .cab, .pv-ac .cx .pv-fq .est, .pv-ac .cx .pv-fq .corpo { padding-left: 0; padding-right: 0; }
+.pv-ac.pg > button { color: var(--falta); }
+
+/* celular / tablet: corte do projeto em 1024 px */
+@media (max-width: 1024px) {
+  .pv-pg { padding: 64px 16px 32px; }
+  .c1 .grade, .c2 .grade, .c3 .grade { grid-template-columns: minmax(0,1fr); }
+  .c3 .lat { position: static; flex-direction: row; overflow-x: auto; }
+  .c3 .lat .qt { display: none; }
+  .pv-li { white-space: nowrap; }
+  .c2 .faixa .est2 { margin-left: 0; width: 100%; }
+  .pv-fq .cab, .pv-fq .est, .pv-fq .corpo { padding-left: 16px; padding-right: 16px; }
+  .pv-mod { grid-template-columns: 1fr 56px; }
+  .pv-mod .pt { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 560px) { .ia .pv-nav { border-radius: 28px; } .pv-pt { width: calc(50% - 4px); } }
+
+/* ===== menu flutuante do protótipo (não vai para o site) ===== */
+.pt-bar { position: fixed; top: 10px; left: 10px; z-index: 9999; width: max-content; max-width: calc(100vw - 20px); background: #111; color: #fff; border-radius: 14px; font: 12px/1.3 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.pt-bar .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; }
+.pt-bar button { border: 1px solid #555; background: #222; color: #fff; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.pt-bar button[aria-pressed="true"] { background: #F2B134; color: #111; border-color: #F2B134; font-weight: 700; }
+.pt-bar .corpo { padding: 2px 12px 12px; width: 400px; max-width: calc(100vw - 44px); max-height: calc(100vh - 70px); overflow: auto; }
+.pt-bar.fechado .corpo, .pt-bar.fechado .topo b { display: none; }
+.pt-bar .rot { margin: 10px 0 5px; color: #aaa; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.pt-bar .linha { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pt-bar ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.pt-bar li { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 8px; border: 1px solid #444; border-radius: 10px; background: #1b1b1b; cursor: grab; }
+.pt-bar li.arrastando { opacity: .4; } .pt-bar li.alvo { border-color: #F2B134; } .pt-bar li.off { opacity: .45; }
+.pt-bar li .pos { width: 20px; height: 20px; border-radius: 50%; background: #F2B134; color: #111; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.pt-bar li .nome { flex: 1; min-width: 0; }
+.pt-bar .chave { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; }
+.pt-bar .chave .trilho { position: relative; width: 34px; height: 18px; border-radius: 9px; background: #555; flex: none; }
+.pt-bar .chave .trilho::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.pt-bar .chave[aria-checked="true"] .trilho { background: #F2B134; }
+.pt-bar .chave[aria-checked="true"] .trilho::after { transform: translateX(16px); background: #111; }
+.pt-bar .desc { color: #bbb; margin: 6px 0 0; }
+.pt-bar .url { color: #8ab4f8; word-break: break-all; margin: 6px 0 0; font-size: 11px; }
+.pt-bar input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid #555; background: #222; }
+.pt-bar .dis { opacity: .4; pointer-events: none; }
+.pv-aviso { position: fixed; right: 10px; bottom: 10px; z-index: 9990; background: #111; color: #F2B134; font: 12px system-ui, sans-serif; padding: 5px 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="pv-aviso">Protótipo · dados fictícios</div>
+<div class="pt-bar" id="menu"></div>
+
+<script>
+/* ---------- dados fictícios ---------- */
+var ALUNO = { nome: 'Aluno Exemplo', email: 'aluno@exemplo.com', ini: 'AE' };
+var MODS = [
+  { n: 'M1', p: 100, partes: [['presente','Presença aula','02/03'],['presente','Presença aula','04/03'],['atividade','Atividade','06/03']] },
+  { n: 'M2', p: 67,  partes: [['presente','Presença aula','09/03'],['falta','×','11/03'],['justificada','!','13/03']] },
+  { n: 'M3', p: null, partes: [['a_realizar','Não aferida','16/03'],['a_realizar','Não aferida','18/03']] },
+  { n: 'M4', p: null, partes: [['a_realizar','Não aferida','23/03']] }
+];
+var ESTAT = [['67%','Frequência'],['4','Presenças'],['3','A realizar']];
+var NOMES_ST = { presente:'Presença', atividade:'Atividade', justificada:'Justificada', falta:'Falta', a_realizar:'Não aferida' };
+var ITENS = [
+  { k:'a', nome:'Perfil (nome e e-mail)', ev:false },
+  { k:'b', nome:'Alterar senha', ev:false },
+  { k:'c', nome:'Excluir conta', ev:false },
+  { k:'d', nome:'Frequência (só evento)', ev:true }
+];
+var ESTILOS = [
+  ['C0','Atual (fiel)','Duas colunas: cartões azuis à esquerda; carteira de frequência branca à direita.'],
+  ['C1','Cartões brancos','Grade de cartões brancos 2×2; frequência em faixa larga.'],
+  ['C2','Faixa de perfil','Faixa azul com avatar e resumo no topo; formulários ao lado da frequência.'],
+  ['C3','Menu lateral','Menu à esquerda com as seções; um painel por vez.'],
+  ['C4','Abas internas','Abas sublinhadas no topo da conta; um painel por vez.'],
+  ['C5','Acordeão','Página única estreita com seções que abrem e fecham.']
+];
+var PRESETS = [['#16465A','#1E8A4C','Verde (evento teste)'],['#4B2E83','#C93B76','Roxo'],['#2B2B2B','#B45F00','Grafite']];
+var ORIGINAL = [0,1,2,3];
+var est = { e:'C0', v:'ia', ordem: ORIGINAL.slice(), preset:0, cn:'#16465A', co:'#1E8A4C', tf:false, aberto:true, aba:0, acc:{} };
+
+/* ---------- seções ---------- */
+function perfilHtml(tom, av) {
+  var cls = tom === 'nv' ? 'pv-nv' : 'pv-wh';
+  var a = av ? '<div class="pv-av">' + ALUNO.ini + '</div>' : '';
+  return '<div class="' + cls + '" style="' + (av ? 'display:flex;gap:16px;align-items:center' : '') + '">' + a +
+    '<div><p class="pv-nome">' + ALUNO.nome + '</p><p class="pv-mail">' + ALUNO.email + '</p></div></div>';
+}
+function senhaHtml(tom, semTit) {
+  var cls = tom === 'nv' ? 'pv-nv' : 'pv-wh';
+  return '<form class="' + cls + '" onsubmit="return false">' + (semTit ? '' : '<p class="pv-hd">Alterar senha</p>') +
+    '<input class="pv-in" type="password" placeholder="Senha atual" aria-label="Senha atual">' +
+    '<input class="pv-in" type="password" placeholder="Nova senha" aria-label="Nova senha">' +
+    '<input class="pv-in" type="password" placeholder="Confirmar nova senha" aria-label="Confirmar nova senha">' +
+    '<button class="pv-bt' + (tom === 'nv' ? ' ou' : '') + '" type="submit">Trocar senha</button></form>';
+}
+function excluirHtml(tom, semTit) {
+  var cls = tom === 'nv' ? 'pv-nv pg' : 'pv-wh pg';
+  var item = est.v === 'ev' ? 'cursos' : 'cursos';
+  return '<form class="' + cls + '" onsubmit="return false">' + (semTit ? '' : '<p class="pv-hd" style="color:var(--' + (tom === 'nv' ? 'erro' : 'falta') + ')">Excluir conta</p>') +
+    '<p class="pv-ad">Isso remove sua conta e seu acesso a todos os ' + item + ' de forma permanente. Não tem como desfazer.</p>' +
+    '<input class="pv-in" type="password" placeholder="Digite sua senha pra confirmar" aria-label="Senha para confirmar">' +
+    '<button class="pv-bt pe" type="submit">Excluir minha conta</button></form>';
+}
+function freqHtml(semCab) {
+  var cab = semCab ? '' : '<div class="cab"><p class="eyebrow">CARTEIRA DE FREQUÊNCIA</p><h2>' + ALUNO.nome + '</h2><p class="m">' + ALUNO.email + '</p></div>';
+  var estH = '<div class="est">' + ESTAT.map(function (x) { return '<div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
+  var lg = '<div class="pv-lg" aria-label="Legenda da frequência">' + [['var(--ok)','Presença aula síncrona'],['var(--ativ)','Atividade substitutiva'],['var(--nao)','Presença não aferida']].map(function (l) { return '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '</div>';
+  var corpo;
+  if (est.tf) {
+    corpo = '<div class="pv-tb-w"><table class="pv-tb"><thead><tr><th>Módulo</th><th>Data</th><th>Situação</th><th class="c">%</th></tr></thead><tbody>' +
+      MODS.map(function (m) { return m.partes.map(function (p, i) {
+        return '<tr><td>' + (i === 0 ? '<b>' + m.n + '</b>' : '') + '</td><td>' + p[2] + '</td><td><span class="tag ' + p[0] + '">' + NOMES_ST[p[0]] + '</span></td><td class="c">' + (i === 0 ? (m.p == null ? '—' : m.p + '%') : '') + '</td></tr>'; }).join(''); }).join('') +
+      '</tbody></table></div>';
+  } else {
+    corpo = MODS.map(function (m) {
+      var pc = m.p == null ? 'nd' : (m.p >= 75 ? 'ok' : 'ba');
+      return '<div class="pv-mod"><strong>' + m.n + '</strong><div class="pt">' + m.partes.map(function (p) {
+        return '<div class="pv-pt ' + p[0] + '" style="border-color:currentColor" title="' + NOMES_ST[p[0]] + '"><b>' + p[1] + '</b>' + p[2] + '</div>'; }).join('') + '</div>' +
+        '<span class="pv-pc ' + pc + '">' + (m.p == null ? '—' : m.p + '%') + '</span></div>';
+    }).join('');
+  }
+  return '<section class="pv-fq">' + cab + estH + '<div class="corpo">' + lg + corpo + '</div></section>';
+}
+function secao(k, tom, o) {
+  o = o || {};
+  if (k === 'a') return perfilHtml(tom, o.av);
+  if (k === 'b') return senhaHtml(tom, o.semTit);
+  if (k === 'c') return excluirHtml(tom, o.semTit);
+  return freqHtml(o.semCab);
+}
+function titulo(k) { return { a:'Perfil', b:'Alterar senha', c:'Excluir conta', d:'Frequência' }[k]; }
+function sec(t, html) { return '<div class="pv-sec">' + (t ? '<p class="pv-tit"' + (t === 'Excluir conta' ? ' style="color:var(--erro)"' : '') + '>' + t + '</p>' : '') + html + '</div>'; }
+
+function ordemAtiva() {
+  return est.ordem.map(function (i) { return ITENS[i].k; }).filter(function (k) { return est.v === 'ev' || k !== 'd'; });
+}
+
+/* ---------- estilos ---------- */
+function corpoEstilo() {
+  var ks = ordemAtiva();
+  var e = est.e, h = '';
+  if (e === 'C0') {
+    var esq = ks.filter(function (k) { return k !== 'd'; });
+    h = '<p class="pv-tit">Conta</p><div class="grade"><div class="col">' + esq.map(function (k) { return sec(k === 'a' ? '' : titulo(k), secao(k, 'nv', { semTit: true })); }).join('') + '</div>' + (ks.indexOf('d') >= 0 ? secao('d') : '') + '</div>';
+  } else if (e === 'C1') {
+    h = '<p class="pv-tit">Conta</p><div class="grade">' + ks.map(function (k) { return k === 'd' ? secao('d') : '<div>' + sec(titulo(k), secao(k, 'wh', { semTit: true })) + '</div>'; }).join('') + '</div>';
+  } else if (e === 'C2') {
+    var resumo = est.v === 'ev' ? '<div class="est2">' + ESTAT.map(function (x) { return '<div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>'; }).join('') + '</div>' : '';
+    var faixa = '<div class="faixa"><div class="pv-av">' + ALUNO.ini + '</div><div><p class="pv-nome">' + ALUNO.nome + '</p><p class="pv-mail">' + ALUNO.email + '</p></div>' + resumo + '</div>';
+    var fm = ks.filter(function (k) { return k !== 'a'; });
+    var forms = fm.filter(function (k) { return k !== 'd'; }).map(function (k) { return sec(titulo(k), secao(k, 'wh', { semTit: true })); }).join('');
+    var f = fm.indexOf('d') >= 0 ? secao('d', 'wh', { semCab: true }) : '';
+    var antes = ks.indexOf('d') >= 0 && ks.indexOf('d') < ks.indexOf('b') && ks.indexOf('d') < ks.indexOf('c');
+    h = faixa + '<div class="grade">' + (antes ? '<div>' + f + '</div><div class="col">' + forms + '</div>' : '<div class="col">' + forms + '</div><div>' + f + '</div>') + '</div>';
+    if (est.v !== 'ev') h = h.replace('minmax(0,1.6fr)', '');
+  } else if (e === 'C3') {
+    var itens = ks.filter(function (k) { return k !== 'a'; });
+    var ativo = itens[Math.min(est.aba, itens.length - 1)];
+    var lat = '<nav class="lat" aria-label="Seções da conta"><div class="qt"><div class="pv-av p">' + ALUNO.ini + '</div><div><b>' + ALUNO.nome + '</b></div></div>' +
+      itens.map(function (k, i) { return '<button class="pv-li' + (k === 'c' ? ' pg' : '') + (k === ativo ? ' on' : '') + '" data-aba="' + i + '">' + titulo(k) + '</button>'; }).join('') + '</nav>';
+    h = '<p class="pv-tit">Conta</p><div class="grade">' + lat + '<div class="painel">' + secao(ativo, 'wh', { semTit: ativo === 'b' || ativo === 'c' ? false : false }) + '</div></div>';
+  } else if (e === 'C4') {
+    var ab = ks.filter(function (k) { return k !== 'a'; });
+    var at = ab[Math.min(est.aba, ab.length - 1)];
+    h = '<p class="pv-tit">Conta</p>' + perfilHtml('wh', true) + '<div style="height:20px"></div><div class="abas" role="tablist">' +
+      ab.map(function (k, i) { return '<button class="pv-ab' + (k === 'c' ? ' pg' : '') + (k === at ? ' on' : '') + '" role="tab" data-aba="' + i + '">' + titulo(k) + '</button>'; }).join('') + '</div><div class="painel">' + secao(at, 'wh') + '</div>';
+  } else {
+    var resumos = { a: ALUNO.email, b: 'Última troca: nunca (exemplo)', c: 'Ação permanente', d: '67% de frequência' };
+    h = '<p class="pv-tit">Conta</p><div class="acc">' + ks.map(function (k) {
+      var ab = est.acc[k] === undefined ? (k === 'a' || k === 'd') : est.acc[k];
+      var cx = k === 'a' ? '<div class="pv-av" style="margin-bottom:12px">' + ALUNO.ini + '</div><p class="pv-nome">' + ALUNO.nome + '</p><p class="pv-mail" style="color:var(--suave)">' + ALUNO.email + '</p>'
+        : k === 'd' ? freqHtml(true)
+        : secao(k, 'wh', { semTit: true }).replace('pv-wh', 'pv-sem').replace('class="pv-sem pg"', 'class="pg"');
+      return '<div class="pv-ac' + (ab ? ' aberto' : '') + (k === 'c' ? ' pg' : '') + '"><button data-acc="' + k + '" aria-expanded="' + ab + '">' + titulo(k) + '<span class="res">' + resumos[k] + '</span></button><div class="cx">' + cx + '</div></div>';
+    }).join('') + '</div>';
+  }
+  return h;
+}
+
+function navHtml() {
+  var tabs = est.v === 'ia' ? ['Início','Cursos','Trilhas','Conta'] : ['Início','Meus Cursos','Todos os Cursos','Conta'];
+  return '<div class="pv-nav"><div class="pv-logo">' + (est.v === 'ia' ? 'IAClube' : 'LOGO DO EVENTO') + '</div><div class="gr">' +
+    tabs.map(function (t) { return '<span class="pv-pill' + (t === 'Conta' ? ' on' : '') + '">' + t + '</span>'; }).join('') +
+    '<span class="pv-sair">Sair ⇥</span></div></div>';
+}
+
+function pagina() {
+  var cn = est.v === 'ev' ? est.cn : null, co = est.v === 'ev' ? est.co : null;
+  var st = (cn ? '--navy:' + cn + ';--orange:' + co + ';' : '');
+  document.getElementById('app').innerHTML = '<div class="pv-pg ' + est.v + ' ' + est.e.toLowerCase() + '" style="' + st + '">' + navHtml() + corpoEstilo() + '</div>';
+}
+
+/* ---------- menu ---------- */
+var barra = document.getElementById('menu');
+function btn(txt, attrs, on) { return '<button ' + attrs + ' aria-pressed="' + !!on + '">' + txt + '</button>'; }
+function menu() {
+  var ev = est.v === 'ev';
+  var lista = est.ordem.map(function (idx, pos) {
+    var it = ITENS[idx], off = it.ev && !ev;
+    return '<li draggable="true" data-pos="' + pos + '" class="' + (off ? 'off' : '') + '"><span class="pos">' + (pos + 1) + '</span><span class="nome">' + it.nome + (off ? ' (some na versão IAClube)' : '') + '</span>' +
+      '<button data-up="' + pos + '" aria-label="Subir">▲</button><button data-dn="' + pos + '" aria-label="Descer">▼</button></li>';
+  }).join('');
+  var ordemLetras = est.ordem.map(function (i) { return ITENS[i].k; }).join('');
+  var hash = ordemLetras + '-' + est.e + '-' + est.v + (ev ? '-p' + est.preset : '') + (est.tf ? '-tf' : '') + (est.aberto ? '' : '-f');
+  var d = ESTILOS.filter(function (x) { return x[0] === est.e; })[0];
+  barra.className = 'pt-bar' + (est.aberto ? '' : ' fechado');
+  barra.innerHTML = '<div class="topo"><b>Protótipo · aba Conta</b><button data-tog aria-label="Abrir ou fechar menu">' + (est.aberto ? '✕' : 'Protótipo ▸') + '</button></div><div class="corpo">' +
+    '<div class="rot">Versão</div><div class="linha">' + btn('IAClube (base)', 'data-v="ia"', !ev) + btn('Evento (cores variáveis)', 'data-v="ev"', ev) + '</div>' +
+    '<div class="rot">Cores do evento</div><div class="linha ' + (ev ? '' : 'dis') + '">' + PRESETS.map(function (p, i) { return btn(p[2], 'data-pre="' + i + '"', ev && est.preset === i); }).join('') +
+    '<label>Azul <input type="color" data-cn value="' + est.cn + '"></label><label>Destaque <input type="color" data-co value="' + est.co + '"></label></div>' +
+    '<div class="rot">Estilo</div><div class="linha">' + ESTILOS.map(function (s) { return btn(s[0] + ' · ' + s[1], 'data-e="' + s[0] + '"', est.e === s[0]); }).join('') + '</div>' +
+    '<p class="desc"><b>' + d[0] + ' · ' + d[1] + '.</b> ' + d[2] + '</p>' +
+    '<div class="rot">Ordem (arraste ou use as setas)</div><ol>' + lista + '</ol>' +
+    '<div class="linha" style="margin-top:6px">' + btn('Original', 'data-at="o"') + btn('Inverter', 'data-at="i"') + btn('Sortear', 'data-at="s"') + '</div>' +
+    '<div class="rot">Interruptores</div><button class="chave" role="switch" aria-checked="' + est.tf + '" data-tf><span class="trilho"></span>Frequência em tabela (só evento; vale para todos os estilos)</button>' +
+    '<p class="url">#' + hash + '</p></div>';
+  history.replaceState(null, '', '#' + hash);
+}
+function tudo() { pagina(); menu(); }
+function mover(de, para) {
+  if (para < 0 || para >= est.ordem.length || de === para) return;
+  var o = est.ordem.slice(), x = o.splice(de, 1)[0]; o.splice(para, 0, x); est.ordem = o; est.aba = 0; tudo();
+}
+barra.addEventListener('click', function (ev) {
+  var t = ev.target.closest('button, input'); if (!t || t.type === 'color') return;
+  var d = t.dataset;
+  if ('tog' in d) est.aberto = !est.aberto;
+  else if (d.v) est.v = d.v;
+  else if (d.pre !== undefined) { est.preset = +d.pre; est.cn = PRESETS[est.preset][0]; est.co = PRESETS[est.preset][1]; est.v = 'ev'; }
+  else if (d.e) { est.e = d.e; est.aba = 0; }
+  else if ('tf' in d) est.tf = !est.tf;
+  else if (d.up !== undefined) return mover(+d.up, +d.up - 1);
+  else if (d.dn !== undefined) return mover(+d.dn, +d.dn + 1);
+  else if (d.at) {
+    if (d.at === 'o') est.ordem = ORIGINAL.slice();
+    if (d.at === 'i') est.ordem = est.ordem.slice().reverse();
+    if (d.at === 's') { var o = est.ordem.slice(); for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = o[i]; o[i] = o[j]; o[j] = tmp; } est.ordem = o; }
+    est.aba = 0;
+  } else return;
+  tudo();
+});
+barra.addEventListener('input', function (ev) {
+  if (ev.target.matches('[data-cn]')) { est.cn = ev.target.value; est.preset = -1; pagina(); }
+  if (ev.target.matches('[data-co]')) { est.co = ev.target.value; est.preset = -1; pagina(); }
+});
+var origem = null;
+barra.addEventListener('dragstart', function (ev) { var li = ev.target.closest('li'); if (!li) return; origem = +li.dataset.pos; li.classList.add('arrastando'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(origem)); } catch (e) {} });
+barra.addEventListener('dragover', function (ev) { var li = ev.target.closest('li'); if (!li || origem === null) return; ev.preventDefault(); barra.querySelectorAll('li.alvo').forEach(function (x) { x.classList.remove('alvo'); }); li.classList.add('alvo'); });
+barra.addEventListener('drop', function (ev) { var li = ev.target.closest('li'); if (!li || origem === null) return; ev.preventDefault(); var de = origem; origem = null; mover(de, +li.dataset.pos); });
+barra.addEventListener('dragend', function () { origem = null; barra.querySelectorAll('li').forEach(function (x) { x.classList.remove('arrastando', 'alvo'); }); });
+document.getElementById('app').addEventListener('click', function (ev) {
+  var a = ev.target.closest('[data-aba]'); if (a) { est.aba = +a.dataset.aba; tudo(); return; }
+  var c = ev.target.closest('[data-acc]'); if (c) { var k = c.dataset.acc; var cur = est.acc[k] === undefined ? (k === 'a' || k === 'd') : est.acc[k]; est.acc[k] = !cur; pagina(); }
+});
+
+/* ---------- hash: ordem(letras)-estilo-versão[-pN][-tf][-f] ---------- */
+(function ler() {
+  var p = location.hash.replace('#', '').split('-').filter(Boolean);
+  p.forEach(function (t) {
+    if (/^[abcd]{4}$/.test(t) && t.split('').sort().join('') === 'abcd') est.ordem = t.split('').map(function (l) { return 'abcd'.indexOf(l); });
+    else if (/^C[0-5]$/.test(t)) est.e = t;
+    else if (t === 'ia' || t === 'ev') est.v = t;
+    else if (/^p[0-2]$/.test(t)) { est.preset = +t[1]; est.cn = PRESETS[est.preset][0]; est.co = PRESETS[est.preset][1]; }
+    else if (t === 'tf') est.tf = true;
+    else if (t === 'f') est.aberto = false;
+  });
+  // C5 recolhe tudo ao abrir; ordem inicial de itens do menu = a do hash
+})();
+tudo();
+</script>
+</body>
+</html>

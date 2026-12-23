@@ -2,7 +2,7 @@
 
 Status: pendente
 
-> **Fazer antes das Fases 03 a 06.** É correção de defeito: hoje não dá para se inscrever pela tela.
+> **Fazer antes das Fases 03 a 07.** É correção de defeito: hoje não dá para se inscrever pela tela.
 
 ## Pedido
 Na plataforma padrão (IAClube, sem evento), nas abas Cursos e Trilhas, os botões Inscrever e Acessar, o filtro selecionado, a busca, a capa em degradê, as etiquetas e os pontos da trilha voltam a aparecer com as cores da marca.

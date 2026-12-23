@@ -5,6 +5,36 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
+## 2026-12-22 · Bloco 11: prévia da aba Conta com 6 layouts
+**Estado:** pendente
+
+```
+git add _plan/Implementacao/Bloco_11/
+git commit -m "docs: adiciona a previa da aba Conta (Bloco 11)
+
+- previa autonoma com 6 layouts, versao IAClube e versao evento com frequencia
+- cores do evento variaveis, ordem livre e frequencia em tabela opcional
+- README do bloco; so a previa, sem fases, aguarda escolha do dono
+- a linha do Bloco 11 no indice.md segue no commit de renumeracao do Bloco 07"
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 07: retornos e verificacoes das Fases 02 a 04
+**Estado:** pendente
+
+```
+git add _plan/Retorno/Bloco_07/ _plan/Verificacao/Bloco_07/
+git commit -m "docs: registra retornos e verificacoes das Fases 02 a 04 do Bloco 07
+
+- relatorios de implementacao das Fases 02, 03 e 04 em Retorno
+- vereditos das Fases 02 e 03 em Verificacao"
+git push
+```
+
+---
+
 ## 2026-12-22 · Bloco 07: fases renumeradas na ordem de execução
 **Estado:** pendente
 
@@ -17,6 +47,7 @@ git commit -m "docs: renumera as fases do Bloco 07 na ordem de execucao
 - Fases 00 e 01 marcadas como concluidas, para o ciclo completo pular as duas
 - referencias atualizadas nas fases, no indice, na fila e no painel
 - o relatorio da Fase 00 mantem os numeros antigos, com nota de correspondencia na fase
+- adiciona a Fase 07 do Bloco 07
 - CHANGELOG marca o replanejamento como commitado"
 git push
 ```

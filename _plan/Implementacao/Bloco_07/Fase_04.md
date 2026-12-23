@@ -1,45 +1,36 @@
-# Bloco 07 · Fase 04: Frontend, dados e regras do dock do administrador (funções puras)
+# Bloco 07 · Fase 04: Frontend, cabeçalho do Figma (E1) e fundo #F2F2F2 no dashboard
 
 Status: pendente
 
 ## Pedido
-Criar o módulo JavaScript puro que prepara os dados do **dock de administrador** (estilo B8 "Dock branca", decidido em `decisao.md`): a lista de ambientes que o dock mostra (IAClube mais os eventos ativos), com nome, tipo, inicial, ícone e cor de cada um, e o texto do aviso de erro da troca. Sem React, sem DOM, sem chamada de rede.
+O dono não vê melhora no cabeçalho nem no tamanho geral da interface. Trocar o cabeçalho atual do dashboard (faixa fina, abas de 14 px, logo pequeno) pelo cabeçalho do Figma, como nos protótipos aprovados, e usar o fundo `#F2F2F2` em todas as abas. O resultado tem de ser **claramente visível**.
 
 ## Premissas
-- **Decisão do dono (Bloco 07):** estilo B8; ordem dos três itens (Ambiente, Relatório, Painel) a original; o dock **só aparece no dashboard**, não dentro do curso; o selo e os botões usam sempre o azul `#0F3B6F` e o vermelho `#E63616`, nunca as cores do evento.
-- Arquivo novo `src/utils/adminDock.js` (dois espaços, camelCase). Funções exportadas:
-  - `buildAdminDockEnvironments(events, currentSlug)`: devolve `[{ value, name, type, initial, iconSrc, color, current }]`.
-    - Primeiro item sempre o **IAClube**: `value: ""`, `name: "IAClube"`, `type: "Plataforma padrão"`, `iconSrc` = `PLATFORM_ICON_SRC` de `src/utils/environmentChooser.js`.
-    - Depois, um item por evento que `buildEnvironmentOptions` (`src/utils/switchEvent.js`) já aceita (ativo, sem `archived_at`, com `slug`), na mesma ordem: `type: "Evento"`, `name` = nome do evento (ou o slug), `initial` = `environmentInitial(name)`, `iconSrc` = `environmentIconSrc(...)` quando houver `icon_url`, `color` = `safeLoginColor(color_primary, colors.navy)` (`src/utils/loginTheme.js`, `src/styles/theme.js`); o item do IAClube usa `colors.navy` (`#0F3B6F`), **não** a cor da bolinha do login (`#152A47`).
-    - `current: true` no item cujo `value` é igual a `currentSlug` (`""`, `null` e `undefined` valem como IAClube). Se `currentSlug` não está na lista (evento arquivado depois do login, por exemplo), acrescentar um item atual com o slug como nome, como o `Dashboard.jsx` já faz hoje com `buildEnvironmentOptions`.
-  - `buildSwitchErrorView(message)`: devolve `{ title: "Não foi possível trocar de ambiente.", detail }`; `detail` é a mensagem que `requestEventSwitch` já devolve, ou "O ambiente atual foi mantido." quando vazia ou que não é texto.
-- Reaproveitar `environmentInitial`, `environmentIconSrc` e `PLATFORM_ICON_SRC` (`src/utils/environmentChooser.js`) e a validação de cor `safeLoginColor`. Não duplicar essa lógica.
+- **Referência:** classe `.hf` e vizinhas em `modelos/modo-admin.html` (e `_plan/Implementacao/Bloco_05/modelos/catalogo.html`). Abrir o protótipo no navegador sem janela a 1440 px e comparar lado a lado com o app.
+- **Medidas (Figma E1, a 1376 px úteis):** altura 109,45 px; raio 34,26; padding `0 53px 0 48px`; logo 129,55 × 56,09; abas com letra 20,15 px, altura 42,63 e raio 20,15; item selecionado com fundo vermelho, letra branca e sem borda.
+- **Telas menores:** reduzir como o protótipo faz; sem protótipo para a largura, escalar de forma proporcional, sem letra abaixo de 15 px e sem rolagem horizontal (conferir 1280, 1024, 768 e 500 px).
+- Vale para o IAClube e para o ambiente de evento (no evento, manter as cores e a logo do evento).
+- Abas continuam as de hoje: **não** criar "Minha jornada".
+- Fundo `#F2F2F2` em Início, Meus cursos, Conta, Cursos e Trilhas (decisão global do dono).
+- O `Navbar` também é usado fora do dashboard? Conferir; nas outras telas, o cabeçalho novo só entra se o protótipo mostrar.
 - 🤖 **Ajuste menor:** o que for pequeno, simples e fiel ao protótipo pode ser feito e relatado no Retorno, sem esperar resposta. Não vale para publicar, apagar, algo irreversível ou mudar escopo.
-- A API `GET /events` (rota de administrador) já traz `name`, `slug`, `icon_url`, `color_primary`, `color_secondary`, `active`, `archived_at`. **Nenhuma mudança de backend.** Hoje o frontend perde o ícone e a cor porque `buildEnvironmentOptions` só devolve `{value, label}`; esta fase lê o array `events` completo.
-- Não alterar `buildEnvironmentOptions`, `requestEventSwitch` nem `applyEventSession`.
 
 ## Depende de
-- Blocos 01 e 04 já estão no código. Fases 02 (cores) e 03 (largura), que vêm antes. A Fase 00 (diagnóstico) já foi feita e está refletida aqui.
+- Fase 03 (largura de 1376 px).
 
 ## Escopo
-- Pode mexer: `src/utils/adminDock.js` (novo), `tests/frontend/adminDock.test.mjs` (novo).
-- Não mexer: `src/pages/Dashboard.jsx`, `src/App.jsx`, `src/utils/switchEvent.js`, `src/utils/environmentChooser.js`, `src/utils/environmentSwitcher.js`, `src/styles/theme.js`, `backend/`, `public/`, protótipos em `_plan/`.
-
-## Cobertura de testes (obrigatória, `node:test`)
-- Lista só com o IAClube quando `events` é vazio, `null` ou não é lista.
-- IAClube sempre em primeiro; evento inativo, arquivado ou sem slug fora da lista; ordem dos eventos igual à de `buildEnvironmentOptions`.
-- `current` marcado para `""`, `null` e `undefined` (IAClube) e para um slug de evento; slug fora da lista vira item extra atual.
-- `initial` em maiúscula (nome com acento ou começando em minúscula); `iconSrc` só quando o evento tem `icon_url`; cor padrão quando falta `color_primary` ou quando o texto não é uma cor válida (o campo é livre no banco).
-- `buildSwitchErrorView`: com mensagem, sem mensagem e com valor que não é texto.
+- Pode mexer: `src/components/Navbar.jsx`, `src/styles/theme.js`, `src/styles/lmsFont.css`, `src/pages/Dashboard.jsx` (só fundo e contêineres), testes em `tests/frontend/`.
+- Não mexer: `src/App.jsx`, `src/components/catalog/`, `backend/`, `public/`.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. `src/utils/adminDock.js` exporta `buildAdminDockEnvironments` e `buildSwitchErrorView`, sem importar React nem usar DOM, e reaproveita `environmentInitial`/`environmentIconSrc`/`PLATFORM_ICON_SRC` em vez de reescrevê-los.
-- [ ] 2. `tests/frontend/adminDock.test.mjs` cobre os casos da seção de cobertura e `node --test tests/frontend/*.test.mjs` passa.
-- [ ] 3. `git diff` toca só os dois arquivos novos; `buildEnvironmentOptions` e `switchEvent.js` seguem iguais.
-- [ ] 4. `npm run lint` e `npm run build` passam.
+- [ ] 1. A 1440 px, o cabeçalho do app tem as medidas do Figma (altura, logo, abas), com diferença de no máximo 2 px, medidas em navegador sem janela.
+- [ ] 2. Em 1280, 1024, 768 e 500 px não há rolagem horizontal, sobreposição nem letra abaixo de 15 px no cabeçalho.
+- [ ] 3. Todas as abas do dashboard têm fundo `#F2F2F2`; o item selecionado não tem borda; a troca de abas e o "sair" continuam funcionando.
+- [ ] 4. Em ambiente de evento, cores e logo do evento continuam no cabeçalho.
+- [ ] 5. `node --test tests/frontend/*.test.mjs`, `npm run lint` e `npm run build` passam.
 
 ## Handoff de deploy
-Só frontend, sem efeito visível até as Fases 05 e 06 usarem o módulo. **Não precisa de deploy no VPS.** Upload manual do frontend (`dist/assets/` e `dist/index.html`) só junto com a Fase 06.
+Só frontend; vai na próxima publicação feita pelo dono. Sem deploy VPS.

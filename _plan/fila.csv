@@ -49,26 +49,39 @@
 48,08,05,✅,"Frontend, pop-up 7.1 do curso",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
 49,08,06,✅,"Frontend, revisão do cabeçalho (Navbar) contra os protótipos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
 50,08,07,✅,Correção do histórico ao sair e testes defasados,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-51,08,commit,⏳,Commit do Bloco 08,Aguardando: o dono roda o comando do CHANGELOG.md
-52,09,01,✅,"Frontend, espaço acima do cabeçalho em 52 px","Implementada e verificada (detalhes em painel.csv). Não commitada"
-53,09,02,✅,"Frontend, regras puras da home","Implementada e verificada (detalhes em painel.csv). Não commitada"
-54,09,03,✅,"Frontend, componentes da home","Implementada e verificada (detalhes em painel.csv). Não commitada"
-55,09,04,✅,"Frontend, home do IAClube no estilo H3","Implementada e verificada (detalhes em painel.csv). Não commitada"
-56,09,05,✅,"Frontend, home do evento no estilo H3","Implementada e verificada (detalhes em painel.csv). Não commitada"
-57,09,06,⏸️,"Frontend, trilha na home (destaque e cartão pequeno)",Em espera: rota da jornada (Bloco 10 Fase 02)
-58,09,07,✅,"Frontend, acertos no catálogo (hover, carregando, erro)","Implementada e verificada (detalhes em painel.csv). Não commitada"
-59,09,commit,⏳,Commit do Bloco 09,Aguardando: o dono roda o comando do CHANGELOG.md
-60,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
-61,10,02,⏸️,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Pausada: 6 perguntas ao dono (Fase_02.md)
-62,10,03,⏳,"Frontend, regras da jornada (funções puras)",Aguardando: pode começar antes da Fase 02
-63,10,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
-64,10,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
-65,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
-66,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
-67,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
-68,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
-69,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
-70,13,01,⏳,Contrato de dados do catálogo (proposta em documento),Aguardando: depende do relatório do Bloco 06 Fase 01 (feito); termina com perguntas ao dono
-71,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo",Pausada: depende da Fase 01 e da aprovação do contrato pelo dono
-72,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-73,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+51,08,commit,✅,Commit do Bloco 08,Commitado (f5ddee0)
+52,09,01,✅,"Frontend, espaço acima do cabeçalho em 52 px",Implementada e verificada (detalhes em painel.csv). Não commitada
+53,09,02,✅,"Frontend, regras puras da home",Implementada e verificada (detalhes em painel.csv). Não commitada
+54,09,03,✅,"Frontend, componentes da home",Implementada e verificada (detalhes em painel.csv). Não commitada
+55,09,04,✅,"Frontend, home do IAClube no estilo H3",Implementada e verificada (detalhes em painel.csv). Não commitada
+56,09,05,✅,"Frontend, home do evento no estilo H3",Implementada e verificada (detalhes em painel.csv). Não commitada
+57,09,07,✅,"Frontend, acertos no catálogo (hover, carregando, erro)",Implementada e verificada (detalhes em painel.csv). Não commitada
+58,09,commit,✅,Commit do Bloco 09,Commitado (74fdb21)
+59,09,06,✅,"Backend, registrar a visita à trilha e devolver a última",Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
+60,09,08,✅,"Frontend, última trilha no cartão pequeno de baixo",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+61,09,09,✅,"Frontend, cabeçalho atual do Figma (IAClube e evento)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+62,14,01,⏳,"Backend, batimento e tempo de estudo",Aguardando: pronta para executar (/orquestrador 14 all)
+63,14,02,⏳,"Frontend, o player envia o batimento",Aguardando: depende da Fase 01
+64,14,03,⏳,"Frontend, cartão Horas de estudo clicável",Aguardando: depende das Fases 01 e 02
+65,14,04,⏳,"Frontend, parar de contar após 10 minutos parado",Aguardando: depende da Fase 02
+66,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
+67,10,02,⏸️,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Pausada: 6 perguntas ao dono (Fase_02.md)
+68,10,03,⏳,"Frontend, regras da jornada (funções puras)",Aguardando: pode começar antes da Fase 02
+69,10,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
+70,10,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
+71,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
+72,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
+73,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
+74,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
+75,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+76,13,01,⏳,Contrato de dados do catálogo (proposta em documento),Aguardando: depende do relatório do Bloco 06 Fase 01 (feito); termina com perguntas ao dono
+77,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo",Pausada: depende da Fase 01 e da aprovação do contrato pelo dono
+78,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+79,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+80,15,01,⏸️,"Backend, esquema do estado, do acesso e do evento da trilha","Em revisão pelo dono (movida do Bloco 06 em 23/12/2026)"
+81,15,02,⏸️,"Backend, regras de visibilidade e de entrada","Em revisão pelo dono; depende da Fase 01"
+82,15,03,⏸️,"Backend, importador do catálogo (3 JSONs)","Em revisão pelo dono; depende das Fases 01 e 02"
+83,15,04,⏸️,"Frontend, cartão de acesso restrito (vitrine com cadeado)","Em revisão pelo dono; depende da Fase 02"
+84,16,01,⏳,"Frontend, regra da janela de páginas (função pura)","Aguardando: pronta para executar"
+85,16,02,⏳,"Frontend, componente CatalogPagination","Aguardando: depende da Fase 01"
+86,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas","Aguardando: depende da Fase 02"

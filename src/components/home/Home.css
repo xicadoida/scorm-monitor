@@ -172,6 +172,108 @@
   border-radius: 14px;
 }
 
+/* Cartão da última trilha: duas bordas de cartão aparecendo por baixo formam a pilha. */
+.home-stack {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+
+.home-stack > .home-side {
+  position: relative;
+  z-index: 2;
+}
+
+.home-stack::before,
+.home-stack::after {
+  content: "";
+  position: absolute;
+  height: 20px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.home-stack::before {
+  right: 16px;
+  bottom: 0;
+  left: 16px;
+  background: #d4d4d4;
+  background: color-mix(in srgb, var(--lms-navy) 26%, #fff);
+}
+
+.home-stack::after {
+  right: 8px;
+  bottom: 5px;
+  left: 8px;
+  z-index: 1;
+  background: #e5e5e5;
+  background: color-mix(in srgb, var(--lms-navy) 14%, #fff);
+}
+
+.home-track-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.home-track-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--lms-navy);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.home-track-seal svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.home-track-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-orange);
+}
+
+/* Mini caminho na capa: um ponto por curso, o último é a chegada. */
+.home-path {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.home-path i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f6c149;
+}
+
+.home-path b {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.home-path i:last-child {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border: 3px solid #f6c149;
+  background: #fff;
+}
+
 .home-progress {
   display: flex;
   align-items: center;

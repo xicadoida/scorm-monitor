@@ -28,8 +28,8 @@ body {
   margin: 0 auto;
 }
 
-/* Cabeçalho do dashboard (Figma E1, medidas em 1376 px úteis). As cores vêm das variáveis, então
-   o evento troca o azul e o vermelho pelas dele. */
+/* Cabeçalho do dashboard (medidas do Figma em 1376 px úteis). No IAClube, barra azul e item atual
+   vermelho; no evento, barra branca com a cor primária dele (ver `.lms-nav--event`). */
 .lms-nav {
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@ body {
 .lms-nav--event .lms-nav-logo {
   top: 0;
   width: auto;
-  max-width: min(240px, 100%);
+  max-width: min(260px, 100%);
 }
 
 /* A quebra é só reserva para rótulos longos de evento; nos do IAClube fica em uma linha. */
@@ -102,6 +102,11 @@ body {
 .lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="todos-cursos"] { width: 101px; }
 .lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="trilhas"],
 .lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="conta"] { width: 163.75px; }
+.lms-nav:not(.lms-nav--event) .lms-nav-tab[data-tab="meus-cursos"] { width: 189px; }
+
+/* No evento só Início e Conta têm largura fixa; os outros seguem o rótulo, que vem do item_name. */
+.lms-nav--event .lms-nav-tab[data-tab="inicio"],
+.lms-nav--event .lms-nav-tab[data-tab="conta"] { width: 163.75px; }
 
 .lms-nav-logout {
   flex: none;
@@ -130,12 +135,46 @@ body {
   outline-offset: 2px;
 }
 
+/* Evento: barra branca; a cor primária (--lms-navy) vai na letra, na borda e no item atual. */
+.lms-nav--event { background: #FFFFFF; }
+
+.lms-nav--event .lms-nav-tab {
+  border-color: var(--lms-navy);
+  color: var(--lms-navy);
+}
+
+.lms-nav--event .lms-nav-tab.is-active {
+  border-color: transparent;
+  background: var(--lms-navy);
+  color: #FFFFFF;
+}
+
+.lms-nav--event .lms-nav-logout { color: var(--lms-navy); }
+
+/* Sobre o branco o contorno amarelo quase não aparece. */
+.lms-nav--event .lms-nav-tab:focus-visible,
+.lms-nav--event .lms-nav-logout:focus-visible { outline-color: #152A47; }
+
 /* Só o evento encolhe já abaixo de 1400 px: os rótulos vêm do item_name e podem ser longos. A faixa
    é fechada embaixo para a especificidade destas regras não vencer as das telas menores. */
 @media (min-width: 1181px) and (max-width: 1399px) {
   .lms-nav--event { padding: 0 32px 0 36px; }
   .lms-nav--event .lms-nav-items { gap: 12px; }
   .lms-nav--event .lms-nav-tab { padding: 0 15px; font-size: 17px; }
+}
+
+/* Com logo de 260 px e item_name como "Treinamento", o menu só fica em uma linha abaixo de 1440 px
+   se Início e Conta seguirem o rótulo. */
+@media (min-width: 1181px) and (max-width: 1439px) {
+  .lms-nav--event .lms-nav-tab[data-tab="inicio"],
+  .lms-nav--event .lms-nav-tab[data-tab="conta"] { width: auto; }
+}
+
+/* Com cinco abas, o IAClube só fica em uma linha nesta faixa com menos espaço interno e entre
+   botões; altura e letra não mudam. */
+@media (min-width: 1181px) and (max-width: 1279px) {
+  .lms-nav:not(.lms-nav--event) { padding: 0 40px 0 36px; }
+  .lms-nav:not(.lms-nav--event) .lms-nav-items { gap: 16px; }
 }
 
 @media (max-width: 1180px) {

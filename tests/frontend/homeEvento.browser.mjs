@@ -292,6 +292,12 @@ try {
   }
   console.log('PASS: 5: rodapé no pé da página; alinhado à coluna a 500, 1440, 1920 e 2560')
 
+  // Evento não tem trilha: nenhum cartão nem pedido da última trilha.
+  await open()
+  assert.equal(await page.locator('.home-stack').count(), 0)
+  assert.ok(!(await page.evaluate(() => window.fixtureRequests)).some(r => r.includes('/last-track') || r.includes('/tracks')))
+  console.log('PASS: no evento nenhuma trilha aparece nem é pedida')
+
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

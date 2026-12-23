@@ -86,6 +86,15 @@ test('pop-up: durante a inscrição o botão mostra "Inscrevendo…" desabilitad
   assert.match(render({ enrolling: true }), /<button type="button" class="course-detail-go" disabled="">Inscrevendo…<\/button>/)
 })
 
+// O botão da lista tem nome diferente no IAClube e no evento. O aviso só aparece depois de inscrever,
+// por isso é conferido no código-fonte.
+test('pop-up: o aviso de curso que não abriu não cita nome de botão do menu', () => {
+  const source = readFileSync(new URL('../../src/components/CourseDetailModal.jsx', import.meta.url), 'utf8')
+  const warning = source.match(/const NOT_OPENED = "([^"]+)"/)[1]
+  assert.match(warning, /lista de cursos/)
+  assert.doesNotMatch(warning, /Meus Cursos|Minha jornada/i)
+})
+
 test('CSS do pop-up: texto de 15px para cima, cartão de 674px com raio 32 e fundo a 50%', () => {
   const read = name => readFileSync(new URL(`../../src/components/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   const css = read('Modal.css') + read('CourseDetailModal.css')

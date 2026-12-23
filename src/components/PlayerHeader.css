@@ -108,6 +108,35 @@
   outline-offset: 2px;
 }
 
+/* Evento: barra branca com a cor primária nas pílulas e no sair; a sombra a separa do curso. A alça
+   e a dica ficam como no IAClube, porque aparecem sobre o conteúdo do curso. */
+.player-header--event .player-header-bar {
+  background: #fff;
+}
+
+/* Só aberto: fechada, a sombra apareceria no topo do curso. */
+.player-header--event.is-open .player-header-bar {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.player-header--event .player-header-item {
+  border-color: var(--lms-navy, #0f3b6f);
+  color: var(--lms-navy, #0f3b6f);
+}
+
+.player-header--event .player-header-item:hover {
+  background: color-mix(in srgb, var(--lms-navy, #0f3b6f) 12%, transparent);
+}
+
+.player-header--event .player-header-logout {
+  color: var(--lms-navy, #0f3b6f);
+}
+
+.player-header--event .player-header-item:focus-visible,
+.player-header--event .player-header-logout:focus-visible {
+  outline-color: #152a47;
+}
+
 /* Alça: botão de 64x44 px (área de toque) com a pílula visível de 56x22 px no topo. */
 .player-header-handle {
   position: absolute;
@@ -166,7 +195,7 @@
   border-radius: 0 0 10px 10px;
   background: var(--lms-navy, #0f3b6f);
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
@@ -193,6 +222,12 @@
 
   .player-header-logout {
     align-self: flex-start;
+  }
+
+  /* A dica cabe entre a alça (metade + 40 px) e a borda da tela. */
+  .player-header-hint {
+    max-width: calc(50% - 48px);
+    white-space: normal;
   }
 }
 

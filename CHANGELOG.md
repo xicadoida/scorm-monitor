@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Decisões do tempo de estudo (Bloco 14)
+## 2026-12-23 · Bloco 09: última trilha na home e cabeçalho atual do Figma
 **Estado:** pendente
+
+Frontend e backend. O frontend pede upload manual de dist/; o backend, VPS: ver Bloco X (inclui rodar migrate_add_track_visits.py). Os arquivos indice.md, fila.csv e painel.csv levam também linhas de planejamento dos Blocos 06, 10, 15 e 16, feitas em outra sessão.
+
+```
+git add CHANGELOG.md backend/models.py backend/routes/tracks.py backend/migrate_add_track_visits.py backend/tests/test_last_track.py src/components/CourseDetailModal.jsx src/components/Navbar.jsx src/components/PlayerHeader.css src/components/PlayerHeader.jsx src/components/home src/pages/Dashboard.jsx src/styles/lmsFont.css src/utils/homeCourses.js src/utils/playerNav.js tests/frontend _plan/Implementacao/Bloco_09 _plan/Retorno/Bloco_09 _plan/Verificacao/Bloco_09 _plan/_duvidas/Bloco_09_tela_de_inicio.md _plan/figma_links.md _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: mostra a última trilha na home e troca o cabeçalho pelo desenho atual
+
+- registra a visita à trilha e devolve a última, com tabela nova
+- home do IAClube ganha o cartão da última trilha
+- cabeçalho ganha Minha jornada e, em evento, fica branco na cor principal
+- cabeçalho do curso segue o mesmo desenho
+- conserta dois testes de navegador desatualizados"
+git push
+```
+
+---
+
+## 2026-12-23 · Decisões do tempo de estudo (Bloco 14)
+**Estado:** commitado (d138475)
 
 Só documentos.
 

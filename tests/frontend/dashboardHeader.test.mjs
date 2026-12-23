@@ -51,6 +51,32 @@ test('evento_mostra_a_logo_dele_e_nunca_a_do_iaclube', () => {
   assert.doesNotMatch(render({ event }), /logo-iaclube/)
 })
 
+test('iaclube_tem_as_abas_do_desenho_e_marca_minha_jornada', () => {
+  const rotulos = html => [...html.matchAll(/class="lms-nav-tab[^"]*"[^>]*>([^<]+)</g)].map(m => m[1])
+  const html = render({ initialTab: 'meus-cursos' })
+  assert.deepEqual(rotulos(html), ['Início', 'Cursos', 'Trilhas', 'Minha jornada', 'Conta'])
+  assert.match(html, /class="lms-nav-tab is-active" aria-current="page">Minha jornada</)
+  assert.equal(html.match(/aria-current="page"/g).length, 1)
+})
+
+test('cabecalho_de_evento_e_branco_com_a_cor_primaria', () => {
+  assert.match(regras(), /\.lms-nav--event \{ background: #FFFFFF; \}/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-tab \{[^}]*border-color:\s*var\(--lms-navy\);[^}]*color:\s*var\(--lms-navy\);/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-tab\.is-active \{[^}]*background:\s*var\(--lms-navy\);[^}]*color:\s*#FFFFFF;/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-logout \{ color: var\(--lms-navy\); \}/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-logout:focus-visible \{ outline-color: #152A47; \}/)
+})
+
+test('cabecalho_do_curso_so_fica_branco_em_evento', async () => {
+  const PlayerHeader = (await server.ssrLoadModule('/src/components/PlayerHeader.jsx')).default
+  const curso = props => renderToStaticMarkup(createElement(PlayerHeader, { items: [], onNavigate() {}, onLogout() {}, ...props }))
+  assert.match(curso({ event }), /class="player-header player-header--event"/)
+  assert.doesNotMatch(curso({}), /player-header--event/)
+  const css = readFileSync(new URL('../../src/components/PlayerHeader.css', import.meta.url), 'utf8')
+  assert.match(css, /\.player-header--event \.player-header-bar \{\s*background:\s*#fff;/)
+  assert.match(css, /\.player-header--event \.player-header-item \{[^}]*border-color:\s*var\(--lms-navy, #0f3b6f\);/)
+})
+
 test('cabecalho_usa_as_cores_do_ambiente_e_aba_atual_sem_borda', () => {
   const css = readFileSync(new URL('../../src/styles/lmsFont.css', import.meta.url), 'utf8')
   assert.match(css.match(/\.lms-nav \{([^}]*)\}/)[1], /background:\s*var\(--lms-navy\)/)
@@ -78,7 +104,7 @@ test('rotulo_longo_de_aba_quebra_ate_1024px', () => {
 })
 
 test('logo_larga_de_evento_nao_passa_do_cabecalho', () => {
-  assert.match(regras(), /\.lms-nav--event \.lms-nav-logo \{[^}]*max-width:\s*min\(240px, 100%\);/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-logo \{[^}]*max-width:\s*min\(260px, 100%\);/)
 })
 
 const faixa = (de, ate) => regras().match(new RegExp(`@media \\(min-width: ${de}px\\) and \\(max-width: ${ate}px\\) \\{\\n([\\s\\S]*?)\\n\\}`))[1]
@@ -89,6 +115,11 @@ test('iaclube_mantem_a_letra_do_desenho_ate_1181px', () => {
   assert.match(evento, /font-size:\s*17px;/)
   for (const linha of evento.split('\n')) assert.match(linha, /^\s*\.lms-nav--event\b/)
   assert.match(bloco(1180), /\.lms-nav-tab \{[^}]*font-size:\s*17px;/)
+})
+
+test('evento_abaixo_de_1440px_usa_a_largura_do_rotulo_em_inicio_e_conta', () => {
+  assert.match(faixa(1181, 1439), /data-tab="inicio"\],\n\s*\.lms-nav--event \.lms-nav-tab\[data-tab="conta"\] \{ width: auto; \}/)
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-tab\[data-tab="conta"\] \{ width: 163\.75px; \}/)
 })
 
 test('abas_entre_1025_e_1180px_tem_16px_de_padding_e_10px_de_espaco', () => {

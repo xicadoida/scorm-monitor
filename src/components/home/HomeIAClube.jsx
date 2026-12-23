@@ -4,6 +4,7 @@ import { HomeFeatured } from './HomeFeatured'
 import { HomeNotice } from './HomeNotice'
 import { HomeSideCard } from './HomeSideCard'
 import { HomeSummary } from './HomeSummary'
+import { HomeTrackCard } from './HomeTrackCard'
 import { buildCourseCard } from '../../utils/catalogCards'
 import { estimateProgress, splitFeatured } from '../../utils/homeCourses'
 import '../catalog/catalog.css'
@@ -24,10 +25,12 @@ function summaryItems({ inProgress, completed, hours }, loading) {
 /**
  * Conteúdo da aba Início da variante IAClube (sem evento): "Últimos acessos" (destaque e laterais),
  * "Outros cursos" e o Resumo. Não busca dados: recebe as listas já ordenadas e limitadas
- * (ver utils/homeCourses.js).
+ * (ver utils/homeCourses.js). O destaque é sempre um curso; a última trilha, se houver, fica no
+ * lugar lateral de baixo.
  * @param {object} props
  * @param {Array} props.latestCourses cursos inscritos, do acesso mais recente ao mais antigo, com
  *   `thumbnail_url` (ver `mergeCovers`)
+ * @param {object | null} [props.lastTrack] ver `buildHomeTrack`; null = sem trilha
  * @param {Array} props.otherCourses cursos do ambiente sem inscrição; vazio esconde a seção
  * @param {Record<string, object>} props.progressData progresso por `course_code`
  * @param {{inProgress: number, completed: number, hours: string}} props.summary ver `buildHomeSummary`
@@ -37,6 +40,7 @@ function summaryItems({ inProgress, completed, hours }, loading) {
  * @param {boolean} [props.othersError] true se a lista pública falhou e não há o que mostrar
  * @param {string | null} props.enrollingCode curso com inscrição em andamento
  * @param {(course: object) => void} props.onOpenCourse abre o curso
+ * @param {(code: string) => void} props.onOpenTrack abre a tela da trilha
  * @param {(course: object) => void} props.onEnroll inscreve a pessoa no curso
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAllMine abre a lista "Meus Cursos"
@@ -44,6 +48,7 @@ function summaryItems({ inProgress, completed, hours }, loading) {
  */
 function HomeIAClube({
   latestCourses,
+  lastTrack = null,
   otherCourses,
   progressData,
   summary,
@@ -52,12 +57,14 @@ function HomeIAClube({
   othersError = false,
   enrollingCode,
   onOpenCourse,
+  onOpenTrack,
   onEnroll,
   onRetryOthers,
   onSeeAllMine,
   onSeeCourses
 }) {
-  const { featured, side } = splitFeatured(latestCourses)
+  const { featured, side } = splitFeatured(latestCourses, lastTrack)
+  const sideCount = side.length + (lastTrack ? 1 : 0)
   const othersBusy = loading || othersLoading
 
   function cardProps(course) {
@@ -71,23 +78,23 @@ function HomeIAClube({
 
   function renderLatest() {
     // Sem curso na lista ainda não se sabe quantos virão: vale o desenho padrão.
-    if (loading) return <HomeNotice state="loading" count={featured ? side.length : undefined} />
-    if (!featured) {
-      return (
-        <HomeNotice
-          state="empty"
-          message="Você ainda não acessou nenhum curso."
-          actionLabel="Ver cursos disponíveis"
-          onAction={onSeeCourses}
-        />
-      )
-    }
+    if (loading) return <HomeNotice state="loading" count={featured ? sideCount : undefined} />
+    const empty = !featured && (
+      <HomeNotice
+        state="empty"
+        message="Você ainda não acessou nenhum curso."
+        actionLabel="Ver cursos disponíveis"
+        onAction={onSeeCourses}
+      />
+    )
+    if (!featured && !lastTrack) return empty
     return (
       <div className="home-highlight">
-        <HomeFeatured {...cardProps(featured)} />
-        {side.length > 0 && (
+        {featured ? <HomeFeatured {...cardProps(featured)} /> : empty}
+        {sideCount > 0 && (
           <div className="home-highlight-side">
             {side.map(course => <HomeSideCard key={course.course_code} {...cardProps(course)} />)}
+            {lastTrack && <HomeTrackCard {...lastTrack} onAction={() => onOpenTrack(lastTrack.code)} />}
           </div>
         )}
       </div>

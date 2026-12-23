@@ -9,6 +9,9 @@ import '/src/styles/lmsFont.css'
 // ?gate=1 (segura o progresso até window.releaseProgress()), ?short=1 (títulos de uma linha),
 // ?others=N (cursos sem inscrição), ?courses=gate (segura os inscritos até window.releaseCourses())
 // ou ?courses=fail (os inscritos falham).
+// Trilha: ?track=1 (há uma trilha, que só vira a "última" depois de aberta), ?track=last (já é a última),
+// ?track=fail (a rota da última trilha e a da visita falham), ?track=late (a primeira visita só responde
+// em window.releaseVisit()) ou ?track=hang (as duas rotas só terminam se o pedido for abortado).
 const params = new URLSearchParams(location.search)
 const student = { id: 1, student_code: 'S1', name: 'Aluno', email: 'aluno@exemplo.invalid', is_admin: false, event: null }
 const LONG = 'Curso fictício de título muito longo sobre planejamento pedagógico, avaliação formativa, uso responsável de inteligência artificial, privacidade de dados e acompanhamento das turmas ao longo de todo o ano letivo'
@@ -25,11 +28,16 @@ const progress = {
   M3: { completed: false, sessions_count: 1, total_session_time: '00:10:00', last_access_at: '2026-03-01T10:00:00Z' },
 }
 
+const trackSummary = { id: 1, code: 'T1', name: 'Fundamentos de IA na escola', courses_count: 4, areas: [], profiles: [] }
+let visited = params.get('track') === 'last'
+
 window.fixtureRequests = []
 window.failPublic = params.get('public') === 'fail'
 window.publicGate = params.get('public') === 'gate' ? new Promise(resolve => { window.releasePublic = resolve }) : null
 window.progressGate = params.get('gate') ? new Promise(resolve => { window.releaseProgress = resolve }) : null
 window.coursesGate = params.get('courses') === 'gate' ? new Promise(resolve => { window.releaseCourses = resolve }) : null
+let visitGate = params.get('track') === 'late' ? new Promise(resolve => { window.releaseVisit = resolve }) : null
+const hang = signal => new Promise((resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
 
 localStorage.setItem('loggedStudent', JSON.stringify(student))
 localStorage.setItem('accessToken', 'tok-teste')
@@ -58,7 +66,25 @@ window.fetch = async (url, options = {}) => {
     await window.progressGate
     return Response.json(progress[pathname.split('/').pop()] ?? { completed: false, sessions_count: 0 })
   }
-  if (pathname === '/tracks') return Response.json({ tracks: [] })
+  if (pathname === '/tracks') return Response.json({ tracks: params.get('track') ? [trackSummary] : [] })
+  if (pathname === '/tracks/T1') return Response.json({ ...trackSummary, courses: [] })
+  if (params.get('track') === 'hang' && (pathname === '/tracks/T1/visit' || pathname === '/students/S1/last-track')) {
+    return hang(options.signal)
+  }
+  if (pathname === '/tracks/T1/visit') {
+    const gate = visitGate
+    visitGate = null
+    await gate
+    // Demora: o Início tem de esperar a visita antes de pedir a última trilha.
+    await new Promise(resolve => setTimeout(resolve, 400))
+    if (params.get('track') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
+    visited = true
+    return Response.json({ message: 'Visita registrada.' })
+  }
+  if (pathname === '/students/S1/last-track') {
+    if (params.get('track') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
+    return Response.json({ track: visited ? { ...trackSummary, completed_courses: 1 } : null })
+  }
   if (pathname === '/catalog/filters') return Response.json({ areas: params.get('areas') ? [{ name: 'Área fictícia' }] : [], profiles: [] })
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
   return Response.json([])

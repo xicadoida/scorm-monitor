@@ -39,8 +39,11 @@ try {
     }
     await page.setViewportSize(original)
   }
-  // Altura do espaço reservado, logo depois do rodapé.
-  const reservedHeight = () => page.getByRole('contentinfo').evaluate(footer => footer.nextElementSibling.offsetHeight)
+  // Espaço reservado ao dock: a folga extra embaixo, dentro do rodapé (ver Footer.jsx).
+  const reservedHeight = () => page.getByRole('contentinfo').evaluate(footer => parseFloat(getComputedStyle(footer).paddingBottom) - 24)
+  // A faixa do rodapé passa por baixo do dock; "Apoio" e as logos não podem.
+  const footerContentBottom = () => page.getByRole('contentinfo').evaluate(footer =>
+    Math.max(...[...footer.querySelectorAll('span, img')].map(node => node.getBoundingClientRect().bottom)))
 
   // 1. Dock com o IAClube e só os eventos ativos que têm endereço.
   await environment('Evento Teste').waitFor({ timeout: 5000 })
@@ -95,21 +98,19 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' })
   await environment('Evento Teste').waitFor({ timeout: 5000 })
   await isCurrent('Evento Teste')
-  // Evento com rodapé: no fim da rolagem, o dock fica abaixo do rodapé, sem cobri-lo.
+  // Evento com rodapé: no fim da rolagem, o dock não cobre o texto "Apoio" nem as logos.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  const footerBox = await page.getByRole('contentinfo').boundingBox()
   const dockBox = await dock.boundingBox()
   // 1 px de folga: a página tem altura fracionária e a rolagem é em px inteiros.
-  assert.ok(footerBox.y + footerBox.height <= dockBox.y + 1, 'o dock cobre o rodapé do evento')
+  assert.ok(await footerContentBottom() <= dockBox.y + 1, 'o dock cobre o apoio do rodapé do evento')
   // O mesmo com o aviso aberto; sem aviso, o espaço reservado é o de sempre.
   assert.equal(await reservedHeight(), 96)
   await page.evaluate(() => { window.failNextSwitch = true })
   await environment('IAClube').click()
   await dock.getByRole('alert').waitFor({ timeout: 5000 })
   await atPageEnd(async width => {
-    const footer = await page.getByRole('contentinfo').boundingBox()
     const box = await dock.boundingBox()
-    assert.ok(footer.y + footer.height <= box.y + 1, `o aviso cobre o rodapé do evento em ${width} px`)
+    assert.ok(await footerContentBottom() <= box.y + 1, `o aviso cobre o apoio do rodapé do evento em ${width} px`)
   })
   assert.ok(await reservedHeight() > 96)
   // A próxima tentativa apaga o aviso e o espaço volta ao normal.
@@ -122,7 +123,7 @@ try {
 
   // 4. Plataforma padrão: tema, cursos e endereço padrão.
   await environment('IAClube').click()
-  await page.getByRole('button', { name: 'Meus Cursos' }).click()
+  await page.getByRole('button', { name: 'Minha jornada' }).click()
   await page.getByText('Curso padrão').waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-padrao')
   assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/')
@@ -171,7 +172,7 @@ try {
   await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 5000 })
   await page.getByRole('button', { name: '← Voltar ao painel' }).click()
   await environment('IAClube').click()
-  await page.getByRole('button', { name: 'Meus Cursos' }).click()
+  await page.getByRole('button', { name: 'Minha jornada' }).click()
   await page.getByText('Curso padrão').waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/')
 
@@ -179,7 +180,7 @@ try {
   await page.evaluate(() => history.replaceState({}, '', '/tests/frontend/fixtures/switch-event.html'))
   await page.evaluate(() => localStorage.setItem('loggedStudent', JSON.stringify({ student_code: 'ALU1', name: 'Aluna', email: 'aluna@exemplo.invalid', is_admin: false, event: null })))
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Meus Cursos' }).waitFor({ timeout: 5000 })
+  await page.getByRole('button', { name: 'Minha jornada' }).waitFor({ timeout: 5000 })
   assert.equal(await dock.count(), 0)
 
   assert.deepEqual(errors, [])

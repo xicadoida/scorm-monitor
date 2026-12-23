@@ -49,10 +49,12 @@
 | 09 | [03](Bloco_09/Fase_03.md) | Frontend, componentes da home (barra, destaque, cartão pequeno, Resumo, aviso) | pendente | Fase 02 |
 | 09 | [04](Bloco_09/Fase_04.md) | Frontend, home do IAClube no estilo H3 | pendente | Fases 01 a 03 |
 | 09 | [05](Bloco_09/Fase_05.md) | Frontend, home do evento no estilo H3 | pendente | Fases 01 a 04 |
-| 09 | [06](Bloco_09/Fase_06.md) | Frontend, trilha na home (destaque, cartão pequeno e pilha) | bloqueada | Bloco 10 Fase 02 |
+| 09 | [06](Bloco_09/Fase_06.md) | Backend, registrar a visita à trilha e devolver a última | pendente | nada |
 | 09 | [07](Bloco_09/Fase_07.md) | Frontend, acertos no catálogo (hover do evento, carregando e erro) | pendente | Fases 03 e 04 |
+| 09 | [08](Bloco_09/Fase_08.md) | Frontend, última trilha no cartão pequeno de baixo | pendente | Fase 06 |
+| 09 | [09](Bloco_09/Fase_09.md) | Frontend, cabeçalho atual do Figma (IAClube e evento) | pendente | Fase 08 |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
-| 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (6 perguntas ao dono) | bloqueada | respostas do dono |
+| 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno (2 decisões ao dono, D1 e D2) | bloqueada | decisões D1 e D2 do dono |
 | 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
 | 10 | [04](Bloco_10/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
 | 10 | [05](Bloco_10/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
@@ -63,6 +65,17 @@
 | 12 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
 | 13 | [01](Bloco_13/Fase_01.md) | Contrato de dados do catálogo (proposta em documento) | pendente | Bloco 06 Fase 01 |
 | 13 | [02](Bloco_13/Fase_02.md) | Backend, rotas por item, rota de áreas e exportação do catálogo | bloqueada | Fase 01 e aprovação do contrato |
+| 14 | [01](Bloco_14/Fase_01.md) | Backend, batimento e tempo de estudo | pendente | nada |
+| 14 | [02](Bloco_14/Fase_02.md) | Frontend, o player envia o batimento | pendente | Fase 01 |
+| 14 | [03](Bloco_14/Fase_03.md) | Frontend, cartão "Horas de estudo" clicável | pendente | Fases 01 e 02 |
+| 14 | [04](Bloco_14/Fase_04.md) | Parar de contar quem fica parado | pendente | Fase 02 |
+| 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente, a revisar | Bloco 08 Fase 02 |
+| 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | pendente, a revisar | Fase 01 |
+| 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | pendente, a revisar | Fases 01 e 02 |
+| 15 | [04](Bloco_15/Fase_04.md) | Frontend, cartão de acesso restrito (vitrine com cadeado) | pendente, a revisar | Fase 02 |
+| 16 | [01](Bloco_16/Fase_01.md) | Frontend, regra da janela de páginas (função pura) | pendente | nada |
+| 16 | [02](Bloco_16/Fase_02.md) | Frontend, componente CatalogPagination fiel ao protótipo | pendente | Fase 01 |
+| 16 | [03](Bloco_16/Fase_03.md) | Frontend, trocar o passador nas abas Cursos e Trilhas e conferir contra o protótipo | pendente | Fase 02 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -77,7 +90,7 @@ Bloco 04: tela de login (IAClube e evento). Decisão do dono em `Bloco_04/decisa
 
 Bloco 05: telas 4 (Todos os cursos) e 5 (Todas as trilhas) do Figma. Decisão do dono em `Bloco_05/decisao.md`: estilo N2 (cartão com capa), ambiente IAClube, sem filtros, paginação numerada, 8 cartões por página. Fases 02 e 03 (backend) entregam os dados; fases 04 a 06 (frontend) criam os componentes, a aba Cursos e a nova aba Trilhas (só IAClube). A visão de uma trilha (tela 7) fica para outro bloco. VPS: não é preocupação agora (ver Bloco X).
 
-Bloco 06 (prioridade absoluta, vem antes dos blocos que usam o catálogo): estrutura de dados do catálogo e importação por JSON. Parte de um diagnóstico de linha de base (Fase 01, só relatório) dos arquivos `areas.json`, `trails.json` e `courses_merge.json` contra o banco e o importador; as fases seguintes (esquema, importador, tela de importação do admin) nascem depois da leitura do relatório. O resultado também destrava as perguntas da Fase 02 do Bloco 08. VPS: não é preocupação agora (ver Bloco X).
+Bloco 06 (prioridade absoluta, vem antes dos blocos que usam o catálogo): estrutura de dados do catálogo e importação por JSON. Parte de um diagnóstico de linha de base (Fase 01, só relatório) dos arquivos `areas.json`, `trails.json` e `courses_merge.json` contra o banco e o importador; a Fase 02 carrega os JSONs no banco local. Em 23/12/2026 foram planejadas fases de esquema, regras de visibilidade, importador e cartão de acesso restrito, **movidas para o Bloco 15** para revisão do dono. A tela de importação do admin e o leitor de SCORM enxuto ficam para o futuro (Bloco X, `requisitos_futuros.md`). O resultado também destrava as perguntas da Fase 02 do Bloco 08. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco 07: acesso ao modo admin (caixa "Ambiente" e botões de relatório e painel). Decisão do dono em `Bloco_07/decisao.md`: estilo B8 Dock branca (barra flutuante no pé da tela, selo Admin e botão Painel admin vermelhos, ambientes em bolinhas, recolhível em pílula), só para administrador e fora do curso. Fase 00 (pré-fase, só relatório): linha de base do que o bloco toca (inventário), do que o protótipo define e o React não respeita (largura do cabeçalho em ultra-wide etc.) e do impacto nas Fases 02 a 04, que o planejador atualiza depois. Fases 02 a 04: cores do catálogo, largura e cabeçalho do Figma. Fases 05 a 07: regras de dados, componente AdminDock e troca no Dashboard. VPS: não é preocupação agora (ver Bloco X).
 
@@ -85,7 +98,7 @@ Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decis
 
 Bloco 09: tela de Início (home do IAClube e do evento) no estilo H3 "Destaque", escolhido pelo dono na prévia `Bloco_09/modelos/inicio.html` (23/12/2026). Último acesso em destaque (curso ou trilha), 2 laterais, "Outros cursos/módulos" em cartões N2 e um Resumo em números (Frequência no evento). Cabeçalho fixo, fundo `#F2F2F2` e espaço acima do cabeçalho de 52 px. Fases 01 a 05 são só frontend; a 06 (backend) e a 08 (tela) põem a última trilha no cartão pequeno de baixo, com rota própria, sem depender do Bloco 10; a 07 (acertos no catálogo) está autorizada. Perguntas respondidas. Dúvidas em `_plan/_duvidas/Bloco_09_tela_de_inicio.md`.
 
-Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 6 respostas do dono; Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
+Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) depende de 2 decisões do dono (D1 e D2, em `_duvidas/Bloco_10_minha_jornada.md`; as outras 6 dúvidas foram resolvidas); Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06. VPS: não é preocupação agora (ver Bloco X).
 
@@ -98,3 +111,7 @@ Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e ho
 Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, bloqueada até o contrato ser aprovado. Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação). VPS: não é preocupação agora (ver Bloco X).
 
 Bloco de triagem e limpeza (sem data, sob demanda): triagem do que é exemplo, adaptação ou rascunho. Decide o destino de cada item (fica, vira contrato, vira bloco novo, provisório e sai) em `Bloco_triagem_limpeza/triagem.csv`, mantido por um prompt reutilizável (`Bloco_triagem_limpeza/prompt_triagem.md`). A Fase 01 é só relatório e pode rodar sempre; a Fase 02 apaga só o aprovado pelo dono, com backup, e só com ordem expressa. VPS: não é preocupação agora (ver Bloco X).
+
+Bloco 15: estado, acesso e importação do catálogo. Chaves `publication` (`pending`, `published`, `hidden`) e `access` (`open`, `closed`, `paid`) em curso e trilha, evento da trilha, cursos planejados, regras de visibilidade e de entrada nas rotas, importador dos 3 JSONs e cartão de acesso restrito (vitrine com cadeado). Origem: respostas do dono às dúvidas do Bloco 06. **Planejamento escrito, aguardando revisão do dono** antes de qualquer implementação. VPS: ver Bloco X.
+
+Bloco 16: paginação (o passador de páginas) do catálogo. O site mostra todas as páginas, com setas ‹ ›, círculos com borda cinza e centralizado; o protótipo (Bloco 05, estado N2 · T5 · D4 · B5) mostra janela com reticências (`1 2 … 7`), triângulos, círculos de 36 px sem borda, atual preenchida e alinhado à direita. Fases: regra da janela, componente `CatalogPagination` e troca nas abas Cursos e Trilhas com conferência lado a lado. Só frontend. Causa: as Fases 04 a 06 do Bloco 05 mandavam não redesenhar a paginação. VPS: não se aplica.

@@ -1,5 +1,6 @@
-// Cabeçalho do dashboard (Figma E1). Medidas, cores e quebras por largura ficam nas classes
-// `.lms-nav*` de styles/lmsFont.css; aqui não há navegação, só o aviso de qual aba foi clicada.
+// Cabeçalho do dashboard (Figma 1608:303 no IAClube, 1608:735 no evento). Medidas, cores e quebras
+// por largura ficam nas classes `.lms-nav*` de styles/lmsFont.css; aqui não há navegação, só o aviso
+// de qual aba foi clicada.
 
 const DEFAULT_TABS = [
   { key: "todos-cursos", label: "Todos os Cursos" },
@@ -10,8 +11,9 @@ const DEFAULT_TABS = [
 /**
  * Mostra a logo, os botões de aba e o de sair.
  * `tabs` troca a lista de abas (padrão: Todos os Cursos, Meus Cursos, Conta) e `tabLabels`
- * troca rótulos por chave. `eventMode` é o cabeçalho de evento: abas na largura do rótulo e,
- * sem `logoUrl`, o espaço da logo fica vazio (a logo do IAClube só aparece fora desse modo).
+ * troca rótulos por chave. `eventMode` é o cabeçalho de evento: barra branca com a cor primária
+ * nas abas e, sem `logoUrl`, o espaço da logo fica vazio (a logo do IAClube só aparece fora desse
+ * modo).
  */
 function Navbar({ activeTab, onTabChange, onLogout, logoUrl, tabLabels, tabs: customTabs, eventMode = false }) {
   const tabs = (customTabs || DEFAULT_TABS).map(tab => ({

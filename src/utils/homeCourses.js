@@ -3,13 +3,15 @@
 // Compartilhado pelas homes do IAClube e de evento; não busca nem guarda dados.
 
 /**
- * Abas do menu da home do IAClube. "Meus Cursos" não é aba: abre pelo link da home.
+ * Abas do menu do IAClube, no dashboard e no cabeçalho do curso, na ordem do desenho.
+ * "Minha jornada" usa a chave `meus-cursos`: abre a tela dos cursos em que a pessoa está inscrita.
  * "Trilhas" só existe no IAClube (evento não tem trilha): a lista de evento é `buildEventTabs`.
  */
 export const IACLUBE_TABS = [
   { key: "inicio", label: "Início" },
   { key: "todos-cursos", label: "Cursos" },
   { key: "trilhas", label: "Trilhas" },
+  { key: "meus-cursos", label: "Minha jornada" },
   { key: "conta", label: "Conta" }
 ]
 
@@ -18,6 +20,9 @@ export const HOME_LATEST_LIMIT = 3
 
 /** Cartões de "Outros cursos" e de "Outros módulos". */
 export const HOME_OTHERS_LIMIT = 4
+
+/** Pontos do mini caminho no cartão da trilha: mais que isso não cabe na capa de 84 px. */
+export const HOME_PATH_LIMIT = 6
 
 /**
  * Estima a porcentagem de progresso a partir do status e do número de sessões.
@@ -101,10 +106,37 @@ export function buildOtherCourses(environmentCourses, enrolledCodes, limit = HOM
 /**
  * Separa "Últimos acessos" no cartão em destaque e nos que vão ao lado.
  * @param {Array} [items] lista já ordenada, o mais recente primeiro
- * @returns {{featured: object | null, side: Array}} `featured` é null com a lista vazia
+ * @param {object | null} [track] última trilha; quando há, ela ocupa o último lugar lateral e sobra
+ *   um curso a menos ao lado
+ * @returns {{featured: object | null, side: Array}} `featured` é null com a lista vazia; `side` só
+ *   tem cursos
  */
-export function splitFeatured(items = []) {
-  return { featured: items[0] ?? null, side: items.slice(1, HOME_LATEST_LIMIT) }
+export function splitFeatured(items = [], track = null) {
+  const end = track ? HOME_LATEST_LIMIT - 1 : HOME_LATEST_LIMIT
+  return { featured: items[0] ?? null, side: items.slice(1, end) }
+}
+
+/**
+ * Monta os dados do cartão da última trilha.
+ * @param {{track?: {code?: string, name?: string, courses_count?: number,
+ *   completed_courses?: number} | null} | null | undefined} payload resposta de
+ *   `GET /students/{código}/last-track`
+ * @returns {{code: string, name: string, countLabel: string, percent: number, pathCount: number} | null}
+ *   `countLabel` como "1 de 4 cursos"; `percent` é a parte concluída, de 0 a 100; null sem trilha
+ *   utilizável
+ */
+export function buildHomeTrack(payload) {
+  const track = payload?.track
+  const total = track?.courses_count
+  if (!track?.code || !(total > 0)) return null
+  const completed = Math.min(track.completed_courses || 0, total)
+  return {
+    code: track.code,
+    name: track.name,
+    countLabel: `${completed} de ${total} ${total === 1 ? "curso" : "cursos"}`,
+    percent: Math.round((completed / total) * 100),
+    pathCount: Math.min(total, HOME_PATH_LIMIT)
+  }
 }
 
 /**

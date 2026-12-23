@@ -20,6 +20,9 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 | [11](#d11) | ✅ | Horas de estudo saem menores que o real |
 | [12](#d12) | 🤖 | Botão de Outros módulos: Inscrever |
 | [13](#d13) | 🤖 | "0h" no Resumo continua |
+| [14](#d14) | 🤖 | "Minha jornada" abre Meus Cursos por ora |
+| [15](#d15) | 🤖 | Cabeçalho de evento: branco, cor primária |
+| [16](#d16) | 🤖 | Cabeçalho do curso segue o desenho novo |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -169,5 +172,28 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 ## 13 · 🤖 "0h" no Resumo continua
 
 **🤖 Resolvida por mim:** a regra "sem 0h" vale para os cartões de curso. No Resumo, "0h" é um dado (menos de 1 hora). Ver a [11](#d11) sobre a exatidão do número.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d14"></a>
+## 14 · 🤖 "Minha jornada" abre Meus Cursos por ora
+
+**🤖 Resolvida por mim:** o cabeçalho atual tem o botão "Minha jornada", mas a tela ainda não existe (é do Bloco 10). O botão entra agora e abre a tela que hoje é "Meus Cursos"; o Bloco 10 só troca o conteúdo. Alternativa, se preferir: esconder o botão até a tela existir.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d15"></a>
+## 15 · 🤖 Cabeçalho de evento: branco, cor primária
+
+**🤖 Resolvida por mim:** o desenho novo de evento é branco com verde. O verde vira a **cor principal** do evento, para valer em qualquer evento. No item atual a letra é branca, como no desenho. ⚠️ Branco sobre o verde `#63BF7F` tem contraste baixo (cerca de 2,3:1), e com cor principal amarela fica pior. A margem direita é a mesma do IAClube (o desenho quase encosta na borda).
+
+**Como o desenho antigo passou:** o link do cabeçalho apontava para o desenho anterior (só a barra azul), e a Fase 04 do Bloco 07 aplicou essa barra também no evento. O relatório dela avisou que uma logo escura perderia contraste na barra colorida, mas o aviso não virou pergunta aqui.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d16"></a>
+## 16 · 🤖 Cabeçalho do curso segue o desenho novo
+
+**🤖 Resolvida por mim:** o menu que desce por cima do curso usa o mesmo desenho do cabeçalho, então recebe a mesma ordem de botões e, em evento, o fundo branco.
 
 [⬆️ Voltar ao índice](#indice)

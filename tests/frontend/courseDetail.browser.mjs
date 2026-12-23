@@ -29,7 +29,8 @@ try {
   const go = dialog.locator('.course-detail-go')
   const bodyOverflow = () => page.evaluate(() => document.body.style.overflow)
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent)
-  const posts = () => page.evaluate(() => window.fixtureRequests.filter(line => line.startsWith('POST')))
+  // Abrir a trilha também envia o registro da visita, que não é assunto deste teste.
+  const posts = () => page.evaluate(() => window.fixtureRequests.filter(line => line.startsWith('POST') && !line.endsWith('/visit')))
   const isClosed = async () => assert.equal(await dialog.count(), 0)
 
   // Abre pela pílula e pelo "Acessar"; foco no X; rolagem do fundo bloqueada.

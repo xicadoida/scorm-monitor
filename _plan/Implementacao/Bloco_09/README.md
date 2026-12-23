@@ -24,14 +24,15 @@ Origem: pedido do dono em 23/12/2026. O Início atual (cartões azuis lisos, sem
 | 03 | Componentes da home (barra de progresso, destaque, cartão pequeno, Resumo, aviso) | implementada |
 | 04 | Home do IAClube no H3 | implementada |
 | 05 | Home do evento no H3 | implementada |
-| 06 | Backend: registrar a visita à trilha e devolver a última | pendente |
+| 06 | Backend: registrar a visita à trilha e devolver a última | implementada |
 | 07 | Acertos no catálogo que a home herdaria (hover do evento, carregando e erro) | implementada |
-| 08 | Última trilha no cartão pequeno de baixo, com pilha | pendente |
+| 08 | Última trilha no cartão pequeno de baixo, com pilha | implementada |
+| 09 | Cabeçalho atual do Figma (IAClube e evento), no site e no curso | pendente |
 
 As perguntas e respostas estão em `_plan/_duvidas/Bloco_09_tela_de_inicio.md` (todas respondidas; o rodapé do site real fica para conferir quando existir um evento com rodapé).
 
 ## Fora do escopo
-- **Cabeçalho (`Navbar`)** e o dock do administrador: a Fase 06 do Bloco 08 trata do cabeçalho. A Fase 01 deste bloco muda **só o espaço acima** dele.
+- **Dock do administrador.** O cabeçalho entrou depois no bloco (Fase 09, correção urgente pedida pelo dono: o desenho usado antes era o antigo); as Fases 01 a 08 não mudam o cabeçalho, só o espaço acima dele.
 - Abas Cursos, Trilhas e Conta, o player e o backend. A trilha na home (Fase 06) depende da rota da jornada do Bloco 10 (Fase 02), que não é deste bloco.
 - Dados: a home usa o que `Dashboard.jsx` já carrega (inscrições, progresso, lista pública, frequência do evento).
 

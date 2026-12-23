@@ -160,6 +160,19 @@ class TrackCompetency(Base):
     __table_args__ = (CheckConstraint("position > 0", name="ck_track_competencies_position"),)
 
 
+class TrackVisit(Base):
+    """Última vez (UTC) que o aluno abriu a tela de uma trilha.
+
+    Uma linha por aluno e trilha: nova visita só atualiza ``visited_at``. Criada
+    por ``migrate_add_track_visits.py``.
+    """
+    __tablename__ = "track_visits"
+    # Sem FK, como em ``course_sessions``: o código do aluno é o vínculo lógico.
+    student_code = Column(String(100), primary_key=True)
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    visited_at = Column(DateTime, nullable=False)
+
+
 class CourseChapter(Base):
     """Capítulo de um curso; ``position`` é o número do capítulo (a partir de 1)."""
     __tablename__ = "course_chapters"

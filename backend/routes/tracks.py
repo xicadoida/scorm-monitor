@@ -1,28 +1,41 @@
-"""Rotas de leitura das trilhas de aprendizagem (lista e detalhe de uma trilha).
+"""Rotas das trilhas de aprendizagem: lista, ficha, visita e última trilha.
 
 As trilhas vêm do catálogo C1 (``tracks``, ``track_courses``,
-``track_profiles``, ``track_competencies`` e ``course_chapters``). As rotas só
-leem: não escrevem nada e não devolvem progresso por aluno.
+``track_profiles``, ``track_competencies`` e ``course_chapters``). A única
+escrita é a data de visita em ``track_visits``; o catálogo não é alterado.
+``GET /tracks`` e ``GET /tracks/{code}`` não devolvem progresso por aluno.
 """
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime
 
-from auth_utils import CurrentUser, get_current_user
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+from auth_utils import CurrentUser, get_current_user, require_self_or_admin
 from database import SessionLocal
 from models import (
     Course,
     CourseArea,
     CourseChapter,
+    CourseSession,
     KnowledgeArea,
     LearningProfile,
     Track,
     TrackCompetency,
     TrackCourse,
     TrackProfile,
+    TrackVisit,
 )
 
 router = APIRouter()
 
 TRACK_NOT_FOUND = "Trilha não encontrada."
+
+# Curso que conta numa trilha: ativo, não arquivado e sem evento.
+COUNTABLE_COURSE = (
+    Course.active.is_(True),
+    Course.archived_at.is_(None),
+    Course.event_id.is_(None),
+)
 
 
 def _sorted_unique_names(names):
@@ -63,15 +76,12 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             return {"tracks": []}
         track_ids = [track.id for track in tracks]
 
-        # Cursos contáveis de cada trilha: ativos, não arquivados e sem evento.
         course_rows = (
             db.query(TrackCourse.track_id, TrackCourse.course_id)
             .join(Course, Course.id == TrackCourse.course_id)
             .filter(
                 TrackCourse.track_id.in_(track_ids),
-                Course.active.is_(True),
-                Course.archived_at.is_(None),
-                Course.event_id.is_(None),
+                *COUNTABLE_COURSE,
             )
             .all()
         )
@@ -198,9 +208,7 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
             .join(TrackCourse, TrackCourse.course_id == Course.id)
             .filter(
                 TrackCourse.track_id == track.id,
-                Course.active.is_(True),
-                Course.archived_at.is_(None),
-                Course.event_id.is_(None),
+                *COUNTABLE_COURSE,
             )
             .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
             .all()
@@ -246,4 +254,139 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
             }
             for course in courses
         ],
+    }
+
+
+@router.post("/tracks/{code}/visit")
+def visit_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
+    """Registra que o usuário logado abriu a tela de uma trilha.
+
+    Grava ou atualiza a data (UTC) do próprio usuário; o administrador registra
+    a visita no código dele. Resposta: ``{"message": "Visita registrada."}``.
+    404 se o código não existe, se a trilha está inativa ou se a sessão é de
+    evento, como em ``GET /tracks/{code}``.
+    """
+    if current_user.active_event_id is not None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+    db = SessionLocal()
+    try:
+        track = (
+            db.query(Track.id)
+            .filter(Track.code == code, Track.active.is_(True))
+            .first()
+        )
+        if track is None:
+            raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+        now = datetime.utcnow()
+        # Upsert num comando só: a tela pode chamar a rota duas vezes ao mesmo
+        # tempo, e "consultar e depois inserir" estouraria a chave primária.
+        db.execute(
+            sqlite_insert(TrackVisit)
+            .values(student_code=current_user.student_code, track_id=track.id, visited_at=now)
+            .on_conflict_do_update(
+                index_elements=[TrackVisit.student_code, TrackVisit.track_id],
+                set_={"visited_at": now},
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    return {"message": "Visita registrada."}
+
+
+@router.get("/students/{student_code}/last-track")
+def get_last_track(student_code: str, current_user: CurrentUser = Depends(require_self_or_admin)):
+    """Devolve a última trilha por onde o aluno passou e o andamento nela.
+
+    Resposta: ``{"track": null}`` ou ``{"track": {"code", "name",
+    "courses_count", "completed_courses", "last_access_at", "courses":
+    [{"title", "completed"}]}}``. ``last_access_at`` é ISO 8601 UTC com "Z";
+    ``courses`` segue a ordem da trilha e só traz os cursos de
+    ``COUNTABLE_COURSE``; ``completed`` exige alguma sessão ``passed``.
+
+    - A data de cada trilha ativa é a mais recente entre a visita à tela e o
+      ``updated_at`` das sessões dos cursos dela.
+    - Empate (curso em várias trilhas): vence a visitada mais recentemente; sem
+      visita, a de menor código (ordem de texto).
+    - Trilha sem curso contável não entra, como em ``GET /tracks``.
+    - Sessão de evento recebe ``{"track": null}``: trilhas só existem no IAClube.
+
+    O número de consultas não cresce com o número de trilhas ou cursos.
+    """
+    if current_user.active_event_id is not None:
+        return {"track": None}
+
+    db = SessionLocal()
+    try:
+        visits = dict(
+            db.query(TrackVisit.track_id, TrackVisit.visited_at)
+            .filter(TrackVisit.student_code == student_code)
+            .all()
+        )
+        sessions = (
+            db.query(
+                CourseSession.course_id,
+                CourseSession.status,
+                CourseSession.updated_at,
+                CourseSession.started_at,
+            )
+            .filter(CourseSession.student_id == student_code)
+            .all()
+        )
+        if not visits and not sessions:
+            return {"track": None}
+
+        rows = (
+            db.query(Track.id, Track.code, Track.name, Course.course_code, Course.title)
+            .join(TrackCourse, TrackCourse.track_id == Track.id)
+            .join(Course, Course.id == TrackCourse.course_id)
+            .filter(Track.active.is_(True), *COUNTABLE_COURSE)
+            .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
+            .all()
+        )
+    finally:
+        db.close()
+
+    studied_at = {}
+    passed = set()
+    for course_code, status, updated_at, started_at in sessions:
+        if status == "passed":
+            passed.add(course_code)
+        accessed = updated_at or started_at
+        if accessed and (course_code not in studied_at or accessed > studied_at[course_code]):
+            studied_at[course_code] = accessed
+
+    tracks = {}
+    for track_id, code, name, course_code, title in rows:
+        track = tracks.setdefault(track_id, {"code": code, "name": name, "courses": []})
+        track["courses"].append((course_code, title))
+
+    candidates = []
+    # Em ordem de código: no empate total, ``max`` fica com o primeiro.
+    for track_id, track in sorted(tracks.items(), key=lambda item: item[1]["code"]):
+        visited_at = visits.get(track_id)
+        dates = [studied_at.get(course_code) for course_code, _ in track["courses"]]
+        dates = [date for date in (visited_at, *dates) if date is not None]
+        if dates:
+            candidates.append((max(dates), visited_at or datetime.min, track))
+    if not candidates:
+        return {"track": None}
+
+    last_access, _, track = max(candidates, key=lambda item: item[:2])
+    courses = [
+        {"title": title, "completed": course_code in passed}
+        for course_code, title in track["courses"]
+    ]
+    return {
+        "track": {
+            "code": track["code"],
+            "name": track["name"],
+            "courses_count": len(courses),
+            "completed_courses": sum(course["completed"] for course in courses),
+            "last_access_at": last_access.isoformat() + "Z",
+            "courses": courses,
+        }
     }

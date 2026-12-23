@@ -5,7 +5,7 @@ import Modal from "./Modal"
 import { courseTypeLabel, formatHours } from "../utils/courseDetail"
 import "./CourseDetailModal.css"
 
-const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso. Feche e tente em Meus Cursos."
+const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso. Feche e tente de novo pela sua lista de cursos."
 
 /**
  * Mostra o detalhe do curso. Informação ausente some junto com o seu rótulo.

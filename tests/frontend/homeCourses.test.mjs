@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import {
   HOME_LATEST_LIMIT,
   HOME_OTHERS_LIMIT,
+  HOME_PATH_LIMIT,
   buildEventSummary,
   buildHomeSummary,
+  buildHomeTrack,
   buildLatestAccess,
   buildOtherCourses,
   buildOtherEventModules,
@@ -168,4 +170,27 @@ test('buildOtherEventModules exclui inscritos, limita a 4 e repete a ordem da se
   assert.equal(seen.size, 8)
   assert.deepEqual(buildOtherEventModules(all.slice(0, 3), enrolled, 7).map(c => c.course_code), ['c2'])
   assert.deepEqual(buildOtherEventModules([], enrolled, 7), [])
+})
+
+test('splitFeatured com trilha deixa um curso a menos ao lado; o destaque continua curso', () => {
+  const items = [course('A', 'A'), course('B', 'B'), course('C', 'C')]
+  assert.deepEqual(splitFeatured(items, { code: 'T1' }), { featured: items[0], side: [items[1]] })
+  assert.deepEqual(splitFeatured([items[0]], { code: 'T1' }), { featured: items[0], side: [] })
+  assert.deepEqual(splitFeatured([], { code: 'T1' }), { featured: null, side: [] })
+  assert.deepEqual(splitFeatured(items, null).side, [items[1], items[2]])
+})
+
+test('buildHomeTrack monta contagem, parte concluída e pontos do caminho', () => {
+  const track = extra => ({ track: { code: 'T1', name: 'Fundamentos', courses_count: 4, completed_courses: 1, ...extra } })
+  assert.deepEqual(buildHomeTrack(track()), { code: 'T1', name: 'Fundamentos', countLabel: '1 de 4 cursos', percent: 25, pathCount: 4 })
+  assert.equal(buildHomeTrack(track({ courses_count: 1, completed_courses: 0 })).countLabel, '0 de 1 curso')
+  assert.equal(buildHomeTrack(track({ courses_count: 3, completed_courses: 2 })).percent, 67)
+  assert.equal(buildHomeTrack(track({ courses_count: 20 })).pathCount, HOME_PATH_LIMIT)
+})
+
+test('buildHomeTrack devolve null sem trilha utilizável', () => {
+  for (const payload of [null, undefined, [], {}, { track: null }, { detail: 'erro' },
+    { track: { code: 'T1', courses_count: 0 } }, { track: { courses_count: 2 } }]) {
+    assert.equal(buildHomeTrack(payload), null)
+  }
 })

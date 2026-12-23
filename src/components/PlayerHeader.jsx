@@ -48,7 +48,7 @@ function DoubleChevron({ up }) {
  * por 3 s (sinalizador `lms_player_hint_seen` no localStorage; ver playerNav.js).
  * @param {object} props
  * @param {{logo_url?: string | null} | null} [props.event] evento atual; vazio vale IAClube.
- *   Evento sem `logo_url` deixa o espaço da logo vazio.
+ *   Com evento a barra é branca, na cor primária dele; sem `logo_url` o espaço da logo fica vazio.
  * @param {Array<{key: string, label: string}>} props.items itens do menu (ver buildPlayerNavItems)
  * @param {(key: string) => void} props.onNavigate chamado com a chave do item escolhido
  * @param {() => void} props.onLogout chamado ao clicar no botão de sair
@@ -127,7 +127,7 @@ function PlayerHeader({ event = null, items, onNavigate, onLogout, defaultOpen =
       {open && <div className="player-header-backdrop" onClick={close} aria-hidden="true" />}
       <div
         ref={rootRef}
-        className={`player-header${open ? " is-open" : ""}`}
+        className={`player-header${event ? " player-header--event" : ""}${open ? " is-open" : ""}`}
         onKeyDown={trapTab}
       >
         <nav id={panelId} className="player-header-bar" aria-label="Menu da plataforma" inert={!open}>

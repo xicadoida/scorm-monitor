@@ -18,6 +18,7 @@ import {
   buildLatestAccess,
   buildOtherCourses,
   buildHomeSummary,
+  buildHomeTrack,
   buildEventSummary,
   shuffleWithSeed,
   estimateProgress,
@@ -71,6 +72,10 @@ const ADMIN_DOCK_SPACE = 96
 // componente porque abrir um módulo desmonta o Dashboard, e a ordem tem de ser a mesma na volta.
 const OTHERS_SEED = Date.now()
 
+// Espera máxima, em milissegundos, de cada pedido da última trilha (registro da visita e consulta):
+// a home do IAClube aguarda os dois para sair do esqueleto, então nenhum pode ficar sem resposta.
+const TRACK_TIMEOUT_MS = 5000
+
 // `history.state` atual; nulo fora do navegador (renderização no servidor, nos testes).
 function currentHistoryState() {
   return typeof window === "undefined" ? null : window.history.state
@@ -103,6 +108,10 @@ function Dashboard({
   const [activeTab, setActiveTab] = useState(() => selectedTrackCode ? "trilhas" : initialTab)
   // Montou ainda sobre a entrada de um curso, painel ou relatório: o App vai desfazê-la com back().
   const returningFromInternalRef = useRef(isInternalPage(currentHistoryState()?.lms))
+  // Cartão da última trilha (só IAClube): `undefined` enquanto não se sabe; `null` sem trilha ou com falha.
+  const [lastTrack, setLastTrack] = useState(undefined)
+  // Registro da visita mais recente, para o Início só pedir a última trilha depois que ele chegar.
+  const trackVisitRef = useRef(Promise.resolve())
   const [progressData, setProgressData] = useState({})
   // Lista de cursos para a qual o progresso já chegou: enquanto diferir de `safeCourses`,
   // a home mostra cartões esqueleto.
@@ -380,6 +389,47 @@ function Dashboard({
     return () => { cancelled = true }
   }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
 
+  // Abrir a tela de uma trilha, por qualquer caminho (cartão, pré-requisito, navegador ou recarga),
+  // conta como passar por ela. A falha é silenciosa.
+  useEffect(() => {
+    if (!isIAClubeHome || !selectedTrackCode || !selectedStudent) return
+    const visit = fetch(`${API_URL}/tracks/${encodeURIComponent(selectedTrackCode)}/visit`, {
+      method: "POST",
+      signal: AbortSignal.timeout(TRACK_TIMEOUT_MS)
+    })
+      .catch(() => {})
+      .then(() => {
+        // A trilha guardada ficou velha: o Início espera a nova em vez de mostrar a anterior.
+        // Só a visita mais recente pode descartá-la: o Início só espera por ela, e depois de uma
+        // anterior que termine atrasada ninguém pediria a trilha de novo.
+        if (trackVisitRef.current === visit) setLastTrack(undefined)
+      })
+    trackVisitRef.current = visit
+  }, [selectedTrackCode, isIAClubeHome, selectedStudent, API_URL])
+
+  useEffect(() => {
+    if (!isIAClubeHome || activeTab !== "inicio" || !selectedStudent) return undefined
+    let cancelled = false
+
+    async function loadLastTrack() {
+      await trackVisitRef.current
+      let track = null
+      try {
+        const response = await fetch(
+          `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/last-track`,
+          { signal: AbortSignal.timeout(TRACK_TIMEOUT_MS) }
+        )
+        if (response.ok) track = buildHomeTrack(await response.json())
+      } catch {
+        // Sem a trilha, o lugar lateral volta a ser do terceiro curso.
+      }
+      if (!cancelled) setLastTrack(track)
+    }
+
+    loadLastTrack()
+    return () => { cancelled = true }
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
     [safeCourses]
@@ -461,7 +511,8 @@ function Dashboard({
   // Sem a lista de inscritos, uma lista vazia não quer dizer "nenhum curso", e nada da lista pública
   // pode ser oferecido como não inscrito: as duas homes esperam por ela.
   const eventHomeLoading = coursesLoading || progressLoadedFor !== safeCourses
-  const homeLoading = eventHomeLoading || !publicLoaded
+  // A home do IAClube espera também a última trilha, para o terceiro curso não piscar no lugar dela.
+  const homeLoading = eventHomeLoading || !publicLoaded || lastTrack === undefined
   // Depois de uma troca de ambiente a lista anterior fica em memória até a nova chegar: na home de
   // evento só entram os módulos do próprio evento.
   const eventModules = useMemo(
@@ -1039,7 +1090,7 @@ function Dashboard({
       <div style={isIAClubeHome ? undefined : eventContentStyle}>
         <div className="lms-page">
           <Navbar
-            activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
+            activeTab={activeTab}
             onTabChange={tab => {
               setActiveTab(tab)
               if (selectedTrackCode) closeTrack()
@@ -1076,6 +1127,8 @@ function Dashboard({
           {isIAClubeHome && activeTab === "inicio" && (
             <HomeIAClube
               latestCourses={mergeCovers(latestCourses, publicCourses)}
+              lastTrack={lastTrack}
+              onOpenTrack={code => { setActiveTab("trilhas"); openTrack(code) }}
               otherCourses={otherCourses}
               progressData={progressData}
               summary={buildHomeSummary(safeCourses, progressData)}

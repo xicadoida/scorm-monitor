@@ -17,6 +17,7 @@ try {
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:') await route.continue()
     else await route.abort()
   })
+  const trackName = 'Fundamentos de IA na escola'
   const open = async (query = '') => {
     await page.goto(`${process.argv[3]}/tests/frontend/fixtures/home-iaclube.html${query}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Últimos acessos' }).waitFor({ timeout: 10000 })
@@ -181,6 +182,105 @@ try {
   assert.equal((await page.evaluate(() => window.fixtureRequests)).filter(r => r === 'POST /students/S1/enroll/O1').length, 1)
   assert.equal(await page.locator('.catalog-card').count(), 4)
   console.log('PASS: "Inscrever" mostra "Inscrevendo..." desativado, inscreve e tira o curso de Outros cursos')
+
+  // Última trilha: abrir e voltar ao Início põe a trilha no lugar de baixo (visita ainda em voo).
+  const sideTitles = () => page.locator('.home-highlight-side .home-side-title').allTextContents()
+  const goHome = () => page.getByRole('button', { name: 'Início', exact: true }).click()
+  await open('?track=1&short=1')
+  await loaded()
+  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  await page.getByRole('button', { name: 'Trilhas', exact: true }).click()
+  await page.getByRole('button', { name: 'Acessar' }).click()
+  await page.getByRole('heading', { name: trackName }).waitFor()
+  await goHome()
+  await page.locator('.home-stack').waitFor({ timeout: 5000 })
+  await loaded()
+  assert.equal(await page.locator('.home-featured-title').textContent(), 'Curso um')
+  assert.deepEqual(await sideTitles(), ['Curso dois', trackName])
+  assert.equal(await page.locator('.home-track-seal').textContent(), 'Trilha T1')
+  assert.equal(await page.locator('.home-track-count').textContent(), '1 de 4 cursos')
+  assert.notEqual(await page.locator('.home-stack').evaluate(n => getComputedStyle(n, '::before').content), 'none')
+  const requests = await page.evaluate(() => window.fixtureRequests)
+  assert.equal(requests.filter(r => r === 'POST /tracks/T1/visit').length, 1)
+  assert.ok(requests.lastIndexOf('GET /students/S1/last-track') > requests.indexOf('POST /tracks/T1/visit'))
+  await page.locator('.home-stack').getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('heading', { name: trackName }).waitFor()
+  await page.getByRole('button', { name: '← Voltar às trilhas' }).waitFor()
+  console.log('PASS: trilha aberta aparece embaixo, com selo, contagem e pilha; "Continuar" reabre a trilha')
+
+  for (const query of ['?track=fail&short=1', '?short=1']) {
+    await open(query)
+    await loaded()
+    assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+    assert.equal(await page.locator('.home-stack').count(), 0)
+  }
+  await open('?track=fail&short=1')
+  await loaded()
+  await page.getByRole('button', { name: 'Trilhas', exact: true }).click()
+  await page.getByRole('button', { name: 'Acessar' }).click()
+  await page.getByRole('heading', { name: trackName }).waitFor()
+  await goHome()
+  await loaded()
+  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  console.log('PASS: sem trilha ou com as rotas falhando, o terceiro curso ocupa o lugar')
+
+  const openTrackFromTab = async () => {
+    await page.getByRole('button', { name: 'Trilhas', exact: true }).click()
+    await page.getByRole('button', { name: 'Acessar' }).click()
+    await page.getByRole('heading', { name: trackName }).waitFor()
+  }
+  const busy = () => page.locator('[aria-label="Resumo"]').getAttribute('aria-busy')
+
+  // Uma visita lenta que termina depois de outra mais nova não mexe no Início.
+  await open('?track=late&short=1')
+  await loaded()
+  await openTrackFromTab()
+  await goHome()
+  await openTrackFromTab()
+  await goHome()
+  await page.locator('.home-stack').waitFor({ timeout: 5000 })
+  await loaded()
+  await page.evaluate(() => window.releaseVisit())
+  await page.waitForTimeout(800)
+  assert.equal(await busy(), 'false', 'Início preso no esqueleto depois da visita antiga')
+  assert.deepEqual(await sideTitles(), ['Curso dois', trackName])
+  console.log('PASS: visita antiga que termina depois da nova não prende o Início no esqueleto')
+
+  // Rotas da trilha sem resposta: os pedidos expiram e a home não fica em esqueleto.
+  const settled = () => page.locator('[aria-label="Resumo"][aria-busy="false"]').waitFor({ timeout: 15000 })
+  await open('?track=hang&short=1')
+  await settled()
+  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  await openTrackFromTab()
+  await goHome()
+  await settled()
+  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  console.log('PASS: rotas da trilha sem resposta expiram e o terceiro curso ocupa o lugar')
+
+  for (const width of [1440, 1100, 1099, 1024, 768, 700, 699, 500]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const query of ['?track=last', '?track=last&short=1', '?track=last&enrolled=0']) {
+      await open(query)
+      await loaded()
+      await page.locator('.home-stack').waitFor()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `rolagem horizontal em ${width} ${query}`)
+      const smallest = await page.locator('.home-section, .home-section *').evaluateAll(nodes => Math.min(...nodes
+        .filter(node => [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim()))
+        .map(node => parseFloat(getComputedStyle(node).fontSize))))
+      assert.ok(smallest >= 15, `letra de ${smallest}px em ${width} ${query}`)
+      // Nada do cartão da trilha vaza para fora dele.
+      const leaks = await page.locator('.home-side--track').evaluate(card => {
+        const outer = card.getBoundingClientRect()
+        return [...card.querySelectorAll('*')].filter(node => {
+          const box = node.getBoundingClientRect()
+          return box.right > outer.right + 1 || box.left < outer.left - 1 || box.bottom > outer.bottom + 1
+        }).map(node => node.getAttribute('class') || node.tagName)
+      })
+      assert.deepEqual(leaks, [], `vazamento em ${width} ${query}`)
+      if (screenshots && query !== '?track=last') await page.screenshot({ path: `${screenshots}/trilha-${width}${query.includes('enrolled') ? '-vazio' : ''}.png`, fullPage: true })
+    }
+    console.log(`PASS: ${width}px: cartão da trilha sem rolagem horizontal, sem letra abaixo de 15px e sem vazar`)
+  }
 
   assert.deepEqual(errors, [])
 } finally {

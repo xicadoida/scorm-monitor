@@ -86,3 +86,30 @@ test('inscrição em andamento: "Inscrevendo..." e botão desativado só naquele
   assert.equal(count(html, /disabled="">Inscrevendo\.\.\.<\/button>/g), 1)
   assert.equal(count(html, />Inscrever<\/button>/g), 3)
 })
+
+const track = { code: 'T1', name: 'Fundamentos de IA', countLabel: '1 de 4 cursos', percent: 25, pathCount: 4 }
+
+test('com trilha: destaque, curso anterior em cima e a trilha no lugar de baixo, com selo, contagem e pilha', () => {
+  const html = render({ lastTrack: track, otherCourses: [] })
+  assert.match(html, /home-featured-title">Curso A<.*home-side-title">Curso B<.*<div class="home-stack">.*Trilha T1.*1 de 4 cursos.*home-side-title">Fundamentos de IA<.*>Continuar<\/button>/)
+  assert.doesNotMatch(html, /Curso C/)
+  assert.equal(count(html, /<article class="home-side">/g), 1)
+  assert.equal(count(html, /<article class="home-side home-side--track">/g), 1)
+  assert.match(html, /class="home-path" aria-hidden="true">/)
+  assert.equal(count(html, /<i><\/i>/g), 4)
+  assert.match(html, /aria-label="Progresso de Fundamentos de IA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"/)
+})
+
+test('sem trilha: o lugar de baixo é do terceiro curso', () => {
+  const html = render({ lastTrack: null })
+  assert.match(html, /home-side-title">Curso B<.*home-side-title">Curso C</)
+  assert.doesNotMatch(html, /home-stack|Trilha T/)
+})
+
+test('trilha com um só curso inscrito ou nenhum: ela segue ao lado, nunca no destaque', () => {
+  const one = render({ lastTrack: track, latestCourses: courses(['A']) })
+  assert.match(one, /home-featured-title">Curso A<.*home-highlight-side.*home-stack/)
+  const none = render({ lastTrack: track, latestCourses: [] })
+  assert.match(none, /home-highlight"><div class="home-empty">.*home-highlight-side.*home-stack/)
+  assert.doesNotMatch(none, /home-featured/)
+})

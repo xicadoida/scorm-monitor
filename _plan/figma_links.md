@@ -15,7 +15,8 @@
 | 8 | 🟡 | Login | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1875&m=dev) |
 | 9 | ❓ | Home | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1101-1751&m=dev) |
 | | | | |
-| E1 | 🟡 | Header Isolado | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1539-318&m=dev) |
+| E1 | 🟡 | Header Isolado | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1608-303&m=dev) |
+| E1 | 🟡 | Header Isolado Evento | [Link](https://www.figma.com/design/V3JB5dnKtwBUv0lBTtzuXK/IA-club?node-id=1608-735&m=dev) |
 
 * E# - Enésimo-Extra
 

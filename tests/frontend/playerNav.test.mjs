@@ -11,16 +11,16 @@ import {
 import { buildEventTabs } from '../../src/utils/homeEvent.js'
 import { IACLUBE_TABS } from '../../src/utils/homeCourses.js'
 
-test('buildPlayerNavItems no IAClube lista Início, Meus Cursos, Cursos, Trilhas e Conta', () => {
+test('buildPlayerNavItems no IAClube lista Início, Cursos, Trilhas, Minha jornada e Conta', () => {
   for (const event of [null, undefined]) {
     const items = buildPlayerNavItems(event)
-    assert.deepEqual(items.map(i => i.label), ['Início', 'Meus Cursos', 'Cursos', 'Trilhas', 'Conta'])
-    assert.deepEqual(items.map(i => i.key), ['inicio', 'meus-cursos', 'todos-cursos', 'trilhas', 'conta'])
+    assert.deepEqual(items.map(i => i.label), ['Início', 'Cursos', 'Trilhas', 'Minha jornada', 'Conta'])
+    assert.deepEqual(items.map(i => i.key), ['inicio', 'todos-cursos', 'trilhas', 'meus-cursos', 'conta'])
   }
 })
 
-test('IACLUBE_TABS traz Trilhas entre Cursos e Conta', () => {
-  assert.deepEqual(IACLUBE_TABS.map(t => t.key), ['inicio', 'todos-cursos', 'trilhas', 'conta'])
+test('IACLUBE_TABS traz Trilhas e Minha jornada entre Cursos e Conta', () => {
+  assert.deepEqual(IACLUBE_TABS.map(t => t.key), ['inicio', 'todos-cursos', 'trilhas', 'meus-cursos', 'conta'])
   assert.equal(IACLUBE_TABS.find(t => t.key === 'trilhas').label, 'Trilhas')
 })
 

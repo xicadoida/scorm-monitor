@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Bloco 07 replanejado: cores do catálogo, largura e fases do dock
+## 2026-12-22 · Bloco 07: fases renumeradas na ordem de execução
 **Estado:** pendente
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_07/ _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv
+git commit -m "docs: renumera as fases do Bloco 07 na ordem de execucao
+
+- cores do catalogo passam a Fase 02 e largura a Fase 03
+- fases do dock passam de 02 a 04 para 04 a 06
+- Fases 00 e 01 marcadas como concluidas, para o ciclo completo pular as duas
+- referencias atualizadas nas fases, no indice, na fila e no painel
+- o relatorio da Fase 00 mantem os numeros antigos, com nota de correspondencia na fase
+- CHANGELOG marca o replanejamento como commitado"
+git push
+```
+
+---
+
+## 2026-12-22 · Bloco 07 replanejado: cores do catálogo, largura e fases do dock
+**Estado:** commitado (f5d6dc8)
 
 ```
 git add CHANGELOG.md _plan/Implementacao/Bloco_07/ _plan/Implementacao/indice.md _plan/fila.csv _plan/painel.csv

@@ -1,6 +1,6 @@
 # Bloco 07 · Fase 01: Acesso ao modo admin, descrição do problema e escolha pelo protótipo
 
-Status: decidida (estilo B8 Dock branca, ver decisao.md)
+Status: concluída (estilo B8 Dock branca, ver decisao.md). Fase só de decisão, sem código: o orquestrador pula.
 
 > Esta fase **não altera o site**. Ela descreve o problema por inteiro e leva o dono a escolher, no protótipo, como o acesso ao modo admin deve ficar. O código só será planejado depois da escolha (registrada em `decisao.md`).
 

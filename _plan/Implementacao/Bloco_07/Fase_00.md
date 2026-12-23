@@ -1,6 +1,8 @@
 # Bloco 07 · Fase 00: Pré-fase, linha de base (onde estamos hoje) para o dock do administrador
 
-Status: pendente
+Status: concluída (verificada: APROVADO COM RESSALVAS)
+
+> **Renumeração (22/12/2026):** depois do relatório, as fases foram renumeradas. Onde este arquivo e o relatório dizem Fase 02, 03 e 04 (dock), leia **04, 05 e 06**. As novas 02 e 03 são as cores do catálogo e a largura.
 
 > Esta fase **não altera o site, o backend nem o banco**. Ela levanta **onde o projeto está hoje** naquilo que o Bloco 07 vai tocar e entrega um relatório que **realimenta o plano**: ao final, o planejador reescreve as Fases 02 a 04 com base nele. O bloco já sabe para onde vai (dock B8, `decisao.md`); falta saber de onde parte.
 

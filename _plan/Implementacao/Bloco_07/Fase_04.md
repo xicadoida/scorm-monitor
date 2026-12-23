@@ -1,41 +1,45 @@
-# Bloco 07 · Fase 04: Frontend, trocar a caixa "Ambiente" e os dois botões pelo AdminDock no dashboard
+# Bloco 07 · Fase 04: Frontend, dados e regras do dock do administrador (funções puras)
 
 Status: pendente
 
 ## Pedido
-No `Dashboard.jsx`, remover o bloco atual do administrador (caixa "Ambiente" com `<select>`, botão "Ver relatório do professor" e botão "Painel admin") e montar o `AdminDock` (Fase 03) com os dados da Fase 02, mantendo exatamente a lógica de troca de ambiente que já existe.
+Criar o módulo JavaScript puro que prepara os dados do **dock de administrador** (estilo B8 "Dock branca", decidido em `decisao.md`): a lista de ambientes que o dock mostra (IAClube mais os eventos ativos), com nome, tipo, inicial, ícone e cor de cada um, e o texto do aviso de erro da troca. Sem React, sem DOM, sem chamada de rede.
 
 ## Premissas
-- **Decisão do dono (Bloco 07):** o dock aparece **só no dashboard** (não no curso, no relatório nem no painel admin) e **só para `isAdmin`**. O aluno comum não vê nada e o comportamento dele não muda. O botão Relatório chama `onOpenReport` e o botão Painel admin chama `onOpenAdmin`, os mesmos de hoje.
-- Estado atual (conferido em `src/pages/Dashboard.jsx`; bloco admin perto das linhas 948 a 1001; as linhas podem ter se movido com a Fase 06): estados `environmentEvents`, `switchingEnvironment` e `switchError`; efeito que faz `fetch(\`${API_URL}/events\`)` quando `isAdmin`; `environmentOptions = buildEnvironmentOptions(environmentEvents)` com item extra para o ambiente atual; `handleSwitchEnvironment(slug)` que ignora o ambiente atual, chama `onSwitchEnvironment(slug)` e guarda a mensagem em `switchError`; bloco `{isAdmin && (...)}` logo abaixo do `<Navbar>` com o `<select aria-label="Ambiente">` e os dois botões; `<p role="alert">` com `switchError`.
-- **Mantém:** a busca de eventos (`/events`), `handleSwitchEnvironment`, `switchingEnvironment` e `switchError`, e as props `onSwitchEnvironment`, `onOpenReport`, `onOpenAdmin`, `isAdmin`. Em `App.jsx` **nada muda** (a troca, o tema do evento e o histórico seguem como estão).
-- **Muda:** o JSX do bloco admin é substituído por `<AdminDock environments={buildAdminDockEnvironments(environmentEvents, event?.slug)} switching={switchingEnvironment} error={switchError ? buildSwitchErrorView(switchError) : null} onSwitch={handleSwitchEnvironment} onOpenReport={onOpenReport} onOpenAdmin={onOpenAdmin} />`, fora do fluxo da página (é `position: fixed`). O `<p role="alert">` antigo sai (o aviso agora é do dock). O que só servia à caixa antiga e ao `<select>` (estilos inline de 13 px, `environmentOptions` se não tiver outro uso) é removido; conferir com busca no arquivo antes de apagar.
-- Como o dock é fixo no pé da tela, quando `isAdmin` a página ganha um espaço no fim (uns 96 px), colocado **depois do `<Footer>`** (ou no contêiner externo da página, não no conteúdo), para o dock não cobrir a paginação, o último cartão nem o rodapé do evento. Só para admin.
-- **Testes de navegador que dependem do `<select>` e dos botões antigos precisam ser atualizados** (não existem mais): `tests/frontend/switchEvent.browser.mjs` (usa `getByLabel('Ambiente')`, `selectOption`, botão "Painel admin" e o alerta de erro, linhas 25 a 103) e a fixture `tests/frontend/fixtures/switch-event.html` e `.jsx`; `tests/frontend/appHistory.browser.mjs` (usa o botão "Painel admin", linhas 22 a 73). Trocar `selectOption` por clique na bolinha do ambiente (`getByRole('button', { name: <nome> })`) e manter as mesmas verificações (troca ok, falha mantém o ambiente com aviso). Se os testes de navegador não puderem rodar no ambiente, atualizá-los mesmo assim e dizer no Retorno que não rodaram.
-- Na fixture de troca, o evento fictício ganha `icon_url`; conferir também um evento com rodapé. Em `appHistory.browser.mjs`, o botão passa a se chamar "Relatório". `environmentOptions` e o import de `buildEnvironmentOptions` saem do `Dashboard` (passam para o módulo da Fase 02).
+- **Decisão do dono (Bloco 07):** estilo B8; ordem dos três itens (Ambiente, Relatório, Painel) a original; o dock **só aparece no dashboard**, não dentro do curso; o selo e os botões usam sempre o azul `#0F3B6F` e o vermelho `#E63616`, nunca as cores do evento.
+- Arquivo novo `src/utils/adminDock.js` (dois espaços, camelCase). Funções exportadas:
+  - `buildAdminDockEnvironments(events, currentSlug)`: devolve `[{ value, name, type, initial, iconSrc, color, current }]`.
+    - Primeiro item sempre o **IAClube**: `value: ""`, `name: "IAClube"`, `type: "Plataforma padrão"`, `iconSrc` = `PLATFORM_ICON_SRC` de `src/utils/environmentChooser.js`.
+    - Depois, um item por evento que `buildEnvironmentOptions` (`src/utils/switchEvent.js`) já aceita (ativo, sem `archived_at`, com `slug`), na mesma ordem: `type: "Evento"`, `name` = nome do evento (ou o slug), `initial` = `environmentInitial(name)`, `iconSrc` = `environmentIconSrc(...)` quando houver `icon_url`, `color` = `safeLoginColor(color_primary, colors.navy)` (`src/utils/loginTheme.js`, `src/styles/theme.js`); o item do IAClube usa `colors.navy` (`#0F3B6F`), **não** a cor da bolinha do login (`#152A47`).
+    - `current: true` no item cujo `value` é igual a `currentSlug` (`""`, `null` e `undefined` valem como IAClube). Se `currentSlug` não está na lista (evento arquivado depois do login, por exemplo), acrescentar um item atual com o slug como nome, como o `Dashboard.jsx` já faz hoje com `buildEnvironmentOptions`.
+  - `buildSwitchErrorView(message)`: devolve `{ title: "Não foi possível trocar de ambiente.", detail }`; `detail` é a mensagem que `requestEventSwitch` já devolve, ou "O ambiente atual foi mantido." quando vazia ou que não é texto.
+- Reaproveitar `environmentInitial`, `environmentIconSrc` e `PLATFORM_ICON_SRC` (`src/utils/environmentChooser.js`) e a validação de cor `safeLoginColor`. Não duplicar essa lógica.
 - 🤖 **Ajuste menor:** o que for pequeno, simples e fiel ao protótipo pode ser feito e relatado no Retorno, sem esperar resposta. Não vale para publicar, apagar, algo irreversível ou mudar escopo.
-- Os testes de navegador precisam de `playwright-core`, que não está em `node_modules`; **não instalar** sem pedido, dizer no Retorno que não rodaram.
-- Texto do aviso de erro: o título é fixo e o detalhe é a mensagem que `requestEventSwitch` devolve (por exemplo "Apenas administradores podem trocar de ambiente.").
-- Nada de backend, nada de `App.jsx`. `public/` e `src/components/Navbar.jsx` não mudam.
-- Sobre o fundo `#F2F2F2` e o item selecionado do cabeçalho sem borda (decisão global dos Blocos 05 a 09): **fora desta fase**; nenhum bloco planeja o cabeçalho e o fundo do site (ver Fase 05 do Bloco 05, que registra o mesmo). Fica como pendência do dono.
+- A API `GET /events` (rota de administrador) já traz `name`, `slug`, `icon_url`, `color_primary`, `color_secondary`, `active`, `archived_at`. **Nenhuma mudança de backend.** Hoje o frontend perde o ícone e a cor porque `buildEnvironmentOptions` só devolve `{value, label}`; esta fase lê o array `events` completo.
+- Não alterar `buildEnvironmentOptions`, `requestEventSwitch` nem `applyEventSession`.
 
 ## Depende de
-- Fases 02 e 03 deste bloco (e, antes delas, 05 e 06). Bloco 01 (troca de ambiente) já feito.
+- Blocos 01 e 04 já estão no código. Fases 02 (cores) e 03 (largura), que vêm antes. A Fase 00 (diagnóstico) já foi feita e está refletida aqui.
 
 ## Escopo
-- Pode mexer: `src/pages/Dashboard.jsx` (só o bloco admin e o que serve só a ele), `tests/frontend/switchEvent.browser.mjs`, `tests/frontend/fixtures/switch-event.*`, `tests/frontend/appHistory.browser.mjs`, `tests/frontend/dashboardTrilhas.test.mjs` (só se quebrar).
-- Não mexer: `src/App.jsx`, `src/components/Navbar.jsx`, `src/utils/switchEvent.js`, `backend/`, `public/`, `src/components/AdminDock.*` (salvo ajuste mínimo que a integração exija, dito no Retorno).
+- Pode mexer: `src/utils/adminDock.js` (novo), `tests/frontend/adminDock.test.mjs` (novo).
+- Não mexer: `src/pages/Dashboard.jsx`, `src/App.jsx`, `src/utils/switchEvent.js`, `src/utils/environmentChooser.js`, `src/utils/environmentSwitcher.js`, `src/styles/theme.js`, `backend/`, `public/`, protótipos em `_plan/`.
+
+## Cobertura de testes (obrigatória, `node:test`)
+- Lista só com o IAClube quando `events` é vazio, `null` ou não é lista.
+- IAClube sempre em primeiro; evento inativo, arquivado ou sem slug fora da lista; ordem dos eventos igual à de `buildEnvironmentOptions`.
+- `current` marcado para `""`, `null` e `undefined` (IAClube) e para um slug de evento; slug fora da lista vira item extra atual.
+- `initial` em maiúscula (nome com acento ou começando em minúscula); `iconSrc` só quando o evento tem `icon_url`; cor padrão quando falta `color_primary` ou quando o texto não é uma cor válida (o campo é livre no banco).
+- `buildSwitchErrorView`: com mensagem, sem mensagem e com valor que não é texto.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Com `isAdmin` verdadeiro, o dashboard renderiza o `AdminDock` e **não** renderiza mais o `<select aria-label="Ambiente">`, o botão "Ver relatório do professor" nem o `<p role="alert">` antigo; com `isAdmin` falso não renderiza nada do modo admin (conferir no código e em renderização estática dos dois casos).
-- [ ] 2. Clicar numa bolinha chama `handleSwitchEnvironment` com o `slug` do ambiente (`""` para o IAClube), mantendo o comportamento: ignora o ambiente atual, mostra "Trocando…" durante a troca, e em falha mantém o ambiente e mostra o aviso com a mensagem de `requestEventSwitch`.
-- [ ] 3. Os botões Relatório e Painel admin chamam `onOpenReport` e `onOpenAdmin`; o dock não aparece no player do curso, no relatório nem no painel admin (as outras telas não o montam).
-- [ ] 4. `tests/frontend/switchEvent.browser.mjs`, a fixture e `appHistory.browser.mjs` foram atualizados para o dock (sem `selectOption` nem seletor `Ambiente`); `node --test tests/frontend/*.test.mjs` passa e os testes de navegador rodaram ou o Retorno diz por que não.
-- [ ] 5. Com `isAdmin`, o conteúdo do dashboard tem espaço extra no fim para o dock não cobrir a paginação; sem `isAdmin`, nada muda no layout.
-- [ ] 6. `npm run lint` e `npm run build` passam; o bundle não aponta para `127.0.0.1:8000`; `git diff` não toca `App.jsx`, `Navbar.jsx`, `backend/` nem `public/`.
+- [ ] 1. `src/utils/adminDock.js` exporta `buildAdminDockEnvironments` e `buildSwitchErrorView`, sem importar React nem usar DOM, e reaproveita `environmentInitial`/`environmentIconSrc`/`PLATFORM_ICON_SRC` em vez de reescrevê-los.
+- [ ] 2. `tests/frontend/adminDock.test.mjs` cobre os casos da seção de cobertura e `node --test tests/frontend/*.test.mjs` passa.
+- [ ] 3. `git diff` toca só os dois arquivos novos; `buildEnvironmentOptions` e `switchEvent.js` seguem iguais.
+- [ ] 4. `npm run lint` e `npm run build` passam.
 
 ## Handoff de deploy
-**Só frontend:** build e upload manual de `dist/assets/` em `public_html/assets/` e depois de `dist/index.html` (preservar SCORM e `.htaccess`). Sem deploy no VPS e sem migração. Nada é publicado sem autorização do dono.
+Só frontend, sem efeito visível até as Fases 05 e 06 usarem o módulo. **Não precisa de deploy no VPS.** Upload manual do frontend (`dist/assets/` e `dist/index.html`) só junto com a Fase 06.

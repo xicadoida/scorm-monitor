@@ -2,6 +2,9 @@
 
 Usam SQLite em memória e JSONs sintéticos pequenos; nada toca o banco real.
 """
+import os
+import subprocess
+import sys
 import unittest
 
 from sqlalchemy import create_engine, event
@@ -94,7 +97,7 @@ class LoadCatalogJsonLocalTests(unittest.TestCase):
             db.close()
         self.assertEqual(rows, [("curso_B", 1), ("curso_A", 2)])
 
-    def test_codigo_de_ferramenta_derivado_e_conflito_usa_primeiro_nome(self):
+    def test_codigo_de_ferramenta_derivado_e_conflito_usa_nome_oficial(self):
         loader.run(self.factory, self.plan, apply=True)
         db = self.factory()
         try:
@@ -104,6 +107,26 @@ class LoadCatalogJsonLocalTests(unittest.TestCase):
         self.assertEqual(tools, {"claude-code": "Claude Code", "cursor": "Cursor"})
         self.assertEqual(self.plan["tool_conflicts"], ["claude-code: Claude Code / Claude"])
         self.assertEqual(self.count(CourseTool), 3)
+
+    def test_claude_code_prevalece_mesmo_se_claude_vier_primeiro(self):
+        plan = loader.build_plan(AREAS, TRAILS, list(reversed(COURSES)))
+        names = {tool["code"]: tool["name"] for tool in plan["tools"]}
+        self.assertEqual(names["claude-code"], "Claude Code")
+        self.assertEqual(plan["tool_conflicts"], ["claude-code: Claude Code / Claude"])
+
+    def test_corrige_nome_claude_ja_gravado_no_banco(self):
+        db = self.factory()
+        db.add(Tool(code="claude-code", name="Claude"))
+        db.commit()
+        db.close()
+        stats = loader.run(self.factory, self.plan, apply=True)
+        self.assertEqual(stats["tools"]["atualizar"], 1)
+        db = self.factory()
+        try:
+            self.assertEqual(db.query(Tool).filter(Tool.code == "claude-code").one().name,
+                             "Claude Code")
+        finally:
+            db.close()
 
     def test_curso_sem_lms_slug_vira_coming_soon_com_slug_como_codigo(self):
         loader.run(self.factory, self.plan, apply=True)
@@ -134,6 +157,16 @@ class LoadCatalogJsonLocalTests(unittest.TestCase):
             with self.assertRaises(loader.LoadError):
                 loader.assert_local_sqlite(url)
         loader.assert_local_sqlite("sqlite:///C:/pasta/local-dev.db")
+
+    def test_script_recusa_url_remota_com_mensagem_e_sem_traceback(self):
+        for url in ("postgresql://u:p@host/db", "sqlite://host/x.db"):
+            result = subprocess.run(
+                [sys.executable, loader.__file__, "--database", "x.db"],
+                env={**os.environ, "DATABASE_URL": url, "PYTHONIOENCODING": "utf-8"},
+                capture_output=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Carga recusada", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
     def test_totais_divergentes_param_a_carga(self):
         with self.assertRaises(loader.LoadError):

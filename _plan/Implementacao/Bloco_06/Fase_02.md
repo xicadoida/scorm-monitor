@@ -14,6 +14,8 @@ Pôr no banco local, de forma repetível e segura, o que os JSONs trazem de áre
   2. Curso público `claude-desktop-para-engenharia` (sem `lms_slug`): carregar com `course_code = slug` e `catalog_status = coming_soon`.
   3. Ferramentas sem `slug` (`Cursor`, `LLMs`, `MCP`, `NotebookLM`, `Python`): código derivado do nome em minúsculas (`cursor`, `llms`, `mcp`, `notebooklm`, `python`). A ferramenta `claude-code` chama-se **`Claude Code`** (decisão do dono): o nome `Claude`, que também aparece nos JSONs, não vale, e o script pronto precisa ser corrigido, inclusive num banco que já o tenha. `codex` fica com o nome que vier (`ChatGPT`).
   4. `planned_courses`, logos (`logo.value`), `language`, `access`, `chapters`, `competencies`, `theme`, `summary`, `description`: **não carregar** (não há coluna ou a decisão é adiar).
+- **Trilha sem curso fica escondida (22/12/2026):** `C4` e `E4` não têm `courses` no `trails.json`. Elas são gravadas no banco (54), mas `GET /tracks` e a aba Trilhas mostram **52**. É o comportamento atual da rota e não muda nesta fase.
+- **Curso "em breve" não tem selo na tela:** `catalog_status = coming_soon` é gravado no banco, mas o cartão do curso sai igual aos outros. A lista de conferência visual não deve prometer o selo; criar o selo está fora desta fase.
 - **Fontes:** `areas.json` (8 áreas, 56 perfis, `trails[]` e `profiles[].path[]`), `trails.json` (54 trilhas, `courses[]` com `slug` de curso), `courses_merge.json` (133 cursos; usar os 103 públicos). Resultado esperado: 8 áreas, 56 perfis, 54 trilhas, 22 ferramentas, 103 cursos, 336 `track_courses` (com posição pela ordem da lista), 205 `track_profiles` (posição pela ordem de `path`), `tracks.area_id` e `learning_profiles.area_id`. **Conferir esses números por script antes de gravar**; se algum diferir, parar e registrar no Retorno.
 - **Mapeamento mínimo:**
   - Área: `slug` → `knowledge_areas.code`; `name` → `name`.
@@ -46,14 +48,14 @@ Pôr no banco local, de forma repetível e segura, o que os JSONs trazem de áre
 5. Testes `unittest` com um banco SQLite em memória e JSONs pequenos de exemplo (não os reais): cria, repete sem duplicar, recusa banco remoto, resolve `slug` → `course_code`, derivação do código de ferramenta, `coming_soon` do curso sem `lms_slug`.
 6. Subir a API local só para conferir `GET /tracks`, `GET /courses/public` e `GET /catalog/filters` com sessão local (ou, se não der, conferir por consulta direta ao banco e dizer que a API não foi exercitada).
 7. Rodar a suíte inteira do backend: `python -m unittest discover -s tests -v` em `backend/`.
-8. Registrar no Retorno: contagens antes e depois, o que ficou de fora e por quê, os conflitos de ferramenta, e o que o dono deve conferir no navegador.
+8. Registrar no Retorno: contagens antes e depois, o que ficou de fora e por quê, os conflitos de ferramenta, e o que o dono deve conferir no navegador (só o que a tela de fato mostra; ver premissa do "em breve").
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
 - [ ] 1. Depois da carga, o banco local tem 8 áreas, 56 perfis, 54 trilhas, 22 ferramentas, 336 vínculos trilha-curso e 205 trilha-perfil; os 20 cursos `demo-*` seguem lá (consulta somente leitura).
-- [ ] 2. Todas as 54 trilhas e os 56 perfis têm `area_id` preenchido; `GET /catalog/filters` lista as 8 áreas com seus perfis e `GET /tracks` devolve 54 trilhas com `area` (ou, sem a API, a consulta equivalente).
+- [ ] 2. Todas as 54 trilhas e os 56 perfis têm `area_id` preenchido; `GET /catalog/filters` lista as 8 áreas com seus perfis e `GET /tracks` devolve 52 trilhas com `area`, ficando de fora apenas `C4` e `E4`, que não têm curso (ou, sem a API, a consulta equivalente).
 - [ ] 3. Rodar o script uma segunda vez resulta em "0 criar" e não muda nenhuma contagem; o script recusa rodar com um banco que não seja o SQLite local.
 - [ ] 4. Existe backup do `.db` local feito antes da escrita; nenhum arquivo `.db`, `.bak` ou os três `.json` aparecem alterados em `git status` além dos arquivos novos esperados.
 - [ ] 5. `python -m unittest discover -s tests -v` em `backend/` passa por inteiro, incluindo os testes novos; `backend/models.py`, `c1_importer.py` e as rotas não foram alterados (`git diff`).

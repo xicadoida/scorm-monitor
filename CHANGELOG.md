@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · JSONs do catálogo com publicação, acesso e evento
+## 2026-12-22 · Bloco 06 fechado: carga dos JSONs no banco local verificada
 **Estado:** pendente
+
+```
+git add CHANGELOG.md .gitignore backend/load_catalog_json_local.py backend/tests/test_load_catalog_json_local.py _plan/Implementacao/Bloco_06/Fase_02.md _plan/Implementacao/Bloco_06/tabela_implicacoes.md _plan/Implementacao/Bloco_07/Fase_00.md _plan/Retorno/Bloco_06/Fase_02.md _plan/Verificacao/Bloco_06/Fase_02.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: fecha a carga dos JSONs no banco local (Bloco 06 Fase 02)
+
+- carga local verificada: 8 areas, 56 perfis, 54 trilhas, 22 ferramentas e 103 cursos; 326 testes do backend passando
+- script grava sempre o nome Claude Code e recusa com mensagem um sqlite em host remoto
+- plano ajustado: 54 trilhas no banco e 52 na API, porque C4 e E4 nao tem curso
+- Fase 00 do Bloco 07 recebe o retrato das telas atuais e o defeito dos filtros sem cor na plataforma padrao
+- fila atualizada com os Blocos 05 e 06 concluidos
+- gitignore passa a ignorar a pasta de capturas de tela
+- CHANGELOG marca a entrada dos JSONs como commitada"
+git push
+```
+
+---
+
+## 2026-12-22 · JSONs do catálogo com publicação, acesso e evento
+**Estado:** commitado (07c56bf)
 
 ```
 git add CHANGELOG.md courses_merge.json trails.json

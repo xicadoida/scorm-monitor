@@ -34,7 +34,7 @@ Ler `areas.json`, `trails.json` e `courses_merge.json` e copiar o conteúdo para
 | Onde | Antes | Depois |
 |---|---|---|
 | Aba Cursos | Só 20 cursos de demonstração | Mais 103 cursos reais |
-| Aba Trilhas | Vazia | 54 cartões de trilha |
+| Aba Trilhas | Vazia | 52 cartões de trilha (2 trilhas sem curso ficam escondidas) |
 | Filtro Área | Sem opções | 8 áreas com contagem |
 | Filtro Perfil | Sem opções | 56 perfis, agrupados por área |
 | Cartões de curso | Sem imagem de capa | Continuam sem capa |
@@ -78,7 +78,7 @@ Ler `areas.json`, `trails.json` e `courses_merge.json` e copiar o conteúdo para
 | Decisão | Valor adotado por enquanto |
 |---|---|
 | Código do curso em produção | `lms_slug`, não confirmado |
-| Curso sem link (`claude-desktop-para-engenharia`) | Entra como "em breve" |
+| Curso sem link (`claude-desktop-para-engenharia`) | Entra como "em breve" no banco; o cartão ainda não mostra selo |
 | Ferramentas sem código | Código vem do nome |
 | Cursos de evento | Ficam para depois |
 | Conferir no navegador | Você olha os cartões |

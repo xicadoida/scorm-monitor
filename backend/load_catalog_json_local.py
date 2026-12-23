@@ -24,7 +24,7 @@ from sqlalchemy.orm import sessionmaker
 # Trava antes de importar os modelos: database.py cria o engine a partir de
 # DATABASE_URL já no import e um driver remoto ausente derrubaria o script
 # sem a mensagem de recusa.
-if __name__ == "__main__" and (os.getenv("DATABASE_URL") or "sqlite").split(":", 1)[0] != "sqlite":
+if __name__ == "__main__" and not (os.getenv("DATABASE_URL") or "sqlite:///").startswith("sqlite:///"):
     sys.exit("Carga recusada: DATABASE_URL não é SQLite local")
 
 from catalog_utils import touch_catalog  # noqa: E402
@@ -46,6 +46,9 @@ EXPECTED_COUNTS = {
     "areas": 8, "profiles": 56, "tracks": 54, "tools": 22, "courses": 103,
     "track_courses": 336, "track_profiles": 205,
 }
+
+# Nome oficial quando os JSONs trazem mais de um para o mesmo código.
+TOOL_NAMES = {"claude-code": "Claude Code"}
 
 ENTITIES = ("areas", "profiles", "tracks", "tools", "courses",
             "track_courses", "track_profiles", "course_tools")
@@ -82,7 +85,8 @@ def build_plan(areas_json, trails_json, courses_json):
 
     Só entram cursos públicos (``event`` vazio). Devolve um dicionário com as
     listas de cada entidade, os vínculos por ``code`` e ``tool_conflicts``
-    (código de ferramenta com mais de um nome; vale o primeiro).
+    (código de ferramenta com mais de um nome; vale o de ``TOOL_NAMES`` ou, sem
+    ele, o primeiro).
     """
     areas, profiles, tracks, track_profiles = [], [], [], []
     for area in areas_json:
@@ -104,6 +108,8 @@ def build_plan(areas_json, trails_json, courses_json):
     code_by_slug, courses, tools, tool_names, conflicts = {}, [], {}, {}, []
     course_tools = []
     for course in public:
+        # Identidade provisória, só desta carga local: o código definitivo do
+        # curso será gerado pela aplicação, não vem do ``lms_slug``.
         code = course.get("lms_slug") or course["slug"]
         code_by_slug[course["slug"]] = code
         courses.append({
@@ -117,9 +123,10 @@ def build_plan(areas_json, trails_json, courses_json):
         for tool in course.get("tools", []):
             tool_code = _tool_code(tool)
             if tool_code not in tools:
-                tools[tool_code] = {"code": tool_code, "name": tool["name"]}
-                tool_names[tool_code] = {tool["name"]}
-            elif tool["name"] not in tool_names[tool_code]:
+                name = TOOL_NAMES.get(tool_code, tool["name"])
+                tools[tool_code] = {"code": tool_code, "name": name}
+                tool_names[tool_code] = {name}
+            if tool["name"] not in tool_names[tool_code]:
                 tool_names[tool_code].add(tool["name"])
                 conflicts.append(f"{tool_code}: {tools[tool_code]['name']} / {tool['name']}")
             if (code, tool_code) not in course_tools:
@@ -289,7 +296,7 @@ def main(argv=None):
     for name in ENTITIES:
         s = stats[name]
         print(f"{name:15} criar={s['criar']:4} atualizar={s['atualizar']:4} igual={s['igual']:4}")
-    print("Conflitos de ferramenta (vale o primeiro nome):", plan["tool_conflicts"] or "nenhum")
+    print("Conflitos de ferramenta (nome gravado / outro nome):", plan["tool_conflicts"] or "nenhum")
     print("Fora da carga: cursos de evento, planned_courses, logos, language, access, chapters.")
 
 

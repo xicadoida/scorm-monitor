@@ -12,6 +12,7 @@ Trocar a aba Início do IAClube pelo desenho H3: "Últimos acessos" (destaque e 
 - **Título de seção:** 24 px, peso 800, cor secundária, igual ao do catálogo. **Link** "Ver todos os meus cursos →" com **15 px**, à direita do título de "Últimos acessos"; abre "Meus Cursos" como hoje (`onSeeAllMine`). Link "Ver todos os cursos →" em "Outros cursos" abre a aba Cursos (`onSeeCourses`).
 - **Um só item:** com 1 inscrito, só o destaque aparece (sem coluna lateral); sem inscritos, o aviso de vazio com "Ver cursos disponíveis".
 - **Lista pública que falha:** "Outros cursos" mostra o aviso de erro (hoje a seção some calada).
+- 🤖 **Esqueleto (vindo da Fase 03):** os esqueletos ainda não têm a altura do cartão final (até +152 px no destaque com título longo; +30 px no lateral). Acertar nesta fase para cumprir o critério 3, por exemplo limitando as linhas do título ou fixando a altura mínima do cartão, sem cortar texto de forma ilegível.
 - **Trilhas ficam fora** desta fase (Fase 06): a home não mostra trilha até lá.
 - **Remover** `HomeCourseCard.jsx` e as regras da grade antiga de `Home.css` quando nada mais as usar.
 - **Testes que dependem da home** (achar com `grep -ln` por "Últimos acessos", "Outros cursos", "Inscrever", "Ver todos os meus cursos" e "home-link-button" em `tests/frontend/`): `courseCode.browser.mjs`, `appHistory.browser.mjs`, `switchEvent.browser.mjs`, `scormIsolation.browser.mjs`, `scormGateway.browser.mjs`, `trackExit.browser.mjs`, `dashboardHeader.test.mjs` e `homeCourses.test.mjs`. O título do cartão agora passa por `CatalogTitle` (que quebra linhas com `<br>`): busque o curso pelo papel de cabeçalho, não pelo texto exato. Manter o texto "Ver todos os meus cursos" no botão e o título "Últimos acessos" como cabeçalho, para esses testes seguirem valendo.
@@ -20,7 +21,7 @@ Trocar a aba Início do IAClube pelo desenho H3: "Últimos acessos" (destaque e 
 - Fases 01, 02 e 03 deste bloco; Bloco 05 Fases 04 a 06; Bloco 07 Fases 03 e 04.
 
 ## Escopo
-- Pode mexer: `src/components/home/HomeIAClube.jsx`, `src/components/home/Home.css`, `src/components/home/HomeCourseCard.jsx` (apagar), `src/pages/Dashboard.jsx` (só as props passadas à home do IAClube e o uso de `mergeCovers`/`buildHomeSummary`), testes em `tests/frontend/`.
+- Pode mexer: `src/components/home/HomeIAClube.jsx`, os componentes criados na Fase 03 em `src/components/home/` (só o que a ligação e o esqueleto exigirem), `src/components/home/Home.css`, `src/components/home/HomeCourseCard.jsx` (apagar), `src/pages/Dashboard.jsx` (só as props passadas à home do IAClube e o uso de `mergeCovers`/`buildHomeSummary`), testes em `tests/frontend/`.
 - Não mexer: `HomeEvento.jsx`, `HomeEventCard.jsx`, `src/components/catalog/*`, `Navbar.jsx`, aba Cursos, Trilhas e Conta, `backend/`.
 
 ## Checklist de verificação (critérios de aceite)

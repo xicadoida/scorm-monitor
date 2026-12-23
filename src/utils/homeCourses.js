@@ -1,6 +1,6 @@
-// Regras puras da home (Dashboard): progresso aproximado, horas e as duas listas
-// "Últimos acessos" e "Outros cursos". Sem React nem DOM, para testar com Node.
-// Compartilhado pelas homes do IAClube e de evento (a de evento é outra fase).
+// Regras puras da home (Dashboard): progresso aproximado, listas com destaque e capas,
+// Resumo em números e "Outros módulos" do evento. Sem React nem DOM, para testar com Node.
+// Compartilhado pelas homes do IAClube e de evento; não busca nem guarda dados.
 
 /**
  * Abas do menu da home do IAClube. "Meus Cursos" não é aba: abre pelo link da home.
@@ -13,8 +13,11 @@ export const IACLUBE_TABS = [
   { key: "conta", label: "Conta" }
 ]
 
-/** Máximo de cartões por seção da home. */
-export const HOME_SECTION_LIMIT = 6
+/** Cartões de "Últimos acessos": 1 em destaque e 2 ao lado. */
+export const HOME_LATEST_LIMIT = 3
+
+/** Cartões de "Outros cursos" e de "Outros módulos". */
+export const HOME_OTHERS_LIMIT = 4
 
 /**
  * Estima a porcentagem de progresso a partir do status e do número de sessões.
@@ -79,7 +82,7 @@ export function sortByLastAccess(courses, progressData) {
  * @param {Record<string, object>} progressData progresso por `course_code`
  * @param {number} [limit]
  */
-export function buildLatestAccess(enrolledCourses, progressData, limit = HOME_SECTION_LIMIT) {
+export function buildLatestAccess(enrolledCourses, progressData, limit = HOME_LATEST_LIMIT) {
   return sortByLastAccess(enrolledCourses, progressData).slice(0, limit)
 }
 
@@ -89,8 +92,136 @@ export function buildLatestAccess(enrolledCourses, progressData, limit = HOME_SE
  * @param {Set<string>} enrolledCodes `course_code` dos cursos inscritos
  * @param {number} [limit]
  */
-export function buildOtherCourses(environmentCourses, enrolledCodes, limit = HOME_SECTION_LIMIT) {
+export function buildOtherCourses(environmentCourses, enrolledCodes, limit = HOME_OTHERS_LIMIT) {
   return environmentCourses
     .filter(course => !enrolledCodes.has(course.course_code))
     .slice(0, limit)
+}
+
+/**
+ * Separa "Últimos acessos" no cartão em destaque e nos que vão ao lado.
+ * @param {Array} [items] lista já ordenada, o mais recente primeiro
+ * @returns {{featured: object | null, side: Array}} `featured` é null com a lista vazia
+ */
+export function splitFeatured(items = []) {
+  return { featured: items[0] ?? null, side: items.slice(1, HOME_LATEST_LIMIT) }
+}
+
+/**
+ * Põe a capa nos cursos inscritos, juntando com a lista pública por `course_code`:
+ * só `/courses/public` traz `thumbnail_url`. Não altera as listas recebidas.
+ * @param {Array<{course_code: string}>} courses cursos em que a pessoa está inscrita
+ * @param {Array<{course_code: string, thumbnail_url?: string | null}>} [publicCourses]
+ * @returns {Array} cópias dos cursos, com `thumbnail_url` null quando não há capa
+ */
+export function mergeCovers(courses, publicCourses = []) {
+  const covers = new Map(publicCourses.map(c => [c.course_code, c.thumbnail_url]))
+  return courses.map(course => ({
+    ...course,
+    thumbnail_url: covers.get(course.course_code) || null
+  }))
+}
+
+/** Segundos de um tempo "HH:MM:SS" (aceita fração); ausente ou fora do formato vale 0. */
+function sessionSeconds(value) {
+  const match = /^(\d+):([0-5]\d):([0-5]\d(?:\.\d+)?)$/.exec(value ?? "")
+  if (!match) return 0
+  return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3])
+}
+
+/**
+ * Soma o `total_session_time` dos cursos inscritos, em horas inteiras.
+ * Arredonda para baixo só no fim, para os minutos de cursos diferentes contarem.
+ * @param {Array<{course_code: string}>} courses cursos em que a pessoa está inscrita
+ * @param {Record<string, {total_session_time?: string}>} progressData progresso por `course_code`
+ * @returns {number}
+ */
+export function sumStudyHours(courses, progressData) {
+  const seconds = courses.reduce(
+    (total, c) => total + sessionSeconds(progressData?.[c.course_code]?.total_session_time),
+    0
+  )
+  return Math.floor(seconds / 3600)
+}
+
+/** Quantos cursos inscritos estão em andamento e quantos concluídos. */
+function countByProgress(courses, progressData) {
+  const percents = courses.map(c => estimateProgress(progressData?.[c.course_code]))
+  return {
+    inProgress: percents.filter(percent => percent === 50).length,
+    completed: percents.filter(percent => percent === 100).length
+  }
+}
+
+/**
+ * Os três números do Resumo da home do IAClube.
+ * @param {Array<{course_code: string}>} enrolledCourses cursos em que a pessoa está inscrita
+ * @param {Record<string, object>} progressData progresso por `course_code`
+ * @returns {{inProgress: number, completed: number, hours: string}} `hours` como "12h"
+ */
+export function buildHomeSummary(enrolledCourses, progressData) {
+  return {
+    ...countByProgress(enrolledCourses, progressData),
+    hours: `${sumStudyHours(enrolledCourses, progressData)}h`
+  }
+}
+
+/**
+ * Os três números do Resumo da home de evento.
+ * @param {Array<{course_code: string}>} enrolledCourses módulos em que a pessoa está inscrita
+ * @param {Record<string, object>} progressData progresso por `course_code`
+ * @param {{stats?: {frequencia?: number | null}} | null | undefined} attendance
+ *   resposta de `/attendance/students/{code}`
+ * @returns {{inProgress: number, completed: number, frequencia: string}}
+ *   `frequencia` como "80%", ou "—" sem dado
+ */
+export function buildEventSummary(enrolledCourses, progressData, attendance) {
+  const frequencia = attendance?.stats?.frequencia
+  return {
+    ...countByProgress(enrolledCourses, progressData),
+    frequencia: Number.isFinite(frequencia) ? `${Math.round(frequencia)}%` : "—"
+  }
+}
+
+/** Gerador pseudoaleatório mulberry32: a mesma semente repete a mesma sequência em [0, 1). */
+function seededRandom(seed) {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/**
+ * Embaralha de forma determinística (Fisher-Yates). Não altera o array recebido.
+ * @param {Array} items
+ * @param {number} seed inteiro, ex.: `Date.now()`. Não passe `Math.random()` direto:
+ *   a parte fracionária é descartada e a semente vira sempre 0.
+ * @returns {Array} nova lista
+ */
+export function shuffleWithSeed(items, seed) {
+  const random = seededRandom(seed)
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
+
+/**
+ * Módulos da seção "Outros módulos" do evento: os sem inscrição, embaralhados, até `limit`.
+ * Quem chama guarda a semente, para a ordem não mudar a cada renderização.
+ * @param {Array<{course_code: string}>} environmentCourses módulos do evento
+ * @param {Set<string>} enrolledCodes `course_code` dos módulos inscritos
+ * @param {number} seed inteiro (ver `shuffleWithSeed`)
+ * @param {number} [limit]
+ * @returns {Array}
+ */
+export function buildOtherEventModules(environmentCourses, enrolledCodes, seed, limit = HOME_OTHERS_LIMIT) {
+  const available = buildOtherCourses(environmentCourses, enrolledCodes, Infinity)
+  return shuffleWithSeed(available, seed).slice(0, limit)
 }

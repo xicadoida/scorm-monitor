@@ -1,7 +1,8 @@
 import { getFooterLogos, shouldShowFooter } from '../utils/homeEvent'
 
 const wrapperStyle = {
-  padding: "24px 32px",
+  // A faixa vai de ponta a ponta; o conteúdo para nos 1376px de `.lms-page` (ver styles/lmsFont.css).
+  padding: "24px max(32px, calc((100% - 1376px) / 2))",
   // --lms-footer-navy só existe em evento com cor primária própria (ver styles/lmsFont.css).
   background: "var(--lms-footer-navy, #152A47)",
   display: "flex",

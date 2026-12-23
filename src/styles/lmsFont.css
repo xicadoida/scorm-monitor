@@ -38,8 +38,10 @@ body {
   box-sizing: border-box;
   /* Mínimo, não altura fixa: rótulo longo de evento pode levar as abas a três linhas. */
   min-height: 109.45px;
-  /* Os 40 px de cima somam com os 32 px de respiro da página: 72 px, como nos protótipos. */
-  margin: 40px 0 32px;
+  /* Os 20 px de cima somam com os 32 px de respiro da página: 52 px entre o topo e o cabeçalho.
+     O ajuste é na margem porque o respiro é estilo inline, que não aceita media query, e conta na
+     altura mínima das páginas curtas. */
+  margin: 20px 0 32px;
   padding: 0 53px 0 48px;
   border-radius: 34.26px;
   background: var(--lms-navy);
@@ -149,7 +151,8 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .lms-nav { flex-wrap: wrap; min-height: 0; margin-top: 0; padding: 16px 20px; border-radius: 28px; }
+  /* A margem negativa desconta 8 px dos 32 px do respiro da página: 24 px acima do cabeçalho. */
+  .lms-nav { flex-wrap: wrap; min-height: 0; margin-top: -8px; padding: 16px 20px; border-radius: 28px; }
   .lms-nav-items { justify-content: flex-start; margin: 0; }
   /* Rótulo longo de evento (item_name comprido) quebra em vez de ser cortado e rolar a página. */
   .lms-nav-tab {

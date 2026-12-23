@@ -16,6 +16,10 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 | [7](#d7) | 🤖 | Números do Resumo no IAClube e no evento |
 | [8](#d8) | 🤖 | Espaço acima do cabeçalho: 52 px |
 | [9](#d9) | 🤖 | 3 últimos acessos e 4 outros cursos |
+| [10](#d10) | 🔴 | O que faz uma trilha aparecer na home |
+| [11](#d11) | 🔴 | Horas de estudo saem menores que o real |
+| [12](#d12) | 🤖 | Botão de Outros módulos: Inscrever |
+| [13](#d13) | 🤖 | "0h" no Resumo continua |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -89,6 +93,8 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 <a id="d6"></a>
 ## 6 · 🤖 Outros módulos do evento: sorteio por abertura
 
+**🤖 Ajuste na execução:** a semente vale enquanto a página estiver aberta; recarregar sorteia de novo.
+
 **🤖 Resolvida por mim:** "quase aleatório" vira um embaralhamento feito **uma vez por abertura da home** (semente guardada), de 4 módulos do evento sem inscrição. Um sorteio novo a cada clique faria os cartões trocarem de lugar sozinhos. Base: o pedido do dono ("apresentar quase que aleatoriamente") e a regra de não haver salto visual.
 
 [⬆️ Voltar ao índice](#indice)
@@ -103,6 +109,8 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 <a id="d8"></a>
 ## 8 · 🤖 Espaço acima do cabeçalho: 52 px
 
+**🤖 Correção na execução:** até 1024 px o site usava 32 px (e não 72 ou 64), então ali o valor passou a 24 px, para reduzir em vez de aumentar. Acima de 1024 px vale 52 px.
+
 **🤖 Resolvida por mim:** o dono pediu reduzir em pelo menos 25% o espaço acima do cabeçalho. O valor dos protótipos e da Fase 06 do Bloco 08 é 72 px; 52 px dá 28% menos (46 px em telas de até 560 px). O cabeçalho em si e o fundo `#F2F2F2` não mudam. A Fase 01 do Bloco 09 aplica o valor; se a Fase 06 do Bloco 08 já gravou 72 px, o valor de 52 px vale sobre ele. ⚠️ Os demais protótipos (Blocos 05, 07, 08, 10, 12) ainda desenham 72 px; não foram alterados.
 
 [⬆️ Voltar ao índice](#indice)
@@ -111,5 +119,49 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 ## 9 · 🤖 3 últimos acessos e 4 outros cursos
 
 **🤖 Resolvida por mim:** "Últimos acessos" = 1 destaque + 2 laterais; "Outros cursos/módulos" = 4. Base: o H3 escolhido e o fato de o catálogo N2 ter 4 colunas (uma linha completa no computador, 2 por 2 abaixo de 1100 px). Hoje o limite é 6 por seção.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d10"></a>
+## 10 · 🔴 O que faz uma trilha aparecer na home
+
+**Contexto:** o dono observou: "eu já entrei em trilhas, mas parece que você não está registrando quando eu entro nas trilhas". Está certo: abrir a tela de uma trilha não grava nada, e a home ainda não mostra trilha (Fase 06, bloqueada). No plano atual a trilha só apareceria por causa dos cursos dela. 🔗 Responde junto as perguntas 2, 4 e 5 da Fase 02 do Bloco 10.
+
+- **A** Só pelos cursos: a trilha aparece quando o aluno está matriculado em algum curso dela; o último acesso é o do curso mais recente. 👍 Nenhum dado novo. 👎 Abrir a trilha não conta, que é o que você estranhou.
+- **B** Só por visita: abrir a tela da trilha grava o acesso. 👍 É o que se espera ao clicar. 👎 Quem estuda um curso da trilha sem abrir a tela dela não a vê; quem só espiou passa a ver.
+- **C ⭐** As duas: aparece se o aluno abriu a trilha **ou** está matriculado em curso dela; o último acesso é o mais recente dos dois. 👍 Cobre os dois jeitos de chegar. 👎 Precisa de tabela nova, rota e migração; trilha só espiada aparece com 0%.
+
+⭐ **Recomendação:** C.
+
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d11"></a>
+## 11 · 🔴 Horas de estudo saem menores que o real
+
+**Contexto:** o número "Horas de estudo" do Resumo (IAClube) soma o `total_session_time` de cada curso, mas a API devolve ali só o tempo da **última** sessão. Quem estudou 3 vezes vê menos que o total, e reabrir um curso sem gravar tempo zera as horas dele. Curso SCORM 2004 conta 0h.
+
+- **A** Deixar como está até a rota da jornada (Bloco 10 Fase 02), que soma as horas. 👍 Nada novo agora. 👎 O aluno vê um número errado.
+- **B ⭐** Esconder o cartão "Horas de estudo" até a soma certa existir. 👍 Não mostra dado errado. 👎 O Resumo do IAClube fica com 2 números.
+- **C** Corrigir já no backend (somar as sessões) numa fase nova. 👍 Número certo. 👎 Mexe no backend fora do plano do bloco.
+
+⭐ **Recomendação:** B.
+
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d12"></a>
+## 12 · 🤖 Botão de Outros módulos: Inscrever
+
+**🤖 Resolvida por mim:** a prévia mostra "Acessar"; ficou "Inscrever", como na aba Cursos. "Acessar" pediria uma ação nova (inscrever e abrir de uma vez). Para mudar, é só pedir.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d13"></a>
+## 13 · 🤖 "0h" no Resumo continua
+
+**🤖 Resolvida por mim:** a regra "sem 0h" vale para os cartões de curso. No Resumo, "0h" é um dado (menos de 1 hora). Ver a [11](#d11) sobre a exatidão do número.
 
 [⬆️ Voltar ao índice](#indice)

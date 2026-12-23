@@ -128,8 +128,16 @@
   cursor: pointer;
 }
 
+/* Escurece a secundária do próprio ambiente (no IAClube dá o vermelho de antes); o texto segue branco. */
 .catalog-button:hover:not(:disabled) {
-  background: #c42d10;
+  background: color-mix(in srgb, var(--lms-orange) 85%, #000);
+}
+
+/* Foco por teclado: o mesmo contorno amarelo da home. */
+.catalog-button:focus-visible,
+.catalog-dd-clear:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
 }
 
 .catalog-button:disabled {

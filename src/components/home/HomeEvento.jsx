@@ -1,84 +1,161 @@
+// Aba Início da variante de evento no desenho H3: "Últimos acessos", "Outros {itens}" e Resumo.
+// Só apresenta: as listas, os números e os estados chegam prontos do Dashboard.
+import { CatalogCard } from '../catalog/CatalogCard'
+import { CatalogGrid } from '../catalog/CatalogGrid'
+import { HomeFeatured } from './HomeFeatured'
+import { HomeNotice } from './HomeNotice'
+import { HomeSideCard } from './HomeSideCard'
+import { HomeSummary } from './HomeSummary'
+import { buildCourseCard } from '../../utils/catalogCards'
+import { splitFeatured } from '../../utils/homeCourses'
+import { buildItemLabels, courseStatus, formatScore } from '../../utils/homeEvent'
+import '../catalog/catalog.css'
 import './Home.css'
-import { HomeSkeletonCard } from './HomeCourseCard'
-import { HomeEventCard } from './HomeEventCard'
-import { formatHours } from '../../utils/homeCourses'
-import { courseStatus, formatScore } from '../../utils/homeEvent'
-import { colors, coursePillButton, emptyStateText } from '../../styles/theme'
 
-const SKELETON_COUNT = 3
-
-// No evento o título leva a cor primária (no IAClube é a secundária).
-const sectionTitleStyle = {
-  color: "var(--lms-navy, " + colors.navy + ")",
-  fontSize: "24px",
-  fontWeight: "bold",
-  margin: "0 0 16px 0",
-  fontFamily: "var(--lms-font)"
+/** Os três blocos do Resumo. Enquanto carrega mostra "—", para não afirmar um zero que ainda não se sabe. */
+function summaryItems({ inProgress, completed, frequencia }, loading, { singular, plural }) {
+  return [
+    {
+      value: loading ? "—" : inProgress,
+      label: `${!loading && inProgress === 1 ? singular : plural} em andamento`
+    },
+    { value: loading ? "—" : completed, label: !loading && completed === 1 ? "Concluído" : "Concluídos" },
+    { value: loading ? "—" : frequencia, label: "Frequência" }
+  ]
 }
 
 /**
- * Conteúdo da aba Início da variante de evento: só "Últimos acessos", sem "Outros".
- * Não busca dados: recebe a lista já ordenada e limitada (ver utils/homeCourses.js).
+ * Conteúdo da aba Início da variante de evento. Não busca dados: recebe as listas já ordenadas e
+ * limitadas (ver utils/homeCourses.js). Os rótulos saem do nome do item do evento.
  * @param {object} props
- * @param {Array} props.latestCourses cursos inscritos, do acesso mais recente ao mais antigo
+ * @param {Array} props.latestCourses módulos inscritos, do acesso mais recente ao mais antigo, com
+ *   `thumbnail_url` (ver `mergeCovers`)
+ * @param {Array} props.otherCourses módulos do evento sem inscrição; vazio esconde a seção
  * @param {Record<string, object>} props.progressData progresso por `course_code`
- * @param {boolean} props.loading true enquanto o progresso não chegou
- * @param {boolean} props.showProgress false esconde chip de status e nota (`show_progress` do evento)
- * @param {string} props.itemSingularLower nome do item em minúscula (ex.: "módulo")
- * @param {string} props.itemPlural nome do item no plural (ex.: "Módulos")
- * @param {(course: object) => void} props.onOpenCourse abre o curso
+ * @param {{inProgress: number, completed: number, frequencia: string}} props.summary ver `buildEventSummary`
+ * @param {boolean} props.loading true enquanto a lista de inscritos ou o progresso não chegaram
+ * @param {boolean} [props.othersLoading] true enquanto a lista pública ou a de inscritos não chegaram,
+ *   inclusive em nova tentativa
+ * @param {boolean} [props.othersError] true se a lista pública falhou e não há o que mostrar
+ * @param {boolean} props.showProgress false esconde status e nota (`show_progress` do evento)
+ * @param {string | null} [props.itemName] `item_name` do evento (ex.: "Módulo")
+ * @param {string | null} props.enrollingCode módulo com inscrição em andamento
+ * @param {(course: object) => void} props.onOpenCourse abre o módulo
+ * @param {(course: object) => void} props.onEnroll inscreve a pessoa no módulo
+ * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAll abre a aba "Todos os {itens}"
  */
 function HomeEvento({
   latestCourses,
+  otherCourses,
   progressData,
+  summary,
   loading,
+  othersLoading = false,
+  othersError = false,
   showProgress,
-  itemSingularLower,
-  itemPlural,
+  itemName,
+  enrollingCode,
   onOpenCourse,
+  onEnroll,
+  onRetryOthers,
   onSeeAll
 }) {
-  return (
-    <div style={{ fontFamily: "var(--lms-font)" }}>
-      <section aria-labelledby="home-latest-title">
-        <h2 id="home-latest-title" style={sectionTitleStyle}>Últimos acessos</h2>
+  const labels = buildItemLabels(itemName)
+  const { featured, side } = splitFeatured(latestCourses)
+  const seeAllLabel = `Ver todos os ${labels.pluralLower}`
+  const othersTitle = `Outros ${labels.pluralLower}`
 
-        {loading ? (
-          <div className="home-section-grid" aria-busy="true">
-            {Array.from({ length: SKELETON_COUNT }, (_, i) => <HomeSkeletonCard key={i} />)}
-          </div>
-        ) : latestCourses.length === 0 ? (
-          <div style={{ marginBottom: "40px" }}>
-            <p style={{ ...emptyStateText, margin: "0 0 16px 0" }}>
-              Você ainda não acessou nenhum {itemSingularLower}.
-            </p>
-            <button
-              type="button"
-              onClick={onSeeAll}
-              // O nome do item vem do evento e pode ser longo: o rótulo quebra em vez de rolar a página.
-              style={{ ...coursePillButton, fontFamily: "inherit", padding: "10px 22px", fontSize: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}
-            >
-              Ver todos os {itemPlural}
-            </button>
-          </div>
-        ) : (
-          <div className="home-section-grid">
-            {latestCourses.map(course => {
-              const progress = progressData[course.course_code]
-              return (
-                <HomeEventCard
-                  key={course.course_code}
-                  title={course.title}
-                  hours={formatHours(progress?.total_session_time)}
-                  status={showProgress ? courseStatus(progress) : null}
-                  score={showProgress ? formatScore(progress) : null}
-                  onAction={() => onOpenCourse(course)}
-                />
-              )
-            })}
+  function cardProps(course) {
+    const progress = progressData[course.course_code]
+    return {
+      title: course.title,
+      imageUrl: course.thumbnail_url,
+      status: showProgress ? courseStatus(progress) : null,
+      score: showProgress ? formatScore(progress) : null,
+      isEvent: true,
+      onAction: () => onOpenCourse(course)
+    }
+  }
+
+  function renderLatest() {
+    // Sem módulo na lista ainda não se sabe quantos virão: vale o desenho padrão.
+    if (loading) return <HomeNotice state="loading" count={featured ? side.length : undefined} />
+    if (!featured) {
+      return (
+        <HomeNotice
+          state="empty"
+          isEvent
+          message={`Você ainda não acessou nenhum ${labels.singularLower}.`}
+          actionLabel={seeAllLabel}
+          onAction={onSeeAll}
+        />
+      )
+    }
+    return (
+      <div className="home-highlight">
+        <HomeFeatured {...cardProps(featured)} />
+        {side.length > 0 && (
+          <div className="home-highlight-side">
+            {side.map(course => <HomeSideCard key={course.course_code} {...cardProps(course)} />)}
           </div>
         )}
+      </div>
+    )
+  }
+
+  function renderOthers() {
+    if (othersLoading) {
+      return <HomeNotice state="loading" variant="grid" count={otherCourses.length || undefined} />
+    }
+    if (othersError) return <HomeNotice state="error" isEvent onRetry={onRetryOthers} />
+    return (
+      <CatalogGrid label={othersTitle}>
+        {otherCourses.map(course => {
+          const { key, title, imageUrl } = buildCourseCard(course)
+          const isEnrolling = enrollingCode === course.course_code
+          return (
+            <CatalogCard
+              key={key}
+              title={title}
+              imageUrl={imageUrl}
+              actionLabel={isEnrolling ? "Inscrevendo..." : "Inscrever"}
+              disabled={isEnrolling}
+              onAction={() => onEnroll(course)}
+            />
+          )
+        })}
+      </CatalogGrid>
+    )
+  }
+
+  function renderSectionHead(id, title) {
+    return (
+      <div className="home-section-head">
+        <h2 id={id} className="catalog-title">{title}</h2>
+        <button type="button" className="home-link-button" onClick={onSeeAll}>
+          {seeAllLabel} →
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="home-event">
+      <section className="home-section" aria-labelledby="home-latest-title">
+        {renderSectionHead("home-latest-title", "Últimos acessos")}
+        {renderLatest()}
+      </section>
+
+      {(othersLoading || othersError || otherCourses.length > 0) && (
+        <section className="home-section home-others" aria-labelledby="home-others-title">
+          {renderSectionHead("home-others-title", othersTitle)}
+          {renderOthers()}
+        </section>
+      )}
+
+      <section className="home-section" aria-label="Resumo" aria-busy={loading}>
+        <HomeSummary items={summaryItems(summary, loading, labels)} />
       </section>
     </div>
   )

@@ -97,10 +97,10 @@ test('abas_entre_1025_e_1180px_tem_16px_de_padding_e_10px_de_espaco', () => {
   assert.match(regrasDaFaixa, /\.lms-nav-tab \{[^}]*padding:\s*0 16px;/)
 })
 
-test('cabecalho_tem_72px_acima_so_no_computador', () => {
-  assert.match(regras().match(/\.lms-nav \{([^}]*)\}/)[1], /\n\s*margin:\s*40px 0 32px;/)
-  assert.match(bloco(1024), /\.lms-nav \{[^}]*margin-top:\s*0;/)
-  // Os 32 px que faltam para os 72 são o respiro da página, nos dois ambientes.
+test('cabecalho_tem_52px_acima_e_24px_ate_1024px', () => {
+  assert.match(regras().match(/\.lms-nav \{([^}]*)\}/)[1], /\n\s*margin:\s*20px 0 32px;/)
+  assert.match(bloco(1024), /\.lms-nav \{[^}]*margin-top:\s*-8px;/)
+  // O espaço é o respiro de 32 px da página mais a margem (20 ou -8), nos dois ambientes.
   assert.match(render(), /padding:32px/)
   assert.match(render({ event }), /padding:32px/)
 })
@@ -112,9 +112,10 @@ test('foco_por_teclado_no_cabecalho_tem_contorno_amarelo_de_3px', () => {
 test('botao_ver_todos_da_home_de_evento_quebra_linha', async () => {
   const HomeEvento = (await server.ssrLoadModule('/src/components/home/HomeEvento.jsx')).default
   const html = renderToStaticMarkup(createElement(HomeEvento, {
-    latestCourses: [], progressData: {}, loading: false, itemPlural: 'Módulos', itemSingularLower: 'módulo'
+    latestCourses: [], otherCourses: [], progressData: {}, loading: false, itemName: 'Módulo',
+    summary: { inProgress: 0, completed: 0, frequencia: '—' }
   }))
-  const [, estilo] = html.match(/<button type="button" style="([^"]*)">Ver todos os /)
-  assert.match(estilo, /white-space:normal/)
-  assert.match(estilo, /overflow-wrap:anywhere/)
+  assert.match(html, /<div class="home-empty">.*<button type="button" class="home-button home-button--event">Ver todos os módulos<\/button>/)
+  const css = readFileSync(new URL('../../src/components/home/Home.css', import.meta.url), 'utf8')
+  assert.match(css, /\.home-empty \.home-button \{[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere;/)
 })

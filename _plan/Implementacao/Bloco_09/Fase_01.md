@@ -12,6 +12,9 @@ O dono quer o espaço entre o topo da página e o cabeçalho **pelo menos 25% me
 - O espaço de 52 px é do conteúdo do dashboard, não do fundo: o fundo `#F2F2F2` continua cobrindo a tela inteira, inclusive acima do cabeçalho.
 - Se outra tela além do Dashboard usa `pageBackground` (login, admin), ela **não** muda.
 
+## Correção 🤖 (após o primeiro retorno; vale sobre as premissas acima)
+Até 1024 px o site tinha **32 px** acima do cabeçalho, não 72 nem 64. Aplicar 52/46 ali aumentaria o espaço, o contrário do pedido. Valores certos: **52 px** acima de 1024 px de largura; **24 px** até 1024 px (25% menos que os 32 atuais), incluindo telas de celular.
+
 ## Depende de
 - Bloco 07 Fases 03 e 04 (largura de 1376 px e cabeçalho E1), implementadas.
 - Nenhuma decisão aberta.
@@ -24,7 +27,7 @@ O dono quer o espaço entre o topo da página e o cabeçalho **pelo menos 25% me
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. O topo do cabeçalho (`.lms-nav`) fica a **52 px** do topo da página a 1440, 1280, 1024 e 768 px, e a **46 px** a 500 px, na aba Início do IAClube e na de um evento (medido no navegador sem janela, com sessão e API fictícias).
+- [ ] 1. O topo do cabeçalho (`.lms-nav`) fica a **52 px** do topo da página a 1440 e 1280 px, e a **24 px** a 1024, 768 e 500 px, na aba Início do IAClube e na de um evento (medido no navegador sem janela, com sessão e API fictícias).
 - [ ] 2. A posição horizontal, a largura e a altura do cabeçalho são **idênticas** antes e depois (esquerda 32 px e 1376 px de largura a 1440 px; altura 109,45 px), conferidas nas abas Início, Cursos, Trilhas e Conta.
 - [ ] 3. O fundo continua `#F2F2F2` (computado) em todas as abas, sem faixa branca acima do cabeçalho, e não há rolagem horizontal a 1440, 1280, 1024, 768 e 500 px.
 - [ ] 4. `node --test tests/frontend/*.test.mjs` e `npm run lint` passam; o teste de largura (`dashboardWidth.test.mjs`) e o do cabeçalho (`dashboardHeader.test.mjs`) continuam verdes.

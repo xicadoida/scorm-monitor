@@ -1,0 +1,67 @@
+import { createRoot } from 'react-dom/client'
+import App from '/src/App.jsx'
+import '@fontsource-variable/montserrat'
+import '/src/styles/lmsFont.css'
+
+// Dados fictícios; nenhuma requisição chega ao backend real.
+// Parâmetros: ?enrolled=N (cursos inscritos), ?public=fail (lista pública falha até o teste liberar),
+// ?public=gate (segura a lista pública até window.releasePublic()), ?areas=1 (uma área nos filtros),
+// ?gate=1 (segura o progresso até window.releaseProgress()), ?short=1 (títulos de uma linha),
+// ?others=N (cursos sem inscrição), ?courses=gate (segura os inscritos até window.releaseCourses())
+// ou ?courses=fail (os inscritos falham).
+const params = new URLSearchParams(location.search)
+const student = { id: 1, student_code: 'S1', name: 'Aluno', email: 'aluno@exemplo.invalid', is_admin: false, event: null }
+const LONG = 'Curso fictício de título muito longo sobre planejamento pedagógico, avaliação formativa, uso responsável de inteligência artificial, privacidade de dados e acompanhamento das turmas ao longo de todo o ano letivo'
+const titles = params.get('short') ? ['Curso um', 'Curso dois', 'Curso três'] : [LONG, `${LONG} (segundo)`, 'Curso curto', 'Curso quatro']
+const others = ['Ética e uso responsável de IA', LONG, 'Prompts para a sala de aula', 'Dados e privacidade na escola', 'Quinto fora do limite']
+  .map((title, i) => ({ course_code: `O${i + 1}`, title, scorm_path: '/x/index.html', thumbnail_url: null }))
+  .slice(0, Number(params.get('others') ?? 5))
+const enrolled = Array.from({ length: Number(params.get('enrolled') ?? 3) }, (_, i) => ({
+  course_code: `M${i + 1}`, title: titles[i] ?? `Curso ${i + 1}`, scorm_path: '/x/index.html',
+}))
+const progress = {
+  M1: { completed: false, sessions_count: 1, total_session_time: '05:30:00', last_access_at: '2026-03-03T10:00:00Z' },
+  M2: { completed: true, sessions_count: 2, total_session_time: '06:40:00', last_access_at: '2026-03-02T10:00:00Z' },
+  M3: { completed: false, sessions_count: 1, total_session_time: '00:10:00', last_access_at: '2026-03-01T10:00:00Z' },
+}
+
+window.fixtureRequests = []
+window.failPublic = params.get('public') === 'fail'
+window.publicGate = params.get('public') === 'gate' ? new Promise(resolve => { window.releasePublic = resolve }) : null
+window.progressGate = params.get('gate') ? new Promise(resolve => { window.releaseProgress = resolve }) : null
+window.coursesGate = params.get('courses') === 'gate' ? new Promise(resolve => { window.releaseCourses = resolve }) : null
+
+localStorage.setItem('loggedStudent', JSON.stringify(student))
+localStorage.setItem('accessToken', 'tok-teste')
+
+window.fetch = async (url, options = {}) => {
+  const { pathname } = new URL(url, window.location.origin)
+  window.fixtureRequests.push(`${options.method || 'GET'} ${pathname}`)
+  if (pathname.includes('/enroll/')) {
+    // O teste segura a resposta (promessa em `window.enrollGate`).
+    await window.enrollGate
+    const course = others.find(item => item.course_code === pathname.split('/').pop())
+    enrolled.push(course)
+    return Response.json({ success: true })
+  }
+  if (pathname === '/students/S1/courses') {
+    await window.coursesGate
+    if (params.get('courses') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
+    return Response.json([...enrolled])
+  }
+  if (pathname === '/courses/public') {
+    await window.publicGate
+    if (window.failPublic) return Response.json({ detail: 'indisponível' }, { status: 500 })
+    return Response.json({ courses: [...enrolled.filter(c => c.course_code.startsWith('M')), ...others] })
+  }
+  if (pathname.startsWith('/progress/')) {
+    await window.progressGate
+    return Response.json(progress[pathname.split('/').pop()] ?? { completed: false, sessions_count: 0 })
+  }
+  if (pathname === '/tracks') return Response.json({ tracks: [] })
+  if (pathname === '/catalog/filters') return Response.json({ areas: params.get('areas') ? [{ name: 'Área fictícia' }] : [], profiles: [] })
+  if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
+  return Response.json([])
+}
+
+createRoot(document.getElementById('root')).render(<App />)

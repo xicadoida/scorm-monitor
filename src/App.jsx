@@ -32,7 +32,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   const [courses, setCourses] = useState([])
   const [selectedCourse, setSelectedCourse] = useState(null)
   const [selectedStudent, setSelectedStudent] = useState(null)
-  
+  // Conta cuja lista de cursos já respondeu (com sucesso ou falha). Enquanto for outra, a lista em
+  // `courses` está vazia ou é da conta anterior, e o dashboard não pode afirmar nada sobre ela.
+  const [coursesLoadedFor, setCoursesLoadedFor] = useState(null)
+
   const iframeRef = useRef(null)
   const progressRequestRef = useRef(Promise.resolve())
   const progressGenerationRef = useRef(0)
@@ -458,10 +461,15 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   }, [selectedStudent, pendingCourseCode, API_URL])
 
   useEffect(() => {
+    // Uma busca substituída (outra conta, link de curso já tratado) não encerra o carregamento.
+    let cancelled = false
     // Recarrega dados externos; os setters estao nas respostas da API.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    reloadCourses()
-  }, [reloadCourses])
+    reloadCourses().finally(() => {
+      if (!cancelled) setCoursesLoadedFor(selectedStudent)
+    })
+    return () => { cancelled = true }
+  }, [reloadCourses, selectedStudent])
 
   useEffect(() => {
     if (!selectedCourse || !selectedStudent || currentPage !== "player" || scormLaunch?.mode === 'blocked') return
@@ -936,6 +944,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           onOpenAdmin={() => setCurrentPage("admin")}
           selectedStudent={selectedStudent}
           courses={courses}
+          coursesLoading={coursesLoadedFor !== selectedStudent}
           API_URL={API_URL}
           isAdmin={isAdmin}
           event={event}

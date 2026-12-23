@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import AdminDock from '../components/AdminDock'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
+import { HomeNotice } from '../components/home/HomeNotice'
 import { CatalogCard } from '../components/catalog/CatalogCard'
 import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
@@ -16,8 +17,12 @@ import {
   IACLUBE_TABS,
   buildLatestAccess,
   buildOtherCourses,
+  buildHomeSummary,
+  buildEventSummary,
+  shuffleWithSeed,
   estimateProgress,
-  formatHours
+  formatHours,
+  mergeCovers
 } from '../utils/homeCourses'
 import { buildEventTabs, buildItemLabels, courseStatus } from '../utils/homeEvent'
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, filterByTitle, paginate } from '../utils/catalogCards'
@@ -62,6 +67,10 @@ const eventContentStyle = { flex: 1, padding: "32px" }
 // nem o rodapé. O aviso de erro do dock soma a própria altura a ela.
 const ADMIN_DOCK_SPACE = 96
 
+// Sorteio de "Outros módulos" (home de evento): uma semente por carregamento da página. Fica fora do
+// componente porque abrir um módulo desmonta o Dashboard, e a ordem tem de ser a mesma na volta.
+const OTHERS_SEED = Date.now()
+
 // `history.state` atual; nulo fora do navegador (renderização no servidor, nos testes).
 function currentHistoryState() {
   return typeof window === "undefined" ? null : window.history.state
@@ -70,6 +79,8 @@ function currentHistoryState() {
 function Dashboard({
   selectedStudent,
   courses,
+  // true enquanto a lista de cursos da conta não respondeu (ver App.jsx).
+  coursesLoading = false,
   onOpenCourse,
   onOpenReport,
   onLogout,
@@ -97,6 +108,12 @@ function Dashboard({
   // a home mostra cartões esqueleto.
   const [progressLoadedFor, setProgressLoadedFor] = useState(null)
   const [publicLoaded, setPublicLoaded] = useState(false)
+  // Falha de GET /courses/public e a nova tentativa pedida na segunda seção das duas homes e na aba "Cursos".
+  const [publicError, setPublicError] = useState(false)
+  const [publicRetrying, setPublicRetrying] = useState(false)
+  // true entre a troca de aba (ou nova tentativa) e a resposta: nesse meio a falha guardada é do pedido anterior.
+  const [publicOutdated, setPublicOutdated] = useState(false)
+  const [publicAttempt, setPublicAttempt] = useState(0)
   const [attendance, setAttendance] = useState(null)
   const [attendanceError, setAttendanceError] = useState("")
   const [search, setSearch] = useState("")
@@ -288,8 +305,8 @@ function Dashboard({
 
   useEffect(() => {
     async function loadPublicCourses() {
-      // A home de evento só usa os cursos inscritos; a lista pública é da aba "Todos" e da home do IAClube.
-      const needsPublicList = activeTab === "todos-cursos" || (activeTab === "inicio" && isIAClubeHome)
+      // A lista pública serve à aba "Todos" e às duas homes (segunda seção e capas).
+      const needsPublicList = activeTab === "todos-cursos" || activeTab === "inicio"
       if (!selectedStudent || !needsPublicList) return
 
       try {
@@ -297,16 +314,23 @@ function Dashboard({
           `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`
         )
 
+        if (!response.ok) throw new Error("Resposta inválida de /courses/public.")
+
         const data = await response.json()
         setPublicCourses(data.courses || [])
+        setPublicError(false)
       } catch {
-        // Sem a lista pública, "Outros cursos" fica vazio e a home não espera para sempre.
+        // A home não espera para sempre: a segunda seção mostra o aviso com "Tentar de novo".
+        setPublicError(true)
       }
+      setPublicRetrying(false)
       setPublicLoaded(true)
+      setPublicOutdated(false)
     }
 
     loadPublicCourses()
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+    return () => setPublicOutdated(true)
+  }, [activeTab, selectedStudent, API_URL, publicAttempt])
 
   // Opções dos filtros D4: ao abrir a aba "Cursos" ou "Trilhas" (a mesma lista serve às duas). Sem elas os
   // menus ficam vazios e nada quebra.
@@ -434,8 +458,27 @@ function Dashboard({
     () => buildOtherCourses(publicCourses, enrolledCodes),
     [publicCourses, enrolledCodes]
   )
-  const homeLoading = progressLoadedFor !== safeCourses || !publicLoaded
-  const eventHomeLoading = progressLoadedFor !== safeCourses
+  // Sem a lista de inscritos, uma lista vazia não quer dizer "nenhum curso", e nada da lista pública
+  // pode ser oferecido como não inscrito: as duas homes esperam por ela.
+  const eventHomeLoading = coursesLoading || progressLoadedFor !== safeCourses
+  const homeLoading = eventHomeLoading || !publicLoaded
+  // Depois de uma troca de ambiente a lista anterior fica em memória até a nova chegar: na home de
+  // evento só entram os módulos do próprio evento.
+  const eventModules = useMemo(
+    () => publicCourses.filter(course => course.event_id === event?.id),
+    [publicCourses, event?.id]
+  )
+  // Sorteia a lista inteira, em ordem fixa de código, e só depois tira os inscritos: nem a ordem da
+  // resposta nem uma inscrição reorganizam os cartões que sobram.
+  const otherModules = useMemo(() => {
+    const byCode = [...eventModules].sort((a, b) => String(a.course_code).localeCompare(String(b.course_code)))
+    return buildOtherCourses(shuffleWithSeed(byCode, OTHERS_SEED), enrolledCodes)
+  }, [eventModules, enrolledCodes])
+
+  function retryPublicCourses() {
+    setPublicRetrying(true)
+    setPublicAttempt(attempt => attempt + 1)
+  }
 
   // Inscreve e recarrega os cursos do aluno. Devolve "" ou a mensagem de erro, para quem chama mostrar.
   // `enrollingCode` só é solto depois da recarga, para o botão não voltar a ficar clicável antes dela.
@@ -732,10 +775,22 @@ function Dashboard({
     )
   }
 
-  function renderTodosCursos() {
+  // O que ocupa o lugar da grade: carregando, erro, vazio ou nada (`null`). Com uma lista em mãos ela
+  // continua na tela, mesmo que a recarga demore ou falhe.
+  function renderPublicState() {
+    if (publicCourses.length === 0) {
+      if (!publicLoaded || (publicError && publicOutdated)) {
+        return <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
+      }
+      if (publicError) return <HomeNotice state="error" isEvent={!isIAClubeHome} onRetry={retryPublicCourses} />
+    }
+
     const filtersActive = Boolean(publicFilters.area || publicFilters.profile)
     const emptyMessage = catalogEmptyMessage(visiblePublicCourses.length, publicSearch, itemSingularLower, filtersActive)
+    return emptyMessage ? <p className="catalog-empty">{emptyMessage}</p> : null
+  }
 
+  function renderTodosCursos() {
     return (
       <>
         <div className="catalog-header">
@@ -756,9 +811,7 @@ function Dashboard({
           </div>
         </div>
 
-        {emptyMessage ? (
-          <p className="catalog-empty">{emptyMessage}</p>
-        ) : (
+        {renderPublicState() ?? (
           <CatalogGrid label={itemPlural}>
             {publicPagination.items.map(renderCatalogCard)}
           </CatalogGrid>
@@ -1003,25 +1056,37 @@ function Dashboard({
 
           {!isIAClubeHome && activeTab === "inicio" && (
             <HomeEvento
-              latestCourses={latestCourses}
+              latestCourses={mergeCovers(latestCourses, publicCourses)}
+              otherCourses={otherModules}
               progressData={progressData}
+              // Frequência com falha vale como sem dado: não sobra a de um ambiente anterior.
+              summary={buildEventSummary(safeCourses, progressData, attendanceError ? null : attendance)}
               loading={eventHomeLoading}
+              othersLoading={coursesLoading || !publicLoaded || publicRetrying}
+              othersError={publicError && eventModules.length === 0}
               showProgress={showProgress}
-              itemSingularLower={itemSingularLower}
-              itemPlural={itemPlural}
+              itemName={event?.item_name}
+              enrollingCode={enrollingCode}
               onOpenCourse={onOpenCourse}
+              onEnroll={handleEnroll}
+              onRetryOthers={retryPublicCourses}
               onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
             />
           )}
           {isIAClubeHome && activeTab === "inicio" && (
             <HomeIAClube
-              latestCourses={latestCourses}
+              latestCourses={mergeCovers(latestCourses, publicCourses)}
               otherCourses={otherCourses}
               progressData={progressData}
+              summary={buildHomeSummary(safeCourses, progressData)}
               loading={homeLoading}
+              othersLoading={publicRetrying}
+              // Com uma lista anterior em mãos, uma falha na recarga não a troca pelo aviso.
+              othersError={publicError && publicCourses.length === 0}
               enrollingCode={enrollingCode}
               onOpenCourse={onOpenCourse}
               onEnroll={handleEnroll}
+              onRetryOthers={retryPublicCourses}
               onSeeAllMine={() => setActiveTab("meus-cursos")}
               onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
             />

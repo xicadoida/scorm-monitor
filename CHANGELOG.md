@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Planejamento: Bloco 09 reescrito (tela de Início no estilo H3) com prévia e dúvidas respondidas
+## 2026-12-23 · Bloco 09 implementado: tela de Início no estilo H3 (menos a trilha)
 **Estado:** pendente
+
+Só frontend: publicar é o upload manual de `dist/assets/` e `dist/index.html`. A trilha na home (Fase 06) fica para depois da rota da jornada (Bloco 10 Fase 02).
+
+```
+git add CHANGELOG.md src/ tests/frontend/ _plan/Retorno/Bloco_09/ _plan/Verificacao/Bloco_09/ _plan/Implementacao/Bloco_09/ _plan/_duvidas/Bloco_09_tela_de_inicio.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: implementa o Bloco 09 (tela de Inicio no estilo H3)
+
+- Inicio do IAClube e do evento com destaque, cartoes laterais, cartoes N2 e Resumo
+- estados de carregando, vazio e erro, sem salto de altura
+- espaco acima do cabecalho reduzido e rodape alinhado em telas largas
+- aba Cursos mostra carregando e erro, com hover e foco corrigidos
+- trilha na tela de Inicio fica para depois da rota da jornada"
+git push
+```
+
+---
+
+## 2026-12-23 · Planejamento: Bloco 09 reescrito (tela de Início no estilo H3) com prévia e dúvidas respondidas
+**Estado:** commitado (6c2823f)
 
 Só documentos, sem código. O Bloco 09 deixa de ser diagnóstico e vira a implementação da tela de Início no estilo H3 "Destaque", escolhido na prévia `Bloco_09/modelos/inicio.html` (5 estilos, IAClube e evento). São 7 fases: espaço acima do cabeçalho em 52 px, regras puras, componentes, home do IAClube, home do evento, trilha na home (bloqueada pela rota da jornada do Bloco 10) e acertos no catálogo. As dúvidas D1 a D4 foram respondidas pelo dono; a D3 (rodapé do site real) fica para conferir quando houver evento com rodapé. O retorno e a verificação antigos do Bloco 09 foram apagados (nunca tinham sido commitados). Não exige deploy nem upload.
 

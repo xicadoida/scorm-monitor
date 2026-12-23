@@ -7,7 +7,7 @@ Planejar as telas 6 (Minha jornada), 6.1 (Meus Cursos) e 6.2 (Minhas Trilhas) do
 
 ## Premissas
 - **Decisão do dono** (`decisao.md`): estilo **V2 · Cartões N2**; painel superior **P3 Faixa**; cartão de trilha **T1 Caminho**; abas **G2 Sublinhado**; menu Situação **D4 Cartão com funil e explicação**; busca **B5 Lupa que abre**; ordem original (Título e painel, Barra de filtros, Lista); só "Cores do Figma" ligado. URL do protótipo: `#012-V2-t0.p3.g1.d3.b4.v1.s1000`.
-- O protótipo tem dois interruptores a mais do que a decisão cita ("Mostrar etiquetas" e "Mostrar a contagem de cursos da trilha", ambos ligados no estado inicial). Premissa: ficam **ligados** (é o estado em que o dono viu o protótipo).
+- Decisão do dono: **sem etiquetas** nos cartões ("Mostrar etiquetas" desligado). A contagem "N cursos" da capa da trilha fica ligada.
 - Dados que o site ainda não tem: progresso real de curso (hoje só 0, 50 ou 100 estimado), progresso de **trilha** por aluno (não existe) e horas estudadas. As Fases 02 e 03 tratam disso.
 - Fases deste bloco: 02 backend (rota da jornada), 03 funções puras, 04 componentes, 05 integração no dashboard.
 

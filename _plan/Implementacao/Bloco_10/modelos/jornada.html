@@ -419,10 +419,10 @@ const TRILHAV = [['T0 Igual ao curso', 'Sem desenho: o cartão da trilha é igua
 const TELAS = ['6 · Minha jornada (tudo)', '6.1 · Meus Cursos', '6.2 · Minhas Trilhas'];
 const ITENS = ['Título (e painel superior)', 'Barra de filtros', 'Lista'];
 const ORIGINAL = [0, 1, 2], N = 3;
-const CHAVES = [['figma', 'Cores do Figma (#0F3B6F / #E63616)'], ['muitos', 'Muitos itens (testar paginação e rolagem)'], ['vazio', 'Simular jornada vazia'], ['num', 'Trilha com ordem (T3 e T4): degraus crescentes e paradas numeradas'], ['etq', 'Mostrar etiquetas (fichas Trilha/Curso, horas, situação)'], ['qt', 'Mostrar a contagem de cursos da trilha (QT, canto superior direito)']];
+const CHAVES = [['figma', 'Cores do Figma (#0F3B6F / #E63616)'], ['muitos', 'Muitos itens (testar paginação e rolagem)'], ['vazio', 'Simular jornada vazia'], ['num', 'Trilha com ordem (T3 e T4): degraus crescentes e paradas numeradas'], ['etq', 'Mostrar etiquetas (fichas Trilha/Curso, horas, situação e a ferramenta do curso)'], ['qt', 'Mostrar a contagem de cursos da trilha (QT, canto superior direito)']];
 const SIT = [['', 'Todas as situações'], ['and', 'Em andamento'], ['nao', 'Não iniciado'], ['con', 'Concluído']];
 const SITD = { and: 'Você já começou', nao: 'Ainda não abriu', con: 'Chegou a 100 %' };
-const est = { ordem: ORIGINAL.slice(), estilo: 'V1', tela: 0, painel: 0, seg: 0, dd: 0, bus: 0, tv: 1, sw: { figma: 1, muitos: 0, vazio: 0, num: 0, etq: 1, qt: 1 }, aberto: true };
+const est = { ordem: ORIGINAL.slice(), estilo: 'V2', tela: 0, painel: 3, seg: 1, dd: 3, bus: 4, tv: 1, sw: { figma: 1, muitos: 0, vazio: 0, num: 0, etq: 0, qt: 1 }, aberto: true };
 let busca = '', sit = '', pagina = 1, ddAberto = false, selKey = '', navAberto = false;
 
 function status(p) { return p >= 100 ? 'con' : p <= 0 ? 'nao' : 'and'; }
@@ -583,7 +583,7 @@ function n2(x) {
   const tr = x.k === 't', v = est.tv;
   const qt = tr && v > 0 ? '<span class="qt">' + x.q + ' cursos</span>' : '';
   const tq = tr && v === 0 ? '<span class="tag">' + x.q + ' cursos</span>' : '';
-  const c = '<article class="n2c"><div class="capa"><span class="pv-badge">' + (tr ? x.code : x.f) + '</span>' + qt + (tr ? dec(x.q) : '') + ring(x.p, 64) + '</div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + (tr ? 'Trilha' : 'Curso') + '</span>' + tq + '<span class="tag">' + x.h + 'h</span><span class="tag">' + STN[status(x.p)] + '</span></div>' + btn(x, rotulo(x)) + '</div></article>';
+  const c = '<article class="n2c"><div class="capa">' + (tr || est.sw.etq ? '<span class="pv-badge">' + (tr ? x.code : x.f) + '</span>' : '') + qt + (tr ? dec(x.q) : '') + ring(x.p, 64) + '</div><div class="cor"><h3>' + x.n + '</h3><div class="meta"><span class="tag">' + (tr ? 'Trilha' : 'Curso') + '</span>' + tq + '<span class="tag">' + x.h + 'h</span><span class="tag">' + STN[status(x.p)] + '</span></div>' + btn(x, rotulo(x)) + '</div></article>';
   return tr && v === 2 ? '<div class="pil">' + c + '</div>' : c;
 }
 function lista2(v) {

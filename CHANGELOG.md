@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Blocos 17 e 18 em espera
+## 2026-12-23 · Minha jornada sem etiquetas e protótipo com as decisões (Bloco 10)
 **Estado:** pendente
+
+Só documentos.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10 _plan/_duvidas/Bloco_10_minha_jornada.md
+git commit -m "plan: tira as etiquetas da Minha jornada (Bloco 10)
+
+- prototipo abre com as opcoes decididas pelo dono
+- cartoes sem etiqueta, como no Bloco 05
+- corrige a decisao, a duvida 6 e as fases 01 e 04"
+git push
+```
+
+---
+
+## 2026-12-23 · Blocos 17 e 18 em espera
+**Estado:** commitado (b12c490)
 
 Só documentos.
 
@@ -22,7 +39,7 @@ git push
 ---
 
 ## 2026-12-23 · Plano da paginação do catálogo (Bloco 16)
-**Estado:** pendente
+**Estado:** commitado (dde52b2)
 
 Só documentos.
 
@@ -37,7 +54,7 @@ git push
 ---
 
 ## 2026-12-23 · Plano do estado e acesso do catálogo (Bloco 15)
-**Estado:** pendente
+**Estado:** commitado (3eac671)
 
 Só documentos. Planejamento ainda por revisar. Primeiro dos três a rodar: leva o CHANGELOG.
 

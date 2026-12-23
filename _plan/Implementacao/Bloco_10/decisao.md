@@ -14,6 +14,8 @@ Registrada depois de explorar `modelos/jornada.html`. Mesmo formato do `decisao.
   - Muitos itens: **desligado** (não se aplica).
   - Simular jornada vazia: **desligado** (não se aplica).
   - Trilha com ordem: **desligado** (não se aplica).
+  - Mostrar etiquetas: **desligado** (confirmado pelo dono em 23/12/2026: "Não é para mostrar as etiquetas").
+  - Contagem de cursos da trilha: **ligado**.
 - **URL do estado do protótipo (derivada):** `#012-V2-t0.p3.g1.d3.b4.v1.s1000`
 - **Observações:**
   - A decisão foi dada como "V2 (cartões N2), P3, T1, G2, D4, B5", nessa ordem, e "nos interruptores, só as cores do Figma ligadas; o restante não se aplica".

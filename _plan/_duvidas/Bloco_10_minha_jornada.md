@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 10 · Minha jornada (rota da jornada do aluno)
 
-Status geral (23/12/2026): o dono respondeu a 1 e a 2; 6 foram resolvidas pelo Claude (🤖) e podem ser revertidas. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. Nenhuma pergunta aberta.
+Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo Claude (🤖) e podem ser revertidas; a 6 foi corrigida pelo dono. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. Nenhuma pergunta aberta.
 
 <a id="indice"></a>
 ## Índice
@@ -13,7 +13,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 6 foram resolvidas pelo C
 | [3](#d3) | 🤖 | % da trilha |
 | [4](#d4) | 🤖 | Quais trilhas aparecem para o aluno |
 | [5](#d5) | 🤖 | Último acesso da trilha |
-| [6](#d6) | 🤖 | Interruptores "etiquetas" e "contagem de cursos" |
+| [6](#d6) | ✅ | Interruptores "etiquetas" e "contagem de cursos" |
 | [7](#d7) | 🤖 | O que vale como "horas estudadas" |
 | [8](#d8) | 🤖 | Curso oculto ou restrito na jornada |
 
@@ -118,9 +118,11 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 6 foram resolvidas pelo C
 ---
 
 <a id="d6"></a>
-## 6 · 🤖 Interruptores "etiquetas" e "contagem de cursos"
+## 6 · ✅ Interruptores "etiquetas" e "contagem de cursos"
 
-🤖 **Resolvida por mim:** ficam **fixos e ligados**. Motivo: a decisão do dono citou só 4 interruptores (cores do Figma ligado; os outros três desligados), e `etq` ("mostrar etiquetas") e `qt` ("N cursos") não estavam entre eles; ligados é o desenho do Figma. As Fases 04 e 05 mantêm duas constantes (`showToolLabel` e `showCourseCount`), então desligar depois é uma linha.
+📝 **Decisão:** etiquetas **desligadas**: "Não é para mostrar as etiquetas, não." Valem para os cartões de curso e de trilha da jornada: somem as fichas Trilha/Curso, horas e situação, e a etiqueta da ferramenta na capa do curso. É a mesma regra do Bloco 05 (cartão de curso sem etiqueta nenhuma). O código da trilha e "N cursos" continuam na capa.
+
+🤖 Antes eu tinha deixado ligadas por conta própria; estava errado.
 
 [⬆️ Voltar ao índice](#indice)
 

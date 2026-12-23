@@ -19,13 +19,14 @@ Origem: pedido do dono em 23/12/2026. O Início atual (cartões azuis lisos, sem
 ## Como o bloco se organiza
 | Fase | O que entrega | Estado |
 |---|---|---|
-| 01 | Espaço acima do cabeçalho em 52 px (só o espaçamento da página) | pendente |
-| 02 | Regras puras da home: limites, Resumo, destaque, capas, "Outros módulos" do evento | pendente |
-| 03 | Componentes da home (barra de progresso, destaque, cartão pequeno, Resumo, aviso) | pendente |
-| 04 | Home do IAClube no H3 | pendente |
-| 05 | Home do evento no H3 | pendente |
-| 06 | Trilha na home (destaque e cartão pequeno, com pilha) | bloqueada (Bloco 10 Fase 02) |
-| 07 | Acertos no catálogo que a home herdaria (hover do evento, carregando e erro) | pendente (autorizada pelo dono) |
+| 01 | Espaço acima do cabeçalho em 52 px (só o espaçamento da página) | implementada |
+| 02 | Regras puras da home: limites, Resumo, destaque, capas, "Outros módulos" do evento | implementada |
+| 03 | Componentes da home (barra de progresso, destaque, cartão pequeno, Resumo, aviso) | implementada |
+| 04 | Home do IAClube no H3 | implementada |
+| 05 | Home do evento no H3 | implementada |
+| 06 | Backend: registrar a visita à trilha e devolver a última | pendente |
+| 07 | Acertos no catálogo que a home herdaria (hover do evento, carregando e erro) | implementada |
+| 08 | Última trilha no cartão pequeno de baixo, com pilha | pendente |
 
 As perguntas e respostas estão em `_plan/_duvidas/Bloco_09_tela_de_inicio.md` (todas respondidas; o rodapé do site real fica para conferir quando existir um evento com rodapé).
 

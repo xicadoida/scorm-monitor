@@ -12,6 +12,8 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 02 | Backup; `migrate_add_event_branding.py`; publicar o backend (Fases 01, 02, 04 e 06) |
 | 05 | Backup; `migrate_add_track_area.py`; publicar o backend (Fases 02, 03 e 08); conferir o campo `unmatched` da migração |
 | 08 | Backup; `migrate_add_trilha_ficha.py`; publicar o backend (Fases 02 e 03) |
+| 09 | Ainda não implementado: a Fase 06 pede `migrate_add_track_visits.py` e publicação |
+| 14 | Ainda não implementado: a Fase 01 pede `migrate_add_session_active_seconds.py` e publicação |
 | 10 | Ainda não implementado: a Fase 02 (rota da jornada) vai pedir publicação |
 | 13 | Ainda não implementado: a Fase 02 (rotas por item e exportação) vai pedir publicação |
 

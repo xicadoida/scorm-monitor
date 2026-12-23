@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Correções de evento: rodapé, edição e envio de imagem no local
+## 2026-12-23 · Plano do tempo de estudo (Bloco 14) e da última trilha na home
 **Estado:** pendente
+
+Só documentos.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_14 _plan/Implementacao/Bloco_09 _plan/Implementacao/indice.md _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/_duvidas/Bloco_09_tela_de_inicio.md _plan/_duvidas/Bloco_14_tempo_de_estudo.md _plan/painel.csv
+git commit -m "plan: planeja o tempo de estudo e a ultima trilha na home
+
+- cria o Bloco 14 com horas convertidas e horas na plataforma
+- replaneja a trilha na home do Bloco 09 nas Fases 06 e 08
+- registra as decisoes dos itens 10 e 11 das duvidas do Bloco 09"
+git push
+```
+
+---
+
+## 2026-12-23 · Correções de evento: rodapé, edição e envio de imagem no local
+**Estado:** commitado (de54fd7)
 
 Frontend e backend. No ambiente publicado, o rodapé precisa só do upload manual de `dist/`; o envio local de imagem não muda nada em produção.
 

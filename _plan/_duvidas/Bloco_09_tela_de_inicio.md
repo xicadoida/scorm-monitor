@@ -16,8 +16,8 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 | [7](#d7) | 🤖 | Números do Resumo no IAClube e no evento |
 | [8](#d8) | 🤖 | Espaço acima do cabeçalho: 52 px |
 | [9](#d9) | 🤖 | 3 últimos acessos e 4 outros cursos |
-| [10](#d10) | 🔴 | O que faz uma trilha aparecer na home |
-| [11](#d11) | 🔴 | Horas de estudo saem menores que o real |
+| [10](#d10) | ✅ | O que faz uma trilha aparecer na home |
+| [11](#d11) | ✅ | Horas de estudo saem menores que o real |
 | [12](#d12) | 🤖 | Botão de Outros módulos: Inscrever |
 | [13](#d13) | 🤖 | "0h" no Resumo continua |
 
@@ -90,6 +90,8 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 
 **🤖 Resolvida por mim:** a trilha entre os últimos acessos precisa de progresso e último acesso por trilha, que **não existem** no backend (`GET /tracks` e `GET /tracks/{code}` não devolvem dados por aluno). Em vez de criar outra rota, a Fase 06 usa a rota da jornada do Bloco 10 Fase 02, que já planeja esse cálculo. Por isso a Fase 06 só começa depois dela. 🔗 Depende das 6 perguntas abertas do Bloco 10 Fase 02.
 
+🤖 **Revista em 23/12/2026:** com a decisão 10, a trilha ganha rota própria e pequena (`Fase_06`), sem esperar as 6 perguntas do Bloco 10.
+
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d6"></a>
@@ -125,7 +127,7 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d10"></a>
-## 10 · 🔴 O que faz uma trilha aparecer na home
+## 10 · ✅ O que faz uma trilha aparecer na home
 
 **Contexto:** o dono observou: "eu já entrei em trilhas, mas parece que você não está registrando quando eu entro nas trilhas". Está certo: abrir a tela de uma trilha não grava nada, e a home ainda não mostra trilha (Fase 06, bloqueada). No plano atual a trilha só apareceria por causa dos cursos dela. 🔗 Responde junto as perguntas 2, 4 e 5 da Fase 02 do Bloco 10.
 
@@ -135,12 +137,14 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 
 ⭐ **Recomendação:** C.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** C. "Só de a gente acessar aquilo lá já ficasse registrado que ele passou por lá." E: "esse quadradinho de baixo sempre fosse a última trilha que você passou [...] o de cima fica como o curso anterior mesmo."
+
+🤖 Com a trilha em lugar fixo, o cartão grande passa a ser sempre curso. Sem trilha, o lugar de baixo mostra o terceiro curso. Planejado em `Bloco_09/Fase_06` (backend) e `Fase_08` (tela).
 
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d11"></a>
-## 11 · 🔴 Horas de estudo saem menores que o real
+## 11 · ✅ Horas de estudo saem menores que o real
 
 **Contexto:** o número "Horas de estudo" do Resumo (IAClube) soma o `total_session_time` de cada curso, mas a API devolve ali só o tempo da **última** sessão. Quem estudou 3 vezes vê menos que o total, e reabrir um curso sem gravar tempo zera as horas dele. Curso SCORM 2004 conta 0h.
 
@@ -150,7 +154,7 @@ Contexto: o dono escolheu o estilo H3 na prévia `_plan/Implementacao/Bloco_09/m
 
 ⭐ **Recomendação:** B.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** C, "corrigir de uma maneira efetiva", com o cartão clicável mostrando **horas convertidas** (carga do curso concluído) e **horas na plataforma**. 🔗 Virou o Bloco 14; dúvidas em `Bloco_14_tempo_de_estudo.md`.
 
 [⬆️ Voltar ao índice](#indice)
 

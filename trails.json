@@ -5,6 +5,9 @@
         "summary": "Os assistentes de IA com as regras de direitos, imagem e marca.",
         "description": "Primeira trilha da área de Comunicação e marketing. Apresenta os assistentes, as skills e o curso sobre direitos, imagem, transparência e marca. Ao final, a pessoa usa os assistentes com método e aplica as regras de direitos e de transparência antes de publicar.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método em tarefas de comunicação",
             "Aplicar regras de direitos, imagem e transparência antes de publicar",
@@ -31,6 +34,9 @@
         "summary": "Peças de texto no tom da marca, calendário editorial e resultados.",
         "description": "Para quem escreve e planeja conteúdo. Cobre oficinas de Claude Chat e de skills, documentos, a oficina de redação de marketing e comunicação e análise de dados. Ao final, a pessoa produz conjuntos de peças no tom da marca, planeja o calendário editorial e mede resultados.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir peças de texto no tom da marca",
             "Planejar calendário editorial com apoio de IA",
@@ -59,6 +65,9 @@
         "summary": "Campanhas visuais com consistência de marca e respeito a direitos.",
         "description": "Para quem cria peças visuais. Cobre Claude Design, geração de imagem, Canva, Midjourney, Gamma e a oficina de campanha visual. Ao final, a pessoa cria e adapta campanhas e apresentações com consistência de marca e respeito a direitos de terceiros.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar peças visuais com IA usando a identidade da marca",
             "Adaptar campanhas e apresentações mantendo a consistência visual",
@@ -87,6 +96,9 @@
         "summary": "Vídeos curtos, narrações e podcasts prontos para distribuição.",
         "description": "Para quem produz conteúdo em vídeo e áudio. Cobre vídeo com IA, HeyGen, voz e áudio e as oficinas de vídeo curto e de podcast. Ao final, a pessoa roteiriza, produz e edita vídeos curtos, narrações e episódios com legendas e trilha, prontos para distribuição.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Roteirizar vídeos curtos com apoio de IA",
             "Produzir narrações e episódios de podcast com IA",
@@ -112,6 +124,9 @@
         "summary": "Apurar, checar e pesquisar audiência com fontes verificáveis.",
         "description": "Para jornalistas e quem pesquisa público. Combina as ferramentas de pesquisa com fontes e de transcrição com a oficina de apuração e checagem. Ao final, a pessoa apura e checa antes de publicar e pesquisa público e tendências com rastreabilidade.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Apurar informações com apoio de IA antes de publicar",
             "Checar fontes antes de publicar",
@@ -140,6 +155,9 @@
         "summary": "Aprovação, agendamento e assistentes de conteúdo com revisão humana.",
         "description": "Para quem coordena a produção de conteúdo. Cobre N8N, Zapier, GPTs, agentes e Claude no Chrome. Ao final, a pessoa automatiza aprovação, agendamento e respostas frequentes e monta assistentes de conteúdo com revisão humana antes de publicar.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Automatizar aprovação e agendamento de conteúdos",
             "Automatizar respostas frequentes com apoio de IA",
@@ -166,6 +184,9 @@
         "summary": "Os assistentes de IA com integridade e proteção de dados de estudantes.",
         "description": "Primeira trilha da área Educação. Apresenta os assistentes, o curso de integridade acadêmica e o curso sobre ética, dados de estudantes e política de uso. Ao final, a pessoa usa os assistentes com método e aplica regras de uso que protegem os dados dos estudantes.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método no trabalho educacional",
             "Usar IA sem comprometer a integridade acadêmica",
@@ -192,6 +213,9 @@
         "summary": "Aulas, avaliações e feedback com IA, com o professor no controle.",
         "description": "Para o trabalho central do professor. Cobre Gemini Notebook, planejamento e avaliação com IA, as oficinas de planejamento de aulas e de avaliação e feedback, Glau e skills. Ao final, a pessoa planeja aulas e avaliações, corrige e dá feedback com rubrica e mantém o controle pedagógico.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Planejar aulas e avaliações com apoio de IA",
             "Corrigir e dar feedback com base em rubrica",
@@ -220,6 +244,9 @@
         "summary": "Slides, imagens, vídeos e atividades adequados à turma.",
         "description": "Para quem prepara o material da aula. Cobre apresentações, Gamma, Canva, imagem e vídeo com IA e a oficina de materiais didáticos. Ao final, a pessoa produz slides, imagens, vídeos curtos e atividades com consistência visual e linguagem adequada à turma.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir slides e imagens para aulas com IA",
             "Produzir vídeos curtos e atividades com linguagem adequada à turma",
@@ -248,6 +275,9 @@
         "summary": "Roteirizar e montar um módulo de curso digital completo.",
         "description": "Para quem produz cursos autoinstrucionais. Cobre autoria de cursos, roteiro em documentos, vídeo com apresentador, voz e áudio e a oficina de produção de curso digital. Ao final, a pessoa roteiriza e monta um módulo com vídeo, narração e avaliação, no padrão da plataforma.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Roteirizar cursos autoinstrucionais com apoio de IA",
             "Produzir vídeo com apresentador e narração para um módulo de curso",
@@ -273,6 +303,9 @@
         "summary": "Revisão de literatura e escrita acadêmica com uso de IA declarado.",
         "description": "Para estudantes, docentes e pesquisadores. Combina as ferramentas de pesquisa com fontes e revisão bibliográfica com a oficina de escrita acadêmica e integridade. Ao final, a pessoa monta uma revisão de literatura com fontes verificadas e escreve com uso de IA declarado.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Montar revisão de literatura com fontes verificadas",
             "Pesquisar literatura com fontes verificáveis",
@@ -301,6 +334,9 @@
         "summary": "Alfabetização em IA com os alunos e dados na gestão da escola.",
         "description": "Para quem leva a IA à sala de aula e à gestão escolar. Cobre o curso de alfabetização em IA para estudantes, planilhas e análise de dados e automação com N8N. Ao final, a pessoa conduz uma sequência de alfabetização em IA com a turma e usa dados e automações nas rotinas da escola.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Conduzir sequência de alfabetização em IA com a turma",
             "Usar planilhas e análise de dados nas rotinas da escola",
@@ -326,6 +362,9 @@
         "summary": "Os assistentes de IA com proteção dos dados da empresa.",
         "description": "Primeira trilha da área de Finanças e negócios. Apresenta os assistentes, as skills e o curso sobre dados da empresa, sigilo e política de uso. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado quando há dados da empresa e de clientes.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método no trabalho",
             "Decidir o que pode ser enviado a uma ferramenta de IA quando há dados da empresa e de clientes",
@@ -347,6 +386,9 @@
         "summary": "Análise financeira e painéis de indicadores com fórmulas conferidas.",
         "description": "Para quem fecha números e acompanha resultados. Cobre Claude e ChatGPT no Excel, análise de dados, a oficina de análise financeira e indicadores e dados com Python. Ao final, a pessoa analisa planilhas financeiras e monta painéis com fórmulas conferidas e fontes rastreáveis.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Analisar planilhas financeiras com apoio de IA",
             "Montar painéis de indicadores com fórmulas conferidas",
@@ -370,6 +412,9 @@
         "summary": "Propostas, relatórios e apresentações, do briefing ao arquivo final.",
         "description": "Para quem vende, reporta e apresenta. Cobre documentos, Gemini Workspace, apresentações, registro de reuniões e a oficina de propostas e relatórios de negócio. Ao final, a pessoa produz propostas, relatórios e apresentações do briefing ao arquivo final, com números rastreáveis.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir propostas e relatórios de negócio com IA",
             "Produzir apresentações de negócio do briefing ao arquivo final",
@@ -393,6 +438,9 @@
         "summary": "Processos automatizados e assistentes de atendimento e vendas.",
         "description": "Para quem quer tirar tarefas repetitivas da equipe. Cobre N8N, Zapier, agentes, Claude Cowork, GPTs e as oficinas de automação de processos e de atendimento e vendas. Ao final, a pessoa automatiza processos recorrentes e configura assistentes de atendimento com transferência para humano.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Automatizar processos recorrentes da equipe",
             "Configurar assistentes de atendimento e vendas",
@@ -417,6 +465,9 @@
         "summary": "Panoramas de mercado e comparativos com fontes datadas.",
         "description": "Para quem precisa entender o mercado antes de decidir. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa de mercado. Ao final, a pessoa monta panoramas e comparativos de concorrentes com fontes datadas, lacunas explícitas e síntese para decisão.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Montar panoramas de mercado com fontes datadas",
             "Comparar concorrentes deixando explícitas as lacunas de informação",
@@ -438,6 +489,9 @@
         "summary": "Um protótipo funcional de produto, sem programar.",
         "description": "Para quem tem uma ideia de produto ou de ferramenta interna e não programa. Passa por vibe coding, Replit Agent, Lovable e Bolt e v0. Ao final, a pessoa constrói, publica e evolui um protótipo funcional por linguagem natural.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Construir um protótipo funcional descrevendo o produto em linguagem natural",
             "Publicar e evoluir o protótipo sem programar",
@@ -458,6 +512,9 @@
         "summary": "Os assistentes de IA sob as regras de sigilo e ética do Direito.",
         "description": "Primeira trilha da área Jurídica. Apresenta os três assistentes, o Claude for Legal e o curso de ética, sigilo e responsabilidade no Direito. Ao final, a pessoa conduz conversas produtivas, verifica respostas e sabe o que pode ou não ser enviado a cada ferramenta.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Conduzir conversas produtivas com os assistentes de IA em tarefas jurídicas",
             "Verificar as respostas dos assistentes antes de usá-las",
@@ -487,6 +544,9 @@
         "summary": "Precedentes e doutrina com fontes verificáveis e citações conferidas.",
         "description": "Para quem pesquisa precedentes, legislação e doutrina. Combina Perplexity, Gemini Notebook, deep research e checagem de citações com a oficina de pesquisa jurídica com IA. Ao final, a pessoa monta a fundamentação de uma peça com citações conferidas.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Pesquisar precedentes, legislação e doutrina com fontes verificáveis",
             "Checar citações antes de usá-las em uma peça",
@@ -520,6 +580,9 @@
         "summary": "Peças e contratos com IA, e análise de documentos com citação ao trecho.",
         "description": "Para quem redige e revisa peças, pareceres e contratos. Cobre Claude no Word, Claude for Legal, a oficina de redação jurídica, bases de conhecimento, tradução e Microsoft 365 Copilot. Ao final, a pessoa produz e revisa documentos jurídicos e analisa conjuntos de documentos com citação ao trecho.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir peças e contratos jurídicos com apoio de IA",
             "Consultar bases de conhecimento próprias para redigir documentos",
@@ -554,6 +617,9 @@
         "summary": "Indicadores processuais e automação de prazos e documentos.",
         "description": "Para quem quer medir e automatizar a rotina jurídica. Cobre planilhas e análise de dados, jurimetria e automação com N8N aplicada a prazos, intimações e documentos recorrentes. Ao final, a pessoa analisa dados processuais, monta indicadores e automatiza rotinas do escritório.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Analisar dados processuais em planilhas",
             "Montar indicadores processuais para o escritório",
@@ -581,6 +647,9 @@
         "summary": "Assistentes e agentes para triagem e atendimento, com supervisão.",
         "description": "Para quem quer assistentes que apoiem o atendimento e a triagem. Cobre agentes de IA, Claude Cowork, Claude for Legal, GPTs, skills e segurança. Ao final, a pessoa configura assistentes e agentes que triam casos, organizam atendimentos e executam tarefas de várias etapas com supervisão.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Configurar assistentes que apoiem a triagem de casos",
             "Organizar atendimentos com assistentes supervisionados",
@@ -614,6 +683,9 @@
         "summary": "Apresentações e material visual para audiências, clientes e tribunais.",
         "description": "Para quem apresenta em audiências, para clientes e em tribunais e registra reuniões. Cobre Claude no PowerPoint, Gamma, Claude Design, Canva, ferramentas de registro de reuniões e visual law para o juiz. Ao final, a pessoa produz apresentações e material visual para peças e audiências e registra reuniões com IA, do rascunho ao arquivo final.",
         "theme": "Apresentações com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar apresentações com IA para audiências, clientes e tribunais",
             "Criar material visual com Claude Design, Canva e Gamma",
@@ -642,6 +714,9 @@
         "summary": "Os assistentes de IA sob as regras do setor público.",
         "description": "Primeira trilha da área de Administração pública e regulação. Apresenta os assistentes, as skills e o curso de ética, LGPD, LAI e responsabilidade no setor público. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado a cada ferramenta num órgão público.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método no trabalho do servidor",
             "Decidir o que pode ser enviado a cada ferramenta num órgão público",
@@ -668,6 +743,9 @@
         "summary": "Normas, precedentes e evidências com fonte verificável.",
         "description": "Para quem instrui processos e propostas. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa normativa e regulatória. Ao final, a pessoa pesquisa normas, precedentes e evidências e monta um quadro comparativo com citações conferidas.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Pesquisar normas, precedentes e evidências com fontes verificáveis",
             "Montar quadros comparativos com citações conferidas",
@@ -696,6 +774,9 @@
         "summary": "Notas técnicas, minutas e análise de consultas públicas.",
         "description": "Para quem escreve notas técnicas, pareceres e minutas e trata contribuições da sociedade. Cobre Claude no Word, a oficina de redação de notas técnicas, bases de conhecimento e a análise de contribuições de consulta pública. Ao final, a pessoa produz e revisa textos técnicos e gera o relatório de resposta de uma consulta.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir e revisar notas técnicas e minutas com IA",
             "Analisar contribuições de consultas públicas com IA",
@@ -724,6 +805,9 @@
         "summary": "Evidências e indicadores a partir de dados públicos.",
         "description": "Para quem sustenta decisões com dados. Cobre planilhas, análise de dados, o curso de dados e evidências para análise de impacto regulatório e uma oficina com Python. Ao final, a pessoa monta quadros de evidências e painéis de indicadores a partir de dados públicos, com fonte, data e verificação.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Montar quadros de evidências a partir de dados públicos",
             "Montar painéis de indicadores com fonte, data e verificação",
@@ -751,6 +835,9 @@
         "summary": "Fluxos administrativos, atendimento ao cidadão e linguagem simples.",
         "description": "Para quem organiza processos e fala com o cidadão. Cobre automação com N8N no setor público, agentes, assistentes de atendimento supervisionados e apresentações. Ao final, a pessoa automatiza fluxos administrativos e comunica decisões em linguagem simples.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Automatizar fluxos administrativos no setor público com N8N",
             "Montar assistentes de atendimento ao cidadão com supervisão",
@@ -781,6 +868,9 @@
         "summary": "Os assistentes de IA sob as regras de sigilo e segurança do paciente.",
         "description": "Primeira trilha da área Saúde. Apresenta os assistentes, as skills e o curso de ética, sigilo e segurança do paciente. Ao final, a pessoa usa os assistentes com método e sabe o que pode ou não ser enviado a cada ferramenta quando há dados de pacientes.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método na prática profissional em saúde",
             "Decidir o que pode ser enviado a cada ferramenta quando há dados de pacientes",
@@ -807,6 +897,9 @@
         "summary": "Perguntas clínicas respondidas com evidência citada e rastreável.",
         "description": "Para quem precisa responder a perguntas clínicas e de pesquisa. Combina as ferramentas de pesquisa com fontes com a oficina de pesquisa de evidências em saúde. Ao final, a pessoa produz sínteses citadas, com nível de evidência, e revisões de literatura rastreáveis.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Pesquisar evidências em saúde com fontes verificáveis",
             "Produzir sínteses citadas com nível de evidência",
@@ -835,6 +928,9 @@
         "summary": "Evoluções, relatórios e cartas com IA, sob revisão profissional.",
         "description": "Para quem registra o cuidado. Cobre documentos, voz e áudio, registro de reuniões, tradução e a oficina de documentação clínica. Ao final, a pessoa produz e revisa evoluções, relatórios, cartas e resumos de consulta a partir de notas e áudio, sem inventar dados e com revisão profissional.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir evoluções e relatórios clínicos a partir de notas e áudio",
             "Produzir cartas e resumos de consulta sem inventar dados",
@@ -863,6 +959,9 @@
         "summary": "Indicadores em dados anonimizados e fluxos administrativos automatizados.",
         "description": "Para gestores e equipes de vigilância. Cobre planilhas, análise de dados, o curso de indicadores e epidemiologia, agentes e a oficina de automação administrativa em saúde. Ao final, a pessoa analisa indicadores em planilhas anonimizadas e automatiza fluxos administrativos com supervisão.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Analisar indicadores em planilhas com dados anonimizados",
             "Montar indicadores epidemiológicos com apoio de IA",
@@ -892,6 +991,9 @@
         "summary": "Folhetos, vídeos e apresentações de orientação em linguagem acessível.",
         "description": "Para quem orienta pacientes e comunidades. Cobre apresentações, Canva, imagem, vídeo com apresentador e a oficina de materiais de educação em saúde. Ao final, a pessoa produz folhetos, vídeos curtos e apresentações em linguagem acessível, com revisão profissional.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Produzir folhetos e apresentações de orientação em linguagem acessível",
             "Produzir vídeos curtos de orientação para pacientes",
@@ -920,6 +1022,9 @@
         "summary": "Os três grandes assistentes, do primeiro uso à verificação das respostas.",
         "description": "Porta de entrada para quem ainda não usa IA no dia a dia. Apresenta os três grandes assistentes (Claude, ChatGPT e Gemini), em cursos teóricos e oficinas, com arquivos, projetos e o hábito de verificar as respostas. Ao final, a pessoa conduz conversas produtivas com qualquer um deles.",
         "theme": "Fundamentos de IA Generativa",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Conduzir conversas produtivas com Claude, ChatGPT ou Gemini",
             "Organizar arquivos e projetos para dar contexto aos assistentes",
@@ -945,6 +1050,9 @@
         "summary": "Pesquisar com fontes verificáveis e rastreabilidade.",
         "description": "Para quem precisa encontrar e sustentar informação com fontes. Passa por Perplexity, Gemini Notebook, deep research, checagem de fontes e citações e revisão bibliográfica. Ao final, a pessoa pesquisa com fontes verificáveis e monta uma revisão de literatura rastreável.",
         "theme": "Pesquisa com IA · Pesquisa científica com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Encontrar informação com fontes verificáveis usando ferramentas de pesquisa com IA",
             "Checar fontes e citações antes de usar uma informação",
@@ -971,6 +1079,9 @@
         "summary": "Delegar tarefas a agentes e conectá-los a dados e ferramentas.",
         "description": "Para quem quer ir além da conversa e delegar trabalho. Cobre agentes de IA, Claude Cowork e Desktop, o protocolo MCP para ligar assistentes a dados e ferramentas, agentes web, múltiplos agentes e segurança. Ao final, a pessoa delega tarefas a agentes com segurança e os conecta às suas ferramentas.",
         "theme": "Agentes de IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Delegar tarefas de várias etapas a agentes de IA",
             "Conectar assistentes de IA a dados e ferramentas pelo protocolo MCP",
@@ -1003,6 +1114,9 @@
         "summary": "Assistentes e agentes de código, com revisão e testes.",
         "description": "Para quem programa. Reúne Claude Code, Grok Build, GitHub Copilot, Codex e Gemini Code Assist, do assistente no editor ao agente de código. Ao final, a pessoa programa com assistência de IA e delega tarefas a agentes de código com revisão e testes.",
         "theme": "Programação com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Programar com assistência de IA no editor de código",
             "Diferenciar assistentes de código no editor e agentes que executam tarefas completas",
@@ -1030,6 +1144,9 @@
         "summary": "Construir e publicar um aplicativo por linguagem natural.",
         "description": "Para quem quer construir um aplicativo descrevendo o que precisa, sem partir do código. Passa por Lovable, Replit Agent, Bolt e v0 e mostra quando migrar para Grok Build ou Claude Code. Ao final, a pessoa constrói, publica e evolui um aplicativo por linguagem natural.",
         "theme": "Vibe Coding / App Building",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Construir um aplicativo descrevendo o que se precisa em linguagem natural",
             "Publicar e evoluir um aplicativo criado por linguagem natural",
@@ -1058,6 +1175,9 @@
         "summary": "Criar e operar servidores MCP com segurança.",
         "description": "Trilha técnica para quem vai expor dados e ferramentas próprias a assistentes e agentes. Cobre os fundamentos do MCP, a construção de servidores, o uso com Claude, segurança e múltiplos agentes. Ao final, a pessoa cria e opera servidores MCP com segurança.",
         "theme": "MCP",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Compreender o funcionamento do protocolo MCP para conectar dados e ferramentas a assistentes",
             "Construir servidores MCP que expõem dados e ferramentas próprias",
@@ -1086,6 +1206,9 @@
         "summary": "Criar, revisar e traduzir documentos com assistentes.",
         "description": "Para quem escreve e revisa documentos profissionais. Compara Claude, ChatGPT, Gemini e Microsoft 365 Copilot no editor de texto e inclui tradução com DeepL. Ao final, a pessoa cria, revisa e traduz documentos escolhendo o melhor assistente para cada contexto.",
         "theme": "Produtividade com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar documentos profissionais com assistentes de IA no editor de texto",
             "Revisar documentos com apoio de IA",
@@ -1112,6 +1235,9 @@
         "summary": "Analisar dados em planilhas, com verificação dos resultados.",
         "description": "Para quem trabalha com números. Cobre Claude e ChatGPT no Excel, análise de dados com IA e uma oficina de dados com Python. Ao final, a pessoa analisa, organiza e interpreta dados em planilhas e fora delas, conferindo os resultados.",
         "theme": "Dados com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Analisar dados em planilhas com assistentes de IA",
             "Organizar e interpretar dados em planilhas e fora delas",
@@ -1136,6 +1262,9 @@
         "summary": "Apresentações e registros de reunião, do rascunho ao arquivo final.",
         "description": "Para quem apresenta e participa de reuniões. Cobre Claude no PowerPoint, Gamma, Claude Design, Canva e ferramentas de registro de reuniões. Ao final, a pessoa produz apresentações e registros de reunião com IA, do rascunho ao arquivo final.",
         "theme": "Apresentações com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar apresentações com IA, do rascunho ao arquivo final",
             "Criar peças visuais para apresentações",
@@ -1162,6 +1291,9 @@
         "summary": "Automatizar processos com N8N, dos fundamentos aos agentes.",
         "description": "Para quem quer automatizar processos sem programar. Série completa de N8N, dos fundamentos aos agentes de IA, com uma oficina de automação de processos e uma comparação com o Zapier. Ao final, a pessoa constrói automações completas, com tratamento de erros e integrações.",
         "theme": "Automação",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Automatizar processos sem programar com N8N",
             "Construir fluxos com dados, expressões e integrações entre sistemas",
@@ -1191,6 +1323,9 @@
         "summary": "Imagens, peças gráficas, vídeos curtos e narrações com IA.",
         "description": "Para quem produz imagem, vídeo e áudio. Passa por Claude Design, geração de imagem, Canva, Midjourney, vídeo com IA, HeyGen e voz e áudio. Ao final, a pessoa produz imagens, peças gráficas, vídeos curtos e narrações com consistência visual.",
         "theme": "Imagem · Vídeo · Áudio e voz · Música",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar imagens e peças gráficas com IA",
             "Produzir vídeos curtos com IA",
@@ -1222,6 +1357,9 @@
         "summary": "Planejar, avaliar e produzir materiais de ensino com IA.",
         "description": "Para professores de qualquer nível. Cobre Gemini Notebook, planejamento e avaliação com IA, Glau, integridade acadêmica, apresentações e autoria de cursos. Ao final, a pessoa planeja aulas e avaliações com IA, orienta o uso responsável e produz materiais e cursos digitais.",
         "theme": "Educação com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Planejar aulas e avaliações com apoio de IA",
             "Orientar alunos sobre o uso responsável de IA",
@@ -1251,6 +1389,9 @@
         "summary": "Assistentes sob medida e navegadores com IA para tarefas recorrentes.",
         "description": "Para quem já usa assistentes e quer adaptá-los ao próprio trabalho. Cobre Claude Skills, GPTs, e os navegadores com IA (ChatGPT Atlas, Perplexity Comet e Claude no Chrome). Ao final, a pessoa cria skills e assistentes personalizados e usa navegadores com IA em tarefas recorrentes.",
         "theme": "Skills e ferramentas · Navegadores com IA",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Criar skills para adaptar assistentes ao próprio trabalho",
             "Criar assistentes personalizados com GPTs",
@@ -1277,6 +1418,9 @@
         "summary": "Privacidade, segurança e escolha criteriosa de ferramentas de IA.",
         "description": "Para quem decide como a IA é usada. Cobre governança de IA, bases de conhecimento (RAG), comparação crítica de modelos e segurança em MCP. Ao final, a pessoa usa IA com privacidade e segurança, monta bases de conhecimento e compara modelos com critério. Entra no percurso de todas as áreas.",
         "theme": "Governança e avaliação de IA · RAG e bases de conhecimento",
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar IA com privacidade e segurança no dia a dia",
             "Montar bases de conhecimento para os assistentes consultarem",
@@ -1302,6 +1446,9 @@
         "summary": "Os assistentes de IA com as regras de código, segredos e licenças.",
         "description": "Primeira trilha da área de Tecnologia e engenharia. Cobre os assistentes, skills, Claude Desktop, comparação de modelos e o curso sobre código, dados da empresa, segredos e licenças. Ao final, a pessoa usa os assistentes com método e aplica a regra da equipe sobre o que pode ser enviado a cada ferramenta.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Usar assistentes de IA com método no trabalho técnico",
             "Aplicar a regra da equipe sobre o que pode ser enviado a cada ferramenta",
@@ -1330,6 +1477,9 @@
         "summary": "Código com IA, revisado, testado e seguro antes de integrar.",
         "description": "Para equipes de desenvolvimento. Reúne Claude Code, Grok Build, GitHub Copilot, Codex e Gemini Code Assist e acrescenta a oficina de revisão, testes e segurança de código gerado por IA. Ao final, a pessoa programa com assistentes e agentes revisando e testando tudo antes de integrar.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Programar com assistentes de código no editor e com agentes",
             "Revisar e testar código gerado por IA antes de integrá-lo",
@@ -1363,6 +1513,9 @@
         "summary": "Análise, scripts e memoriais técnicos com verificação independente.",
         "description": "Para analistas de dados e engenheiros. Cobre planilhas, análise de dados, Python e a oficina de IA em projetos de engenharia, com cálculos, normas e memoriais. Ao final, a pessoa analisa dados, escreve scripts e monta relatórios técnicos com verificação independente.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Analisar dados com planilhas e Python",
             "Escrever scripts com apoio de IA",
@@ -1391,6 +1544,9 @@
         "summary": "Protótipo rápido entregue com requisitos e casos de teste.",
         "description": "Para produto, requisitos e qualidade. Passa pelas ferramentas de vibe coding e pela oficina que transforma o protótipo em especificação. Ao final, a pessoa constrói um protótipo por linguagem natural e o entrega especificado, com critérios de aceite e casos de teste.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Construir um protótipo descrevendo o que se precisa em linguagem natural",
             "Transformar o protótipo em especificação com critérios de aceite",
@@ -1419,6 +1575,9 @@
         "summary": "Sistemas internos ligados por MCP e rotinas de TI automatizadas.",
         "description": "Para quem integra sistemas e opera a infraestrutura. Cobre MCP, construção de servidores, segurança, N8N com APIs e agentes, múltiplos agentes e a oficina de automação de TI e suporte. Ao final, a pessoa expõe sistemas internos via MCP e automatiza rotinas com revisão humana nas ações críticas.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Expor sistemas internos a assistentes e agentes via MCP",
             "Automatizar rotinas de TI e suporte com N8N",
@@ -1450,6 +1609,9 @@
         "summary": "Política de adoção de IA na área técnica: ferramentas, dados e custos.",
         "description": "Para lideranças técnicas e de segurança. Cobre governança, bases de conhecimento, agentes, segurança em MCP e o curso de política, custos e avaliação de ferramentas. Ao final, a pessoa define e sustenta a política de adoção de IA da área técnica.",
         "theme": null,
+        "access": "open",
+        "event": null,
+        "publication": "published",
         "competencies": [
             "Definir a política de adoção de IA na área técnica",
             "Avaliar ferramentas de IA quanto a custos e riscos",

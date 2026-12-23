@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-22 · Arquivos em aberto separados em 4 commits por assunto
+## 2026-12-22 · JSONs do catálogo com publicação, acesso e evento
 **Estado:** pendente
+
+```
+git add CHANGELOG.md courses_merge.json trails.json
+git commit -m "chore: atualiza JSONs do catalogo com publicacao, acesso e evento
+
+- courses_merge.json ganha publication nos 133 cursos, todos published
+- 14 cursos de evento passam de access open para closed; agora os 30 de evento sao closed
+- trails.json ganha publication, access e event nas 54 trilhas (published, open, sem evento)
+- a carga da Fase 02 do Bloco 06 ainda nao grava essas chaves no banco
+- CHANGELOG marca os quatro commits anteriores como feitos"
+git push
+```
+
+---
+
+## 2026-12-22 · Arquivos em aberto separados em 4 commits por assunto
+**Estado:** commitado (2dc5cf5, cda1f21, 1e97b55, bd2bdd7)
 
 Os arquivos que estavam em aberto no working tree foram agrupados por assunto, sem código do site. Cada bloco abaixo é um commit: sugestões externas do Bloco 06; ajustes do planejamento do Bloco 06 (com esta entrada e a marca de commitado no Bloco 06 anterior); planejamento do Bloco 10 (ícones), com as fases 03 e 04 do Bloco 08 que citam os ícones; e a mudança do Bloco 19 para o Bloco X, que fica em espera. Não exige deploy nem upload. Atenção: `_plan/Implementacao/Bloco_X/README.md` ainda tem o título "Bloco 19" e não foi corrigido.
 

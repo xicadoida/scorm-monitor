@@ -10,6 +10,12 @@ async function backToCourses(page) {
   await page.getByRole('button', { name: 'Abrir menu da plataforma', exact: true }).click()
   await page.getByRole('button', { name: 'Início', exact: true }).click()
 }
+
+// Os cursos matriculados com "Acessar" ficam em "Meus Cursos", que abre pelo link da home e não
+// espera o progresso chegar.
+async function seeMyCourses(page) {
+  await page.getByRole('button', { name: 'Ver todos os meus cursos' }).click()
+}
 const lms = process.argv[3]
 const content = process.argv[4]
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
@@ -28,6 +34,7 @@ try {
     const query = isolated ? `?playerOrigin=${encodeURIComponent(content)}` : ''
     const response = await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html${query}`)
     assert.equal(response.headers()['content-security-policy'].includes(isolated ? `frame-src ${content}` : "frame-src 'self'"), true)
+    await seeMyCourses(page)
     await page.getByText(`SCORM fictício ${version}`, { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   }
   const courseFrame = async suffix => {
@@ -69,6 +76,7 @@ try {
   passed.push('PASS: SCORM 2004 retoma e encaminha localização/nota/conclusão sem bearer no SCO')
 
   await backToCourses(page)
+  await seeMyCourses(page)
   await page.getByText('SCORM fictício 2004', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   const reopened = await result(await courseFrame('/scorm/synthetic-2004/index.html'))
   assert.equal(reopened.resume, 'fixture-2004-updated')
@@ -151,6 +159,7 @@ try {
   // Resposta atrasada de A, B já carregado e wrapper B retido na rede local.
   // Um snapshot compartilhado sem geração enviaria a retomada A ao pacote B.
   await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html?playerOrigin=${encodeURIComponent(content)}&race=1`)
+  await seeMyCourses(page)
   await page.getByText('SCORM fictício 12', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   await page.waitForFunction(() => window.fixtureDelayedProgress.length >= 2)
   await backToCourses(page)
@@ -160,6 +169,7 @@ try {
     if (hold) held.push(route)
     else return route.continue()
   })
+  await seeMyCourses(page)
   await page.getByText('SCORM fictício 2004', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
   await page.waitForFunction(() => window.fixtureRequests.some(request => request.path.endsWith('/sessions/start') && request.body.course_id === 'synthetic-2004'))
   await page.evaluate(() => window.fixtureReleaseProgress())
@@ -172,6 +182,7 @@ try {
 
   for (const failure of ['403', '500', 'network']) {
     await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html?playerOrigin=${encodeURIComponent(content)}&sessionError=${failure}`)
+    await seeMyCourses(page)
     await page.getByText('SCORM fictício 12', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
     await page.getByRole('alert').filter({ hasText: /Não foi possível iniciar/ }).waitFor()
     assert.equal(page.frames().some(frame => frame.url().includes('/scorm/synthetic-')), false)

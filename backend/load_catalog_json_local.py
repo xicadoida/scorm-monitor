@@ -1,9 +1,10 @@
 """Carga temporária dos JSONs da raiz (áreas, trilhas, cursos) no SQLite LOCAL.
 
-Serve para os cartões do catálogo aparecerem com dado real antes do importador
-definitivo. Só insere e atualiza com as colunas que já existem; nunca apaga,
-nunca roda em banco que não seja um arquivo SQLite local e não é o caminho de
-produção. Prévia por padrão (``--dry-run``); grava só com ``--apply``.
+Serve para os cartões e as fichas do catálogo aparecerem com dado real antes do
+importador definitivo. Só insere e atualiza com as colunas que já existem; apaga
+apenas as sobras de competências e capítulos quando a fonte traz a lista, nunca
+roda em banco que não seja um arquivo SQLite local e não é o caminho de
+produção. Prévia por padrão; grava só com ``--apply``.
 
 Uso (em ``backend/``)::
 
@@ -29,12 +30,15 @@ if __name__ == "__main__" and not (os.getenv("DATABASE_URL") or "sqlite:///").st
 
 from catalog_utils import touch_catalog  # noqa: E402
 from models import (  # noqa: E402
+    COURSE_TYPES,
     Course,
+    CourseChapter,
     CourseTool,
     KnowledgeArea,
     LearningProfile,
     Tool,
     Track,
+    TrackCompetency,
     TrackCourse,
     TrackProfile,
 )
@@ -51,7 +55,8 @@ EXPECTED_COUNTS = {
 TOOL_NAMES = {"claude-code": "Claude Code"}
 
 ENTITIES = ("areas", "profiles", "tracks", "tools", "courses",
-            "track_courses", "track_profiles", "course_tools")
+            "track_courses", "track_profiles", "course_tools",
+            "track_competencies", "course_chapters")
 
 
 class LoadError(RuntimeError):
@@ -80,13 +85,43 @@ def _duration_hours(minutes):
     return max(1, round(minutes / 60))
 
 
+def _competencies(trail):
+    """Competências como ``(posição, texto)``; ``None`` se a fonte não as traz."""
+    items = trail.get("competencies")
+    return None if items is None else list(enumerate(items, start=1))
+
+
+def _chapters(course):
+    """Capítulos como ``(número, nome)`` em ordem; ``None`` se a fonte não os traz.
+
+    Levanta ``LoadError`` para número repetido ou que não seja inteiro positivo.
+    """
+    items = course.get("chapters")
+    if items is None:
+        return None
+    chapters = [(chapter["number"], chapter["name"]) for chapter in items]
+    numbers = [number for number, _ in chapters]
+    if any(type(n) is not int or n < 1 for n in numbers) or len(set(numbers)) != len(numbers):
+        raise LoadError(f"Curso {course['slug']}: numeração de capítulos inválida")
+    return sorted(chapters)
+
+
+def _course_type(course):
+    """``type`` do curso, ``None`` se ausente; ``LoadError`` se fora do conjunto."""
+    value = course.get("type") or None
+    if value is not None and value not in COURSE_TYPES:
+        raise LoadError(f"Curso {course['slug']}: tipo desconhecido: {value}")
+    return value
+
+
 def build_plan(areas_json, trails_json, courses_json):
     """Normaliza os três JSONs em estruturas prontas para gravar.
 
     Só entram cursos públicos (``event`` vazio). Devolve um dicionário com as
     listas de cada entidade, os vínculos por ``code`` e ``tool_conflicts``
     (código de ferramenta com mais de um nome; vale o de ``TOOL_NAMES`` ou, sem
-    ele, o primeiro).
+    ele, o primeiro). Competências (na trilha) e capítulos (no curso) vão como
+    listas de ``(posição, texto)``, ou ``None`` quando a fonte não os traz.
     """
     areas, profiles, tracks, track_profiles = [], [], [], []
     for area in areas_json:
@@ -98,11 +133,14 @@ def build_plan(areas_json, trails_json, courses_json):
                              "area": area["slug"]})
             for position, trail in enumerate(profile.get("path", []), start=1):
                 track_profiles.append((trail, profile["code"], position))
-    trail_names = {trail["code"]: trail["name"] for trail in trails_json}
+    trails_by_code = {trail["code"]: trail for trail in trails_json}
     for track in tracks:
-        if track["code"] not in trail_names:
+        if track["code"] not in trails_by_code:
             raise LoadError(f"Trilha {track['code']} sem registro em trails.json")
-        track["name"] = trail_names[track["code"]]
+        trail = trails_by_code[track["code"]]
+        track["name"] = trail["name"]
+        track["theme"] = trail.get("theme") or None
+        track["competencies"] = _competencies(trail)
 
     public = [course for course in courses_json if not course.get("event")]
     code_by_slug, courses, tools, tool_names, conflicts = {}, [], {}, {}, []
@@ -119,6 +157,9 @@ def build_plan(areas_json, trails_json, courses_json):
             "catalog_status": "active" if course.get("lms_slug") else "coming_soon",
             "thumbnail_url": course.get("thumbnail_url") or None,
             "short_description": course.get("short_description") or None,
+            "description": course.get("description") or None,
+            "course_type": _course_type(course),
+            "chapters": _chapters(course),
         })
         for tool in course.get("tools", []):
             tool_code = _tool_code(tool)
@@ -187,9 +228,37 @@ def _link(db, model, keys, extra, stats, name):
     stats[name]["atualizar" if changed else "igual"] += 1
 
 
+def _replace_list(db, model, parent, field, items, stats, name):
+    """Deixa as linhas filhas de ``parent`` iguais a ``items``.
+
+    ``parent`` é o par ``(coluna da chave do pai, id)``; ``items`` são pares
+    ``(posição, valor)`` gravados em ``field``. ``None`` não toca no que há; lista
+    presente, mesmo vazia, substitui. Só as linhas diferentes são alteradas.
+    """
+    if items is None:
+        return
+    key, parent_id = parent
+    rows = {row.position: row for row in
+            db.query(model).filter(getattr(model, key) == parent_id)}
+    for position, value in items:
+        row = rows.pop(position, None)
+        if row is None:
+            db.add(model(**{key: parent_id, "position": position, field: value}))
+            stats[name]["criar"] += 1
+        elif getattr(row, field) != value:
+            setattr(row, field, value)
+            stats[name]["atualizar"] += 1
+        else:
+            stats[name]["igual"] += 1
+    for row in rows.values():
+        db.delete(row)
+        stats[name]["remover"] += 1
+    db.flush()
+
+
 def apply_plan(db, plan):
     """Grava o plano na sessão (sem ``commit``) e devolve o resumo por entidade."""
-    stats = {name: {"criar": 0, "atualizar": 0, "igual": 0} for name in ENTITIES}
+    stats = {name: {"criar": 0, "atualizar": 0, "igual": 0, "remover": 0} for name in ENTITIES}
     area_id, profile_id, track_id, tool_id, course_id = {}, {}, {}, {}, {}
 
     for item in plan["areas"]:
@@ -202,10 +271,14 @@ def apply_plan(db, plan):
                        "area_id": area_id[item["area"]]}, stats, "profiles")
         profile_id[item["code"]] = row.id
     for item in plan["tracks"]:
-        row = _upsert(db, Track, (Track.code, item["code"]),
-                      {"code": item["code"], "name": item["name"],
-                       "area_id": area_id[item["area"]]}, stats, "tracks")
+        values = {"code": item["code"], "name": item["name"],
+                  "area_id": area_id[item["area"]]}
+        if item["theme"]:
+            values["theme"] = item["theme"]
+        row = _upsert(db, Track, (Track.code, item["code"]), values, stats, "tracks")
         track_id[item["code"]] = row.id
+        _replace_list(db, TrackCompetency, ("track_id", row.id), "text",
+                      item["competencies"], stats, "track_competencies")
     for item in plan["tools"]:
         row = _upsert(db, Tool, (Tool.code, item["code"]),
                       {"code": item["code"], "name": item["name"]}, stats, "tools")
@@ -214,13 +287,15 @@ def apply_plan(db, plan):
         values = {"course_code": item["code"], "title": item["title"],
                   "duration_hours": item["duration_hours"],
                   "catalog_status": item["catalog_status"]}
-        # Só sobrescreve estes dois se o JSON trouxer valor.
-        for field in ("thumbnail_url", "short_description"):
+        # Só sobrescreve estes campos se o JSON trouxer valor.
+        for field in ("thumbnail_url", "short_description", "description", "course_type"):
             if item[field]:
                 values[field] = item[field]
         row = _upsert(db, Course, (Course.course_code, item["code"]),
                       values, stats, "courses")
         course_id[item["code"]] = row.id
+        _replace_list(db, CourseChapter, ("course_id", row.id), "title",
+                      item["chapters"], stats, "course_chapters")
 
     for track, course, position in plan["track_courses"]:
         _link(db, TrackCourse, {"track_id": track_id[track], "course_id": course_id[course]},
@@ -237,8 +312,9 @@ def apply_plan(db, plan):
 def run(session_factory, plan, apply=False):
     """Executa a carga numa transação: ``commit`` com ``apply``, senão desfaz.
 
-    Recusa o banco sem ``area_id`` em ``tracks``/``learning_profiles`` (as
-    migrações precisam ter rodado antes). Devolve o resumo por entidade.
+    Recusa o banco sem as colunas e tabelas de ``migrate_add_track_area.py`` e
+    ``migrate_add_trilha_ficha.py`` (as migrações precisam ter rodado antes).
+    Devolve o resumo por entidade.
     """
     db = session_factory()
     try:
@@ -246,8 +322,15 @@ def run(session_factory, plan, apply=False):
         for table in ("tracks", "learning_profiles"):
             if "area_id" not in {c["name"] for c in inspector.get_columns(table)}:
                 raise LoadError(f"{table}.area_id ausente: rode migrate_add_track_area.py antes")
+        missing = [f"{table}.{column}" for table, column in
+                   (("tracks", "theme"), ("courses", "description"), ("courses", "course_type"))
+                   if column not in {c["name"] for c in inspector.get_columns(table)}]
+        missing += [table for table in ("track_competencies", "course_chapters")
+                    if not inspector.has_table(table)]
+        if missing:
+            raise LoadError(f"{', '.join(missing)} ausente: rode migrate_add_trilha_ficha.py antes")
         stats = apply_plan(db, plan)
-        changed = any(v["criar"] or v["atualizar"] for v in stats.values())
+        changed = any(v["criar"] or v["atualizar"] or v["remover"] for v in stats.values())
         if apply and changed:
             touch_catalog(db)
         if apply:
@@ -295,9 +378,10 @@ def main(argv=None):
     print("MODO:", "GRAVADO" if args.apply else "PRÉVIA (nada gravado)")
     for name in ENTITIES:
         s = stats[name]
-        print(f"{name:15} criar={s['criar']:4} atualizar={s['atualizar']:4} igual={s['igual']:4}")
+        print(f"{name:18} criar={s['criar']:4} atualizar={s['atualizar']:4} "
+              f"igual={s['igual']:4} remover={s['remover']:4}")
     print("Conflitos de ferramenta (nome gravado / outro nome):", plan["tool_conflicts"] or "nenhum")
-    print("Fora da carga: cursos de evento, planned_courses, logos, language, access, chapters.")
+    print("Fora da carga: cursos de evento, planned_courses, logos, language, access.")
 
 
 if __name__ == "__main__":

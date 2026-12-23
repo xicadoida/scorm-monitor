@@ -16,11 +16,13 @@ import load_catalog_json_local as loader
 from models import (
     CatalogState,
     Course,
+    CourseChapter,
     CourseTool,
     KnowledgeArea,
     LearningProfile,
     Tool,
     Track,
+    TrackCompetency,
     TrackCourse,
     TrackProfile,
 )
@@ -45,6 +47,16 @@ COURSES = [
 ]
 
 
+# Amostras com ficha: textos fora da ordem alfabética para provar a ordem original.
+TRAILS_FICHA = [{**TRAILS[0], "theme": "Tema J1", "competencies": ["Zelar", "Analisar", "Medir"]}]
+COURSES_FICHA = [
+    {**COURSES[0], "type": "workshop", "description": "Descrição longa A",
+     "chapters": [{"number": 1, "name": "Zeta"}, {"number": 2, "name": "Alfa", "description": "x"},
+                  {"number": 3, "name": "Quiz"}]},
+    *COURSES[1:],
+]
+
+
 class LoadCatalogJsonLocalTests(unittest.TestCase):
     def setUp(self):
         engine = create_engine("sqlite://", poolclass=StaticPool,
@@ -62,6 +74,81 @@ class LoadCatalogJsonLocalTests(unittest.TestCase):
             return db.query(model).count()
         finally:
             db.close()
+
+    def load_ficha(self, trails=TRAILS_FICHA, courses=COURSES_FICHA):
+        return loader.run(self.factory, loader.build_plan(AREAS, trails, courses), apply=True)
+
+    def ficha(self):
+        """Ficha gravada: tema, competências, ``curso_A`` e seus capítulos."""
+        db = self.factory()
+        try:
+            course = db.query(Course).filter(Course.course_code == "curso_A").one()
+            return (
+                db.query(Track).one().theme,
+                [c.text for c in db.query(TrackCompetency).order_by(TrackCompetency.position)],
+                (course.course_type, course.description),
+                [c.title for c in db.query(CourseChapter)
+                 .filter(CourseChapter.course_id == course.id).order_by(CourseChapter.position)],
+            )
+        finally:
+            db.close()
+
+    def test_preenche_a_ficha_na_ordem_original(self):
+        stats = self.load_ficha()
+        self.assertEqual(stats["track_competencies"]["criar"], 3)
+        self.assertEqual(stats["course_chapters"]["criar"], 3)
+        self.assertEqual(self.ficha(), (
+            "Tema J1", ["Zelar", "Analisar", "Medir"], ("workshop", "Descrição longa A"),
+            ["Zeta", "Alfa", "Quiz"]))
+
+    def test_campo_ausente_na_fonte_fica_vazio(self):
+        loader.run(self.factory, self.plan, apply=True)
+        self.assertEqual(self.ficha(), (None, [], (None, None), []))
+
+    def test_recarregar_a_ficha_nao_cria_atualiza_nem_duplica(self):
+        self.load_ficha()
+        stats = self.load_ficha()
+        self.assertTrue(all(v["criar"] == v["atualizar"] == v["remover"] == 0
+                            for v in stats.values()))
+        self.assertEqual(self.count(TrackCompetency), 3)
+        self.assertEqual(self.count(CourseChapter), 3)
+
+    def test_campo_ausente_nao_apaga_valor_ja_gravado(self):
+        self.load_ficha()
+        before = self.ficha()
+        self.load_ficha(TRAILS, COURSES)
+        self.assertEqual(self.ficha(), before)
+
+    def test_lista_presente_substitui_sem_deixar_sobra(self):
+        self.load_ficha()
+        trails = [{**TRAILS_FICHA[0], "competencies": ["Nova"]}]
+        courses = [{**COURSES_FICHA[0], "chapters": []}, *COURSES_FICHA[1:]]
+        stats = self.load_ficha(trails, courses)
+        self.assertEqual(stats["track_competencies"]["atualizar"], 1)
+        self.assertEqual(stats["track_competencies"]["remover"], 2)
+        self.assertEqual(stats["course_chapters"]["remover"], 3)
+        self.assertEqual((self.ficha()[1], self.ficha()[3]), (["Nova"], []))
+
+    def test_previa_da_ficha_nao_grava(self):
+        loader.run(self.factory, self.plan, apply=True)
+        plan = loader.build_plan(AREAS, TRAILS_FICHA, COURSES_FICHA)
+        stats = loader.run(self.factory, plan, apply=False)
+        self.assertEqual(stats["course_chapters"]["criar"], 3)
+        self.assertEqual(self.ficha(), (None, [], (None, None), []))
+
+    def test_tipo_desconhecido_ou_capitulo_repetido_param_a_carga(self):
+        for extra in ({"type": "outro"},
+                      {"chapters": [{"number": 1, "name": "A"}, {"number": 1, "name": "B"}]}):
+            with self.assertRaises(loader.LoadError):
+                loader.build_plan(AREAS, TRAILS, [{**COURSES[0], **extra}, *COURSES[1:]])
+
+    def test_recusa_banco_sem_a_migracao_da_ficha(self):
+        db = self.factory()
+        CourseChapter.__table__.drop(db.get_bind())
+        db.close()
+        with self.assertRaisesRegex(loader.LoadError, "migrate_add_trilha_ficha"):
+            loader.run(self.factory, self.plan, apply=True)
+        self.assertEqual(self.count(Course), 0)
 
     def test_cria_tudo_e_ignora_curso_de_evento(self):
         stats = loader.run(self.factory, self.plan, apply=True)

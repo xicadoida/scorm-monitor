@@ -5,8 +5,28 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Planejamento: Blocos 13 (contratos do catálogo) e triagem_limpeza, com índice, painel e fila
+## 2026-12-23 · Bloco 08 implementado: visão de trilha, pop-up do curso e ajustes do cabeçalho
 **Estado:** pendente
+
+Publicação, nesta ordem: na VPS, backup do banco, `migrate_add_track_area.py` (pendente desde o Bloco 05), `migrate_add_trilha_ficha.py` e reinício da API; não rodar a C1-02 de novo se ela já rodou. A migração nova é só para SQLite: confirmar o banco da VPS antes. Depois, upload manual de `dist/assets/` e `dist/index.html`.
+
+```
+git add CHANGELOG.md backend/ src/ tests/frontend/ tools/run_regressions.py _plan/Retorno/Bloco_08/ _plan/Verificacao/Bloco_08/ _plan/Verificacao/Bloco_03/Fase_03.md _plan/_duvidas/Bloco_08_ficha_da_trilha.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: implementa o Bloco 08 (visao de trilha, pop-up do curso e cabecalho)
+
+- banco guarda tema, competencias, tipo, descricao e capitulos; migracao e carga local
+- nova rota de detalhe da trilha com ficha e cursos em ordem
+- tela da trilha e pop-up do curso com o botao Ir para o curso
+- cabecalho ajustado aos prototipos
+- sair da conta nao reabre a trilha no proximo login; testes de navegador atualizados
+- publicar exige migracao e deploy na VPS antes do upload do frontend"
+git push
+```
+
+---
+
+## 2026-12-23 · Planejamento: Blocos 13 (contratos do catálogo) e triagem_limpeza, com índice, painel e fila
+**Estado:** commitado (0e6903f)
 
 Só documentos de `_plan/Implementacao/` e registros. Bloco 13 planeja o contrato de dados do catálogo e as rotas por item, de áreas e de exportação (Fase 02 bloqueada até o dono aprovar o contrato). Bloco_triagem_limpeza (sem data, sob demanda) traz a triagem do que é exemplo ou rascunho, com `triagem.csv` e prompt reutilizável; a Fase 02 só roda com ordem expressa do dono. Não exige deploy nem upload.
 
@@ -24,7 +44,7 @@ git push
 ---
 
 ## 2026-12-23 · Planejamento: Fases 06 e 07 do Bloco 08 (cabeçalho e ajustes de trilha)
-**Estado:** pendente
+**Estado:** commitado (3c418f7)
 
 Só documentos de planejamento. A Fase 06 do Bloco 08 revisa o cabeçalho (`Navbar`) contra os protótipos e o Figma E1, corrigindo só o que os protótipos concordam; a Fase 07 está em `Fase_07.md`. `figma_links.md` ajustado nas notas do cabeçalho E1 e da Home. Não exige deploy nem upload.
 

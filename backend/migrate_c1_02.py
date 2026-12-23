@@ -25,6 +25,10 @@ C1_TABLES = frozenset({
     "course_tools", "track_courses", "course_areas", "course_profiles",
     "track_profiles", "student_learning_profiles",
 })
+# Criadas depois da C1-02, por migrate_add_trilha_ficha.py: não podem ser exigidas
+# de um banco que ainda vai passar pela C1-02.
+LATER_TABLES = frozenset({"track_competencies", "course_chapters"})
+LATER_COLUMNS = {"courses": frozenset({"description", "course_type"})}
 VERSION_SQL = (
     "CREATE TABLE c1_schema_migrations "
     "(version TEXT NOT NULL PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
@@ -62,12 +66,12 @@ def _validate_legacy_schema(connection):
         "SELECT name FROM sqlite_master WHERE type = 'table'"
     )}
     for name, table in Base.metadata.tables.items():
-        if name in C1_TABLES:
+        if name in C1_TABLES or name in LATER_TABLES:
             continue
         if name not in existing:
             raise MigrationError(f"Tabela legada ausente: {name}")
         columns = {row[1] for row in connection.execute(f'PRAGMA table_info("{name}")')}
-        missing = set(table.columns.keys()) - columns
+        missing = set(table.columns.keys()) - columns - LATER_COLUMNS.get(name, set())
         if missing:
             raise MigrationError(f"Colunas legadas ausentes em {name}: " + ", ".join(sorted(missing)))
     for name in ("courses", "students"):

@@ -69,11 +69,12 @@ test('Dashboard.jsx: textos e comportamentos da aba Trilhas estão no código', 
     'Nenhuma trilha cadastrada ainda.',
     'Nenhuma trilha encontrada.',
     'Não foi possível carregar as trilhas.',
-    'Em breve: a visão da trilha será a próxima tela.',
     '`${API_URL}/tracks`',
   ]) {
     assert.ok(source.includes(text), text)
   }
+  // O "Acessar" abre a tela da trilha; o aviso provisório não volta.
+  assert.ok(!source.includes('Em breve'))
 })
 
 test('aba Trilhas: busca B5 e filtros D4', () => {

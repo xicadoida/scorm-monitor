@@ -9,11 +9,16 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     func,
     true,
 )
 from database import Base
+
+
+# Valores aceitos em ``courses.course_type``; NULL = tipo não informado.
+COURSE_TYPES = ("theoretical", "workshop")
 
 
 class CourseSession(Base):
@@ -36,6 +41,12 @@ class CourseSession(Base):
 
 class Course(Base):
     __tablename__ = "courses"
+    __table_args__ = (
+        CheckConstraint(
+            "course_type IS NULL OR course_type IN ('theoretical', 'workshop')",
+            name="ck_courses_course_type",
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), index=True)
@@ -59,6 +70,9 @@ class Course(Base):
     catalog_url = Column(String(500), nullable=True)
     thumbnail_url = Column(String(500), nullable=True)
     short_description = Column(String(500), nullable=True)
+    # Ficha do curso (migrate_add_trilha_ficha.py); os capítulos ficam em CourseChapter.
+    description = Column(Text, nullable=True)
+    course_type = Column(String(20), nullable=True)
     catalog_status = Column(String(30), default="active")
     updated_at = Column(DateTime, default=datetime.utcnow)
 
@@ -95,6 +109,8 @@ class Track(_LearningCatalogEntity, Base):
         Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"),
         nullable=True, index=True,
     )
+    # Tema da ficha da trilha (migrate_add_trilha_ficha.py); NULL = sem tema.
+    theme = Column(String(255), nullable=True)
 
 
 class LearningProfile(_LearningCatalogEntity, Base):
@@ -133,6 +149,24 @@ class TrackCourse(Base):
         UniqueConstraint("track_id", "position", name="uq_track_courses_track_position"),
         Index("ix_track_courses_course_id", "course_id"),
     )
+
+
+class TrackCompetency(Base):
+    """Competência de saída de uma trilha; ``position`` (a partir de 1) dá a ordem."""
+    __tablename__ = "track_competencies"
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    position = Column(Integer, primary_key=True)
+    text = Column(Text, nullable=False)
+    __table_args__ = (CheckConstraint("position > 0", name="ck_track_competencies_position"),)
+
+
+class CourseChapter(Base):
+    """Capítulo de um curso; ``position`` é o número do capítulo (a partir de 1)."""
+    __tablename__ = "course_chapters"
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="RESTRICT"), primary_key=True)
+    position = Column(Integer, primary_key=True)
+    title = Column(Text, nullable=False)
+    __table_args__ = (CheckConstraint("position > 0", name="ck_course_chapters_position"),)
 
 
 class CourseArea(Base):

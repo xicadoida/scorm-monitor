@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 GUARD = ROOT / "tools" / "regression_sandbox"
-BROWSER_CASES = (("loginPage.browser.mjs", 6), ("courseCode.browser.mjs", 10), ("adminAccess.browser.mjs", 1), ("scormIsolation.browser.mjs", 12), ("scormGateway.browser.mjs", 10))
+BROWSER_CASES = (("loginPage.browser.mjs", 16), ("courseCode.browser.mjs", 10), ("adminAccess.browser.mjs", 1), ("scormIsolation.browser.mjs", 12), ("scormGateway.browser.mjs", 10))
 BROWSER_TOTAL = sum(count for _, count in BROWSER_CASES)
 
 

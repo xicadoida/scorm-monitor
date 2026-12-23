@@ -65,7 +65,7 @@ try {
   passed.push('PASS: desativação mantém a identidade do curso legado')
 
   await open('enroll')
-  await page.getByText('Curso legado com espaço final', { exact: true }).locator('..').getByRole('button', { name: 'Inscrever', exact: true }).click()
+  await page.getByText('Curso legado com espaço final', { exact: true }).locator('..').locator('..').getByRole('button', { name: 'Inscrever', exact: true }).click()
   await page.waitForFunction(() => window.fixtureRequests.some(request => request.path.includes('/enroll/')))
   const enrollment = await page.evaluate(() => window.fixtureRequests.find(request => request.path.includes('/enroll/')))
   assert.equal(enrollment.courseCode, legacyCode)

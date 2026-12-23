@@ -36,8 +36,10 @@ body {
   justify-content: space-between;
   gap: 24px;
   box-sizing: border-box;
-  height: 109.45px;
-  margin-bottom: 32px;
+  /* Mínimo, não altura fixa: rótulo longo de evento pode levar as abas a três linhas. */
+  min-height: 109.45px;
+  /* Os 40 px de cima somam com os 32 px de respiro da página: 72 px, como nos protótipos. */
+  margin: 40px 0 32px;
   padding: 0 53px 0 48px;
   border-radius: 34.26px;
   background: var(--lms-navy);
@@ -57,7 +59,7 @@ body {
 .lms-nav--event .lms-nav-logo {
   top: 0;
   width: auto;
-  max-width: 240px;
+  max-width: min(240px, 100%);
 }
 
 /* A quebra é só reserva para rótulos longos de evento; nos do IAClube fica em uma linha. */
@@ -68,7 +70,8 @@ body {
   justify-content: flex-end;
   gap: 12px 22.84px;
   min-width: 0;
-  margin-left: auto;
+  /* A folga vertical só conta quando as abas passam da altura mínima do cabeçalho. */
+  margin: 6px 0 6px auto;
 }
 
 .lms-nav-tab {
@@ -118,32 +121,49 @@ body {
   height: 37.02px;
 }
 
-@media (max-width: 1399px) {
-  .lms-nav { padding: 0 32px 0 36px; }
-  .lms-nav-items { gap: 12px; }
-  /* !important vence as larguras fixas acima. */
-  .lms-nav-tab { width: auto !important; padding: 0 15px; font-size: 17px; }
+/* Foco por teclado: o mesmo contorno amarelo dos protótipos, que se vê sobre o azul e o vermelho. */
+.lms-nav-tab:focus-visible,
+.lms-nav-logout:focus-visible {
+  outline: 3px solid #F2B134;
+  outline-offset: 2px;
+}
+
+/* Só o evento encolhe já abaixo de 1400 px: os rótulos vêm do item_name e podem ser longos. A faixa
+   é fechada embaixo para a especificidade destas regras não vencer as das telas menores. */
+@media (min-width: 1181px) and (max-width: 1399px) {
+  .lms-nav--event { padding: 0 32px 0 36px; }
+  .lms-nav--event .lms-nav-items { gap: 12px; }
+  .lms-nav--event .lms-nav-tab { padding: 0 15px; font-size: 17px; }
 }
 
 @media (max-width: 1180px) {
   .lms-nav { padding: 0 24px; }
+  .lms-nav-items { gap: 12px; }
+  /* !important vence as larguras fixas do IAClube. */
+  .lms-nav-tab { width: auto !important; padding: 0 15px; font-size: 17px; }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .lms-nav-items { gap: 10px; }
+  .lms-nav-tab { padding: 0 16px; }
 }
 
 @media (max-width: 1024px) {
-  .lms-nav { flex-wrap: wrap; height: auto; padding: 16px 20px; border-radius: 28px; }
-  .lms-nav-items { justify-content: flex-start; margin-left: 0; }
-}
-
-@media (max-width: 640px) {
+  .lms-nav { flex-wrap: wrap; min-height: 0; margin-top: 0; padding: 16px 20px; border-radius: 28px; }
+  .lms-nav-items { justify-content: flex-start; margin: 0; }
   /* Rótulo longo de evento (item_name comprido) quebra em vez de ser cortado e rolar a página. */
   .lms-nav-tab {
     height: auto;
-    min-height: 38px;
+    min-height: 42.63px;
     max-width: 100%;
-    padding: 4px 12px;
-    font-size: 15px;
+    padding-top: 4px;
+    padding-bottom: 4px;
     line-height: 1.2;
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+@media (max-width: 640px) {
+  .lms-nav-tab { min-height: 38px; padding: 4px 12px; font-size: 15px; }
 }

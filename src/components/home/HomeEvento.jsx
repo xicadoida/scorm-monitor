@@ -56,7 +56,8 @@ function HomeEvento({
             <button
               type="button"
               onClick={onSeeAll}
-              style={{ ...coursePillButton, fontFamily: "inherit", padding: "10px 22px", fontSize: "14px" }}
+              // O nome do item vem do evento e pode ser longo: o rótulo quebra em vez de rolar a página.
+              style={{ ...coursePillButton, fontFamily: "inherit", padding: "10px 22px", fontSize: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}
             >
               Ver todos os {itemPlural}
             </button>

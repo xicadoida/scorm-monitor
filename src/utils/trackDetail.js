@@ -1,0 +1,52 @@
+// Organiza a resposta de `GET /tracks/{code}` no que a tela da trilha mostra: ficha em grupos e lista
+// de cursos. Sem React nem DOM, para testar com Node. Não busca dados.
+
+/** Texto limpo ou "" quando o valor não é texto utilizável. */
+function cleanText(value) {
+  return typeof value === "string" ? value.trim() : ""
+}
+
+/**
+ * Junta as frases de competência de saída num texto corrido, separadas por "; " e com ponto final.
+ * A pontuação que a frase já traz no fim sai, para não dobrar.
+ * @param {string[]} [phrases]
+ * @returns {string} "" se não houver frase
+ */
+export function joinCompetencies(phrases) {
+  if (!Array.isArray(phrases)) return ""
+  const parts = phrases.map(phrase => cleanText(phrase).replace(/[\s.;]+$/, "")).filter(Boolean)
+  return parts.length > 0 ? `${parts.join("; ")}.` : ""
+}
+
+/**
+ * Monta os dados da tela de uma trilha. Grupo da ficha sem dado não entra em `groups`.
+ * @param {object} track resposta de `GET /tracks/{code}`; campos ausentes são tolerados
+ * @returns {{code: string, name: string, groups: object[], courses: object[]}}
+ *   `groups` vem na ordem da tela, cada um com `key` (nome do campo na API), `label` e o seu valor:
+ *   `theme` → `value` (texto); `target_audience` → `profiles` ([{name, area}], `area` nula se o perfil
+ *   não tiver); `prerequisite` → `code` (código da trilha exigida); `exit_competencies` → `text`.
+ *   `courses` são os objetos da API, na ordem recebida.
+ */
+export function buildTrackDetail(track) {
+  const safe = track ?? {}
+  const theme = cleanText(safe.theme)
+  const profiles = (Array.isArray(safe.target_audience) ? safe.target_audience : [])
+    .map(profile => ({ name: cleanText(profile?.name), area: cleanText(profile?.area) || null }))
+    .filter(profile => profile.name)
+  const prerequisite = cleanText(safe.prerequisite)
+  const competencies = joinCompetencies(safe.exit_competencies)
+
+  const groups = [
+    theme && { key: "theme", label: "Tema", value: theme },
+    profiles.length > 0 && { key: "target_audience", label: "Público-alvo", profiles },
+    prerequisite && { key: "prerequisite", label: "Pré-requisito", code: prerequisite },
+    competencies && { key: "exit_competencies", label: "Competência de saída", text: competencies }
+  ].filter(Boolean)
+
+  return {
+    code: cleanText(safe.code),
+    name: cleanText(safe.name),
+    groups,
+    courses: Array.isArray(safe.courses) ? safe.courses.filter(Boolean) : []
+  }
+}

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import TrackDetail from './TrackDetail'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import AdminDock from '../components/AdminDock'
@@ -10,6 +11,7 @@ import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
+import { decideTrackPopstate, isInternalPage, trackCodeFromState, trackEntryState } from '../utils/appHistory'
 import {
   IACLUBE_TABS,
   buildLatestAccess,
@@ -60,6 +62,11 @@ const eventContentStyle = { flex: 1, padding: "32px" }
 // nem o rodapé. O aviso de erro do dock soma a própria altura a ela.
 const ADMIN_DOCK_SPACE = 96
 
+// `history.state` atual; nulo fora do navegador (renderização no servidor, nos testes).
+function currentHistoryState() {
+  return typeof window === "undefined" ? null : window.history.state
+}
+
 function Dashboard({
   selectedStudent,
   courses,
@@ -79,7 +86,12 @@ function Dashboard({
   // A aba inicial é "inicio", ou a chave pedida em `initialTab` (usada ao voltar do curso
   // pelo cabeçalho do player). Só vale na montagem.
   const isIAClubeHome = !event
-  const [activeTab, setActiveTab] = useState(initialTab)
+  // Trilha aberta (subestado da aba "Trilhas"). Ao montar, vem da entrada de histórico: assim
+  // recarregar a página, ou voltar do curso pelo navegador, reabre a mesma trilha.
+  const [selectedTrackCode, setSelectedTrackCode] = useState(() => trackCodeFromState(currentHistoryState()))
+  const [activeTab, setActiveTab] = useState(() => selectedTrackCode ? "trilhas" : initialTab)
+  // Montou ainda sobre a entrada de um curso, painel ou relatório: o App vai desfazê-la com back().
+  const returningFromInternalRef = useRef(isInternalPage(currentHistoryState()?.lms))
   const [progressData, setProgressData] = useState({})
   // Lista de cursos para a qual o progresso já chegou: enquanto diferir de `safeCourses`,
   // a home mostra cartões esqueleto.
@@ -104,7 +116,6 @@ function Dashboard({
   const [trackPage, setTrackPage] = useState(1)
   // Filtros D4 da aba "Trilhas": estado próprio, separado do da aba "Cursos".
   const [trackFilters, setTrackFilters] = useState(EMPTY_CATALOG_FILTERS)
-  const [trackNoticeOpen, setTrackNoticeOpen] = useState(false)
 
   // Dock do administrador (troca de ambiente): eventos vêm de GET /events.
   const [environmentEvents, setEnvironmentEvents] = useState([])
@@ -139,6 +150,45 @@ function Dashboard({
   // Trilhas não existem em evento: ao trocar de ambiente estando nessa aba, volta para o início.
   // Ajuste durante a renderização (e não em efeito) para a aba nunca chegar a ser desenhada em evento.
   if (!isIAClubeHome && activeTab === "trilhas") setActiveTab("inicio")
+  if (!isIAClubeHome && selectedTrackCode) setSelectedTrackCode(null)
+
+  // Voltar e avançar do navegador entre a lista de trilhas e a tela de uma trilha.
+  useEffect(() => {
+    function handlePopState(popEvent) {
+      const decision = decideTrackPopstate({
+        state: popEvent.state,
+        returningFromInternal: returningFromInternalRef.current
+      })
+      returningFromInternalRef.current = false
+
+      if (decision === "discard") {
+        window.history.back()
+      } else if (decision === "open" && isIAClubeHome) {
+        setActiveTab("trilhas")
+        setSelectedTrackCode(trackCodeFromState(popEvent.state))
+      } else if (decision !== "none") {
+        setSelectedTrackCode(null)
+      }
+    }
+
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [isIAClubeHome])
+
+  // Uma entrada só para a tela da trilha: trocar de trilha (pré-requisito) a substitui, então o
+  // Voltar do navegador sempre leva à lista.
+  function openTrack(code) {
+    returningFromInternalRef.current = false
+    const method = trackCodeFromState(window.history.state) ? "replaceState" : "pushState"
+    window.history[method](trackEntryState(code), "")
+    setSelectedTrackCode(code)
+    window.scrollTo(0, 0)
+  }
+
+  function closeTrack() {
+    setSelectedTrackCode(null)
+    if (trackCodeFromState(window.history.state)) window.history.back()
+  }
 
   useEffect(() => {
     async function loadProgress() {
@@ -387,24 +437,33 @@ function Dashboard({
   const homeLoading = progressLoadedFor !== safeCourses || !publicLoaded
   const eventHomeLoading = progressLoadedFor !== safeCourses
 
-  async function handleEnroll(course) {
+  // Inscreve e recarrega os cursos do aluno. Devolve "" ou a mensagem de erro, para quem chama mostrar.
+  // `enrollingCode` só é solto depois da recarga, para o botão não voltar a ficar clicável antes dela.
+  async function enrollCourse(course) {
+    const failure = "Não foi possível se inscrever nesse curso."
     setEnrollingCode(course.course_code)
 
-    const response = await fetch(
-      `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(course.course_code)}`,
-      { method: "POST" }
-    )
+    try {
+      const response = await fetch(
+        `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(course.course_code)}`,
+        { method: "POST" }
+      )
 
-    const data = await response.json()
+      const data = await response.json()
+      if (!data.success) return data.message || failure
 
-    setEnrollingCode(null)
-
-    if (!data.success) {
-      alert(data.message || "Não foi possível se inscrever nesse curso.")
-      return
+      await reloadCourses()
+      return ""
+    } catch {
+      return failure
+    } finally {
+      setEnrollingCode(null)
     }
+  }
 
-    await reloadCourses()
+  async function handleEnroll(course) {
+    const error = await enrollCourse(course)
+    if (error) alert(error)
   }
 
   async function handleChangePassword(e) {
@@ -710,8 +769,7 @@ function Dashboard({
     )
   }
 
-  // Cartão de trilha T5 (caminho com área única). A tela de detalhe da trilha é de outro bloco:
-  // o botão só abre/fecha o aviso "Em breve", sem navegar.
+  // Cartão de trilha T5 (caminho com área única). O botão abre a tela da trilha.
   function renderTrackCard({ key, title, code, coursesLabel, area, areas, pathCount }) {
     // Enquanto `GET /tracks` não trouxer `area`, usa a primeira de `areas` (provisório, nada é adivinhado além disso).
     return (
@@ -723,7 +781,7 @@ function Dashboard({
         area={area || areas[0] || ""}
         pathCount={pathCount}
         actionLabel="Acessar"
-        onAction={() => setTrackNoticeOpen(open => !open)}
+        onAction={() => openTrack(code)}
       />
     )
   }
@@ -756,10 +814,6 @@ function Dashboard({
             />
           </div>
         </div>
-
-        {trackNoticeOpen && (
-          <p role="status" className="catalog-notice">Em breve: a visão da trilha será a próxima tela.</p>
-        )}
 
         {emptyMessage ? (
           <p className="catalog-empty" role={tracksStatus === "error" ? "alert" : undefined}>{emptyMessage}</p>
@@ -935,7 +989,7 @@ function Dashboard({
             activeTab={isIAClubeHome && activeTab === "meus-cursos" ? "inicio" : activeTab}
             onTabChange={tab => {
               setActiveTab(tab)
-              setTrackNoticeOpen(false)
+              if (selectedTrackCode) closeTrack()
               if (tab !== activeTab) { setPublicPage(1); setTrackPage(1) }
             }}
             logoUrl={event?.logo_url}
@@ -993,7 +1047,19 @@ function Dashboard({
           )}
           {activeTab === "meus-cursos" && renderMeusCursos()}
           {activeTab === "todos-cursos" && renderTodosCursos()}
-          {isIAClubeHome && activeTab === "trilhas" && renderTrilhas()}
+          {isIAClubeHome && activeTab === "trilhas" && !selectedTrackCode && renderTrilhas()}
+          {isIAClubeHome && activeTab === "trilhas" && selectedTrackCode && selectedStudent && (
+            <TrackDetail
+              code={selectedTrackCode}
+              API_URL={API_URL}
+              onBack={closeTrack}
+              onOpenTrack={openTrack}
+              enrolledCourses={safeCourses}
+              enrollingCode={enrollingCode}
+              onEnroll={enrollCourse}
+              onOpenCourse={onOpenCourse}
+            />
+          )}
           {activeTab === "conta" && renderConta()}
         </div>
       </div>

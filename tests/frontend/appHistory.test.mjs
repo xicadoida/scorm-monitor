@@ -5,7 +5,20 @@ import {
   decideHistoryOnPage,
   decidePopstate,
   isInternalPage,
+  shouldForgetTrack,
+  trackEntryState,
 } from '../../src/utils/appHistory.js'
+
+test('só na tela de login a entrada de trilha é descartada', () => {
+  assert.equal(shouldForgetTrack({ page: 'login', state: trackEntryState('T1') }), true)
+  // Nas telas com sessão a entrada precisa ficar: é o que faz o Voltar e o F5 reabrirem a trilha.
+  for (const page of ['dashboard', ...INTERNAL_PAGES]) {
+    assert.equal(shouldForgetTrack({ page, state: trackEntryState('T1') }), false, page)
+  }
+  for (const state of [null, undefined, {}, { lms: 'player' }]) {
+    assert.equal(shouldForgetTrack({ page: 'login', state }), false)
+  }
+})
 
 test('só curso, painel admin e relatório são telas internas', () => {
   assert.deepEqual(INTERNAL_PAGES, ['player', 'admin', 'report'])

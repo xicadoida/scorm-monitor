@@ -66,10 +66,13 @@ def _validate_schema(connection):
     for table in ENTITIES:
         cols = {row[1]: row for row in connection.execute(f'PRAGMA table_info("{table}")')}
         # tracks e learning_profiles podem ter a coluna opcional area_id
-        # (migrate_add_track_area.py); o importador não a preenche.
+        # (migrate_add_track_area.py) e tracks, a theme
+        # (migrate_add_trilha_ficha.py); o importador não preenche nenhuma.
         allowed = {"id", "code", "name", "active"}
         if table in ("tracks", "learning_profiles") and "area_id" in cols:
             allowed = allowed | {"area_id"}
+        if table == "tracks" and "theme" in cols:
+            allowed = allowed | {"theme"}
         if set(cols) != allowed or cols["id"][5] != 1:
             raise ValueError(f"{table}: esquema C1 incompativel")
         if any(not cols[name][3] for name in ("code", "name", "active")):

@@ -3,6 +3,7 @@
 import hashlib
 import io
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -22,7 +23,10 @@ from models import (
     CourseSession, Enrollment, Event, EventEmail, EventMembership, ScormPublication,
     Student,
 )
+import migrate_add_track_area
+import migrate_add_trilha_ficha
 import migrate_c1_02
+from c1_importer import run_import
 from security import hash_password
 
 
@@ -108,6 +112,44 @@ class MigrationC102Tests(unittest.TestCase):
         migrate_c1_02.migrate(self.db_path)
         self.assertEqual(self.snapshot_legacy(), before)
         self.assertTrue(C1_TABLES <= set(inspect(self.engine).get_table_names()))
+
+    def remove_ficha_schema(self):
+        """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha."""
+        with closing(sqlite3.connect(self.db_path)) as db:
+            db.execute("DROP TABLE track_competencies")
+            db.execute("DROP TABLE course_chapters")
+            # O CHECK de course_type impede DROP COLUMN: recria courses sem as duas colunas.
+            sql = db.execute("SELECT sql FROM sqlite_master WHERE name = 'courses'").fetchone()[0]
+            sql = re.sub(r",\s*(description TEXT|course_type VARCHAR\(20\)"
+                         r"|CONSTRAINT ck_courses_course_type CHECK [^\n]*\))", "", sql)
+            db.execute(sql.replace("CREATE TABLE courses", "CREATE TABLE courses_pre", 1))
+            columns = ", ".join(f'"{r[1]}"' for r in db.execute("PRAGMA table_info(courses_pre)"))
+            db.execute(f"INSERT INTO courses_pre ({columns}) SELECT {columns} FROM courses")
+            db.execute("DROP TABLE courses")
+            db.execute("ALTER TABLE courses_pre RENAME TO courses")
+            db.commit()
+
+    def test_bank_without_ficha_schema_runs_c102_then_later_migrations(self):
+        self.create_legacy()
+        self.remove_ficha_schema()
+        before = self.snapshot_legacy()
+        self.assertEqual(migrate_c1_02.migrate(self.db_path), "applied")
+        self.assertEqual(self.snapshot_legacy(), before)
+        names = set(inspect(self.engine).get_table_names())
+        self.assertFalse(migrate_c1_02.LATER_TABLES & names)
+
+        areas = self.root / "areas.json"
+        areas.write_text("[]", encoding="utf-8")
+        migrate_add_track_area.migrate(self.db_path, areas)
+        result = migrate_add_trilha_ficha.migrate(self.db_path)
+        # tracks.theme já nasce com a C1-02 do código atual.
+        self.assertEqual(result, {
+            "columns_added": ["courses.description", "courses.course_type"],
+            "tables_created": ["track_competencies", "course_chapters"],
+        })
+        document = self.root / "entrada.json"
+        document.write_text('{"version": 1}', encoding="utf-8")
+        self.assertEqual(run_import(self.db_path, document)["mode"], "preview")
 
     def test_fresh_install_contains_legacy_and_new_schema(self):
         Base.metadata.create_all(self.engine)

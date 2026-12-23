@@ -11,6 +11,12 @@ async function backToCourses(page) {
   await page.getByRole('button', { name: 'Início', exact: true }).click()
 }
 
+// Os cursos matriculados com "Acessar" ficam em "Meus Cursos", que abre pelo link da home e não
+// espera o progresso chegar.
+async function seeMyCourses(page) {
+  await page.getByRole('button', { name: 'Ver todos os meus cursos' }).click()
+}
+
 const config = JSON.parse(await readFile(process.env.LMS_GATEWAY_CONFIG, 'utf8'))
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
 const browser = await chromium.launch({ channel: 'msedge', headless: true,
@@ -41,6 +47,7 @@ try {
   const open = async version => {
     const page = await context.newPage()
     await page.goto(`${config.lmsOrigin}/tests/frontend/fixtures/scorm-gateway.html?gatewayOrigin=${encodeURIComponent(config.gatewayOrigin)}`)
+    await seeMyCourses(page)
     await page.getByText(`SCORM protegido ${version}`, { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
     await page.waitForFunction(() => window.fixtureGatewayLaunches.length === 1)
     const grant = await page.evaluate(() => window.fixtureGatewayLaunches[0])

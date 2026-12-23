@@ -1,0 +1,65 @@
+/* Pop-up do protótipo 7.1: cartão branco de 674px, raio 32, sobre fundo preto a 50%. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  /* Acima do dock do administrador (8000). */
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-card {
+  box-sizing: border-box;
+  width: 674px;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 33px;
+  border-radius: 32px;
+  background: white;
+  font-family: var(--lms-font);
+  font-size: 15px;
+  color: var(--lms-navy);
+  text-align: left;
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header {
+  min-width: 0;
+}
+
+.modal-close {
+  display: flex;
+  flex: none;
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lms-navy);
+  cursor: pointer;
+}
+
+.modal-card button:focus-visible {
+  outline: 3px solid var(--lms-navy);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    padding: 24px 20px 22px;
+    border-radius: 24px;
+  }
+}

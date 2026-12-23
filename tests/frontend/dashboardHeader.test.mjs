@@ -58,3 +58,63 @@ test('cabecalho_usa_as_cores_do_ambiente_e_aba_atual_sem_borda', () => {
   assert.match(active, /border-color:\s*transparent/)
   assert.match(active, /background:\s*var\(--lms-orange\)/)
 })
+
+// Nome de item com até 50 caracteres (limite da coluna) não pode cortar aba nem rolar a página.
+// O CSS é conferido por texto; o resultado em cada largura é medido no navegador.
+const regras = () => readFileSync(new URL('../../src/styles/lmsFont.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+const bloco = largura => regras().match(new RegExp(`@media \\(max-width: ${largura}px\\) \\{\\n([\\s\\S]*?)\\n\\}`))[1]
+
+test('cabecalho_tem_altura_minima_e_cresce_com_abas_em_tres_linhas', () => {
+  const nav = regras().match(/\.lms-nav \{([^}]*)\}/)[1]
+  assert.match(nav, /\n\s*min-height:\s*109\.45px;/)
+  assert.doesNotMatch(nav, /\n\s*height:/)
+  assert.match(bloco(1024), /\.lms-nav \{[^}]*min-height:\s*0;/)
+})
+
+test('rotulo_longo_de_aba_quebra_ate_1024px', () => {
+  const aba = bloco(1024).match(/\.lms-nav-tab \{([^}]*)\}/)[1]
+  for (const regra of [/height:\s*auto;/, /max-width:\s*100%;/, /white-space:\s*normal;/, /overflow-wrap:\s*anywhere;/]) assert.match(aba, regra)
+  assert.match(bloco(640), /min-height:\s*38px;[^}]*font-size:\s*15px;/)
+})
+
+test('logo_larga_de_evento_nao_passa_do_cabecalho', () => {
+  assert.match(regras(), /\.lms-nav--event \.lms-nav-logo \{[^}]*max-width:\s*min\(240px, 100%\);/)
+})
+
+const faixa = (de, ate) => regras().match(new RegExp(`@media \\(min-width: ${de}px\\) and \\(max-width: ${ate}px\\) \\{\\n([\\s\\S]*?)\\n\\}`))[1]
+
+test('iaclube_mantem_a_letra_do_desenho_ate_1181px', () => {
+  assert.doesNotMatch(regras(), /@media \(max-width: 1399px\)/)
+  const evento = faixa(1181, 1399)
+  assert.match(evento, /font-size:\s*17px;/)
+  for (const linha of evento.split('\n')) assert.match(linha, /^\s*\.lms-nav--event\b/)
+  assert.match(bloco(1180), /\.lms-nav-tab \{[^}]*font-size:\s*17px;/)
+})
+
+test('abas_entre_1025_e_1180px_tem_16px_de_padding_e_10px_de_espaco', () => {
+  const regrasDaFaixa = faixa(1025, 1180)
+  assert.match(regrasDaFaixa, /\.lms-nav-items \{[^}]*gap:\s*10px;/)
+  assert.match(regrasDaFaixa, /\.lms-nav-tab \{[^}]*padding:\s*0 16px;/)
+})
+
+test('cabecalho_tem_72px_acima_so_no_computador', () => {
+  assert.match(regras().match(/\.lms-nav \{([^}]*)\}/)[1], /\n\s*margin:\s*40px 0 32px;/)
+  assert.match(bloco(1024), /\.lms-nav \{[^}]*margin-top:\s*0;/)
+  // Os 32 px que faltam para os 72 são o respiro da página, nos dois ambientes.
+  assert.match(render(), /padding:32px/)
+  assert.match(render({ event }), /padding:32px/)
+})
+
+test('foco_por_teclado_no_cabecalho_tem_contorno_amarelo_de_3px', () => {
+  assert.match(regras(), /\.lms-nav-tab:focus-visible,\n\.lms-nav-logout:focus-visible \{[^}]*outline:\s*3px solid #F2B134;/)
+})
+
+test('botao_ver_todos_da_home_de_evento_quebra_linha', async () => {
+  const HomeEvento = (await server.ssrLoadModule('/src/components/home/HomeEvento.jsx')).default
+  const html = renderToStaticMarkup(createElement(HomeEvento, {
+    latestCourses: [], progressData: {}, loading: false, itemPlural: 'Módulos', itemSingularLower: 'módulo'
+  }))
+  const [, estilo] = html.match(/<button type="button" style="([^"]*)">Ver todos os /)
+  assert.match(estilo, /white-space:normal/)
+  assert.match(estilo, /overflow-wrap:anywhere/)
+})

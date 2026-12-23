@@ -10,7 +10,7 @@ import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gateway
 import { requestEventSwitch, applyEventSession } from './utils/switchEvent'
 import PlayerHeader from './components/PlayerHeader'
 import { buildPlayerNavItems } from './utils/playerNav'
-import { decideHistoryOnPage, decidePopstate } from './utils/appHistory'
+import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/appHistory'
 import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser } from './utils/environmentChooser'
 import { otherEnvironments } from './utils/environmentSwitcher'
 
@@ -806,6 +806,20 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     }
     window.addEventListener("popstate", handlePopState)
     return () => window.removeEventListener("popstate", handlePopState)
+  }, [currentPage])
+
+  // Toda saída da conta ("Sair", conta excluída, sessão expirada) termina no login, então a entrada
+  // de trilha é descartada só aqui. Quem sai de dentro do curso só chega a ela depois do back() do
+  // efeito de histórico, que é assíncrono: por isso a limpeza também escuta o popstate.
+  useEffect(() => {
+    function forgetTrack() {
+      if (shouldForgetTrack({ page: currentPage, state: window.history.state })) {
+        window.history.replaceState(null, "")
+      }
+    }
+    forgetTrack()
+    window.addEventListener("popstate", forgetTrack)
+    return () => window.removeEventListener("popstate", forgetTrack)
   }, [currentPage])
 
   if (currentPage === "report" && isAdmin) {

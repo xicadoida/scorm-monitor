@@ -72,6 +72,15 @@ class ImporterC103Tests(unittest.TestCase):
                   "student_learning_profiles", "courses", "students", "enrollments", "course_sessions")
         return {table: self.rows(table) for table in tables}
 
+    def test_bank_without_ficha_schema_is_still_accepted(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            db.execute("DROP TABLE track_competencies")
+            db.execute("DROP TABLE course_chapters")
+            db.execute("ALTER TABLE tracks DROP COLUMN theme")
+            db.commit()
+        self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
+        self.assertEqual(len(self.rows("tracks")), 1)
+
     def test_preview_leaves_database_untouched(self):
         before = self.snapshot()
         report = self.execute(self.data)

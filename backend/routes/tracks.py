@@ -1,24 +1,28 @@
-"""Rota de leitura das trilhas de aprendizagem (tela "Todas as trilhas").
+"""Rotas de leitura das trilhas de aprendizagem (lista e detalhe de uma trilha).
 
 As trilhas vêm do catálogo C1 (``tracks``, ``track_courses``,
-``track_profiles``). Esta rota só lê: não escreve nada e não devolve a lista de
-cursos de cada trilha (isso é da tela de detalhe da trilha).
+``track_profiles``, ``track_competencies`` e ``course_chapters``). As rotas só
+leem: não escrevem nada e não devolvem progresso por aluno.
 """
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from auth_utils import CurrentUser, get_current_user
 from database import SessionLocal
 from models import (
     Course,
     CourseArea,
+    CourseChapter,
     KnowledgeArea,
     LearningProfile,
     Track,
+    TrackCompetency,
     TrackCourse,
     TrackProfile,
 )
 
 router = APIRouter()
+
+TRACK_NOT_FOUND = "Trilha não encontrada."
 
 
 def _sorted_unique_names(names):
@@ -134,3 +138,112 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             "profiles": _sorted_unique_names(profiles_by_track.get(track.id, ())),
         })
     return {"tracks": result}
+
+
+@router.get("/tracks/{code}")
+def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
+    """Devolve a ficha de uma trilha ativa e os cursos dela em ordem.
+
+    Resposta: ``{"id", "code", "name", "theme", "target_audience": [{"name",
+    "area"}], "prerequisite", "exit_competencies": [texto], "courses":
+    [{"course_code", "title", "short_description", "description",
+    "course_type", "duration_hours", "thumbnail_url", "chapters": [{"position",
+    "title"}]}]}``. Campo sem dado vem ``null`` ou lista vazia.
+
+    - 404 se o código não existe, se a trilha está inativa ou se a sessão é de
+      evento (trilhas só existem no IAClube).
+    - ``target_audience`` são os perfis ativos da trilha, por nome; ``area`` é o
+      nome da área do perfil ou ``null`` se ele não tem área ativa.
+    - ``prerequisite`` é sempre ``null``: não há fonte para o dado, e a chave
+      fica no contrato.
+    - ``courses`` segue ``track_courses.position`` (sem posição vai para o fim)
+      e só traz os cursos que ``GET /tracks`` conta: ativos, não arquivados e
+      sem evento. Trilha sem nenhum deles responde 200 com lista vazia.
+
+    O número de consultas não cresce com o número de cursos.
+    """
+    if current_user.active_event_id is not None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+    db = SessionLocal()
+    try:
+        track = (
+            db.query(Track)
+            .filter(Track.code == code, Track.active.is_(True))
+            .first()
+        )
+        if track is None:
+            raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+        profile_rows = (
+            db.query(LearningProfile.name, KnowledgeArea.name)
+            .join(TrackProfile, TrackProfile.profile_id == LearningProfile.id)
+            .outerjoin(
+                KnowledgeArea,
+                (KnowledgeArea.id == LearningProfile.area_id) & KnowledgeArea.active.is_(True),
+            )
+            .filter(TrackProfile.track_id == track.id, LearningProfile.active.is_(True))
+            .all()
+        )
+
+        competencies = (
+            db.query(TrackCompetency.text)
+            .filter(TrackCompetency.track_id == track.id)
+            .order_by(TrackCompetency.position)
+            .all()
+        )
+
+        courses = (
+            db.query(Course)
+            .join(TrackCourse, TrackCourse.course_id == Course.id)
+            .filter(
+                TrackCourse.track_id == track.id,
+                Course.active.is_(True),
+                Course.archived_at.is_(None),
+                Course.event_id.is_(None),
+            )
+            .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
+            .all()
+        )
+
+        chapters_by_course = {}
+        if courses:
+            chapter_rows = (
+                db.query(CourseChapter.course_id, CourseChapter.position, CourseChapter.title)
+                .filter(CourseChapter.course_id.in_([course.id for course in courses]))
+                .order_by(CourseChapter.position)
+                .all()
+            )
+            for course_id, position, title in chapter_rows:
+                chapters_by_course.setdefault(course_id, []).append(
+                    {"position": position, "title": title}
+                )
+    finally:
+        db.close()
+
+    return {
+        "id": track.id,
+        "code": track.code,
+        "name": track.name,
+        # ``or None``: texto vazio gravado vale o mesmo que ausente.
+        "theme": track.theme or None,
+        "target_audience": [
+            {"name": name, "area": area}
+            for name, area in sorted(profile_rows, key=lambda row: row[0].casefold())
+        ],
+        "prerequisite": None,
+        "exit_competencies": [text for (text,) in competencies],
+        "courses": [
+            {
+                "course_code": course.course_code,
+                "title": course.title,
+                "short_description": course.short_description or None,
+                "description": course.description or None,
+                "course_type": course.course_type,
+                "duration_hours": course.duration_hours,
+                "thumbnail_url": course.thumbnail_url or None,
+                "chapters": chapters_by_course.get(course.id, []),
+            }
+            for course in courses
+        ],
+    }

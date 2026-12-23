@@ -13,6 +13,60 @@ export function isInternalPage(page) {
   return INTERNAL_PAGES.includes(page)
 }
 
+// A tela de uma trilha é um subestado da aba Trilhas, dentro do dashboard: não entra em
+// INTERNAL_PAGES (o App a trata como dashboard) e quem cuida da entrada dela é o Dashboard.
+// A exceção é a saída da conta, que o App trata com `shouldForgetTrack`.
+
+/** Rótulo (`state.lms`) da entrada de histórico da tela de uma trilha. */
+export const TRACK_ENTRY = "track"
+
+/**
+ * Monta o `state` da entrada de histórico de uma trilha.
+ * @param {string} code código da trilha
+ * @returns {{lms: string, track: string}}
+ */
+export function trackEntryState(code) {
+  return { lms: TRACK_ENTRY, track: code }
+}
+
+/**
+ * Lê o código da trilha de um `history.state`.
+ * @param {{lms?: string, track?: string} | null | undefined} state
+ * @returns {string | null} `null` se a entrada não é de trilha
+ */
+export function trackCodeFromState(state) {
+  if (!state || state.lms !== TRACK_ENTRY) return null
+  return typeof state.track === "string" && state.track ? state.track : null
+}
+
+/**
+ * Diz se a entrada de trilha no topo do histórico deve ser descartada: na tela de login a sessão já
+ * acabou, e essa entrada faria o próximo login abrir direto na trilha.
+ * @param {{page: string, state: {lms?: string, track?: string} | null | undefined}} args
+ *   `page` = valor de `currentPage`; `state` = `history.state` atual
+ * @returns {boolean}
+ */
+export function shouldForgetTrack({ page, state }) {
+  return page === "login" && trackCodeFromState(state) !== null
+}
+
+/**
+ * Decide o que o dashboard faz com a tela da trilha ao receber `popstate`.
+ * - "open": o navegador chegou à entrada de uma trilha; mostrar essa trilha.
+ * - "close": chegou a uma entrada comum; voltar à lista.
+ * - "discard": o app saiu de uma tela interna pela interface (`history.back()`) e caiu numa entrada
+ *   de trilha antiga; desfazê-la, para respeitar a aba que a pessoa escolheu.
+ * - "none": entrada de tela interna, assunto de `decidePopstate`.
+ * @param {{state: object | null | undefined, returningFromInternal?: boolean}} args
+ *   `returningFromInternal` = o dashboard montou com a entrada de uma tela interna ainda no topo.
+ * @returns {"open" | "close" | "discard" | "none"}
+ */
+export function decideTrackPopstate({ state, returningFromInternal = false }) {
+  if (isInternalPage(state?.lms)) return "none"
+  if (!trackCodeFromState(state)) return "close"
+  return returningFromInternal ? "discard" : "open"
+}
+
 /**
  * Decide o que fazer com o histórico quando a tela (`currentPage`) muda.
  * - "push": entrou numa tela interna sem entrada própria; criar uma no mesmo endereço.

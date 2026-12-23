@@ -1,6 +1,6 @@
-# Dúvidas · Bloco 08 · Ficha da trilha e dados dos cursos
+# Dúvidas · Bloco 08 · Ficha da trilha, dados dos cursos e cabeçalho
 
-Estado geral (23/12/2026): **as 7 perguntas da Fase 02 foram resolvidas pelo Claude** (🤖), com base no diagnóstico do Bloco 06 (`Retorno/Bloco_06/Fase_01.md`, seção 3.1). Nada espera resposta. Tudo é revisável.
+Estado geral (23/12/2026): **as 7 perguntas da Fase 02 e as 6 do cabeçalho (Fase 06) foram resolvidas pelo Claude** (🤖), com base no diagnóstico do Bloco 06 (`Retorno/Bloco_06/Fase_01.md`, seção 3.1). Só a [18](#d18) espera o dono, antes de publicar. O resto é revisável.
 
 <a id="indice"></a>
 ## Índice
@@ -16,6 +16,15 @@ Estado geral (23/12/2026): **as 7 perguntas da Fase 02 foram resolvidas pelo Cla
 | [7](#d7) | ✅🤖 | Como carregar os dados |
 | [8](#d8) | ✅🤖 | Competências em lista, tela em texto |
 | [9](#d9) | ✅🤖 | Importador antigo recusa as colunas novas |
+| [10](#d10) | ✅🤖 | Aba "Minha jornada" no cabeçalho |
+| [11](#d11) | ✅🤖 | Letra do menu em notebook |
+| [12](#d12) | ✅🤖 | Espaço acima do cabeçalho |
+| [13](#d13) | ✅🤖 | Menu de celular |
+| [14](#d14) | ✅🤖 | Espaçamento das abas em tela média |
+| [15](#d15) | ✅🤖 | Contorno de foco do teclado |
+| [16](#d16) | ✅🤖 | Letra do menu no evento em notebook |
+| [17](#d17) | ✅🤖 | Botão Avançar reabre trilha antiga |
+| [18](#d18) | 🔴 | Que banco a VPS usa |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 decidida pelo Claude
 
@@ -107,5 +116,104 @@ Estado geral (23/12/2026): **as 7 perguntas da Fase 02 foram resolvidas pelo Cla
 **Contexto:** `c1_importer.py` valida o esquema do banco e recusava `tracks.theme` (6 testes falharam). `migrate_c1_02.py` passaria a exigir as tabelas novas num banco sem C1. O plano proibia mexer no primeiro.
 
 📝 **Decisão:** liberar os dois arquivos só na validação de esquema. O que o importador faz não muda.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d10"></a>
+## 10 · ✅🤖 Aba "Minha jornada" no cabeçalho
+
+**Contexto:** Protótipos e Figma têm 5 abas; o site tem 4 porque a tela não existe.
+
+📝 **Decisão:** a aba entra junto com a tela, no Bloco 10. Botão sem destino seria pior.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d11"></a>
+## 11 · ✅🤖 Letra do menu em notebook
+
+**Contexto:** Entre 1181 e 1399 px o site usava 17 px; três protótipos usam 20,15 px.
+
+📝 **Decisão:** 20,15 px também nessa faixa.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d12"></a>
+## 12 · ✅🤖 Espaço acima do cabeçalho
+
+**Contexto:** Site 32 px; protótipos 72 px (um usa 60); Figma 89 px.
+
+📝 **Decisão:** 72 px no computador. Vale para todas as abas.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d13"></a>
+## 13 · ✅🤖 Menu de celular
+
+**Contexto:** Só o protótipo da jornada usa botão de três riscos.
+
+📝 **Decisão:** barra em linhas como está; decidir com o Bloco 10.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d14"></a>
+## 14 · ✅🤖 Espaçamento das abas em tela média
+
+**Contexto:** Entre 1025 e 1180 px há 2 px de diferença entre protótipos.
+
+📝 **Decisão:** 16 px de padding e 10 de espaço.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d15"></a>
+## 15 · ✅🤖 Contorno de foco do teclado
+
+**Contexto:** O Figma não desenha foco.
+
+📝 **Decisão:** amarelo de 3 px, como nos protótipos.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d16"></a>
+## 16 · ✅🤖 Letra do menu no evento em notebook
+
+**Contexto:** a decisão dos 20,15 px (dúvida 11) cita o IAClube. No evento, entre 1181 e 1399 px, a letra segue em 17 px.
+
+📝 **Decisão:** fica em 17 px no evento, porque o nome do item varia e pode ser longo.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d17"></a>
+## 17 · ✅🤖 Botão Avançar reabre trilha antiga
+
+**Contexto:** depois de sair e entrar de novo, o botão Avançar do navegador ainda reabre uma trilha fechada antes de sair. O login em si abre na tela inicial.
+
+📝 **Decisão:** deixar como está. Só mostra uma trilha do catálogo, que qualquer conta do IAClube já pode ver.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d18"></a>
+## 18 · 🔴 Que banco a VPS usa
+
+**Contexto:** a migração nova (`migrate_add_trilha_ficha.py`) só funciona em SQLite. O `docs/GUIA_OPERACIONAL_LMS.md` deixa em aberto se a produção é SQLite ou MySQL. Se for MySQL, publicar a API nova quebra cursos e trilhas até existir outra migração.
+
+❓ **Pergunta:** o banco da VPS é SQLite ou MySQL? (Olhe o começo da `DATABASE_URL` lá, sem colar a senha em lugar nenhum.)
 
 [⬆️ Voltar ao índice](#indice)

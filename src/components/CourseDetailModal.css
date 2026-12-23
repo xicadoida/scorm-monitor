@@ -1,0 +1,118 @@
+/* Conteúdo do pop-up do curso. Nenhum texto fica abaixo de 15px. */
+.course-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-detail-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--lms-navy);
+  border-radius: 32px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.course-detail-chip--type {
+  background: var(--lms-navy);
+  color: white;
+}
+
+.course-detail-title {
+  margin: 14px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--lms-orange);
+  overflow-wrap: anywhere;
+}
+
+.course-detail-description {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.course-detail-subtitle {
+  margin: 22px 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.course-detail-chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-detail-chapters li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.course-detail-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  border: 1px solid var(--lms-navy);
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.course-detail-error {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-orange);
+}
+
+.course-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.course-detail-go {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--lms-orange);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+}
+
+.course-detail-go:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.course-detail-go:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .course-detail-title {
+    font-size: 28px;
+  }
+
+  .course-detail-chapters li {
+    grid-template-columns: 36px minmax(0, 1fr);
+    font-size: 16px;
+  }
+}

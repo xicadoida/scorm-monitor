@@ -163,23 +163,64 @@ button, input { font-family: inherit; font-size: 15px; }
 .pt-bar button[aria-pressed="true"] { background: #F2B134; color: #111; border-color: #F2B134; font-weight: 700; }
 .pt-bar .corpo { padding: 2px 12px 12px; width: 400px; max-width: calc(100vw - 44px); max-height: calc(100vh - 70px); overflow: auto; }
 .pt-bar.fechado .corpo, .pt-bar.fechado .topo b { display: none; }
-.pt-bar .rot { margin: 10px 0 5px; color: #aaa; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-.pt-bar .linha { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pt-bar .sc { border-top: 1px solid #333; margin-top: 12px; padding-top: 10px; }
+.pt-bar .sc:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+.pt-bar .rot { margin: 0 0 3px; color: #F2B134; font-size: 12px; font-weight: 700; }
+.pt-bar .ex { margin: 0 0 8px; color: #aaa; }
+.pt-bar .sub { margin: 10px 0 4px; color: #ddd; font-weight: 700; }
+.pt-bar .cores { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.pt-bar .cores label { display: inline-flex; align-items: center; gap: 6px; }
+.pt-bar .linha { display: flex; gap: 6px 6px; flex-wrap: wrap; align-items: center; }
 .pt-bar ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .pt-bar li { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 8px; border: 1px solid #444; border-radius: 10px; background: #1b1b1b; cursor: grab; }
 .pt-bar li.arrastando { opacity: .4; } .pt-bar li.alvo { border-color: #F2B134; } .pt-bar li.off { opacity: .45; }
-.pt-bar li .pos { width: 20px; height: 20px; border-radius: 50%; background: #F2B134; color: #111; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.pt-bar li .pos { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #F2B134; color: #111; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11px; }
 .pt-bar li .nome { flex: 1; min-width: 0; }
+.pt-bar li .nome b { display: block; font-weight: 700; }
+.pt-bar li .tg { display: block; color: #8ab4f8; font-size: 11px; }
+.pt-bar .chave { margin-top: 4px; }
 .pt-bar .chave { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; }
 .pt-bar .chave .trilho { position: relative; width: 34px; height: 18px; border-radius: 9px; background: #555; flex: none; }
 .pt-bar .chave .trilho::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .pt-bar .chave[aria-checked="true"] .trilho { background: #F2B134; }
 .pt-bar .chave[aria-checked="true"] .trilho::after { transform: translateX(16px); background: #111; }
-.pt-bar .desc { color: #bbb; margin: 6px 0 0; }
+.pt-bar .desc { color: #ddd; margin: 8px 0 0; }
 .pt-bar .url { color: #8ab4f8; word-break: break-all; margin: 6px 0 0; font-size: 11px; }
 .pt-bar input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid #555; background: #222; }
 .pt-bar .dis { opacity: .4; pointer-events: none; }
 .pv-aviso { position: fixed; right: 10px; bottom: 10px; z-index: 9990; background: #111; color: #F2B134; font: 12px system-ui, sans-serif; padding: 5px 10px; border-radius: 8px; }
+
+/* ===== preferências: área e perfis preferidos (só IAClube) ===== */
+.pf .pv-ad { margin-bottom: 14px; }
+.pf-rot { margin: 14px 0 8px; font-weight: 700; font-size: 15px; }
+.pf-ch { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-c { padding: 8px 14px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }
+.pf-wh .pf-c { color: var(--navy); } .pf-nv .pf-c { color: var(--white); }
+.pf-wh .pf-c.on { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.pf-nv .pf-c.on { background: var(--white); color: var(--navy); border-color: var(--white); }
+.pf-c:focus-visible, .pf-dd:focus-visible, .pf-es:focus-visible, .pf-ls button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pf-vz { margin: 10px 0 0; opacity: .9; }
+.pf-ac { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.pf-nota { margin: 14px 0 0; opacity: .95; }
+.pf-tg { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; border: 1px dashed currentColor; }
+.pv-bt.ne { background: transparent; border: 1.5px solid var(--navy); color: var(--navy); }
+.pf-dd { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--borda); background: var(--white); color: var(--navy); font-weight: 700; cursor: pointer; margin-bottom: 10px; text-align: left; }
+.pf-dd:disabled { opacity: .5; cursor: not-allowed; }
+.pf-dd .sm { font-weight: 400; color: var(--suave); margin-left: 6px; }
+.pf-ls { list-style: none; margin: 0 0 12px; padding: 6px; border-radius: 16px; background: var(--white); color: var(--navy); border: 1px solid var(--borda); max-height: 280px; overflow: auto; }
+.pf-ls button { width: 100%; text-align: left; padding: 10px 12px; border: 0; background: transparent; color: inherit; border-radius: 10px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.pf-ls button:hover { background: var(--page); }
+.pf-ls .mk { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--navy); flex: none; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.pf-ls .on .mk { background: var(--navy); color: var(--white); }
+.pf-ls .gr { padding: 8px 12px 2px; font-weight: 700; color: var(--suave); }
+.pf-es-l { display: flex; flex-direction: column; gap: 8px; }
+.pf-ar { border: 1px solid; border-radius: 14px; padding: 4px 6px; }
+.pf-wh .pf-ar { border-color: var(--linha); } .pf-nv .pf-ar { border-color: rgba(255,255,255,.35); }
+.pf-es { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; background: transparent; color: inherit; font-weight: 700; text-align: left; cursor: pointer; border-radius: 10px; }
+.pf-es .st { font-size: 22px; line-height: 1; color: var(--muted); }
+.pf-es.on .st { color: var(--yellow); }
+.pf-ar .pf-ch { padding: 4px 8px 10px 40px; }
+@media (max-width: 560px) { .pf-ar .pf-ch { padding-left: 8px; } }
 </style>
 </head>
 <body>
@@ -197,12 +238,15 @@ var MODS = [
   { n: 'M4', p: null, partes: [['a_realizar','Não aferida','23/03']] }
 ];
 var ESTAT = [['67%','Frequência'],['4','Presenças'],['3','A realizar']];
+/* áreas e perfis: copiados de areas.json (raiz do repositório); a escolha do aluno é fictícia */
+var AREAS = [{"s":"administracao-publica-regulacao","n":"Administração pública e regulação","p":[["PR1","Servidor(a) de agência reguladora (analista, especialista)"],["PR2","Gestor(a) público(a) e dirigente"],["PR3","Assessor(a) técnico(a) e jurídico(a) em órgão público"],["PR4","Auditoria e controle (interno e externo)"],["PR5","Ouvidoria, atendimento e comunicação pública"],["PR6","Formulador(a) de políticas e consultor(a) legislativo(a)"],["PR7","Participante do programa de lideranças regulatórias"]]},{"s":"comunicacao-marketing","n":"Comunicação e marketing","p":[["PC1","Analista de marketing e conteúdo"],["PC2","Social media e produtor(a) de conteúdo"],["PC3","Designer e diretor(a) de arte"],["PC4","Jornalista e assessoria de imprensa"],["PC5","Comunicação interna e institucional"],["PC6","Gestor(a) de marketing e agência"],["PC7","Podcaster e criador(a) de áudio e vídeo"]]},{"s":"educacao","n":"Educação","p":[["PE1","Professor(a) da educação básica"],["PE2","Professor(a) do ensino superior"],["PE3","Coordenador(a) pedagógico(a) e gestor(a) escolar"],["PE4","Designer instrucional e produtor(a) de EAD"],["PE5","Estudante (ensino médio e superior)"],["PE6","Formador(a) de professores e secretarias de educação"],["PE7","Pesquisador(a) em educação"]]},{"s":"financas-negocios","n":"Finanças e negócios","p":[["PF1","Analista financeiro(a) e controladoria"],["PF2","Empreendedor(a) e gestor(a) de pequena e média empresa"],["PF3","Vendas e atendimento comercial"],["PF4","Contabilidade e escritório contábil"],["PF5","Consultor(a) e analista de negócios"],["PF6","Gestão de pessoas (RH)"],["PF7","Compliance, auditoria interna e riscos"]]},{"s":"geral","n":"Geral","p":[["P1","Estudante e pesquisador"],["P2","Professor"],["P3","Profissional de escritório"],["P4","Desenvolvedor"],["P5","Empreendedor e criador de produto"],["P6","Comunicação e marketing"],["P7","Gestor e TI"]]},{"s":"juridica","n":"Jurídica","p":[["PJ1","Advogado(a) autônomo(a) ou de escritório pequeno"],["PJ2","Advogado(a) de escritório médio ou grande"],["PJ3","Departamento jurídico corporativo"],["PJ4","Servidor(a) do Judiciário, assessor(a), analista"],["PJ5","Estudante de Direito e candidato(a) à OAB"],["PJ6","Professor(a) de Direito"],["PJ7","Compliance, privacidade e DPO"]]},{"s":"saude","n":"Saúde","p":[["PS1","Médico(a) de consultório e ambulatório"],["PS2","Enfermagem e equipe multiprofissional"],["PS3","Gestor(a) de clínica, hospital ou serviço"],["PS4","Residente e pesquisador(a) em saúde"],["PS5","Estudante de medicina e cursos da saúde"],["PS6","Professor(a) da área da saúde"],["PS7","Saúde pública, vigilância e regulação"]]},{"s":"tecnologia-engenharia","n":"Tecnologia e engenharia","p":[["PTE1","Desenvolvedor(a) de software"],["PTE2","Equipe de TI, infraestrutura e suporte"],["PTE3","Analista e engenheiro(a) de dados"],["PTE4","Arquiteto(a) e líder técnico"],["PTE5","Produto, requisitos e QA"],["PTE6","Engenheiro(a) de outras engenharias (civil, elétrica, mecânica, produção)"],["PTE7","Gestor(a) de tecnologia e segurança da informação"]]}];
 var NOMES_ST = { presente:'Presença', atividade:'Atividade', justificada:'Justificada', falta:'Falta', a_realizar:'Não aferida' };
 var ITENS = [
-  { k:'a', nome:'Perfil (nome e e-mail)', ev:false },
-  { k:'b', nome:'Alterar senha', ev:false },
-  { k:'c', nome:'Excluir conta', ev:false },
-  { k:'d', nome:'Frequência (só evento)', ev:true }
+  { k:'a', nome:'Perfil (nome e e-mail)', desc:'Nome e e-mail da conta. Aparece nas duas versões.' },
+  { k:'b', nome:'Alterar senha', desc:'Troca de senha. Aparece nas duas versões.' },
+  { k:'c', nome:'Excluir conta', desc:'Exclusão permanente da conta. Aparece nas duas versões.' },
+  { k:'d', nome:'Frequência', ev:true, desc:'Carteira de frequência do aluno. Só aparece na versão evento.' },
+  { k:'e', nome:'Área e perfis preferidos', ia:true, desc:'Área e perfis que o aluno quer ver primeiro. Só aparece na versão IAClube.' }
 ];
 var ESTILOS = [
   ['C0','Atual (fiel)','Duas colunas: cartões azuis à esquerda; carteira de frequência branca à direita.'],
@@ -213,8 +257,8 @@ var ESTILOS = [
   ['C5','Acordeão','Página única estreita com seções que abrem e fecham.']
 ];
 var PRESETS = [['#16465A','#1E8A4C','Verde (evento teste)'],['#4B2E83','#C93B76','Roxo'],['#2B2B2B','#B45F00','Grafite']];
-var ORIGINAL = [0,1,2,3];
-var est = { e:'C0', v:'ia', ordem: ORIGINAL.slice(), preset:0, cn:'#16465A', co:'#1E8A4C', tf:false, aberto:true, aba:0, acc:{} };
+var ORIGINAL = [3,4,0,1,2]; /* Frequência e Área/perfis dividem a posição 1 (cada um só aparece em uma versão), depois Perfil, Senha, Excluir */
+var est = { e:'C0', v:'ia', ordem: ORIGINAL.slice(), preset:0, cn:'#16465A', co:'#1E8A4C', tf:false, aberto:true, aba:0, acc:{}, pf:1, pe:1, ma:false, ap:true, pa:['tecnologia-engenharia'], pp:['PTE1','PTE4'], ddo:'', msg:'' };
 
 /* ---------- seções ---------- */
 function perfilHtml(tom, av) {
@@ -259,18 +303,95 @@ function freqHtml(semCab) {
   }
   return '<section class="pv-fq">' + cab + estH + '<div class="corpo">' + lg + corpo + '</div></section>';
 }
+
+/* ---------- preferências: área e perfis preferidos (IAClube) ---------- */
+function areaDe(s) { return AREAS.filter(function (a) { return a.s === s; })[0]; }
+function nomeArea(s) { var a = areaDe(s); return a ? a.n : s; }
+function selArea(s) { return est.pa.indexOf(s) >= 0; }
+function selPerfil(c) { return est.pp.indexOf(c) >= 0; }
+function togArea(s) {
+  var i = est.pa.indexOf(s);
+  if (i >= 0) { est.pa.splice(i, 1); }
+  else if (est.ma) { est.pa.push(s); }
+  else { est.pa = [s]; }
+  var validos = [];
+  est.pa.forEach(function (x) { areaDe(x).p.forEach(function (p) { validos.push(p[0]); }); });
+  est.pp = est.pp.filter(function (c) { return validos.indexOf(c) >= 0; });
+}
+function podarPerfis() {
+  var validos = [];
+  est.pa.forEach(function (x) { areaDe(x).p.forEach(function (p) { validos.push(p[0]); }); });
+  est.pp = est.pp.filter(function (c) { return validos.indexOf(c) >= 0; });
+}
+function togPerfil(c) { var i = est.pp.indexOf(c); if (i >= 0) est.pp.splice(i, 1); else est.pp.push(c); }
+function exemplo() { est.pa = ['tecnologia-engenharia']; est.pp = ['PTE1', 'PTE4']; }
+function prefsResumo() {
+  if (!est.pa.length) return 'Não definido';
+  return est.pa.map(nomeArea).join(', ') + ' · ' + (est.pp.length ? est.pp.length + (est.pp.length === 1 ? ' perfil' : ' perfis') : 'sem perfil');
+}
+function perfisChips(a) {
+  return '<div class="pf-ch" role="group" aria-label="Perfis de ' + a.n + '">' + a.p.map(function (p) {
+    var on = selPerfil(p[0]);
+    return '<button type="button" class="pf-c' + (on ? ' on' : '') + '" data-pp="' + p[0] + '" aria-pressed="' + on + '">' + p[1] + '</button>';
+  }).join('') + '</div>';
+}
+/* F1: chips */
+function pfChips() {
+  var h = '<p class="pf-rot">' + (est.ma ? 'Áreas' : 'Área') + '</p><div class="pf-ch" role="group" aria-label="Área">' + AREAS.map(function (a) {
+    var on = selArea(a.s);
+    return '<button type="button" class="pf-c' + (on ? ' on' : '') + '" data-pa="' + a.s + '" aria-pressed="' + on + '">' + a.n + '</button>';
+  }).join('') + '</div>';
+  if (!est.pa.length) return h + '<p class="pf-vz">Escolha uma área para ver os perfis dela.</p>';
+  return h + est.pa.map(function (s) { var a = areaDe(s); return '<p class="pf-rot">Perfis · ' + a.n + '</p>' + perfisChips(a); }).join('');
+}
+/* F2: menus no estilo D4 do catálogo (abrem na própria página) */
+function pfMenus() {
+  var aA = est.ddo === 'a', aP = est.ddo === 'p' && est.pa.length > 0;
+  var h = '<button type="button" class="pf-dd" data-dd="a" aria-expanded="' + aA + '"><span>' + (est.ma ? 'Áreas' : 'Área') + '<span class="sm">' + (est.pa.length ? est.pa.map(nomeArea).join(', ') : 'Nenhuma') + '</span></span><span aria-hidden="true">' + (aA ? '▲' : '▼') + '</span></button>';
+  if (aA) h += '<ul class="pf-ls" role="group" aria-label="Áreas">' + AREAS.map(function (a) {
+    var on = selArea(a.s);
+    return '<li><button type="button" class="' + (on ? 'on' : '') + '" data-pa="' + a.s + '" aria-pressed="' + on + '"><span class="mk" aria-hidden="true">' + (on ? '✓' : '') + '</span>' + a.n + '</button></li>';
+  }).join('') + '</ul>';
+  h += '<button type="button" class="pf-dd" data-dd="p" aria-expanded="' + aP + '"' + (est.pa.length ? '' : ' disabled') + '><span>Perfis<span class="sm">' + (est.pp.length ? est.pp.length + (est.pp.length === 1 ? ' escolhido' : ' escolhidos') : (est.pa.length ? 'Nenhum' : 'Escolha uma área antes')) + '</span></span><span aria-hidden="true">' + (aP ? '▲' : '▼') + '</span></button>';
+  if (aP) h += '<ul class="pf-ls" role="group" aria-label="Perfis">' + est.pa.map(function (s) {
+    var a = areaDe(s);
+    return '<li class="gr">' + a.n + '</li>' + a.p.map(function (p) {
+      var on = selPerfil(p[0]);
+      return '<li><button type="button" class="' + (on ? 'on' : '') + '" data-pp="' + p[0] + '" aria-pressed="' + on + '"><span class="mk" aria-hidden="true">' + (on ? '✓' : '') + '</span>' + p[1] + '</button></li>';
+    }).join('');
+  }).join('') + '</ul>';
+  return h;
+}
+/* F3: uma linha por área, com estrela; a marcada abre os perfis */
+function pfEstrela() {
+  return '<div class="pf-es-l">' + AREAS.map(function (a) {
+    var on = selArea(a.s);
+    return '<div class="pf-ar"><button type="button" class="pf-es' + (on ? ' on' : '') + '" data-pa="' + a.s + '" aria-pressed="' + on + '"><span class="st" aria-hidden="true">' + (on ? '★' : '☆') + '</span>' + a.n + '</button>' + (on ? perfisChips(a) : '') + '</div>';
+  }).join('') + '</div>';
+}
+function prefsHtml(tom, semTit) {
+  var cls = tom === 'nv' ? 'pv-nv' : 'pv-wh';
+  var corpo = est.pf === 2 ? pfMenus() : est.pf === 3 ? pfEstrela() : pfChips();
+  var cor = tom === 'nv' ? 'var(--white)' : 'var(--verde-txt)';
+  return '<div class="' + cls + ' pf pf-' + tom + '">' + (semTit ? '' : '<p class="pv-hd">Área e perfis preferidos</p>') +
+    '<p class="pv-ad">Escolha a área e os perfis que você quer ver primeiro.</p>' + corpo +
+    (est.ap ? '<p class="pf-nota">Os marcados aparecem primeiro; o restante vem depois.<span class="pf-tg">regra de prioridade a definir</span></p>' : '') +
+    '<div class="pf-ac"><button type="button" class="pv-bt" data-pfs>Salvar preferências</button><button type="button" class="pv-bt ' + (tom === 'nv' ? 'ou' : 'ne') + '" data-pfl>Limpar escolhas</button>' +
+    (est.msg ? '<span class="pv-ms" style="margin:0;color:' + cor + '" role="status">' + est.msg + '</span>' : '') + '</div></div>';
+}
 function secao(k, tom, o) {
   o = o || {};
   if (k === 'a') return perfilHtml(tom, o.av);
   if (k === 'b') return senhaHtml(tom, o.semTit);
   if (k === 'c') return excluirHtml(tom, o.semTit);
+  if (k === 'e') return prefsHtml(tom, o.semTit);
   return freqHtml(o.semCab);
 }
-function titulo(k) { return { a:'Perfil', b:'Alterar senha', c:'Excluir conta', d:'Frequência' }[k]; }
+function titulo(k) { return { a:'Perfil', b:'Alterar senha', c:'Excluir conta', d:'Frequência', e:'Área e perfis preferidos' }[k]; }
 function sec(t, html) { return '<div class="pv-sec">' + (t ? '<p class="pv-tit"' + (t === 'Excluir conta' ? ' style="color:var(--erro)"' : '') + '>' + t + '</p>' : '') + html + '</div>'; }
 
 function ordemAtiva() {
-  return est.ordem.map(function (i) { return ITENS[i].k; }).filter(function (k) { return est.v === 'ev' || k !== 'd'; });
+  return est.ordem.map(function (i) { return ITENS[i].k; }).filter(function (k) { return k === 'd' ? est.v === 'ev' : k === 'e' ? est.v !== 'ev' : true; });
 }
 
 /* ---------- estilos ---------- */
@@ -303,7 +424,7 @@ function corpoEstilo() {
     h = '<p class="pv-tit">Conta</p>' + perfilHtml('wh', true) + '<div style="height:20px"></div><div class="abas" role="tablist">' +
       ab.map(function (k, i) { return '<button class="pv-ab' + (k === 'c' ? ' pg' : '') + (k === at ? ' on' : '') + '" role="tab" data-aba="' + i + '">' + titulo(k) + '</button>'; }).join('') + '</div><div class="painel">' + secao(at, 'wh') + '</div>';
   } else {
-    var resumos = { a: ALUNO.email, b: 'Última troca: nunca (exemplo)', c: 'Ação permanente', d: '67% de frequência' };
+    var resumos = { a: ALUNO.email, b: 'Última troca: nunca (exemplo)', c: 'Ação permanente', d: '67% de frequência', e: prefsResumo() };
     h = '<p class="pv-tit">Conta</p><div class="acc">' + ks.map(function (k) {
       var ab = est.acc[k] === undefined ? (k === 'a' || k === 'd') : est.acc[k];
       var cx = k === 'a' ? '<div class="pv-av" style="margin-bottom:12px">' + ALUNO.ini + '</div><p class="pv-nome">' + ALUNO.nome + '</p><p class="pv-mail" style="color:var(--suave)">' + ALUNO.email + '</p>'
@@ -331,27 +452,44 @@ function pagina() {
 /* ---------- menu ---------- */
 var barra = document.getElementById('menu');
 function btn(txt, attrs, on) { return '<button ' + attrs + ' aria-pressed="' + !!on + '">' + txt + '</button>'; }
+function msec(tit, ex, corpo, dis) {
+  return '<div class="sc' + (dis ? ' dis' : '') + '"><div class="rot">' + tit + '</div><p class="ex">' + ex + '</p>' + corpo + '</div>';
+}
 function menu() {
   var ev = est.v === 'ev';
+  var rank = 0;
   var lista = est.ordem.map(function (idx, pos) {
-    var it = ITENS[idx], off = it.ev && !ev;
-    return '<li draggable="true" data-pos="' + pos + '" class="' + (off ? 'off' : '') + '"><span class="pos">' + (pos + 1) + '</span><span class="nome">' + it.nome + (off ? ' (some na versão IAClube)' : '') + '</span>' +
+    var it = ITENS[idx], off = (it.ev && !ev) || (it.ia && ev);
+    if (!off) rank++;
+    var tag = it.ev ? 'só evento' : it.ia ? 'só IAClube' : '';
+    return '<li draggable="true" data-pos="' + pos + '" class="' + (off ? 'off' : '') + '" title="' + it.desc + '"><span class="pos">' + (off ? '·' : rank) + '</span>' +
+      '<span class="nome"><b>' + it.nome + '</b>' + (tag || off ? '<span class="tg">' + (tag ? tag : '') + (off ? (tag ? ' · ' : '') + 'oculto nesta versão' : '') + '</span>' : '') + '</span>' +
       '<button data-up="' + pos + '" aria-label="Subir">▲</button><button data-dn="' + pos + '" aria-label="Descer">▼</button></li>';
   }).join('');
   var ordemLetras = est.ordem.map(function (i) { return ITENS[i].k; }).join('');
-  var hash = ordemLetras + '-' + est.e + '-' + est.v + (ev ? '-p' + est.preset : '') + (est.tf ? '-tf' : '') + (est.aberto ? '' : '-f');
+  var hash = ordemLetras + '-' + est.e + '-' + est.v + (ev ? '-p' + est.preset : '') + (est.tf ? '-tf' : '') + (ev ? '' : '-pf' + est.pf + '-pe' + est.pe + (est.ma ? '-ma' : '') + (est.ap ? '' : '-nap')) + (est.aberto ? '' : '-f');
   var d = ESTILOS.filter(function (x) { return x[0] === est.e; })[0];
   barra.className = 'pt-bar' + (est.aberto ? '' : ' fechado');
   barra.innerHTML = '<div class="topo"><b>Protótipo · aba Conta</b><button data-tog aria-label="Abrir ou fechar menu">' + (est.aberto ? '✕' : 'Protótipo ▸') + '</button></div><div class="corpo">' +
-    '<div class="rot">Versão</div><div class="linha">' + btn('IAClube (base)', 'data-v="ia"', !ev) + btn('Evento (cores variáveis)', 'data-v="ev"', ev) + '</div>' +
-    '<div class="rot">Cores do evento</div><div class="linha ' + (ev ? '' : 'dis') + '">' + PRESETS.map(function (p, i) { return btn(p[2], 'data-pre="' + i + '"', ev && est.preset === i); }).join('') +
-    '<label>Azul <input type="color" data-cn value="' + est.cn + '"></label><label>Destaque <input type="color" data-co value="' + est.co + '"></label></div>' +
-    '<div class="rot">Estilo</div><div class="linha">' + ESTILOS.map(function (s) { return btn(s[0] + ' · ' + s[1], 'data-e="' + s[0] + '"', est.e === s[0]); }).join('') + '</div>' +
-    '<p class="desc"><b>' + d[0] + ' · ' + d[1] + '.</b> ' + d[2] + '</p>' +
-    '<div class="rot">Ordem (arraste ou use as setas)</div><ol>' + lista + '</ol>' +
-    '<div class="linha" style="margin-top:6px">' + btn('Original', 'data-at="o"') + btn('Inverter', 'data-at="i"') + btn('Sortear', 'data-at="s"') + '</div>' +
-    '<div class="rot">Interruptores</div><button class="chave" role="switch" aria-checked="' + est.tf + '" data-tf><span class="trilho"></span>Frequência em tabela (só evento; vale para todos os estilos)</button>' +
-    '<p class="url">#' + hash + '</p></div>';
+    msec('1 · Versão', 'Qual ambiente a página Conta mostra: a plataforma IAClube ou um evento (cores próprias e carteira de frequência).',
+      '<div class="linha">' + btn('IAClube (base)', 'data-v="ia"', !ev) + btn('Evento (cores variáveis)', 'data-v="ev"', ev) + '</div>') +
+    msec('2 · Cores do evento', 'Só vale na versão evento. Escolha uma predefinição ou ajuste as duas cores à mão: o azul é a cor principal; o destaque é a cor dos botões e títulos.',
+      '<div class="linha">' + PRESETS.map(function (p, i) { return btn(p[2], 'data-pre="' + i + '"', ev && est.preset === i); }).join('') + '</div>' +
+      '<div class="cores"><label>Azul <input type="color" data-cn value="' + est.cn + '"></label><label>Destaque <input type="color" data-co value="' + est.co + '"></label></div>', !ev) +
+    msec('3 · Estilo da página', 'Como a Conta é desenhada. C0 é a tela atual do site; C1 a C5 são sugestões de layout.',
+      '<div class="linha">' + ESTILOS.map(function (s) { return btn(s[0] + ' · ' + s[1], 'data-e="' + s[0] + '"', est.e === s[0]); }).join('') + '</div>' +
+      '<p class="desc"><b>' + d[0] + ' · ' + d[1] + '.</b> ' + d[2] + '</p>') +
+    msec('4 · Ordem dos blocos', 'Arraste ou use ▲ ▼. O número é a posição nesta versão; "·" é bloco que esta versão não mostra. Frequência (só evento) e Área e perfis preferidos (só IAClube) dividem a posição 1, porque cada um aparece em uma versão só.',
+      '<ol>' + lista + '</ol><div class="linha" style="margin-top:8px">' + btn('Original', 'data-at="o"') + btn('Inverter', 'data-at="i"') + btn('Sortear', 'data-at="s"') + '</div>') +
+    msec('5 · Frequência em tabela', 'Troca os cartões por módulo por uma tabela única. Só na versão evento; vale para todos os estilos.',
+      '<button class="chave" role="switch" aria-checked="' + est.tf + '" data-tf><span class="trilho"></span>Mostrar a frequência em tabela</button>', !ev) +
+    msec('6 · Área e perfis preferidos', 'Elemento novo do Perfil, só na versão IAClube: o aluno escolhe a área e os perfis que quer ver primeiro. O que isso muda no resto do site ainda não está definido (Bloco 17).',
+      '<p class="sub">Formato da escolha</p><div class="linha">' + [['1','F1 · Chips'],['2','F2 · Menus (D4)'],['3','F3 · Estrela por área']].map(function (x) { return btn(x[1], 'data-pf="' + x[0] + '"', est.pf === +x[0]); }).join('') + '</div>' +
+      '<p class="sub">Estado de exemplo</p><div class="linha">' + btn('Sem escolhas', 'data-pe="0"', est.pe === 0) + btn('Com escolhas (exemplo)', 'data-pe="1"', est.pe === 1) + '</div>' +
+      '<p class="sub">Opções</p><button class="chave" role="switch" aria-checked="' + est.ma + '" data-ma><span class="trilho"></span>Escolher mais de uma área</button>' +
+      '<button class="chave" role="switch" aria-checked="' + est.ap + '" data-ap><span class="trilho"></span>Aviso "os marcados aparecem primeiro"</button>', ev) +
+    msec('Endereço deste estado', 'Copie a URL do navegador para reabrir exatamente esta tela (estilo, ordem, versão e opções).', '<p class="url">#' + hash + '</p>') +
+    '</div>';
   history.replaceState(null, '', '#' + hash);
 }
 function tudo() { pagina(); menu(); }
@@ -367,6 +505,10 @@ barra.addEventListener('click', function (ev) {
   else if (d.pre !== undefined) { est.preset = +d.pre; est.cn = PRESETS[est.preset][0]; est.co = PRESETS[est.preset][1]; est.v = 'ev'; }
   else if (d.e) { est.e = d.e; est.aba = 0; }
   else if ('tf' in d) est.tf = !est.tf;
+  else if (d.pf) { est.pf = +d.pf; est.ddo = ''; }
+  else if (d.pe !== undefined) { est.pe = +d.pe; est.ddo = ''; est.msg = ''; if (est.pe) exemplo(); else { est.pa = []; est.pp = []; } }
+  else if ('ma' in d) { est.ma = !est.ma; if (!est.ma && est.pa.length > 1) { est.pa = est.pa.slice(0, 1); podarPerfis(); } }
+  else if ('ap' in d) est.ap = !est.ap;
   else if (d.up !== undefined) return mover(+d.up, +d.up - 1);
   else if (d.dn !== undefined) return mover(+d.dn, +d.dn + 1);
   else if (d.at) {
@@ -388,6 +530,11 @@ barra.addEventListener('drop', function (ev) { var li = ev.target.closest('li');
 barra.addEventListener('dragend', function () { origem = null; barra.querySelectorAll('li').forEach(function (x) { x.classList.remove('arrastando', 'alvo'); }); });
 document.getElementById('app').addEventListener('click', function (ev) {
   var a = ev.target.closest('[data-aba]'); if (a) { est.aba = +a.dataset.aba; tudo(); return; }
+  var pa = ev.target.closest('[data-pa]'); if (pa) { var vA = pa.dataset.pa; togArea(vA); est.msg = ''; if (!est.ma) est.ddo = ''; pagina(); var fA = document.querySelector('[data-pa="' + vA + '"]'); fA && fA.focus(); return; }
+  var pp = ev.target.closest('[data-pp]'); if (pp) { var vP = pp.dataset.pp; togPerfil(vP); est.msg = ''; pagina(); var fP = document.querySelector('[data-pp="' + vP + '"]'); fP && fP.focus(); return; }
+  var dd = ev.target.closest('[data-dd]'); if (dd) { var vD = dd.dataset.dd; est.ddo = est.ddo === vD ? '' : vD; pagina(); var fD = document.querySelector('[data-dd="' + vD + '"]'); fD && fD.focus(); return; }
+  if (ev.target.closest('[data-pfs]')) { est.msg = 'Preferências salvas (simulado).'; pagina(); var fS = document.querySelector('[data-pfs]'); fS && fS.focus(); return; }
+  if (ev.target.closest('[data-pfl]')) { est.pa = []; est.pp = []; est.msg = ''; est.ddo = ''; pagina(); var fL = document.querySelector('[data-pfl]'); fL && fL.focus(); return; }
   var c = ev.target.closest('[data-acc]'); if (c) { var k = c.dataset.acc; var cur = est.acc[k] === undefined ? (k === 'a' || k === 'd') : est.acc[k]; est.acc[k] = !cur; pagina(); }
 });
 
@@ -395,11 +542,15 @@ document.getElementById('app').addEventListener('click', function (ev) {
 (function ler() {
   var p = location.hash.replace('#', '').split('-').filter(Boolean);
   p.forEach(function (t) {
-    if (/^[abcd]{4}$/.test(t) && t.split('').sort().join('') === 'abcd') est.ordem = t.split('').map(function (l) { return 'abcd'.indexOf(l); });
+    if (/^[abcde]{4,5}$/.test(t) && (t.split('').sort().join('') === 'abcd' || t.split('').sort().join('') === 'abcde')) { if (t.length === 4) t = t[0] + 'e' + t.slice(1); est.ordem = t.split('').map(function (l) { return 'abcde'.indexOf(l); }); }
     else if (/^C[0-5]$/.test(t)) est.e = t;
     else if (t === 'ia' || t === 'ev') est.v = t;
     else if (/^p[0-2]$/.test(t)) { est.preset = +t[1]; est.cn = PRESETS[est.preset][0]; est.co = PRESETS[est.preset][1]; }
     else if (t === 'tf') est.tf = true;
+    else if (/^pf[1-3]$/.test(t)) est.pf = +t[2];
+    else if (/^pe[01]$/.test(t)) { est.pe = +t[2]; if (est.pe) exemplo(); else { est.pa = []; est.pp = []; } }
+    else if (t === 'ma') est.ma = true;
+    else if (t === 'nap') est.ap = false;
     else if (t === 'f') est.aberto = false;
   });
   // C5 recolhe tudo ao abrir; ordem inicial de itens do menu = a do hash

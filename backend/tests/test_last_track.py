@@ -170,6 +170,7 @@ class LastTrackRouteTests(unittest.TestCase):
         self.assertEqual(self._last(), {
             "code": "a",
             "name": "Trilha a",
+            "access": "open",
             "courses_count": 3,
             "completed_courses": 1,
             "last_access_at": (self.past + timedelta(days=2)).isoformat() + "Z",
@@ -213,7 +214,7 @@ class LastTrackRouteTests(unittest.TestCase):
         self._add_track("vazia", [])
         self._study("c1", self.past)
         self._study("solto", self.past)
-        self.assertEqual(self._visit("vazia").status_code, 200)
+        self.assertEqual(self._visit("vazia").status_code, 404)
         self.assertIsNone(self._last())
 
     def test_event_session_gets_null_and_cannot_visit(self):

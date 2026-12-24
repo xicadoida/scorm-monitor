@@ -5,7 +5,7 @@ import { HomeNotice } from './HomeNotice'
 import { HomeSideCard } from './HomeSideCard'
 import { HomeSummary } from './HomeSummary'
 import { HomeTrackCard } from './HomeTrackCard'
-import { buildCourseCard } from '../../utils/catalogCards'
+import { buildCourseCard, isRestricted } from '../../utils/catalogCards'
 import { estimateProgress, splitFeatured } from '../../utils/homeCourses'
 import '../catalog/catalog.css'
 import './Home.css'
@@ -60,6 +60,7 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAllMine abre a aba Cursos da "Minha jornada"
  * @param {() => void} props.onSeeCourses abre a aba Cursos
+ * @param {boolean} [props.isAdmin] o administrador vê o cadeado, mas entra em curso e trilha restritos
  */
 function HomeIAClube({
   latestCourses,
@@ -76,7 +77,8 @@ function HomeIAClube({
   onEnroll,
   onRetryOthers,
   onSeeAllMine,
-  onSeeCourses
+  onSeeCourses,
+  isAdmin = false
 }) {
   const { featured, side } = splitFeatured(latestCourses, lastTrack)
   const sideCount = side.length + (lastTrack ? 1 : 0)
@@ -87,6 +89,8 @@ function HomeIAClube({
       title: course.title,
       imageUrl: course.thumbnail_url,
       percent: estimateProgress(progressData[course.course_code]),
+      restricted: isRestricted(course),
+      canEnter: isAdmin,
       onAction: () => onOpenCourse(course)
     }
   }
@@ -109,7 +113,7 @@ function HomeIAClube({
         {sideCount > 0 && (
           <div className="home-highlight-side">
             {side.map(course => <HomeSideCard key={course.course_code} {...cardProps(course)} />)}
-            {lastTrack && <HomeTrackCard {...lastTrack} onAction={() => onOpenTrack(lastTrack.code)} />}
+            {lastTrack && <HomeTrackCard {...lastTrack} canEnter={isAdmin} onAction={() => onOpenTrack(lastTrack.code)} />}
           </div>
         )}
       </div>
@@ -124,13 +128,15 @@ function HomeIAClube({
     return (
       <CatalogGrid label="Outros cursos">
         {otherCourses.map(course => {
-          const { key, title, imageUrl } = buildCourseCard(course)
+          const { key, title, imageUrl, restricted } = buildCourseCard(course)
           const isEnrolling = enrollingCode === course.course_code
           return (
             <CatalogCard
               key={key}
               title={title}
               imageUrl={imageUrl}
+              restricted={restricted}
+              canEnter={isAdmin}
               actionLabel={isEnrolling ? "Inscrevendo..." : "Inscrever"}
               disabled={isEnrolling}
               onAction={() => onEnroll(course)}

@@ -23,10 +23,12 @@ from models import (
     CourseSession, Enrollment, Event, EventEmail, EventMembership, ScormPublication,
     Student,
 )
+import migrate_add_estado_acesso
 import migrate_add_track_area
 import migrate_add_trilha_ficha
 import migrate_c1_02
 from c1_importer import run_import
+from schema_fixtures import remove_estado_acesso_schema
 from security import hash_password
 
 
@@ -114,7 +116,10 @@ class MigrationC102Tests(unittest.TestCase):
         self.assertTrue(C1_TABLES <= set(inspect(self.engine).get_table_names()))
 
     def remove_ficha_schema(self):
-        """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha."""
+        """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha.
+
+        Desfaz também migrate_add_estado_acesso, que é posterior.
+        """
         with closing(sqlite3.connect(self.db_path)) as db:
             db.execute("DROP TABLE track_competencies")
             db.execute("DROP TABLE course_chapters")
@@ -128,6 +133,7 @@ class MigrationC102Tests(unittest.TestCase):
             db.execute("DROP TABLE courses")
             db.execute("ALTER TABLE courses_pre RENAME TO courses")
             db.commit()
+            remove_estado_acesso_schema(db)
 
     def test_bank_without_ficha_schema_runs_c102_then_later_migrations(self):
         self.create_legacy()
@@ -146,6 +152,11 @@ class MigrationC102Tests(unittest.TestCase):
         self.assertEqual(result, {
             "columns_added": ["courses.description", "courses.course_type"],
             "tables_created": ["track_competencies", "course_chapters"],
+        })
+        # As colunas de tracks já nascem com a C1-02 do código atual.
+        self.assertEqual(migrate_add_estado_acesso.migrate(self.db_path), {
+            "columns_added": ["courses.publication", "courses.access", "courses.source_key"],
+            "tables_created": ["track_planned_courses"],
         })
         document = self.root / "entrada.json"
         document.write_text('{"version": 1}', encoding="utf-8")

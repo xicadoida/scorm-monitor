@@ -181,6 +181,31 @@ class ScormContentTests(unittest.TestCase):
             db.commit()
         self.assertEqual(self.get_file(grant).status_code, 200)
 
+    def test_restricted_course_blocks_launch_and_issued_grant_without_leaking_path(self):
+        grant = self.issue()
+        self.redeem(grant)
+        for access in ('closed', 'paid'):
+            with self.sessions() as db:
+                db.query(Course).filter_by(course_code='course-a').one().access = access
+                db.commit()
+            launch = self.api.post('/scorm/launches', json={'session_id': 1}, headers=self.headers)
+            self.assertEqual(launch.status_code, 403, launch.text)
+            self.assertEqual(launch.json(), {'detail': 'Este curso tem acesso restrito.'})
+            self.assertNotIn('index.html', launch.text)
+            self.assertEqual(self.get_file(grant).status_code, 403)
+
+    def test_unpublished_course_blocks_launch_and_issued_grant(self):
+        grant = self.issue()
+        self.redeem(grant)
+        for publication in ('pending', 'hidden'):
+            with self.sessions() as db:
+                db.query(Course).filter_by(course_code='course-a').one().publication = publication
+                db.commit()
+            launch = self.api.post('/scorm/launches', json={'session_id': 1}, headers=self.headers)
+            self.assertEqual(launch.status_code, 403, launch.text)
+            self.assertEqual(launch.json(), {'detail': 'Acesso SCORM não autorizado.'})
+            self.assertEqual(self.get_file(grant).status_code, 403)
+
     def test_explicit_revocation_is_immediate_and_idempotent(self):
         grant = self.issue()
         self.redeem(grant)

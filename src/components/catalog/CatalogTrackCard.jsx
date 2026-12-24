@@ -1,4 +1,5 @@
 import { Fragment } from "react"
+import { RestrictedBadge, RestrictedButton } from "./CatalogCard"
 import { CatalogTitle } from "./CatalogTitle"
 import "./catalog.css"
 
@@ -15,8 +16,12 @@ import "./catalog.css"
  * @param {string} [props.actionLabel] texto do botão; sem ele o botão não aparece
  * @param {() => void} [props.onAction] clique do botão
  * @param {boolean} [props.disabled] desativa o botão
+ * @param {boolean} [props.restricted] vitrine: cadeado na capa e botão "Acesso restrito" no lugar da
+ *   ação (`actionLabel`, `onAction` e `disabled` são ignorados)
+ * @param {boolean} [props.canEnter] administrador: com `restricted`, mantém o cadeado mas a ação
+ *   continua valendo
  */
-export function CatalogTrackCard({ title, code, coursesLabel, area, pathCount = 0, actionLabel, onAction, disabled = false }) {
+export function CatalogTrackCard({ title, code, coursesLabel, area, pathCount = 0, actionLabel, onAction, disabled = false, restricted = false, canEnter = false }) {
   const points = Math.max(0, Math.trunc(pathCount))
 
   return (
@@ -24,6 +29,7 @@ export function CatalogTrackCard({ title, code, coursesLabel, area, pathCount = 
       <div className="catalog-cover catalog-cover-fallback catalog-cover-track">
         {code && <span className="catalog-label">{code}</span>}
         {coursesLabel && <span className="catalog-count">{coursesLabel}</span>}
+        {restricted && <RestrictedBadge />}
 
         {points > 0 && (
           <div className="catalog-path" aria-hidden="true">
@@ -43,7 +49,7 @@ export function CatalogTrackCard({ title, code, coursesLabel, area, pathCount = 
         <div className="catalog-track-foot">
           {area ? <span className="catalog-area-tag">{area}</span> : <span />}
 
-          {actionLabel && (
+          {restricted && !canEnter ? <RestrictedButton /> : actionLabel && (
             <button type="button" className="catalog-button" onClick={onAction} disabled={disabled}>
               {actionLabel}
             </button>

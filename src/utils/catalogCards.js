@@ -17,13 +17,30 @@ function listOf(list) {
   return [...new Set(list.map(cleanText).filter(Boolean))]
 }
 
+/** Texto da etiqueta e do botão de curso ou trilha na vitrine (sem entrada). */
+export const RESTRICTED_LABEL = "Acesso restrito"
+
+const RESTRICTED_ACCESS = ["closed", "paid"]
+
+/**
+ * Diz se curso ou trilha está só na vitrine: `access` `closed` ou `paid` e sem evento. Ausente ou
+ * desconhecido conta como `open`. Com `event_id`, quem decide a entrada é o vínculo com o evento
+ * (mesma regra de `is_entry_restricted` no backend), e há módulos de evento gravados como `closed`.
+ * @param {{access?: string, event_id?: number | null} | null | undefined} item curso ou trilha da API
+ * @returns {boolean}
+ */
+export function isRestricted(item) {
+  return RESTRICTED_ACCESS.includes(item?.access) && (item.event_id === null || item.event_id === undefined)
+}
+
 /**
  * Dados do cartão de um curso do catálogo (item de `GET /courses/public`).
- * O cartão de curso não mostra etiqueta alguma (nem ferramenta, área, perfil ou horas): `areas` e
+ * O cartão de curso não mostra etiqueta de ferramenta, área, perfil ou horas: `areas` e
  * `profiles` seguem completas só para os filtros da tela. `code` (o código do curso) não aparece no
  * cartão: serve à busca.
  * @param {object} course curso; campos ausentes são tolerados
- * @returns {{key: string, title: string, code: string, imageUrl: string | null, areas: string[], profiles: string[]}}
+ * @returns {{key: string, title: string, code: string, imageUrl: string | null, areas: string[],
+ *   profiles: string[], restricted: boolean}} `restricted` vem de `isRestricted`
  */
 export function buildCourseCard(course) {
   const safe = course ?? {}
@@ -35,7 +52,8 @@ export function buildCourseCard(course) {
     code: cleanText(safe.course_code),
     imageUrl: imageUrl || null,
     areas: listOf(safe.areas),
-    profiles: listOf(safe.profiles)
+    profiles: listOf(safe.profiles),
+    restricted: isRestricted(safe)
   }
 }
 
@@ -53,9 +71,10 @@ const MAX_PATH_POINTS = 8
  * Dados do cartão de uma trilha (item de `GET /tracks`). Trilha não tem capa: o cartão T5 desenha a sua.
  * @param {object} track trilha; campos ausentes são tolerados
  * @returns {{key: string, title: string, code: string, coursesLabel: string, area: string, areas: string[],
- *   profiles: string[], pathCount: number}}
+ *   profiles: string[], pathCount: number, restricted: boolean}}
  *   `area` é a área única da trilha ("" se não tiver); `areas`/`profiles` seguem completas para os filtros;
- *   `coursesLabel` é "N cursos"; `pathCount` é o nº de pontos do caminho (0 a 8).
+ *   `coursesLabel` é "N cursos"; `pathCount` é o nº de pontos do caminho (0 a 8); `restricted` vem de
+ *   `isRestricted`.
  */
 export function buildTrackCard(track) {
   const safe = track ?? {}
@@ -70,7 +89,8 @@ export function buildTrackCard(track) {
     area: cleanText(safe.area),
     areas: listOf(safe.areas),
     profiles: listOf(safe.profiles),
-    pathCount: hasCount ? Math.min(Math.max(Math.trunc(total), 0), MAX_PATH_POINTS) : 0
+    pathCount: hasCount ? Math.min(Math.max(Math.trunc(total), 0), MAX_PATH_POINTS) : 0,
+    restricted: isRestricted(safe)
   }
 }
 

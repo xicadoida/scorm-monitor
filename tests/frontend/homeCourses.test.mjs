@@ -188,9 +188,14 @@ test('splitFeatured com trilha deixa um curso a menos ao lado; o destaque contin
 
 test('buildHomeTrack monta nome, parte concluída e pontos do caminho, sem texto de contagem', () => {
   const track = extra => ({ track: { code: 'T1', name: 'Fundamentos', courses_count: 4, completed_courses: 1, ...extra } })
-  assert.deepEqual(buildHomeTrack(track()), { code: 'T1', name: 'Fundamentos', percent: 25, pathCount: 4 })
+  assert.deepEqual(buildHomeTrack(track()), { code: 'T1', name: 'Fundamentos', percent: 25, pathCount: 4, restricted: false })
   assert.equal(buildHomeTrack(track({ courses_count: 3, completed_courses: 2 })).percent, 67)
   assert.equal(buildHomeTrack(track({ courses_count: 20 })).pathCount, HOME_PATH_LIMIT)
+})
+
+test('buildHomeTrack marca restrita só a trilha closed ou paid', () => {
+  const restricted = access => buildHomeTrack({ track: { code: 'T1', name: 'A', access, courses_count: 2 } }).restricted
+  assert.deepEqual(['open', 'closed', 'paid', undefined].map(restricted), [false, true, true, false])
 })
 
 test('buildHomeTrack devolve null sem trilha utilizável', () => {

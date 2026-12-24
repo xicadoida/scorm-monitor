@@ -20,6 +20,19 @@ from database import Base
 # Valores aceitos em ``courses.course_type``; NULL = tipo não informado.
 COURSE_TYPES = ("theoretical", "workshop")
 
+# Estado de publicação de curso e trilha; só ``published`` é apresentável.
+PUBLICATION_STATES = ("pending", "published", "hidden")
+# Tipo de acesso de curso e trilha.
+ACCESS_TYPES = ("open", "closed", "paid")
+
+
+def _publication_access_checks(table_name):
+    # migrate_add_estado_acesso.py repete estes CHECK.
+    return (
+        CheckConstraint(f"publication IN {PUBLICATION_STATES}", name=f"ck_{table_name}_publication"),
+        CheckConstraint(f"access IN {ACCESS_TYPES}", name=f"ck_{table_name}_access"),
+    )
+
 
 class CourseSession(Base):
     __tablename__ = "course_sessions"
@@ -51,6 +64,7 @@ class Course(Base):
             "course_type IS NULL OR course_type IN ('theoretical', 'workshop')",
             name="ck_courses_course_type",
         ),
+        *_publication_access_checks(__tablename__),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -79,6 +93,13 @@ class Course(Base):
     description = Column(Text, nullable=True)
     course_type = Column(String(20), nullable=True)
     catalog_status = Column(String(30), default="active")
+    # migrate_add_estado_acesso.py. O padrão ``published`` mantém visível o curso
+    # criado pelo admin; quem precisa de ``pending`` grava explicitamente.
+    publication = Column(String(20), nullable=False, default="published", server_default="published")
+    access = Column(String(20), nullable=False, default="open", server_default="open")
+    # ``slug`` do arquivo de catálogo: serve só para reconhecer o mesmo curso na
+    # próxima importação. Não é identidade nem link.
+    source_key = Column(String(100), nullable=True, unique=True, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -107,7 +128,9 @@ class Tool(_LearningCatalogEntity, Base):
 
 class Track(_LearningCatalogEntity, Base):
     __tablename__ = "tracks"
-    __table_args__ = _learning_catalog_checks(__tablename__)
+    __table_args__ = (
+        _learning_catalog_checks(__tablename__) + _publication_access_checks(__tablename__)
+    )
     # Área única da trilha (areas.json); NULL = ainda sem área. Preenchida por
     # migrate_add_track_area.py.
     area_id = Column(
@@ -116,6 +139,12 @@ class Track(_LearningCatalogEntity, Base):
     )
     # Tema da ficha da trilha (migrate_add_trilha_ficha.py); NULL = sem tema.
     theme = Column(String(255), nullable=True)
+    # migrate_add_estado_acesso.py. O padrão no banco cobre o importador C1,
+    # que só insere code, name e active.
+    publication = Column(String(20), nullable=False, default="published", server_default="published")
+    access = Column(String(20), nullable=False, default="open", server_default="open")
+    # NULL = trilha sem evento. Sem FK, como ``courses.event_id``.
+    event_id = Column(Integer, nullable=True, index=True)
 
 
 class LearningProfile(_LearningCatalogEntity, Base):
@@ -163,6 +192,15 @@ class TrackCompetency(Base):
     position = Column(Integer, primary_key=True)
     text = Column(Text, nullable=False)
     __table_args__ = (CheckConstraint("position > 0", name="ck_track_competencies_position"),)
+
+
+class TrackPlannedCourse(Base):
+    """Curso citado numa trilha e ainda sem cadastro: só o título, na ordem de ``position``."""
+    __tablename__ = "track_planned_courses"
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    position = Column(Integer, primary_key=True)
+    title = Column(Text, nullable=False)
+    __table_args__ = (CheckConstraint("position > 0", name="ck_track_planned_courses_position"),)
 
 
 class TrackVisit(Base):

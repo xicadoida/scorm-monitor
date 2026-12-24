@@ -11,7 +11,7 @@ from models import (
     ScormPublication,
     Student,
 )
-from schemas import CourseCreateRequest, CourseUpdateRequest
+from schemas import CourseCreateRequest, CourseUpdateRequest, PublicationUpdateRequest
 from catalog_utils import (
     load_course_catalog_labels,
     load_track_labels_for_courses,
@@ -19,6 +19,7 @@ from catalog_utils import (
 )
 from auth_utils import CurrentUser, get_current_user, require_admin
 from event_utils import get_event_for_student, serialize_event
+from routes.tracks import published_filters, visible_scorm_path
 
 import os
 from scorm_package import InvalidPackage, prepare_package, validate_course_code
@@ -252,6 +253,8 @@ def list_courses(_: CurrentUser = Depends(require_admin)):
             "thumbnail_url": c.thumbnail_url,
             "short_description": c.short_description,
             "catalog_status": c.catalog_status,
+            "publication": c.publication,
+            "access": c.access,
             "created_at": c.created_at
         }
         for c in courses
@@ -267,6 +270,10 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
     Lista usada na aba 'Todos Cursos'.
     - Se o email pertence a um evento: só mostra os cursos DESSE evento.
     - Caso contrário: só mostra os cursos públicos (sem evento nenhum).
+
+    O aluno só recebe cursos ``published``; o administrador recebe todos. Curso
+    ``closed``/``paid`` sem evento aparece, com ``access`` e, para o aluno,
+    ``scorm_path`` vazio.
 
     Cada curso traz também os dados do cartão do catálogo: ``tool``,
     ``duration_hours``, ``thumbnail_url``, ``short_description`` e as listas
@@ -296,7 +303,9 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         ).first()
         event = get_event_for_student(db, student, current_user.active_event_id)
 
-    query = db.query(Course).filter(Course.active == True)
+    query = db.query(Course).filter(
+        Course.active == True, *published_filters(Course, current_user.is_admin)
+    )
 
     if current_user.active_event_id is not None:
         courses = query.filter(Course.event_id == current_user.active_event_id).all()
@@ -320,9 +329,10 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
             "id": c.id,
             "title": c.title,
             "course_code": c.course_code,
-            "scorm_path": c.scorm_path,
+            "scorm_path": visible_scorm_path(c, current_user.is_admin),
             "active": c.active,
             "event_id": c.event_id,
+            "access": c.access,
             "color_primary": c.color_primary,
             "passing_score": c.passing_score,
             "tool": c.tool,
@@ -430,6 +440,35 @@ def update_course(
         "short_description": course.short_description,
         "catalog_status": course.catalog_status,
     }
+
+
+@router.patch("/courses/{course_code}")
+def set_course_publication(
+    course_code: str,
+    data: PublicationUpdateRequest,
+    _: CurrentUser = Depends(require_admin),
+):
+    """Publica, oculta ou devolve um curso para ``pending`` (só administrador).
+
+    Resposta: ``{"success": true, "course_code", "publication"}``. 404 se o
+    curso não existe, 409 com publicação SCORM pendente e 422 para valor fora
+    de ``PUBLICATION_STATES``.
+    """
+    db = SessionLocal()
+    try:
+        if db.get(ScormPublication, course_code) is not None:
+            raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
+        course = db.query(Course).filter(Course.course_code == course_code).first()
+        if course is None:
+            raise HTTPException(status_code=404, detail="Curso não encontrado.")
+        course.publication = data.publication
+        course.updated_at = datetime.utcnow()
+        touch_catalog(db)
+        db.commit()
+    finally:
+        db.close()
+
+    return {"success": True, "course_code": course_code, "publication": data.publication}
 
 
 @router.delete("/courses/{course_code}")

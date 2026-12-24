@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Contrato de dados do catálogo proposto (Bloco 13, Fase 01)
+## 2026-12-24 · Estado, acesso e importação do catálogo (Bloco 15, Fases 01 a 05)
 **Estado:** pendente
+
+Publicação e acesso de curso e trilha, regras de visibilidade e de entrada, importador dos três JSONs e cartão de acesso restrito; a Fase 05 fecha brechas de inscrição, ficha da trilha, home e jornada. Substitui a entrada que era só do planejamento. Leva também a resposta sobre horas convertidas (Fase 06 do Bloco 14, só planejada). Nada publicado: o backend precisa de backup, migração (backend/migrate_add_estado_acesso.py) e reinício antes do upload manual do frontend (VPS: ver Bloco X).
+
+```
+git add CHANGELOG.md backend src tests/frontend docs _plan/Implementacao _plan/Retorno/Bloco_15 _plan/Verificacao/Bloco_15 _plan/_duvidas _plan/painel.csv _plan/fila.csv
+git commit -m "feat: estado, acesso e importacao do catalogo (Bloco 15)
+
+- publicacao e acesso de curso e trilha, evento e cursos planejados da trilha
+- rotas so mostram o publicado e barram a entrada em curso restrito
+- importador dos tres JSONs com previa, backup e sem duplicar curso
+- cartao de acesso restrito no catalogo, na trilha, na home e na jornada
+- migracao nova e relatorios das fases 01 a 05"
+git push
+```
+
+---
+
+## 2026-12-24 · Contrato de dados do catálogo proposto (Bloco 13, Fase 01)
+**Estado:** commitado (89922cc)
 
 Só documento e planejamento: nada a publicar. Falta o dono responder às dúvidas 10 e 13; a seção 4.5 do contrato ainda tem um padrão de publicação a corrigir (dúvida 12).
 

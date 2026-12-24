@@ -162,6 +162,7 @@ class TrackDetailRouteTests(unittest.TestCase):
             "id": track_id,
             "code": "t1",
             "name": "Trilha Um",
+            "access": "open",
             "theme": "Tema",
             "target_audience": [
                 {"name": "Alfa", "area": "Dados"},
@@ -172,6 +173,7 @@ class TrackDetailRouteTests(unittest.TestCase):
             "courses": [{
                 "course_code": "c1",
                 "title": "Curso c1",
+                "access": "open",
                 "short_description": "Curta",
                 "description": "Longa",
                 "course_type": "workshop",
@@ -213,7 +215,9 @@ class TrackDetailRouteTests(unittest.TestCase):
             db.commit()
 
         self.assertEqual(self._codes("t1"), ["ok"])
-        self.assertEqual(self._codes("t2"), [])
+        # Sem curso apresentável: o aluno recebe 404 e o admin vê a lista vazia.
+        self.assertEqual(self._get("/tracks/t2").status_code, 404)
+        self.assertEqual(self._track("t2", student_code="admin")["courses"], [])
 
     def test_inactive_and_unknown_tracks_return_404_in_portuguese(self):
         with self.sessions() as db:
@@ -250,7 +254,7 @@ class TrackDetailRouteTests(unittest.TestCase):
             ativo = LearningProfile(code="p1", name="Ativo", area_id=area.id)
             inativo = LearningProfile(code="p2", name="Inativo", active=False)
             db.add_all((ativo, inativo))
-            track = self._add_track(db)
+            track = self._add_track(db, courses=[self._add_course(db, "c1")])
             db.flush()
             db.add_all(TrackProfile(track_id=track.id, profile_id=p.id) for p in (ativo, inativo))
             db.commit()

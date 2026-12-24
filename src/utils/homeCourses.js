@@ -2,6 +2,8 @@
 // Resumo em números e "Outros módulos" do evento. Sem React nem DOM, para testar com Node.
 // Compartilhado pelas homes do IAClube e de evento; não busca nem guarda dados.
 
+import { isRestricted } from "./catalogCards.js"
+
 /**
  * Abas do menu do IAClube, no dashboard e no cabeçalho do curso, na ordem do desenho.
  * "Minha jornada" usa a chave `meus-cursos`, a mesma da tela "Meus Cursos" do evento; no IAClube ela
@@ -119,11 +121,12 @@ export function splitFeatured(items = [], track = null) {
 
 /**
  * Monta os dados do cartão da última trilha.
- * @param {{track?: {code?: string, name?: string, courses_count?: number,
+ * @param {{track?: {code?: string, name?: string, access?: string, courses_count?: number,
  *   completed_courses?: number} | null} | null | undefined} payload resposta de
  *   `GET /students/{código}/last-track`
- * @returns {{code: string, name: string, percent: number, pathCount: number} | null}
- *   `percent` é a parte concluída, de 0 a 100; null sem trilha utilizável
+ * @returns {{code: string, name: string, percent: number, pathCount: number,
+ *   restricted: boolean} | null} `percent` é a parte concluída, de 0 a 100; `restricted` vem de
+ *   `isRestricted`; null sem trilha utilizável
  */
 export function buildHomeTrack(payload) {
   const track = payload?.track
@@ -134,7 +137,8 @@ export function buildHomeTrack(payload) {
     code: track.code,
     name: track.name,
     percent: Math.round((completed / total) * 100),
-    pathCount: Math.min(total, HOME_PATH_LIMIT)
+    pathCount: Math.min(total, HOME_PATH_LIMIT),
+    restricted: isRestricted(track)
   }
 }
 

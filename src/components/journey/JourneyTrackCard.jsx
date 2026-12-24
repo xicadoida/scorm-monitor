@@ -1,3 +1,4 @@
+import { RestrictedBadge, RestrictedButton } from "../catalog/CatalogCard"
 import { CatalogTitle } from "../catalog/CatalogTitle"
 import { buildTrackCard } from "../../utils/catalogCards"
 import { actionLabel } from "../../utils/journey"
@@ -19,9 +20,10 @@ const showCourseCount = true
  *   courses?: Array<{course_code: string}>}} props.track item de `tracks` em
  *   `GET /students/{código}/journey`; `courses` na ordem da trilha
  * @param {(track: object) => void} [props.onOpen] clique do botão: abrir a trilha é de quem usa
+ * @param {boolean} [props.canEnter] administrador: abre mesmo a trilha de acesso restrito
  */
-export function JourneyTrackCard({ track, onOpen }) {
-  const { title, code, coursesLabel } = buildTrackCard(track)
+export function JourneyTrackCard({ track, onOpen, canEnter = false }) {
+  const { title, code, coursesLabel, restricted } = buildTrackCard(track)
   const courses = track.courses ?? []
   // Intervalos entre os pontos; o CSS usa para dimensionar o caminho (mínimo 1, para não dividir por zero).
   const steps = Math.max(courses.length - 1, 1)
@@ -58,9 +60,13 @@ export function JourneyTrackCard({ track, onOpen }) {
 
       <div className="catalog-body">
         <CatalogTitle title={title} />
-        <button type="button" className="catalog-button" onClick={() => onOpen?.(track)}>
-          {actionLabel(track.progress)}
-        </button>
+        {/* No corpo, não na capa: em trilha longa o caminho quebra em duas linhas e ocupa o meio dela. */}
+        {restricted && <RestrictedBadge variant="inline" />}
+        {restricted && !canEnter ? <RestrictedButton /> : (
+          <button type="button" className="catalog-button" onClick={() => onOpen?.(track)}>
+            {actionLabel(track.progress)}
+          </button>
+        )}
       </div>
     </article>
   )

@@ -2,13 +2,16 @@
 // matrícula: recebe o curso de `GET /tracks/{code}` e o estado de matrícula do Dashboard.
 import { useEffect, useId, useState } from "react"
 import Modal from "./Modal"
+import { RestrictedBadge } from "./catalog/CatalogCard"
+import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
 import { courseTypeLabel, formatHours } from "../utils/courseDetail"
 import "./CourseDetailModal.css"
 
 const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso. Feche e tente de novo pela sua lista de cursos."
 
 /**
- * Mostra o detalhe do curso. Informação ausente some junto com o seu rótulo.
+ * Mostra o detalhe do curso. Informação ausente some junto com o seu rótulo. Curso na vitrine
+ * (`isRestricted`) mostra o detalhe, sem entrada.
  * @param {object} props
  * @param {object} props.course item de `courses[]` da trilha
  * @param {object} [props.enrolledCourse] o mesmo curso na lista do aluno; ausente se não matriculado.
@@ -18,8 +21,9 @@ const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso
  *   resolve com "" ou com a mensagem de erro
  * @param {(course: object) => void} props.onOpenCourse abre o player
  * @param {() => void} props.onClose
+ * @param {boolean} [props.isAdmin] curso na vitrine: o administrador vê o cadeado e entra
  */
-function CourseDetailModal({ course, enrolledCourse, enrolling = false, onEnroll, onOpenCourse, onClose }) {
+function CourseDetailModal({ course, enrolledCourse, enrolling = false, onEnroll, onOpenCourse, onClose, isAdmin = false }) {
   const titleId = useId()
   const [enrollError, setEnrollError] = useState("")
   const [openRequested, setOpenRequested] = useState(false)
@@ -47,6 +51,7 @@ function CourseDetailModal({ course, enrolledCourse, enrolling = false, onEnroll
   const hours = formatHours(course.duration_hours)
   const description = course.description || course.short_description
   const chapters = (course.chapters ?? []).filter(chapter => chapter?.title)
+  const restricted = isRestricted(course)
   const error = enrollError || (openRequested && !enrolledCourse ? NOT_OPENED : "")
 
   return (
@@ -81,9 +86,14 @@ function CourseDetailModal({ course, enrolledCourse, enrolling = false, onEnroll
       {error && <p className="course-detail-error" role="alert">{error}</p>}
 
       <div className="course-detail-actions">
-        <button type="button" className="course-detail-go" disabled={enrolling} onClick={goToCourse}>
-          {enrolling ? "Inscrevendo…" : "Ir para o curso"}
-        </button>
+        {restricted && isAdmin && <RestrictedBadge variant="inline" />}
+        {restricted && !isAdmin ? (
+          <button type="button" className="course-detail-go" aria-disabled="true">{RESTRICTED_LABEL}</button>
+        ) : (
+          <button type="button" className="course-detail-go" disabled={enrolling} onClick={goToCourse}>
+            {enrolling ? "Inscrevendo…" : "Ir para o curso"}
+          </button>
+        )}
       </div>
     </Modal>
   )

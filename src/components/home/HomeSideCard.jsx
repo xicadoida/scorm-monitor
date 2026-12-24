@@ -1,3 +1,4 @@
+import { RestrictedBadge } from "../catalog/CatalogCard"
 import { HomeButton, HomeCardInfo, HomeCover } from "./HomeParts"
 import './Home.css'
 
@@ -14,6 +15,9 @@ import './Home.css'
  * @param {string} [props.actionLabel] texto do botão
  * @param {() => void} props.onAction clique do botão
  * @param {import("react").ReactNode} [props.footer] região livre entre o título e a barra
+ * @param {boolean} [props.restricted] vitrine: cadeado na capa e botão "Acesso restrito" sem ação
+ * @param {boolean} [props.canEnter] administrador: com `restricted`, a ação continua valendo e a
+ *   etiqueta vai para o corpo do cartão
  */
 export function HomeSideCard({
   title,
@@ -24,18 +28,23 @@ export function HomeSideCard({
   isEvent = false,
   actionLabel = "Acessar",
   onAction,
-  footer
+  footer,
+  restricted = false,
+  canEnter = false
 }) {
   return (
     <article className="home-side">
-      <HomeCover imageUrl={imageUrl} className="home-side-cover" />
+      <HomeCover imageUrl={imageUrl} className="home-side-cover">
+        {restricted && <RestrictedBadge variant="icon" />}
+      </HomeCover>
 
       <div className="home-side-body">
         <h3 className="home-side-title">{title}</h3>
         {footer}
+        {restricted && canEnter && <RestrictedBadge variant="inline" />}
         <div className="home-side-row">
           <HomeCardInfo percent={percent} status={status} score={score} label={`Progresso de ${title}`} />
-          <HomeButton isEvent={isEvent} onClick={onAction}>{actionLabel}</HomeButton>
+          <HomeButton isEvent={isEvent} onClick={onAction} locked={restricted && !canEnter}>{actionLabel}</HomeButton>
         </div>
       </div>
     </article>

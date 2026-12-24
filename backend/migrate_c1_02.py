@@ -25,10 +25,13 @@ C1_TABLES = frozenset({
     "course_tools", "track_courses", "course_areas", "course_profiles",
     "track_profiles", "student_learning_profiles",
 })
-# Criadas depois da C1-02, por migrate_add_trilha_ficha.py: não podem ser exigidas
-# de um banco que ainda vai passar pela C1-02.
-LATER_TABLES = frozenset({"track_competencies", "course_chapters"})
-LATER_COLUMNS = {"courses": frozenset({"description", "course_type"})}
+# Criadas depois da C1-02, por migrate_add_trilha_ficha.py e
+# migrate_add_estado_acesso.py: não podem ser exigidas de um banco que ainda vai
+# passar pela C1-02.
+LATER_TABLES = frozenset({"track_competencies", "course_chapters", "track_planned_courses"})
+LATER_COLUMNS = {
+    "courses": frozenset({"description", "course_type", "publication", "access", "source_key"}),
+}
 VERSION_SQL = (
     "CREATE TABLE c1_schema_migrations "
     "(version TEXT NOT NULL PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"

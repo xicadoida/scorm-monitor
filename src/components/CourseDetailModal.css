@@ -80,7 +80,10 @@
 
 .course-detail-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px;
   margin-top: 16px;
 }
 
@@ -97,13 +100,25 @@
   cursor: pointer;
 }
 
-.course-detail-go:hover:not(:disabled) {
+.course-detail-go:hover:not(:disabled):not([aria-disabled="true"]) {
   filter: brightness(1.08);
 }
 
-.course-detail-go:disabled {
+.course-detail-go:disabled,
+.course-detail-go[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Foco por teclado no botão restrito: sem a opacidade, que apagaria o contorno. */
+.course-detail-go[aria-disabled="true"]:focus-visible {
+  outline: 3px solid var(--lms-navy);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+.course-detail-actions .catalog-restricted {
+  align-self: center;
 }
 
 @media (max-width: 640px) {

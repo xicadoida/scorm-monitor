@@ -2,6 +2,7 @@
 // Não são cartões: não desenham moldura nem título.
 import { useState } from "react"
 import { HomeProgress } from "./HomeProgress"
+import { RESTRICTED_LABEL } from "../../utils/catalogCards"
 import './Home.css'
 
 /**
@@ -9,16 +10,19 @@ import './Home.css'
  * @param {object} props
  * @param {boolean} [props.isEvent] true na home de evento
  * @param {() => void} props.onClick
+ * @param {boolean} [props.locked] vitrine: "Acesso restrito", sem ação. Usa `aria-disabled`, como no
+ *   catálogo, para continuar alcançável pelo teclado
  * @param {import("react").ReactNode} props.children texto do botão
  */
-export function HomeButton({ isEvent = false, onClick, children }) {
+export function HomeButton({ isEvent = false, onClick, locked = false, children }) {
   return (
     <button
       type="button"
       className={isEvent ? "home-button home-button--event" : "home-button"}
-      onClick={onClick}
+      onClick={locked ? undefined : onClick}
+      aria-disabled={locked ? "true" : undefined}
     >
-      {children}
+      {locked ? RESTRICTED_LABEL : children}
     </button>
   )
 }
@@ -28,8 +32,9 @@ export function HomeButton({ isEvent = false, onClick, children }) {
  * @param {object} props
  * @param {string | null} [props.imageUrl]
  * @param {string} props.className classe que dá o tamanho da capa no cartão
+ * @param {import("react").ReactNode} [props.children] etiqueta por cima da capa
  */
-export function HomeCover({ imageUrl, className }) {
+export function HomeCover({ imageUrl, className, children }) {
   // Guarda a URL que falhou (e não um booleano): outra URL volta a ser tentada sem precisar de efeito.
   const [failedUrl, setFailedUrl] = useState(null)
   const showImage = Boolean(imageUrl) && failedUrl !== imageUrl
@@ -45,6 +50,7 @@ export function HomeCover({ imageUrl, className }) {
           onError={() => setFailedUrl(imageUrl)}
         />
       )}
+      {children}
     </div>
   )
 }

@@ -37,7 +37,7 @@ OLD_FIELDS = (
 )
 NEW_FIELDS = (
     "tool", "duration_hours", "thumbnail_url", "short_description",
-    "tools", "areas", "profiles",
+    "tools", "areas", "profiles", "access",
 )
 
 

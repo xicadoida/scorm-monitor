@@ -16,7 +16,9 @@ from sqlalchemy.orm import Session
 from database import Base
 from models import Course, CourseSession, Enrollment, Student
 from c1_importer import run_import
+import migrate_add_estado_acesso
 import migrate_c1_02
+from schema_fixtures import remove_estado_acesso_schema
 
 
 class ImporterC103Tests(unittest.TestCase):
@@ -80,6 +82,21 @@ class ImporterC103Tests(unittest.TestCase):
             db.commit()
         self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
         self.assertEqual(len(self.rows("tracks")), 1)
+
+    def test_bank_without_estado_acesso_schema_is_still_accepted(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            remove_estado_acesso_schema(db)
+        self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
+        self.assertEqual(len(self.rows("tracks")), 1)
+
+    def test_bank_migrated_with_estado_acesso_is_accepted(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            remove_estado_acesso_schema(db)
+        migrate_add_estado_acesso.migrate(self.database)
+        self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual(db.execute("SELECT publication, access, event_id FROM tracks").fetchall(),
+                             [("published", "open", None)])
 
     def test_preview_leaves_database_untouched(self):
         before = self.snapshot()

@@ -1,6 +1,6 @@
 # Bloco 15 · Fase 04: Frontend, cartão de curso e de trilha de acesso restrito (vitrine com cadeado)
 
-Status: pendente (planejada em 23/12/2026; **revisar com o dono antes de executar**)
+Status: pendente (planejada em 23/12/2026; liberada pelo dono em 24/12/2026)
 
 ## Pedido
 Curso ou trilha `closed`/`paid` sem evento deve aparecer no catálogo como **vitrine** (propaganda), mas o aluno não consegue entrar. O cartão precisa dizer isso com clareza, em vez de deixar o botão "Acessar" levar a um erro 403.

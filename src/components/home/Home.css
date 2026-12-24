@@ -321,6 +321,20 @@
   outline-offset: 2px;
 }
 
+/* Vitrine: apagado como no catálogo; no foco por teclado a opacidade sai, para o contorno aparecer. */
+.home-button[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.home-button[aria-disabled="true"]:hover {
+  filter: none;
+}
+
+.home-button[aria-disabled="true"]:focus-visible {
+  opacity: 1;
+}
+
 .home-featured .home-button {
   align-self: flex-end;
   min-height: 44px;
@@ -332,6 +346,16 @@
 .home-side-row .home-button {
   flex: none;
   margin-left: auto;
+}
+
+/* "Acesso restrito" é mais largo que "Acessar": menos respiro, para caber ao lado da barra. */
+.home-side-row .home-button[aria-disabled="true"] {
+  padding-inline: 10px;
+  font-size: 15px;
+}
+
+.home-side-body > .catalog-restricted {
+  margin-bottom: 8px;
 }
 
 .home-summary {

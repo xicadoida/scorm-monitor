@@ -1,6 +1,6 @@
 # Bloco 13 · Contrato de dados do catálogo: o que decidir
 
-Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CATALOGO.md](../../docs/CONTRATO_DADOS_CATALOGO.md); os números 1 a 11 são os mesmos da seção 6 dele.
+Status: tudo respondido em 24/12/2026. O documento é [CONTRATO_DADOS_CATALOGO.md](../../docs/CONTRATO_DADOS_CATALOGO.md); os números 1 a 11 são os mesmos da seção 6 dele.
 
 <a id="indice"></a>
 ## Índice
@@ -16,10 +16,10 @@ Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CAT
 | [7](#d7) | 🤖 | Evento pelo nome ou pelo código |
 | [8](#d8) | 🤖 | Guardar duração em minutos |
 | [9](#d9) | 🤖 | Nome trails ou tracks |
-| [10](#d10) | 🔴 | Usar lms_slug só para reconhecer curso |
+| [10](#d10) | ✅ | Usar lms_slug só para reconhecer curso |
 | [11](#d11) | 🤖 | Curso importado entra como pendente |
 | [12](#d12) | 🤖 | Valor padrão de publicação no banco |
-| [13](#d13) | 🔴 | Aprovar o contrato e liberar a Fase 02 |
+| [13](#d13) | ✅ | Aprovar o contrato e liberar a Fase 02 |
 
 🔴 aberta · ✅ fechada · 🤖 resolvida pelo Claude (mude se discordar)
 
@@ -91,7 +91,7 @@ Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CAT
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d10"></a>
-## 10 · 🔴 Usar lms_slug só para reconhecer curso
+## 10 · ✅ Usar lms_slug só para reconhecer curso
 
 **Contexto:** você decidiu ignorar o `lms_slug` que vem dos arquivos. Só que a carga local gravou justamente o `lms_slug` como código dos cursos. Sem olhar para ele, a próxima importação não reconhece 39 dos 103 cursos e cria uma segunda cópia de cada.
 
@@ -101,6 +101,8 @@ Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CAT
 ⭐ **Recomendação:** A.
 
 ❓ **Pergunta:** A ou B?
+
+📝 **Decisão (24/12/2026):** **A.** O dono respondeu "A".
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -125,7 +127,7 @@ Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CAT
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d13"></a>
-## 13 · 🔴 Aprovar o contrato e liberar a Fase 02
+## 13 · ✅ Aprovar o contrato e liberar a Fase 02
 
 **Contexto:** é esta a "aprovação" citada no plano. A Fase 02 cria as rotas do contrato. Ela precisa de campos novos no banco (chave do curso, acesso e publicação) que o plano coloca no **Bloco 15**, hoje parado em revisão com você.
 
@@ -136,5 +138,7 @@ Status: faltam duas respostas suas (10 e 13). O documento é [CONTRATO_DADOS_CAT
 ⭐ **Recomendação:** A.
 
 ❓ **Pergunta:** A, B ou C?
+
+📝 **Decisão (24/12/2026):** **A.** O dono respondeu "A": contrato aprovado; a Fase 02 espera o Bloco 15.
 
 [⬆️ Voltar ao índice](#indice)

@@ -1,6 +1,6 @@
 # Bloco 14 · Tempo de estudo: o que decidir
 
-Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 5 está aberta; não trava nada.
+Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Tudo respondido; a dúvida 5 virou a Fase 06, pendente.
 
 <a id="indice"></a>
 ## Índice
@@ -11,7 +11,7 @@ Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 5
 | [2](#d2) | ✅ | Quantos minutos sem atividade |
 | [3](#d3) | 🤖 | Horas convertidas só de curso concluído |
 | [4](#d4) | ✅🤖 | Dá para detectar e quanto pesa |
-| [5](#d5) | 🔴 | Curso revogado ou desativado perde as horas |
+| [5](#d5) | ✅ | Curso revogado ou desativado perde as horas |
 | [6](#d6) | 🤖 | Imprecisões pequenas que ficaram |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
@@ -84,7 +84,7 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d5"></a>
-## 5 · 🔴 Curso revogado ou desativado perde as horas
+## 5 · ✅ Curso revogado ou desativado perde as horas
 
 **Contexto:** hoje as horas convertidas contam só os cursos que o aluno ainda enxerga. Se ele concluiu um curso de 2 h e depois a matrícula é revogada ou o curso é desativado, o número cai de 2 para 0. A Minha jornada já funciona assim.
 
@@ -94,6 +94,8 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 ⭐ **Recomendação:** B.
 
 ❓ **Pergunta:** A ou B?
+
+📝 **Decisão (24/12/2026):** **B.** "Tomar cuidado para não confundir com curso que o arquivos SCORM foi apenas trocado." Vira a [Fase 06](../Implementacao/Bloco_14/Fase_06.md), ainda não executada.
 
 [⬆️ Voltar ao índice](#indice)
 

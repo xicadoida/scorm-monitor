@@ -111,6 +111,7 @@ function Carousel({ label, children }) {
  * @param {() => void} [props.onRetry] nova tentativa depois de um erro
  * @param {(page: number, totalPages: number, onChange: (page: number) => void) =>
  *   import("react").ReactNode} props.renderPagination passador de páginas das abas Trilhas e Cursos
+ * @param {boolean} [props.isAdmin] o administrador vê o cadeado, mas entra em curso e trilha restritos
  */
 export function JourneyView({
   status,
@@ -120,7 +121,8 @@ export function JourneyView({
   onOpenCourse,
   onOpenTrack,
   onRetry,
-  renderPagination
+  renderPagination,
+  isAdmin = false
 }) {
   const [situation, setSituation] = useState("todas")
   const [query, setQuery] = useState("")
@@ -135,12 +137,17 @@ export function JourneyView({
 
   function renderCourse(course) {
     return (
-      <JourneyCourseCard key={course.course_code} course={course} onAction={() => onOpenCourse(course.course_code)} />
+      <JourneyCourseCard
+        key={course.course_code}
+        course={course}
+        canEnter={isAdmin}
+        onAction={() => onOpenCourse(course.course_code)}
+      />
     )
   }
 
   function renderTrack(track) {
-    return <JourneyTrackCard key={track.code} track={track} onOpen={() => onOpenTrack(track.code)} />
+    return <JourneyTrackCard key={track.code} track={track} canEnter={isAdmin} onOpen={() => onOpenTrack(track.code)} />
   }
 
   // O item em destaque do painel pode ser curso (tem `course_code`) ou trilha (tem `code`).
@@ -183,6 +190,7 @@ export function JourneyView({
           <JourneyPanel
             summary={buildSummary(courses, tracks, data.summary?.hours_converted)}
             onContinue={openItem}
+            canEnter={isAdmin}
           />
         )}
 

@@ -35,9 +35,48 @@ const sheet = competencies === null
       ].slice(0, Number(competencies)),
     }
 
+// `?vitrine=1` (restrictedCards.browser.mjs) põe cursos e trilhas `closed` e `paid` no catálogo e na
+// ficha; `?vitrine=0` traz os mesmos dados todos `open`, para comparar o tamanho dos cartões.
+const showcase = new URLSearchParams(window.location.search).get('vitrine')
+const access = value => (showcase === '1' ? value : 'open')
+const publicCourses = showcase === null ? [] : [
+  { course_code: 'P1', title: 'Curso aberto', access: 'open', event_id: null },
+  { course_code: 'P2', title: 'Curso fechado de título bem comprido para quebrar em linhas', access: access('closed'), event_id: null },
+  { course_code: 'P3', title: 'Curso pago', access: access('paid'), event_id: null },
+  { course_code: 'C1', title: 'Curso matriculado e fechado', access: access('closed'), event_id: null },
+]
+const track = (id, value) => ({
+  id, code: `T${id}`, name: `Trilha ${id} de teste`, access: access(value), courses_count: 8,
+  area: 'Comunicação e jornalismo', areas: ['Comunicação e jornalismo'], profiles: [],
+})
+const tracks = showcase === null
+  ? [{ id: 1, code: 'T1', name: 'Trilha de teste', courses_count: 3, area: null, areas: [], profiles: [] }]
+  : [track(1, 'open'), track(2, 'closed'), track(3, 'paid')]
+if (showcase !== null) {
+  trackCourses[1].access = access('closed')
+  trackCourses[2].access = access('paid')
+}
+
+// `?home=1` (com `vitrine`) troca as listas do aluno: três matriculados (fechado, pago e aberto), a
+// última trilha fechada e a jornada. `?admin=1` entra como administrador.
+const params = new URLSearchParams(window.location.search)
+const home = params.get('home') !== null
+if (params.get('admin') !== null) student.is_admin = true
+const homeAccess = { C1: access('closed'), E2: access('paid'), E3: 'open' }
+const homeCourses = [
+  { course_code: 'C1', title: 'Curso matriculado e fechado', progress: 50, last_access_at: '2026-03-03T10:00:00Z' },
+  { course_code: 'E2', title: 'Curso matriculado e pago', progress: 0, last_access_at: '2026-03-02T10:00:00Z' },
+  { course_code: 'E3', title: 'Curso matriculado e aberto', progress: 100, last_access_at: '2026-03-01T10:00:00Z' },
+].map(course => ({ ...course, access: homeAccess[course.course_code], thumbnail_url: null }))
+const journeyTrack = (id, value, count, progress) => ({
+  code: `T${id}`, name: `Trilha ${id} de teste`, access: access(value), courses_count: count, progress,
+  last_access_at: progress ? '2026-02-01T10:00:00Z' : null,
+  courses: Array.from({ length: count }, (_, i) => ({ course_code: `J${id}-${i}`, progress: 0 })),
+})
+
 window.fixtureRequests = []
 
-if (!localStorage.getItem('accessToken')) {
+if (home || !localStorage.getItem('accessToken')) {
   localStorage.setItem('loggedStudent', JSON.stringify(student))
   localStorage.setItem('accessToken', 'tok-teste')
 }
@@ -50,7 +89,7 @@ window.fetch = async (url, options = {}) => {
     return Response.json({ success: true, student: { ...student, email }, access_token: 'tok-teste' })
   }
   if (pathname === '/tracks') {
-    return Response.json({ tracks: [{ id: 1, code: 'T1', name: 'Trilha de teste', courses_count: 3, area: null, areas: [], profiles: [] }] })
+    return Response.json({ tracks })
   }
   if (pathname === '/tracks/T1') {
     return Response.json({ id: 1, code: 'T1', name: 'Trilha de teste', ...sheet, courses: trackCourses })
@@ -65,8 +104,25 @@ window.fetch = async (url, options = {}) => {
     enrolled.add(pathname.split('/').pop())
     return Response.json({ success: true })
   }
+  if (home && pathname === '/students/S1/courses') {
+    return Response.json(homeCourses.map(course => ({ ...studentCourse(course.course_code), title: course.title, access: course.access, event_id: null })))
+  }
+  if (home && pathname === '/students/S1/journey') {
+    return Response.json({
+      courses: homeCourses,
+      tracks: [journeyTrack(1, 'open', 3, 0), journeyTrack(2, 'closed', 8, 25), journeyTrack(3, 'paid', 12, 0)],
+      summary: { in_progress: 1, completed: 1, hours_converted: 2 },
+    })
+  }
+  if (home && pathname === '/students/S1/last-track') {
+    return Response.json({ track: { code: 'T2', name: 'Trilha 2 de teste', access: access('closed'), courses_count: 8, completed_courses: 2 } })
+  }
+  if (home && pathname.startsWith('/progress/')) {
+    const course = homeCourses.find(item => pathname.endsWith(`/${item.course_code}`))
+    return Response.json({ completed: course?.progress === 100, sessions_count: course?.progress ? 1 : 0, last_access_at: course?.last_access_at })
+  }
   if (pathname === '/students/S1/courses') return Response.json([...enrolled].map(studentCourse))
-  if (pathname === '/courses/public') return Response.json({ courses: [] })
+  if (pathname === '/courses/public') return Response.json({ courses: publicCourses })
   if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
   if (pathname.startsWith('/progress/')) return Response.json({ completed: false, sessions_count: 0 })
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })

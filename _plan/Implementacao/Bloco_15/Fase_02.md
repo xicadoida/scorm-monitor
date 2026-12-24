@@ -1,12 +1,12 @@
 # Bloco 15 · Fase 02: Backend, regras de visibilidade e de entrada (publicação, acesso e evento)
 
-Status: pendente (planejada em 23/12/2026; **revisar com o dono antes de executar**)
+Status: pendente (planejada em 23/12/2026; liberada pelo dono em 24/12/2026)
 
 ## Pedido
 Fazer as rotas obedecerem às regras que o dono decidiu para curso e trilha: o que aparece, para quem e quem pode entrar. A Fase 01 só criou as chaves; esta fase as usa. Também dá ao administrador um jeito de **publicar** ou **ocultar** um item (sem tela, só pela API), porque o importador (Fase 03) vai inserir cursos como `pending`.
 
 ## Premissas
-- **Decisões do dono, por extenso** (dúvidas 7.1, 7.2 e 8 do Bloco 06):
+- **Decisões do dono, por extenso** (22/12/2026):
   - Só `published` aparece ao aluno. `pending` e `hidden` só o administrador vê.
   - Curso ou trilha com **evento** nunca aparece fora do hall daquele evento, e só os membros entram (já funciona assim por `event_id`; preservar).
   - Curso ou trilha `closed` ou `paid` **sem evento**: **aparece** (vitrine) para qualquer aluno, mas **ninguém entra** por ora. O pagamento é futuro distante: não se constrói liberação.
@@ -17,12 +17,14 @@ Fazer as rotas obedecerem às regras que o dono decidiu para curso e trilha: o q
 - Rotas de administrador: `PATCH /courses/{course_code}` aceita `publication` (`pending`, `published`, `hidden`); trilha ganha `PATCH /tracks/{code}` mínimo com `publication` (só admin; recusa valor fora dos três com 422). Sem tela nova.
 - 🤖 Administrador vê tudo, como hoje; `GET /courses` (lista do admin) passa a trazer `publication` e `access` para ele.
 - Autorização na borda da rota, no padrão do projeto; nada de campo de admin vazando para aluno.
+- **Rotas criadas depois deste plano seguem as mesmas regras:** `GET /students/{code}/journey` e `GET /students/{code}/study-time` (ambas usam `_journey_courses` em `students.py`), `GET /students/{code}/last-track`, `POST /tracks/{code}/visit`, `POST /sessions/start`, `POST /sessions/{id}/heartbeat`, `POST /sessions/{id}/update`, `GET /progress/{student}/{course}` e `POST /scorm/launches`.
+- 🤖 **Jornada (mesma regra do catálogo):** curso `pending` ou `hidden` não aparece nem conta nos números; curso `closed` ou `paid` em que o aluno já está matriculado **aparece**, com `access` na resposta, sem entrada; trilha sem curso publicado some.
 
 ## Depende de
 - Fase 01 deste bloco (colunas e migração).
 
 ## Escopo
-- Pode mexer: `backend/routes/courses.py`, `catalog.py`, `tracks.py`, `students.py` (só a lista do aluno), `backend/schemas.py`, `backend/scorm_content*.py` e a rota de abertura do player (só a checagem de acesso), `backend/catalog_utils.py` (se o cache do catálogo depender do estado), `backend/tests/` (testes novos), `_plan/Retorno/Bloco_06/Fase_04.md`.
+- Pode mexer: `backend/routes/courses.py`, `catalog.py`, `tracks.py`, `students.py` (lista, jornada e tempo de estudo do aluno), `backend/routes/sessions.py` e `backend/journey.py` (só a regra de visibilidade e de entrada), `backend/schemas.py`, `backend/scorm_content*.py` e a rota de abertura do player (só a checagem de acesso), `backend/catalog_utils.py` (se o cache do catálogo depender do estado), `backend/tests/` (testes novos), `_plan/Retorno/Bloco_15/Fase_02.md`.
 - Não mexer: `src/`, `public/scorm/`, modelos e migração (Fase 01), os JSONs, respostas já usadas pelo site além do campo acrescentado.
 
 ## Cobertura de testes (obrigatória, `unittest`)

@@ -1,17 +1,20 @@
-"""Rotas das trilhas de aprendizagem: lista, ficha, visita e última trilha.
+"""Rotas das trilhas e regras de visibilidade e de entrada do catálogo.
 
 As trilhas vêm do catálogo C1 (``tracks``, ``track_courses``,
-``track_profiles``, ``track_competencies`` e ``course_chapters``). A única
-escrita é a data de visita em ``track_visits``; o catálogo não é alterado.
+``track_profiles``, ``track_competencies`` e ``course_chapters``). Grava só a
+data de visita (``track_visits``) e o estado de publicação da trilha.
 ``GET /tracks`` e ``GET /tracks/{code}`` não devolvem progresso por aluno.
+Os filtros de publicação e a regra de acesso restrito daqui valem também para
+as rotas de curso, matrícula, jornada e sessão.
 """
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from auth_utils import CurrentUser, get_current_user, require_self_or_admin
+from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
 from database import SessionLocal
+from schemas import PublicationUpdateRequest
 from models import (
     Course,
     CourseArea,
@@ -29,13 +32,55 @@ from models import (
 router = APIRouter()
 
 TRACK_NOT_FOUND = "Trilha não encontrada."
+TRACK_ACCESS_RESTRICTED = "Esta trilha tem acesso restrito."
 
-# Curso que conta numa trilha: ativo, não arquivado e sem evento.
-COUNTABLE_COURSE = (
-    Course.active.is_(True),
-    Course.archived_at.is_(None),
-    Course.event_id.is_(None),
-)
+# Único estado de ``publication`` que o aluno enxerga.
+PUBLISHED = "published"
+
+
+def published_filters(model, is_admin):
+    """Devolve o filtro de publicação de ``Course`` ou ``Track``; o admin não tem filtro."""
+    return () if is_admin else (model.publication == PUBLISHED,)
+
+
+def countable_course_filters(is_admin):
+    """Filtros do curso que conta numa trilha: ativo, não arquivado, sem evento e visível."""
+    return (
+        Course.active.is_(True),
+        Course.archived_at.is_(None),
+        Course.event_id.is_(None),
+        *published_filters(Course, is_admin),
+    )
+
+
+def listable_track_filters(is_admin):
+    """Filtros da trilha que pode aparecer: ativa, sem evento e visível.
+
+    Trilha de evento não aparece nem para o admin: trilhas só existem no IAClube.
+    """
+    return (
+        Track.active.is_(True),
+        Track.event_id.is_(None),
+        *published_filters(Track, is_admin),
+    )
+
+
+def is_entry_restricted(item):
+    """Diz se curso ou trilha ``closed``/``paid`` sem evento está na vitrine, sem entrada.
+
+    Com evento, quem decide a entrada é o vínculo do aluno com o evento. O
+    ``access`` da trilha não passa para os cursos dela.
+    """
+    return item.event_id is None and item.access != "open"
+
+
+def visible_scorm_path(course, is_admin):
+    """Devolve o ``scorm_path`` do curso, vazio para aluno sem entrada nele.
+
+    No modo sem gateway o pacote é público: entregar o caminho seria entregar
+    o conteúdo.
+    """
+    return "" if not is_admin and is_entry_restricted(course) else course.scorm_path
 
 
 def _sorted_unique_names(names):
@@ -47,13 +92,15 @@ def _sorted_unique_names(names):
 def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
     """Lista as trilhas ativas do IAClube que têm ao menos um curso contável.
 
-    Resposta: ``{"tracks": [{"id", "code", "name", "courses_count", "areas",
-    "profiles"}]}``, ordenada pelo nome da trilha (sem diferenciar maiúsculas).
+    Resposta: ``{"tracks": [{"id", "code", "name", "access", "courses_count",
+    "area", "areas", "profiles"}]}``, ordenada pelo nome da trilha (sem
+    diferenciar maiúsculas). Para o aluno só entram trilhas e cursos
+    ``published``; o administrador vê todos. Trilha ``closed``/``paid`` aparece.
 
     - Trilhas só existem no IAClube: em sessão de evento (aluno ou
       administrador) a resposta é ``{"tracks": []}`` com status 200.
-    - ``courses_count`` conta só cursos ativos, sem ``archived_at`` e sem
-      evento; trilha com contagem 0 não aparece.
+    - ``courses_count`` conta só cursos ativos, sem ``archived_at``, sem
+      evento e visíveis; trilha com contagem 0 não aparece.
     - ``area`` é o nome da área única da trilha (``tracks.area_id``) ou ``null``
       se ela não tem área ou a área está inativa.
     - ``areas`` são as áreas ativas dos cursos contados (a trilha não tem áreas
@@ -69,7 +116,7 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
     try:
         tracks = (
             db.query(Track)
-            .filter(Track.active.is_(True))
+            .filter(*listable_track_filters(current_user.is_admin))
             .all()
         )
         if not tracks:
@@ -81,7 +128,7 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             .join(Course, Course.id == TrackCourse.course_id)
             .filter(
                 TrackCourse.track_id.in_(track_ids),
-                *COUNTABLE_COURSE,
+                *countable_course_filters(current_user.is_admin),
             )
             .all()
         )
@@ -142,6 +189,7 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             "id": track.id,
             "code": track.code,
             "name": track.name,
+            "access": track.access,
             "courses_count": courses_count,
             "area": area_name_by_id.get(track.area_id),
             "areas": _sorted_unique_names(areas_by_track.get(track.id, ())),
@@ -150,25 +198,59 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
     return {"tracks": result}
 
 
+def _open_track(db, code, current_user):
+    """Devolve a trilha que o usuário pode abrir.
+
+    Levanta 404 se ela não aparece para ele (inexistente, inativa, de evento,
+    não publicada ou sem curso contável, o mesmo critério de ``GET /tracks``) e
+    403 se o acesso dela é restrito. O administrador passa pela publicação, pelo
+    curso contável e pelo acesso.
+    """
+    track = (
+        db.query(Track)
+        .filter(Track.code == code, *listable_track_filters(current_user.is_admin))
+        .first()
+    )
+    if track is None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+    if current_user.is_admin:
+        return track
+
+    # Antes do acesso: trilha que a lista não apresenta nem existe para o aluno,
+    # então não responde 403.
+    presentable = (
+        db.query(TrackCourse.course_id)
+        .join(Course, Course.id == TrackCourse.course_id)
+        .filter(TrackCourse.track_id == track.id, *countable_course_filters(False))
+        .first()
+    )
+    if presentable is None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+    if is_entry_restricted(track):
+        raise HTTPException(status_code=403, detail=TRACK_ACCESS_RESTRICTED)
+    return track
+
+
 @router.get("/tracks/{code}")
 def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
     """Devolve a ficha de uma trilha ativa e os cursos dela em ordem.
 
-    Resposta: ``{"id", "code", "name", "theme", "target_audience": [{"name",
-    "area"}], "prerequisite", "exit_competencies": [texto], "courses":
-    [{"course_code", "title", "short_description", "description",
+    Resposta: ``{"id", "code", "name", "access", "theme", "target_audience":
+    [{"name", "area"}], "prerequisite", "exit_competencies": [texto], "courses":
+    [{"course_code", "title", "access", "short_description", "description",
     "course_type", "duration_hours", "thumbnail_url", "chapters": [{"position",
     "title"}]}]}``. Campo sem dado vem ``null`` ou lista vazia.
 
-    - 404 se o código não existe, se a trilha está inativa ou se a sessão é de
-      evento (trilhas só existem no IAClube).
+    - 404 e 403 seguem ``_open_track``; sessão de evento também recebe 404
+      (trilhas só existem no IAClube).
     - ``target_audience`` são os perfis ativos da trilha, por nome; ``area`` é o
       nome da área do perfil ou ``null`` se ele não tem área ativa.
     - ``prerequisite`` é sempre ``null``: não há fonte para o dado, e a chave
       fica no contrato.
     - ``courses`` segue ``track_courses.position`` (sem posição vai para o fim)
-      e só traz os cursos que ``GET /tracks`` conta: ativos, não arquivados e
-      sem evento. Trilha sem nenhum deles responde 200 com lista vazia.
+      e só traz os cursos que ``GET /tracks`` conta: ativos, não arquivados,
+      sem evento e visíveis. Trilha sem nenhum deles responde 404 ao aluno e
+      200 com lista vazia ao administrador.
 
     O número de consultas não cresce com o número de cursos.
     """
@@ -177,13 +259,7 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
 
     db = SessionLocal()
     try:
-        track = (
-            db.query(Track)
-            .filter(Track.code == code, Track.active.is_(True))
-            .first()
-        )
-        if track is None:
-            raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+        track = _open_track(db, code, current_user)
 
         profile_rows = (
             db.query(LearningProfile.name, KnowledgeArea.name)
@@ -208,7 +284,7 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
             .join(TrackCourse, TrackCourse.course_id == Course.id)
             .filter(
                 TrackCourse.track_id == track.id,
-                *COUNTABLE_COURSE,
+                *countable_course_filters(current_user.is_admin),
             )
             .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
             .all()
@@ -233,6 +309,7 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
         "id": track.id,
         "code": track.code,
         "name": track.name,
+        "access": track.access,
         # ``or None``: texto vazio gravado vale o mesmo que ausente.
         "theme": track.theme or None,
         "target_audience": [
@@ -245,6 +322,7 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
             {
                 "course_code": course.course_code,
                 "title": course.title,
+                "access": course.access,
                 "short_description": course.short_description or None,
                 "description": course.description or None,
                 "course_type": course.course_type,
@@ -263,21 +341,14 @@ def visit_track(code: str, current_user: CurrentUser = Depends(get_current_user)
 
     Grava ou atualiza a data (UTC) do próprio usuário; o administrador registra
     a visita no código dele. Resposta: ``{"message": "Visita registrada."}``.
-    404 se o código não existe, se a trilha está inativa ou se a sessão é de
-    evento, como em ``GET /tracks/{code}``.
+    404 e 403 como em ``GET /tracks/{code}``.
     """
     if current_user.active_event_id is not None:
         raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
 
     db = SessionLocal()
     try:
-        track = (
-            db.query(Track.id)
-            .filter(Track.code == code, Track.active.is_(True))
-            .first()
-        )
-        if track is None:
-            raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+        track = _open_track(db, code, current_user)
 
         now = datetime.utcnow()
         # Upsert num comando só: a tela pode chamar a rota duas vezes ao mesmo
@@ -301,12 +372,13 @@ def visit_track(code: str, current_user: CurrentUser = Depends(get_current_user)
 def get_last_track(student_code: str, current_user: CurrentUser = Depends(require_self_or_admin)):
     """Devolve a última trilha por onde o aluno passou e o andamento nela.
 
-    Resposta: ``{"track": null}`` ou ``{"track": {"code", "name",
+    Resposta: ``{"track": null}`` ou ``{"track": {"code", "name", "access",
     "courses_count", "completed_courses", "last_access_at", "courses":
     [{"title", "completed"}]}}``. ``last_access_at`` é ISO 8601 UTC com "Z";
     ``courses`` segue a ordem da trilha e só traz os cursos de
-    ``COUNTABLE_COURSE``; ``completed`` exige alguma sessão ``passed``.
+    ``countable_course_filters``; ``completed`` exige alguma sessão ``passed``.
 
+    - Trilha e curso não publicados só contam para o administrador.
     - A data de cada trilha ativa é a mais recente entre a visita à tela e o
       ``updated_at`` das sessões dos cursos dela.
     - Empate (curso em várias trilhas): vence a visitada mais recentemente; sem
@@ -340,10 +412,16 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
             return {"track": None}
 
         rows = (
-            db.query(Track.id, Track.code, Track.name, Course.course_code, Course.title)
+            db.query(
+                Track.id, Track.code, Track.name, Track.access,
+                Course.course_code, Course.title,
+            )
             .join(TrackCourse, TrackCourse.track_id == Track.id)
             .join(Course, Course.id == TrackCourse.course_id)
-            .filter(Track.active.is_(True), *COUNTABLE_COURSE)
+            .filter(
+                *listable_track_filters(current_user.is_admin),
+                *countable_course_filters(current_user.is_admin),
+            )
             .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
             .all()
         )
@@ -360,8 +438,10 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
             studied_at[course_code] = accessed
 
     tracks = {}
-    for track_id, code, name, course_code, title in rows:
-        track = tracks.setdefault(track_id, {"code": code, "name": name, "courses": []})
+    for track_id, code, name, access, course_code, title in rows:
+        track = tracks.setdefault(
+            track_id, {"code": code, "name": name, "access": access, "courses": []}
+        )
         track["courses"].append((course_code, title))
 
     candidates = []
@@ -384,9 +464,34 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
         "track": {
             "code": track["code"],
             "name": track["name"],
+            "access": track["access"],
             "courses_count": len(courses),
             "completed_courses": sum(course["completed"] for course in courses),
             "last_access_at": last_access.isoformat() + "Z",
             "courses": courses,
         }
     }
+
+
+@router.patch("/tracks/{code}")
+def set_track_publication(
+    code: str,
+    data: PublicationUpdateRequest,
+    _: CurrentUser = Depends(require_admin),
+):
+    """Publica, oculta ou devolve uma trilha para ``pending`` (só administrador).
+
+    Resposta: ``{"success": true, "code", "publication"}``. 404 se o código não
+    existe; 422 para valor fora de ``PUBLICATION_STATES``. Não altera os cursos.
+    """
+    db = SessionLocal()
+    try:
+        track = db.query(Track).filter(Track.code == code).first()
+        if track is None:
+            raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+        track.publication = data.publication
+        db.commit()
+    finally:
+        db.close()
+
+    return {"success": True, "code": code, "publication": data.publication}

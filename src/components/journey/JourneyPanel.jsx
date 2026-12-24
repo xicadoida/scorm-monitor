@@ -1,4 +1,6 @@
 import { colors } from "../../styles/theme"
+import { isRestricted } from "../../utils/catalogCards"
+import { RestrictedBadge, RestrictedButton } from "../catalog/CatalogCard"
 import "../catalog/catalog.css"
 import "./journey.css"
 
@@ -10,11 +12,13 @@ import "./journey.css"
  *   featured: {title?: string, name?: string, progress?: number} | null}} props.summary saída de
  *   `buildSummary`
  * @param {(item: object) => void} [props.onContinue] clique em "Continuar", com o curso ou a trilha
+ * @param {boolean} [props.canEnter] administrador: continua mesmo em item de acesso restrito
  */
-export function JourneyPanel({ summary, onContinue }) {
+export function JourneyPanel({ summary, onContinue, canEnter = false }) {
   const { inProgress, completed, hoursStudied, featured } = summary
   const name = featured ? featured.title ?? featured.name : "Nada em andamento"
   const percent = Math.floor(Number(featured?.progress) || 0)
+  const restricted = isRestricted(featured)
 
   return (
     <section className="journey-panel" aria-label="Resumo da jornada" style={{ "--journey-yellow": colors.yellow }}>
@@ -22,6 +26,7 @@ export function JourneyPanel({ summary, onContinue }) {
         <div>
           <span className="journey-panel-label">Continue de onde parou</span>
           <b className="journey-panel-name">{name}</b>
+          {restricted && <RestrictedBadge variant="inline" />}
         </div>
 
         {featured && (
@@ -39,9 +44,11 @@ export function JourneyPanel({ summary, onContinue }) {
               </div>
               <span>{percent}%</span>
             </div>
-            <button type="button" className="catalog-button" onClick={() => onContinue?.(featured)}>
-              Continuar
-            </button>
+            {restricted && !canEnter ? <RestrictedButton /> : (
+              <button type="button" className="catalog-button" onClick={() => onContinue?.(featured)}>
+                Continuar
+              </button>
+            )}
           </>
         )}
       </div>

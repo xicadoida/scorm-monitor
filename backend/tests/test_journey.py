@@ -208,18 +208,18 @@ class JourneyRouteTests(unittest.TestCase):
         self.assertEqual(self._journey(), {
             "courses": [
                 {
-                    "course_code": "c1", "title": "Curso c1", "tool": "Claude",
+                    "course_code": "c1", "title": "Curso c1", "access": "open", "tool": "Claude",
                     "duration_hours": 4, "thumbnail_url": "/capa.png", "progress": 100,
                     "status": "completed", "last_access_at": last_c1,
                 },
                 {
-                    "course_code": "c2", "title": "Curso c2", "tool": None,
+                    "course_code": "c2", "title": "Curso c2", "access": "open", "tool": None,
                     "duration_hours": 6, "thumbnail_url": None, "progress": 50,
                     "status": "in_progress", "last_access_at": last_c2,
                 },
             ],
             "tracks": [{
-                "code": "t", "name": "Trilha t", "courses_count": 2, "duration_hours": 10,
+                "code": "t", "name": "Trilha t", "access": "open", "courses_count": 2, "duration_hours": 10,
                 "progress": 50, "status": "in_progress", "last_access_at": last_c2,
                 "courses": [
                     {"course_code": "c1", "progress": 100},

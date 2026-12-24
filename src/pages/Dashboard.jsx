@@ -968,7 +968,7 @@ function Dashboard({
   // Cartão N2 da aba "Todos os cursos". O botão e a etiqueta de status seguem a regra antiga:
   // "Acessar" se matriculado, "Inscrever" se não, "Inscrevendo..." (desabilitado) durante a
   // inscrição; o status aparece só para curso em que o aluno está matriculado.
-  function renderCatalogCard({ course, key, title, imageUrl }) {
+  function renderCatalogCard({ course, key, title, imageUrl, restricted }) {
     const isEnrolled = enrolledCodes.has(course.course_code)
     const isEnrolling = enrollingCode === course.course_code
 
@@ -981,6 +981,8 @@ function Dashboard({
         key={key}
         title={title}
         imageUrl={imageUrl}
+        restricted={restricted}
+        canEnter={isAdmin}
         actionLabel={actionLabel}
         onAction={isEnrolled ? () => onOpenCourse(course) : () => handleEnroll(course)}
         disabled={!isEnrolled && isEnrolling}
@@ -1039,7 +1041,7 @@ function Dashboard({
   }
 
   // Cartão de trilha T5 (caminho com área única). O botão abre a tela da trilha.
-  function renderTrackCard({ key, title, code, coursesLabel, area, areas, pathCount }) {
+  function renderTrackCard({ key, title, code, coursesLabel, area, areas, pathCount, restricted }) {
     // Enquanto `GET /tracks` não trouxer `area`, usa a primeira de `areas` (provisório, nada é adivinhado além disso).
     return (
       <CatalogTrackCard
@@ -1049,6 +1051,8 @@ function Dashboard({
         coursesLabel={coursesLabel}
         area={area || areas[0] || ""}
         pathCount={pathCount}
+        restricted={restricted}
+        canEnter={isAdmin}
         actionLabel="Acessar"
         onAction={() => openTrack(code)}
       />
@@ -1313,6 +1317,7 @@ function Dashboard({
               onRetryOthers={retryPublicCourses}
               onSeeAllMine={() => enterJourney("cursos")}
               onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+              isAdmin={isAdmin}
             />
           )}
           {journeyOpen && selectedStudent && (
@@ -1325,6 +1330,7 @@ function Dashboard({
               onOpenCourse={openCourseFromJourney}
               onOpenTrack={openTrackFromJourney}
               renderPagination={renderPagination}
+              isAdmin={isAdmin}
             />
           )}
           {!isIAClubeHome && activeTab === "meus-cursos" && renderMeusCursos()}
@@ -1340,6 +1346,7 @@ function Dashboard({
               enrollingCode={enrollingCode}
               onEnroll={enrollCourse}
               onOpenCourse={onOpenCourse}
+              isAdmin={isAdmin}
             />
           )}
           {activeTab === "conta" && renderConta()}

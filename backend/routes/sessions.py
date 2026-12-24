@@ -17,6 +17,7 @@ from auth_utils import CurrentUser, get_current_user, require_admin, require_sel
 from event_utils import student_can_access_course
 from journey import hours_converted, is_course_completed
 from routes.students import _journey_courses
+from routes.tracks import PUBLISHED, is_entry_restricted
 
 router = APIRouter()
 
@@ -24,11 +25,18 @@ router = APIRouter()
 # não vira tempo de estudo.
 HEARTBEAT_MAX_SECONDS = 90
 
+COURSE_ACCESS_DENIED = "Você não tem acesso a este curso."
+COURSE_ACCESS_RESTRICTED = "Este curso tem acesso restrito."
 
-def _has_active_course_access(
+
+def _course_access_denial(
     db, student_code: str, course_code: str, active_event_id: int | None
-) -> bool:
-    """Confere matrícula, curso ativo e escopo de evento no servidor."""
+) -> str | None:
+    """Diz por que o aluno não pode entrar no curso; ``None`` se pode.
+
+    Confere curso ativo e publicado, escopo de evento, tipo de acesso e
+    matrícula. O retorno é a mensagem do 403.
+    """
 
     student = db.query(Student).filter(
         Student.student_code == student_code
@@ -36,15 +44,30 @@ def _has_active_course_access(
     course = db.query(Course).filter(
         Course.course_code == course_code
     ).first()
-    if not student_can_access_course(db, student, course, active_event_id):
-        return False
+    if (
+        not student_can_access_course(db, student, course, active_event_id)
+        or course.publication != PUBLISHED
+    ):
+        return COURSE_ACCESS_DENIED
+    # Antes da matrícula: quem vê o curso na vitrine recebe o motivo verdadeiro.
+    if is_entry_restricted(course):
+        return COURSE_ACCESS_RESTRICTED
 
     enrollment = db.query(Enrollment).filter(
         Enrollment.student_code == student_code,
         Enrollment.course_code == course_code,
         Enrollment.active == True,
     ).first()
-    return enrollment is not None
+    return None if enrollment else COURSE_ACCESS_DENIED
+
+
+def _denial_for_user(db, current_user: CurrentUser, course_code: str) -> str | None:
+    """``_course_access_denial`` do usuário logado; o administrador nunca é barrado."""
+    if current_user.is_admin:
+        return None
+    return _course_access_denial(
+        db, current_user.student_code, course_code, current_user.active_event_id
+    )
 
 
 def _has_active_session_entities(db, student_code: str, course_code: str) -> bool:
@@ -76,14 +99,9 @@ def start_session(data: SessionStartRequest, current_user: CurrentUser = Depends
         if not _has_active_session_entities(db, data.student_id, data.course_id):
             db.close()
             return {"error": "Student or course not found or inactive"}
-    elif not _has_active_course_access(
-        db,
-        current_user.student_code,
-        data.course_id,
-        current_user.active_event_id,
-    ):
+    elif denial := _denial_for_user(db, current_user, data.course_id):
         db.close()
-        raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+        raise HTTPException(status_code=403, detail=denial)
 
     session = CourseSession(
         student_id=data.student_id,
@@ -137,14 +155,9 @@ def update_session(
         db.close()
         raise HTTPException(status_code=403, detail="Você não pode alterar esta sessão.")
 
-    if not current_user.is_admin and not _has_active_course_access(
-        db,
-        current_user.student_code,
-        session.course_id,
-        current_user.active_event_id,
-    ):
+    if denial := _denial_for_user(db, current_user, session.course_id):
         db.close()
-        raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+        raise HTTPException(status_code=403, detail=denial)
 
     if data.status is not None:
         # O SCORM pode informar "completed" antes de o questionário ser
@@ -248,14 +261,9 @@ def get_progress(
 
     db = SessionLocal()
 
-    if not current_user.is_admin and not _has_active_course_access(
-        db,
-        current_user.student_code,
-        course_id,
-        current_user.active_event_id,
-    ):
+    if denial := _denial_for_user(db, current_user, course_id):
         db.close()
-        raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+        raise HTTPException(status_code=403, detail=denial)
 
     sessions = db.query(CourseSession).filter(
         CourseSession.student_id == student_id,
@@ -341,14 +349,9 @@ def finish_session(session_id: int, current_user: CurrentUser = Depends(get_curr
         db.close()
         raise HTTPException(status_code=403, detail="Você não pode encerrar esta sessão.")
 
-    if not current_user.is_admin and not _has_active_course_access(
-        db,
-        current_user.student_code,
-        session.course_id,
-        current_user.active_event_id,
-    ):
+    if denial := _denial_for_user(db, current_user, session.course_id):
         db.close()
-        raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+        raise HTTPException(status_code=403, detail=denial)
 
     # updated_at fica como está: encerrar uma aba antiga não pode fazer a sessão
     # dela passar à frente de uma que gravou progresso depois.
@@ -386,13 +389,8 @@ def heartbeat_session(
         if not current_user.is_admin and current_user.student_code != session.student_id:
             raise HTTPException(status_code=403, detail="Você não pode registrar tempo nesta sessão.")
 
-        if not current_user.is_admin and not _has_active_course_access(
-            db,
-            current_user.student_code,
-            session.course_id,
-            current_user.active_event_id,
-        ):
-            raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+        if denial := _denial_for_user(db, current_user, session.course_id):
+            raise HTTPException(status_code=403, detail=denial)
 
         if session.ended_at is None:
             now = datetime.utcnow()

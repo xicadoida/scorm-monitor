@@ -5,6 +5,7 @@ import {
   buildCourseCard,
   buildTrackCard,
   catalogEmptyMessage,
+  isRestricted,
   paginate,
 } from '../../src/utils/catalogCards.js'
 import { searchItems } from '../../src/utils/search.js'
@@ -31,6 +32,7 @@ test('buildCourseCard devolve só título, código, capa e as listas de área e 
     imageUrl: 'https://x.test/a.png',
     areas: ['Dados', 'Gestão'],
     profiles: ['Iniciante', 'Líder'],
+    restricted: false,
   })
   assert.equal('label' in card, false)
   assert.equal('tags' in card, false)
@@ -38,7 +40,7 @@ test('buildCourseCard devolve só título, código, capa e as listas de área e 
 
 test('buildCourseCard tolera resposta antiga da API (campos ausentes)', () => {
   const card = buildCourseCard({ course_code: 'old', title: 'Antigo' })
-  assert.deepEqual(card, { key: 'old', title: 'Antigo', code: 'old', imageUrl: null, areas: [], profiles: [] })
+  assert.deepEqual(card, { key: 'old', title: 'Antigo', code: 'old', imageUrl: null, areas: [], profiles: [], restricted: false })
   assert.doesNotThrow(() => buildCourseCard(null))
   assert.doesNotThrow(() => buildCourseCard({ course_code: 'x', areas: null, profiles: 'texto', tools: 5 }))
 })
@@ -62,6 +64,7 @@ test('buildTrackCard monta código, "N cursos", área única, listas e pontos do
     areas: ['Dados', 'Gestão'],
     profiles: ['Analista'],
     pathCount: 4,
+    restricted: false,
   })
   assert.equal('label' in card, false)
   assert.equal('tags' in card, false)
@@ -76,9 +79,30 @@ test('buildTrackCard: singular, no máximo 8 pontos (texto com o número real) e
   assert.equal(many.pathCount, 8)
   const bare = buildTrackCard({ id: 2, code: 'T2', name: 'Sem dados' })
   assert.deepEqual(bare, {
-    key: '2', title: 'Sem dados', code: 'T2', coursesLabel: '', area: '', areas: [], profiles: [], pathCount: 0,
+    key: '2', title: 'Sem dados', code: 'T2', coursesLabel: '', area: '', areas: [], profiles: [], pathCount: 0, restricted: false,
   })
   assert.doesNotThrow(() => buildTrackCard(undefined))
+})
+
+test('isRestricted: só closed e paid restringem; ausente e desconhecido contam como open', () => {
+  assert.equal(isRestricted({ access: 'closed' }), true)
+  assert.equal(isRestricted({ access: 'paid' }), true)
+  for (const item of [{ access: 'open' }, {}, { access: null }, { access: 'vip' }, { access: 'CLOSED' }, null, undefined]) {
+    assert.equal(isRestricted(item), false, JSON.stringify(item))
+  }
+})
+
+test('isRestricted: com evento não há vitrine (módulo de evento gravado como closed segue aberto)', () => {
+  assert.equal(isRestricted({ access: 'closed', event_id: 3 }), false)
+  assert.equal(isRestricted({ access: 'paid', event_id: 0 }), false)
+  assert.equal(isRestricted({ access: 'closed', event_id: null }), true)
+})
+
+test('buildCourseCard e buildTrackCard marcam `restricted`', () => {
+  assert.equal(buildCourseCard({ course_code: 'a', title: 'A', access: 'paid', event_id: null }).restricted, true)
+  assert.equal(buildCourseCard({ course_code: 'b', title: 'B', access: 'closed', event_id: 2 }).restricted, false)
+  assert.equal(buildTrackCard({ id: 1, code: 'T', name: 'N', access: 'closed' }).restricted, true)
+  assert.equal(buildTrackCard({ id: 2, code: 'U', name: 'M', access: 'open' }).restricted, false)
 })
 
 test('paginate recorta 8 por página e limita a página ao intervalo válido', () => {

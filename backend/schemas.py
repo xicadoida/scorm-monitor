@@ -1,5 +1,7 @@
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel
+
+from models import PUBLICATION_STATES
 
 
 class SessionStartRequest(BaseModel):
@@ -61,6 +63,12 @@ class CourseUpdateRequest(BaseModel):
     thumbnail_url: Optional[str] = None
     short_description: Optional[str] = None
     catalog_status: Optional[str] = None
+
+class PublicationUpdateRequest(BaseModel):
+    """Corpo de ``PATCH /courses/{course_code}`` e ``PATCH /tracks/{code}``."""
+
+    publication: Literal[PUBLICATION_STATES]
+
 
 class ClassCreateRequest(BaseModel):
     name: str

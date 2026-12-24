@@ -10,6 +10,7 @@ from catalog_utils import touch_catalog
 from database import SessionLocal
 from auth_utils import CurrentUser, get_current_user
 from models import CatalogState, Course, Event, KnowledgeArea, LearningProfile
+from routes.tracks import published_filters
 
 router = APIRouter()
 
@@ -59,6 +60,7 @@ def serialize_catalog_course(course, events):
         "status": status,
         "thumbnail_url": course.thumbnail_url,
         "short_description": course.short_description,
+        "access": course.access,
     }
 
 
@@ -82,9 +84,10 @@ def get_catalog():
             event.id: event
             for event in db.query(Event).filter(Event.active.is_(True)).all()
         }
-        courses = db.query(Course).filter(Course.active.is_(True)).order_by(
-            Course.created_at.desc()
-        ).all()
+        # A rota é anônima: vale sempre a visão de aluno.
+        courses = db.query(Course).filter(
+            Course.active.is_(True), *published_filters(Course, is_admin=False)
+        ).order_by(Course.created_at.desc()).all()
         courses = [
             course for course in courses
             if course.event_id is None or course.event_id in events

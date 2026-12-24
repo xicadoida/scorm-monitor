@@ -12,7 +12,9 @@ from fastapi import HTTPException
 from models import Course, CourseSession, ScormContentGrant, ScormPublication, Student
 from auth_utils import is_admin_email, auth_secret
 from event_utils import has_event_scope, student_has_active_event_membership
-from routes.sessions import _has_active_course_access, _has_active_session_entities
+from routes.sessions import (
+    COURSE_ACCESS_RESTRICTED, _course_access_denial, _has_active_session_entities,
+)
 
 
 def deny():
@@ -144,10 +146,15 @@ def authorize_grant(db, grant):
             deny()
         if grant.active_event_id is not None and not student_has_active_event_membership(db, student, grant.active_event_id):
             deny()
-    allowed = (_has_active_session_entities(db, grant.student_code, grant.course_code) if admin else
-               _has_active_course_access(db, grant.student_code, grant.course_code, grant.active_event_id))
-    if not allowed:
-        deny()
+    if admin:
+        if not _has_active_session_entities(db, grant.student_code, grant.course_code):
+            deny()
+    else:
+        denial = _course_access_denial(db, grant.student_code, grant.course_code, grant.active_event_id)
+        if denial == COURSE_ACCESS_RESTRICTED:
+            raise HTTPException(status_code=403, detail=denial)
+        if denial:
+            deny()
     return db.query(Course).filter_by(course_code=grant.course_code).one()
 
 

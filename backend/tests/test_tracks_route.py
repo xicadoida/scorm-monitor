@@ -31,7 +31,7 @@ from models import (
 from routes import tracks as tracks_routes
 from security import hash_password
 
-TRACK_FIELDS = {"id", "code", "name", "courses_count", "area", "areas", "profiles"}
+TRACK_FIELDS = {"id", "code", "name", "access", "courses_count", "area", "areas", "profiles"}
 
 
 class TracksRouteTests(unittest.TestCase):

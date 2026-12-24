@@ -2,7 +2,9 @@
 // lê `GET /tracks/{code}`; o histórico do navegador e a matrícula ficam com o Dashboard.
 import { useEffect, useState } from "react"
 import CourseDetailModal from "../components/CourseDetailModal"
+import { RestrictedBadge } from "../components/catalog/CatalogCard"
 import { pageBackground } from "../styles/theme"
+import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
 import { buildTrackDetail } from "../utils/trackDetail"
 import "./TrackDetail.css"
 
@@ -56,6 +58,41 @@ function SheetValue({ group, onOpenTrack }) {
 }
 
 /**
+ * Botão de entrada de um curso na ficha. Na vitrine, o aluno recebe "Acesso restrito" sem ação; o
+ * administrador mantém o "Acessar", com o cadeado ao lado.
+ */
+function CourseEntry({ course, isAdmin, onOpen }) {
+  const restricted = isRestricted(course)
+
+  if (restricted && !isAdmin) {
+    return (
+      <button
+        type="button"
+        className="track-button"
+        aria-label={`${RESTRICTED_LABEL}: ${course.title}`}
+        aria-disabled="true"
+      >
+        {RESTRICTED_LABEL}
+      </button>
+    )
+  }
+
+  const button = (
+    <button type="button" className="track-button" aria-label={`Acessar ${course.title}`} onClick={onOpen}>
+      Acessar
+    </button>
+  )
+  if (!restricted) return button
+
+  return (
+    <span className="track-course-entry">
+      <RestrictedBadge variant="inline" />
+      {button}
+    </span>
+  )
+}
+
+/**
  * Desenha a tela da trilha a partir do estado de carregamento. Só apresenta: não busca nem navega.
  * @param {object} props
  * @param {"loading" | "loaded" | "error" | "not-found"} props.status
@@ -64,6 +101,7 @@ function SheetValue({ group, onOpenTrack }) {
  * @param {() => void} [props.onRetry] "Tentar de novo" (só no erro)
  * @param {(code: string) => void} [props.onOpenTrack] chip do pré-requisito
  * @param {(course: object) => void} [props.onOpenCourseDetail] pílula ou "Acessar" de um curso
+ * @param {boolean} [props.isAdmin] o administrador vê o cadeado, mas o "Acessar" continua valendo
  */
 export function TrackDetailView({
   status,
@@ -71,7 +109,8 @@ export function TrackDetailView({
   onBack = noop,
   onRetry = noop,
   onOpenTrack = noop,
-  onOpenCourseDetail = noop
+  onOpenCourseDetail = noop,
+  isAdmin = false
 }) {
   const detail = status === "loaded" ? buildTrackDetail(track) : null
 
@@ -124,14 +163,7 @@ export function TrackDetailView({
                     <button type="button" className="track-course-name" onClick={() => onOpenCourseDetail(course)}>
                       {course.title}
                     </button>
-                    <button
-                      type="button"
-                      className="track-button"
-                      aria-label={`Acessar ${course.title}`}
-                      onClick={() => onOpenCourseDetail(course)}
-                    >
-                      Acessar
-                    </button>
+                    <CourseEntry course={course} isAdmin={isAdmin} onOpen={() => onOpenCourseDetail(course)} />
                   </li>
                 ))}
               </ul>
@@ -153,8 +185,9 @@ export function TrackDetailView({
  * @param {string | null} [props.enrollingCode] curso com inscrição em andamento
  * @param {(course: object) => Promise<string>} props.onEnroll ver `CourseDetailModal`
  * @param {(course: object) => void} props.onOpenCourse abre o player
+ * @param {boolean} [props.isAdmin] ver `TrackDetailView` e `CourseDetailModal`
  */
-function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnroll, onOpenCourse, ...viewProps }) {
+function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnroll, onOpenCourse, isAdmin = false, ...viewProps }) {
   // Curso com o pop-up aberto. Sai junto com a tela quando o navegador volta à lista.
   const [detailCode, setDetailCode] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -188,6 +221,7 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnr
     <>
       <TrackDetailView
         {...viewProps}
+        isAdmin={isAdmin}
         status={current.status}
         track={current.track}
         onRetry={() => { setResult(null); setAttempt(value => value + 1) }}
@@ -197,6 +231,7 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnr
       {detailCourse && (
         <CourseDetailModal
           course={detailCourse}
+          isAdmin={isAdmin}
           enrolledCourse={enrolledCourses.find(course => course.course_code === detailCourse.course_code)}
           enrolling={enrollingCode === detailCourse.course_code}
           onEnroll={onEnroll}

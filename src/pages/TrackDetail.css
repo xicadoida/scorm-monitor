@@ -198,8 +198,31 @@
   cursor: pointer;
 }
 
-.track-button:hover {
+.track-button:hover:not([aria-disabled="true"]) {
   filter: brightness(1.08);
+}
+
+.track-button[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* A opacidade vale para o contorno também: no foco por teclado ela sai, para o contorno aparecer. */
+.track-button[aria-disabled="true"]:focus-visible {
+  opacity: 1;
+}
+
+/* Administrador em curso restrito: cadeado ao lado do "Acessar". */
+.track-course-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.track-course-entry .catalog-restricted {
+  align-self: center;
 }
 
 /* Carregando, erro, trilha inexistente e trilha sem cursos. */
@@ -225,7 +248,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .track-course .track-button {
+  .track-course .track-button,
+  .track-course .track-course-entry {
     justify-self: end;
   }
 }

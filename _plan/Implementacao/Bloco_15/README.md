@@ -4,17 +4,18 @@
 
 Origem: respostas do dono às dúvidas do Bloco 06 (22/12/2026, `_plan/_duvidas/Bloco_06_carga_dos_jsons.md`, dúvidas 5 a 11). Planejado em 23/12/2026 dentro do Bloco 06; **movido para este bloco por pedido do dono**, porque o assunto é importante e deve ser **revisado** antes de qualquer implementação.
 
-> **Estado: planejamento escrito, aguardando revisão do dono.** Nenhuma fase foi implementada nem deve ser executada antes da revisão.
+> **Estado: liberado pelo dono em 24/12/2026** (contrato do Bloco 13 aprovado e pedido de execução do bloco inteiro).
 
 ## Fases
 | Fase | Título | Status |
 |---|---|---|
-| 01 | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente, a revisar |
-| 02 | Backend, regras de visibilidade e de entrada | pendente, a revisar |
-| 03 | Backend, importador do catálogo (3 JSONs, regras do dono) | pendente, a revisar |
-| 04 | Frontend, cartão de acesso restrito (vitrine com cadeado) | pendente, a revisar |
+| 01 | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente |
+| 02 | Backend, regras de visibilidade e de entrada | pendente |
+| 03 | Backend, importador do catálogo (3 JSONs, regras do dono) | pendente |
+| 04 | Frontend, cartão de acesso restrito (vitrine com cadeado) | pendente |
+| 05 | Correção: brechas de acesso e publicação (inscrição, ficha da trilha, home e jornada) | pendente |
 
-Ordem: 01 → 02 → (03 e 04 em qualquer ordem).
+Ordem: 01 → 02 → (03 e 04 em qualquer ordem) → 05.
 
 ## Relação com outros blocos
 - **Bloco 06** (diagnóstico e carga local dos JSONs): é a base. A Fase 03 daqui evolui o script da Fase 02 do Bloco 06.

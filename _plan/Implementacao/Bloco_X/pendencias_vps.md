@@ -12,12 +12,13 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 02 | Backup; `migrate_add_event_branding.py`; publicar o backend (Fases 01, 02, 04 e 06) |
 | 05 | Backup; `migrate_add_track_area.py`; publicar o backend (Fases 02, 03 e 08); conferir o campo `unmatched` da migração |
 | 08 | Backup; `migrate_add_trilha_ficha.py`; publicar o backend (Fases 02 e 03) |
-| 09 | Ainda não implementado: a Fase 06 pede `migrate_add_track_visits.py` e publicação |
-| 14 | Ainda não implementado: a Fase 01 pede `migrate_add_session_active_seconds.py` e publicação |
-| 10 | Ainda não implementado: a Fase 02 (rota da jornada) vai pedir publicação |
+| 09 | Backup; `migrate_add_track_visits.py`; publicar o backend (Fase 06) |
+| 14 | Backup; `migrate_add_session_active_seconds.py`; publicar o backend (Fases 01 e 05) |
+| 10 | Publicar o backend (Fase 02, rota da jornada) |
 | 13 | Ainda não implementado: a Fase 02 (rotas por item e exportação) vai pedir publicação |
+| 15 | Backup; `migrate_add_estado_acesso.py`; publicar o backend (Fases 02 e 05). O importador `import_catalog_json.py` só roda depois disso, com backup e `--apply` |
 
-Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, e só então reiniciar a API.
+Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py` e `migrate_add_estado_acesso.py`, e só então reiniciar a API.
 
 ## A confirmar antes
 

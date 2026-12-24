@@ -77,6 +77,7 @@
 | 14 | [03](Bloco_14/Fase_03.md) | Frontend, cartão "Horas de estudo" clicável | pendente | Fases 01 e 02 |
 | 14 | [04](Bloco_14/Fase_04.md) | Parar de contar quem fica parado | pendente | Fase 02 |
 | 14 | [05](Bloco_14/Fase_05.md) | Correção da retomada do curso e do tempo escondido | pendente | Fases 01, 02 e 04 |
+| 14 | [06](Bloco_14/Fase_06.md) | Horas convertidas contam todo curso já concluído | pendente | Fase 01 |
 | 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente, a revisar | Bloco 08 Fase 02 |
 | 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | pendente, a revisar | Fase 01 |
 | 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | pendente, a revisar | Fases 01 e 02 |

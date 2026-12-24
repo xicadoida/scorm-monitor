@@ -44,7 +44,7 @@ from journey import (
     track_progress,
     utc_iso,
 )
-from routes.tracks import COUNTABLE_COURSE
+from routes.tracks import countable_course_filters, listable_track_filters, published_filters
 
 router = APIRouter()
 
@@ -291,7 +291,12 @@ def self_delete_account(
 
 
 def _journey_courses(db, student_code, current_user):
-    """Cursos com matrícula ativa, com a mesma visibilidade de ``GET /students/{code}/courses``."""
+    """Cursos com matrícula ativa que o usuário enxerga.
+
+    Base de ``GET /students/{code}/courses``, da jornada e do tempo de estudo.
+    O aluno só recebe os ``published`` do ambiente da sessão (os ``closed`` e
+    ``paid`` continuam na lista); o administrador recebe todos.
+    """
     enrolled = db.query(Enrollment.course_code).filter(
         Enrollment.student_code == student_code,
         Enrollment.active.is_(True),
@@ -299,6 +304,7 @@ def _journey_courses(db, student_code, current_user):
     courses = db.query(Course).filter(
         Course.course_code.in_(enrolled),
         Course.active.is_(True),
+        *published_filters(Course, current_user.is_admin),
     ).all()
     if current_user.is_admin:
         return courses
@@ -308,10 +314,11 @@ def _journey_courses(db, student_code, current_user):
     ]
 
 
-def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course):
+def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_admin):
     """Trilhas que o aluno abriu ou em que tem curso matriculado, por nome.
 
-    Só contam os cursos de ``COUNTABLE_COURSE``; trilha sem nenhum fica de fora.
+    Só contam os cursos de ``countable_course_filters``; trilha sem nenhum fica
+    de fora. ``is_admin`` é o de quem pede, não o do aluno consultado.
     """
     visits = dict(
         db.query(TrackVisit.track_id, TrackVisit.visited_at)
@@ -320,17 +327,20 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course):
     )
     rows = (
         db.query(
-            Track.id, Track.code, Track.name, Course.course_code, Course.duration_hours
+            Track.id, Track.code, Track.name, Track.access,
+            Course.course_code, Course.duration_hours,
         )
         .join(TrackCourse, TrackCourse.track_id == Track.id)
         .join(Course, Course.id == TrackCourse.course_id)
-        .filter(Track.active.is_(True), *COUNTABLE_COURSE)
+        .filter(*listable_track_filters(is_admin), *countable_course_filters(is_admin))
         .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
         .all()
     )
     tracks = {}
-    for track_id, code, name, course_code, duration_hours in rows:
-        track = tracks.setdefault(track_id, {"code": code, "name": name, "courses": []})
+    for track_id, code, name, access, course_code, duration_hours in rows:
+        track = tracks.setdefault(
+            track_id, {"code": code, "name": name, "access": access, "courses": []}
+        )
         track["courses"].append((course_code, duration_hours))
 
     result = []
@@ -345,6 +355,7 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course):
         result.append({
             "code": track["code"],
             "name": track["name"],
+            "access": track["access"],
             "courses_count": len(codes),
             "duration_hours": sum(hours or 0 for _, hours in track["courses"]),
             "progress": progress,
@@ -367,9 +378,9 @@ def get_student_journey(
 ):
     """Devolve em uma chamada os cursos, as trilhas e o resumo da "Minha jornada".
 
-    Resposta: ``{"courses": [{"course_code", "title", "tool", "duration_hours",
-    "thumbnail_url", "progress", "status", "last_access_at"}], "tracks":
-    [{"code", "name", "courses_count", "duration_hours", "progress", "status",
+    Resposta: ``{"courses": [{"course_code", "title", "access", "tool",
+    "duration_hours", "thumbnail_url", "progress", "status",
+    "last_access_at"}], "tracks": [{"code", "name", "access", "courses_count", "duration_hours", "progress", "status",
     "last_access_at", "courses": [{"course_code", "progress"}]}], "summary":
     {"in_progress", "completed", "hours_converted"}}``.
 
@@ -380,6 +391,8 @@ def get_student_journey(
     - ``courses`` e ``summary`` seguem as matrículas ativas; ``summary`` não
       conta trilhas, e ``hours_converted`` é a carga horária dos concluídos.
     - Sessão de evento recebe ``tracks: []``: trilhas só existem no IAClube.
+    - Para o aluno, curso e trilha ``pending``/``hidden`` não aparecem nem
+      contam; ``closed``/``paid`` aparecem com ``access``.
 
     O número de consultas não cresce com o número de cursos ou trilhas.
     """
@@ -402,7 +415,8 @@ def get_student_journey(
             []
             if current_user.active_event_id is not None
             else _journey_tracks(
-                db, student_code, {course.course_code for course in courses}, sessions_by_course
+                db, student_code, {course.course_code for course in courses}, sessions_by_course,
+                current_user.is_admin,
             )
         )
     finally:
@@ -415,6 +429,7 @@ def get_student_journey(
         items.append({
             "course_code": course.course_code,
             "title": course.title,
+            "access": course.access,
             "tool": course.tool or None,
             "duration_hours": course.duration_hours,
             "thumbnail_url": course.thumbnail_url or None,

@@ -1,12 +1,12 @@
 # Bloco 15 · Fase 01: Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos)
 
-Status: pendente (planejada em 23/12/2026; **revisar com o dono antes de executar**)
+Status: pendente (planejada em 23/12/2026; liberada pelo dono em 24/12/2026)
 
 ## Pedido
 Dar ao banco as chaves que o dono decidiu em 22/12/2026 (dúvidas 5 a 11 do Bloco 06) e que hoje não existem: estado de publicação do curso e da trilha, tipo de acesso do curso e da trilha, evento da trilha, cursos planejados da trilha e uma chave de origem para reconhecer o mesmo curso em cargas futuras. Esta fase só cria colunas, tabela e preenchimento inicial; **nenhuma regra de tela ou de rota muda** (isso é a Fase 02).
 
 ## Premissas
-- **Decisões do dono, por extenso** (valores e nomes de chave seguem `sugestoes_bloco_43.md`, na mesma pasta):
+- **Decisões do dono, por extenso** (valores e nomes de chave estão escritos abaixo):
   - `publication` existe no **curso e na trilha**, com três valores: `pending` ("Aguardando publicação"), `published` e `hidden`. Fluxo: inserido pela importação → `pending` → alguém publica → `published` ou `hidden`. Não existe `maintenance`. Valor vazio **não** vale como publicado.
   - `access` existe no **curso e na trilha**: `open`, `closed` ou `paid`. `closed` não diz o motivo; o evento vem só da chave de evento. Pagamento é futuro distante: `paid` e `closed` são só informação guardada.
   - A trilha ganha **evento próprio** (mesmo que vazio), como o curso já tem `event_id`.
@@ -22,12 +22,13 @@ Dar ao banco as chaves que o dono decidiu em 22/12/2026 (dúvidas 5 a 11 do Bloc
 - **Migração:** novo `backend/migrate_add_estado_acesso.py` no padrão de `backend/migrate_add_trilha_ficha.py` e `migrate_add_track_area.py` (`--database`, `--confirm-target`, uma transação, idempotente, recusa caminho relativo). `AUTO_CREATE_SCHEMA` é `false`: este script é o único que altera o esquema.
 - 🤖 **Compatibilidade C1:** `c1_importer.py` (só a validação de esquema) e `migrate_c1_02.py` (só a lista de tabelas) já tiveram de aceitar colunas extras na Fase 02 do Bloco 08. Repetir o mínimo para as colunas e a tabela desta fase, com teste de banco sem elas. O comportamento de importação C1 não muda.
 - Depois dos testes: **backup** de `.venv-c001/local-dev.db` (não entra no git) e rodar a migração nele. Modelos novos quebram a API contra um banco sem a migração, então isso é parte da entrega.
+- **Contrato aprovado pelo dono (24/12/2026):** `docs/CONTRATO_DADOS_CATALOGO.md` usa as mesmas colunas (`source_key`, `access`, `publication`). A seção 4.5 dele ainda diz que o padrão de `publication` no banco é `pending`; o certo é `published` (só o importador grava `pending`). Corrigir esse ponto do documento nesta fase.
 
 ## Depende de
 - Bloco 08 Fase 02 (migração `migrate_add_trilha_ficha.py` e os modelos `TrackCompetency` e `CourseChapter` já existem no código); nada além.
 
 ## Escopo
-- Pode mexer: `backend/models.py`, `backend/migrate_add_estado_acesso.py` (novo), `backend/c1_importer.py` (só a validação de esquema), `backend/migrate_c1_02.py` (só a lista de tabelas), `backend/tests/` (testes novos e os de C1), `.venv-c001/local-dev.db` (com backup), `_plan/Retorno/Bloco_06/Fase_03.md`.
+- Pode mexer: `backend/models.py`, `backend/migrate_add_estado_acesso.py` (novo), `backend/c1_importer.py` (só a validação de esquema), `backend/migrate_c1_02.py` (só a lista de tabelas), `backend/tests/` (testes novos e os de C1), `.venv-c001/local-dev.db` (com backup), `docs/CONTRATO_DADOS_CATALOGO.md` (só o padrão de `publication`), `_plan/Retorno/Bloco_15/Fase_01.md`.
 - Não mexer: rotas, `schemas.py`, `src/`, `public/scorm/`, os três JSONs da raiz, `load_catalog_json_local.py`, qualquer banco que não seja o local.
 
 ## Cobertura de testes (obrigatória, `unittest`)

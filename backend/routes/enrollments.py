@@ -5,11 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import SessionLocal
 from models import Enrollment, Course, Event, Student
 from schemas import EnrollmentCreateRequest
-from event_utils import (
-    course_is_available_for_event,
-    student_can_access_course,
-)
+from event_utils import student_can_access_course
 from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from routes.sessions import COURSE_ACCESS_RESTRICTED
+from routes.students import _journey_courses
+from routes.tracks import PUBLISHED, is_entry_restricted, visible_scorm_path
 
 router = APIRouter()
 
@@ -86,21 +86,33 @@ def self_enroll(
     course_code: str,
     current_user: CurrentUser = Depends(require_self_or_admin),
 ):
+    """Inscreve o aluno num curso (auto-inscrição), ou reativa a matrícula dele.
+
+    Responde ``{"success", "message"}``. Para quem não é administrador, curso
+    ``pending``/``hidden`` responde como curso inexistente (``success: false``),
+    curso fora do ambiente da sessão responde 403 e curso ``closed``/``paid`` sem
+    evento responde 403 "Este curso tem acesso restrito.". Recusa não grava nada.
+    """
     db = SessionLocal()
 
     student, course = _active_student_and_course(db, student_code, course_code)
-    if not student or not course:
+    # Não publicado não se distingue de inexistente, para não revelar o código.
+    if not student or not course or (
+        not current_user.is_admin and course.publication != PUBLISHED
+    ):
         db.close()
         return {"success": False, "message": "Aluno ou curso não encontrado ou inativo."}
 
-    # A regra vale nos dois sentidos: uma conta de evento não pode usar uma
-    # matrícula direta para entrar no catálogo padrão, e uma conta padrão não
-    # pode entrar em curso de evento.
-    if not current_user.is_admin and not student_can_access_course(
-        db, student, course, current_user.active_event_id
-    ):
-        db.close()
-        raise HTTPException(status_code=403, detail="Você não tem acesso a esse curso.")
+    if not current_user.is_admin:
+        # A regra vale nos dois sentidos: uma conta de evento não pode usar uma
+        # matrícula direta para entrar no catálogo padrão, e uma conta padrão não
+        # pode entrar em curso de evento.
+        if not student_can_access_course(db, student, course, current_user.active_event_id):
+            db.close()
+            raise HTTPException(status_code=403, detail="Você não tem acesso a esse curso.")
+        if is_entry_restricted(course):
+            db.close()
+            raise HTTPException(status_code=403, detail=COURSE_ACCESS_RESTRICTED)
 
     existing = db.query(Enrollment).filter(
         Enrollment.student_code == student_code,
@@ -132,40 +144,25 @@ def get_student_courses(
     student_code: str,
     current_user: CurrentUser = Depends(require_self_or_admin),
 ):
+    """Lista os cursos com matrícula ativa, com a visibilidade de ``_journey_courses``.
+
+    Curso ``closed``/``paid`` sem evento vem com ``access`` e, para o aluno,
+    ``scorm_path`` vazio. ``event_id`` diz se quem decide a entrada é o evento
+    (o administrador recebe cursos de eventos e da plataforma juntos).
+    """
     db = SessionLocal()
-
-    enrollments = db.query(Enrollment).filter(
-        Enrollment.student_code == student_code,
-        Enrollment.active == True
-    ).all()
-
-    course_codes = [e.course_code for e in enrollments]
-
-    courses = db.query(Course).filter(
-        Course.course_code.in_(course_codes),
-        Course.active == True
-    ).all()
-
-    # Administradores podem auditar todas as matrículas. Para alunos, a
-    # visibilidade acompanha a afiliação atual do evento, inclusive quando
-    # restaram matrículas legadas de outro escopo.
-    if not current_user.is_admin:
-        student = db.query(Student).filter(
-            Student.student_code == student_code
-        ).first()
-        courses = [
-            course for course in courses
-            if course_is_available_for_event(course, current_user.active_event_id)
-        ]
+    courses = _journey_courses(db, student_code, current_user)
 
     result = [
         {
             "id": c.id,
             "title": c.title,
             "course_code": c.course_code,
-            "scorm_path": c.scorm_path,
+            "scorm_path": visible_scorm_path(c, current_user.is_admin),
             "active": c.active,
-            "color_primary": c.color_primary
+            "color_primary": c.color_primary,
+            "access": c.access,
+            "event_id": c.event_id,
         }
         for c in courses
     ]

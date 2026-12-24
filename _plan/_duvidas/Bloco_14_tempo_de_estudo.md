@@ -1,6 +1,6 @@
 # Bloco 14 · Tempo de estudo: o que decidir
 
-Status: tudo respondido em 23/12/2026. As Fases 01 a 04 podem ser executadas.
+Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 5 está aberta; não trava nada.
 
 <a id="indice"></a>
 ## Índice
@@ -11,6 +11,8 @@ Status: tudo respondido em 23/12/2026. As Fases 01 a 04 podem ser executadas.
 | [2](#d2) | ✅ | Quantos minutos sem atividade |
 | [3](#d3) | 🤖 | Horas convertidas só de curso concluído |
 | [4](#d4) | ✅🤖 | Dá para detectar e quanto pesa |
+| [5](#d5) | 🔴 | Curso revogado ou desativado perde as horas |
+| [6](#d6) | 🤖 | Imprecisões pequenas que ficaram |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
 
@@ -78,5 +80,36 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 ⚠️ Com 20 ou mais gravando ao mesmo tempo, 7 de cerca de 5.500 falharam com `database is locked`. Isso já vale para as gravações que o player faz hoje.
 
 🧪 Não testado: vídeo tocando, player em origem separada, pacote Storyline e o servidor publicado.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d5"></a>
+## 5 · 🔴 Curso revogado ou desativado perde as horas
+
+**Contexto:** hoje as horas convertidas contam só os cursos que o aluno ainda enxerga. Se ele concluiu um curso de 2 h e depois a matrícula é revogada ou o curso é desativado, o número cai de 2 para 0. A Minha jornada já funciona assim.
+
+- **A** Como está: conta só o que o aluno enxerga hoje. 👍 Igual à Minha jornada. 👎 Aluno perde horas que já cumpriu.
+- **B ⭐** Horas convertidas contam todo curso já concluído, mesmo que saia do ar. 👍 É o histórico do aluno. 👎 O total pode não bater com a lista de cursos da tela.
+
+⭐ **Recomendação:** B.
+
+❓ **Pergunta:** A ou B?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d6"></a>
+## 6 · 🤖 Imprecisões pequenas que ficaram
+
+**🤖 Resolvida por mim:** ficam como estão; cada uma vira fase se você pedir.
+
+| Situação | Efeito |
+|---|---|
+| Mesmo curso aberto em duas abas | o tempo conta em dobro |
+| Fechar a aba do navegador | pode perder até 60 s |
+| Falta de rede ao voltar à aba ou depois do aviso | pode somar até 90 s parados |
+| Voltar do curso para o Início | "Na plataforma" pode vir sem o último trecho até reabrir a aba Início |
+| Vídeo do YouTube ou Vimeo dentro do curso | não é visto; após 10 minutos aparece o aviso |
+| Curso que rola a tela sozinho | conta como atividade e não para |
+| Pacote que apaga o progresso para recomeçar do zero | o ponto antigo volta |
 
 [⬆️ Voltar ao índice](#indice)

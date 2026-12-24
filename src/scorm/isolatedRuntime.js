@@ -1,5 +1,9 @@
 import { Scorm12API, Scorm2004API } from 'scorm-again'
 import { SCORM_PROTOCOL, SCORM_VALUE_LIMIT } from '../utils/scormIsolation'
+import { watchActivity } from '../utils/heartbeat'
+
+// O LMS só precisa saber que há alguém: um aviso a cada 5 s basta para o limite de 10 minutos.
+const ACTIVITY_REPORT_MS = 5_000
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const localHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
@@ -21,6 +25,7 @@ export function bootIsolatedRuntime({ lmsOrigin, hostWindow = window, document =
   let api12 = null
   let api2004 = null
   let receive = null
+  let stopWatching = () => {}
   const status = document.getElementById('scorm-status') || document.createElement('p')
   if (!status.parentNode) document.body.append(status)
   const showError = message => {
@@ -31,6 +36,7 @@ export function bootIsolatedRuntime({ lmsOrigin, hostWindow = window, document =
   const cleanup = () => {
     disposed = true
     if (receive) hostWindow.removeEventListener('message', receive)
+    stopWatching()
     courseFrame?.remove()
     if (api12 && hostWindow.API === api12) delete hostWindow.API
     if (api2004 && hostWindow.API_1484_11 === api2004) delete hostWindow.API_1484_11
@@ -170,6 +176,17 @@ export function bootIsolatedRuntime({ lmsOrigin, hostWindow = window, document =
       courseFrame.src = launch.href
       status.hidden = true
       ;(document.getElementById('scorm-content') || document.body).append(courseFrame)
+
+      let reportedAt = -Infinity
+      stopWatching = watchActivity(hostWindow, () => {
+        const now = Date.now()
+        if (disposed || now - reportedAt < ACTIVITY_REPORT_MS) return
+        reportedAt = now
+        hostWindow.parent.postMessage({
+          protocol: SCORM_PROTOCOL, type: 'activity', documentId, channel,
+          ...(scope ? { scope } : {}),
+        }, targetOrigin)
+      })
     } catch {
       cleanup()
       showError('Nao foi possivel preparar o runtime SCORM. O conteudo nao foi carregado.')

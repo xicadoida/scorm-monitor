@@ -16,7 +16,6 @@ import {
   shuffleWithSeed,
   sortByLastAccess,
   splitFeatured,
-  sumStudyHours,
 } from '../../src/utils/homeCourses.js'
 
 const course = (code, title) => ({ course_code: code, title })
@@ -95,28 +94,35 @@ test('splitFeatured separa o destaque dos 2 seguintes e aguenta lista curta', ()
   assert.deepEqual(splitFeatured(), { featured: null, side: [] })
 })
 
-test('buildHomeSummary conta em andamento, concluídos e horas de estudo', () => {
+test('buildHomeSummary conta em andamento e concluídos entre os inscritos', () => {
   const courses = ['a', 'b', 'c', 'd', 'e', 'f'].map(code => course(code, code))
   const progress = {
-    a: { completed: true, sessions_count: 3, total_session_time: '05:40:00' },
-    b: { completed: false, sessions_count: 1, total_session_time: '0006:30:00.50' },
-    c: { completed: false, sessions_count: 2, total_session_time: 'xx:00:00' },
-    d: { completed: false, sessions_count: 0, total_session_time: '' },
+    a: { completed: true, sessions_count: 3 },
+    b: { completed: false, sessions_count: 1 },
+    c: { completed: false, sessions_count: 2 },
+    d: { completed: false, sessions_count: 0 },
     f: { completed: true },
-    fora: { completed: true, total_session_time: '90:00:00' },
+    fora: { completed: true },
   }
   // 'e' não tem progresso; 'fora' tem progresso, mas não é curso inscrito.
-  assert.deepEqual(buildHomeSummary(courses, progress), { inProgress: 2, completed: 2, hours: '12h' })
-  assert.deepEqual(buildHomeSummary([], {}), { inProgress: 0, completed: 0, hours: '0h' })
-  assert.deepEqual(buildHomeSummary(courses, undefined), { inProgress: 0, completed: 0, hours: '0h' })
+  const study = { converted_hours: 12, platform_seconds: 8100 }
+  assert.deepEqual(buildHomeSummary(courses, progress, study), {
+    inProgress: 2, completed: 2, convertedHours: '12h', platformTime: '2h 15min',
+  })
 })
 
-test('sumStudyHours soma antes de arredondar e dá 0h a tempo inválido', () => {
-  const courses = [course('a', 'A'), course('b', 'B')]
-  const half = { total_session_time: '00:30:00' }
-  assert.equal(sumStudyHours(courses, { a: half, b: half }), 1)
-  for (const value of [null, undefined, '', '-', '3h', '00:01', '10:99:00', 'PT2H']) {
-    assert.equal(sumStudyHours(courses, { a: { total_session_time: value } }), 0, String(value))
+test('buildHomeSummary tira as horas de study-time, não da soma das sessões', () => {
+  const courses = [course('a', 'A')]
+  const progress = { a: { completed: true, total_session_time: '90:00:00' } }
+  assert.equal(buildHomeSummary(courses, progress, { converted_hours: 0, platform_seconds: 0 }).convertedHours, '0h')
+  const platform = seconds => buildHomeSummary([], {}, { converted_hours: 0, platform_seconds: seconds }).platformTime
+  assert.deepEqual([0, 59, 60, 2999, 3600, 3660].map(platform), ['0min', '0min', '1min', '49min', '1h', '1h 1min'])
+})
+
+test('buildHomeSummary usa "—" sem a resposta de study-time', () => {
+  for (const study of [undefined, null, [], {}, { detail: 'indisponível' }]) {
+    const { convertedHours, platformTime } = buildHomeSummary([], {}, study)
+    assert.deepEqual([convertedHours, platformTime], ['—', '—'], JSON.stringify(study))
   }
 })
 

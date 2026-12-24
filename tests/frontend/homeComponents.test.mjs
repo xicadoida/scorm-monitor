@@ -80,6 +80,18 @@ test('resumo: três blocos com número e rótulo, inclusive zero', () => {
   assert.match(html, />12h<\/strong><span class="home-summary-label">Horas de estudo</)
 })
 
+test('resumo: só o bloco com detalhes vira botão, fechado e ligado aos detalhes escondidos', () => {
+  const html = render('HomeSummary', {
+    items: [
+      { value: 0, label: 'Em andamento' },
+      { value: '12h', label: 'Horas de estudo', details: [{ label: 'Convertidas', value: '12h' }], note: 'Nota.' },
+    ],
+  })
+  assert.equal(html.match(/<button/g).length, 1)
+  const [, id] = html.match(/aria-expanded="false" aria-controls="([^"]+)"/)
+  assert.ok(html.includes(`<div id="${id}" class="home-summary-details" hidden="">`))
+})
+
 test('aviso carregando: aria-busy, destaque com 2 laterais ou grade de 4', () => {
   const featured = render('HomeNotice', { state: 'loading' })
   assert.match(featured, /class="home-highlight" role="status" aria-label="Carregando" aria-busy="true"/)

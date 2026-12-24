@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Busca, ficha da trilha e cartão da home (Bloco 10, Fases 06 a 08)
+## 2026-12-24 · Tempo de estudo implementado (Bloco 14, Fases 01 a 05)
 **Estado:** pendente
+
+Horas convertidas e horas na plataforma no cartão do Início; a contagem para após 10 minutos parado. A Fase 05 corrige a perda do ponto de retomada do curso. Nada publicado: o backend precisa de backup, migração (backend/migrate_add_session_active_seconds.py) e reinício antes do upload manual do frontend (VPS: ver Bloco X). No modo de player isolado, publicar o player antes ou junto do LMS. O painel, a fila e o índice vão junto.
+
+```
+git add CHANGELOG.md src tests/frontend backend/models.py backend/routes/sessions.py backend/migrate_add_session_active_seconds.py backend/tests/test_study_time.py _plan/Implementacao/Bloco_14 _plan/Implementacao/indice.md _plan/Retorno/Bloco_14 _plan/Verificacao/Bloco_14 _plan/painel.csv _plan/fila.csv _plan/_duvidas/Bloco_14_tempo_de_estudo.md
+git commit -m "feat: mede o tempo de estudo e corrige a retomada do curso (Bloco 14)
+
+- batimento do player soma o tempo com o curso aberto e a aba visivel
+- cartao Horas de estudo abre com horas convertidas e horas na plataforma
+- apos 10 minutos sem atividade a contagem para, sem deslogar
+- ponto de retomada vem da ultima sessao que gravou algo
+- migracao nova em course_sessions e relatorios das fases 01 a 05"
+git push
+```
+
+---
+
+## 2026-12-23 · Busca, ficha da trilha e cartão da home (Bloco 10, Fases 06 a 08)
+**Estado:** commitado (7df3929)
 
 Código, testes e relatórios. Estas fases são só frontend, mas um build novo leva junto a Minha jornada, que precisa da rota no servidor antes do upload (VPS: ver Bloco X). O painel e a fila trazem também a reordenação da fila feita em outra sessão.
 

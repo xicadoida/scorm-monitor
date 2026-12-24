@@ -153,26 +153,16 @@ export function mergeCovers(courses, publicCourses = []) {
   }))
 }
 
-/** Segundos de um tempo "HH:MM:SS" (aceita fração); ausente ou fora do formato vale 0. */
-function sessionSeconds(value) {
-  const match = /^(\d+):([0-5]\d):([0-5]\d(?:\.\d+)?)$/.exec(value ?? "")
-  if (!match) return 0
-  return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3])
-}
-
 /**
- * Soma o `total_session_time` dos cursos inscritos, em horas inteiras.
- * Arredonda para baixo só no fim, para os minutos de cursos diferentes contarem.
- * @param {Array<{course_code: string}>} courses cursos em que a pessoa está inscrita
- * @param {Record<string, {total_session_time?: string}>} progressData progresso por `course_code`
- * @returns {number}
+ * Formata segundos como horas e minutos, sem arredondar para cima: "2h 15min", "3h", "45min".
+ * @param {number} totalSeconds inteiro, zero ou mais
  */
-export function sumStudyHours(courses, progressData) {
-  const seconds = courses.reduce(
-    (total, c) => total + sessionSeconds(progressData?.[c.course_code]?.total_session_time),
-    0
-  )
-  return Math.floor(seconds / 3600)
+function formatDuration(totalSeconds) {
+  const totalMinutes = Math.floor(totalSeconds / 60)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (!hours) return `${minutes}min`
+  return minutes ? `${hours}h ${minutes}min` : `${hours}h`
 }
 
 /** Quantos cursos inscritos estão em andamento e quantos concluídos. */
@@ -185,15 +175,21 @@ function countByProgress(courses, progressData) {
 }
 
 /**
- * Os três números do Resumo da home do IAClube.
+ * Os números do Resumo da home do IAClube.
  * @param {Array<{course_code: string}>} enrolledCourses cursos em que a pessoa está inscrita
  * @param {Record<string, object>} progressData progresso por `course_code`
- * @returns {{inProgress: number, completed: number, hours: string}} `hours` como "12h"
+ * @param {{converted_hours?: number, platform_seconds?: number} | null | undefined} studyTime
+ *   resposta de `GET /students/{código}/study-time`
+ * @returns {{inProgress: number, completed: number, convertedHours: string, platformTime: string}}
+ *   `convertedHours` como "12h" e `platformTime` como "2h 15min"; "—" sem o dado
  */
-export function buildHomeSummary(enrolledCourses, progressData) {
+export function buildHomeSummary(enrolledCourses, progressData, studyTime) {
+  const converted = studyTime?.converted_hours
+  const seconds = studyTime?.platform_seconds
   return {
     ...countByProgress(enrolledCourses, progressData),
-    hours: `${sumStudyHours(enrolledCourses, progressData)}h`
+    convertedHours: Number.isFinite(converted) ? `${converted}h` : "—",
+    platformTime: Number.isFinite(seconds) ? formatDuration(seconds) : "—"
   }
 }
 

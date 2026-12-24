@@ -21,7 +21,7 @@ const render = props => renderToStaticMarkup(createElement(HomeIAClube, {
   latestCourses: courses(['A', 'B', 'C']),
   otherCourses: courses(['D', 'E', 'F', 'G']),
   progressData: { A: { sessions_count: 1 }, B: { completed: true } },
-  summary: { inProgress: 1, completed: 1, hours: '12h' },
+  summary: { inProgress: 1, completed: 1, convertedHours: '12h', platformTime: '2h 15min' },
   loading: false,
   enrollingCode: null,
   ...props,
@@ -34,12 +34,27 @@ test('blocos na ordem: destaque e 2 laterais, 4 cartões e Resumo com 3 números
   assert.equal(count(html, /<article class="home-featured">/g), 1)
   assert.equal(count(html, /<article class="home-side">/g), 2)
   assert.equal(count(html, /<article class="catalog-card"/g), 4)
-  assert.equal(count(html, /<li class="home-summary-item">/g), 3)
+  assert.equal(count(html, /<li class="home-summary-item[ "]/g), 3)
   assert.match(html, />Ver todos os meus cursos →<\/button>/)
   assert.match(html, />Ver todos os cursos →<\/button>/)
   assert.match(html, />Curso em andamento<.*>Concluído<.*>Horas de estudo</)
   assert.equal(count(html, />Inscrever<\/button>/g), 4)
   assert.doesNotMatch(html, />0h</)
+})
+
+test('horas de estudo: botão fechado com as convertidas e, nos detalhes, as duas medidas e a explicação', () => {
+  const html = render()
+  assert.equal(count(html, /aria-expanded="false"/g), 1)
+  assert.match(html, /<button type="button" class="home-summary-toggle" aria-expanded="false"[^>]*><strong class="home-summary-value">12h<\/strong><span class="home-summary-label">Horas de estudo<\/span><\/button>/)
+  assert.match(html, /class="home-summary-details" hidden="">.*<dt>Convertidas<\/dt><dd>12h<\/dd>.*<dt>Na plataforma<\/dt><dd>2h 15min<\/dd>/)
+  assert.match(html, /<p>Convertidas: carga horária dos cursos concluídos\. Na plataforma: tempo com o curso aberto, contado a partir de agora\.<\/p>/)
+})
+
+test('horas de estudo sem a resposta da rota: "—" no cartão e o resto do Resumo de pé', () => {
+  const html = render({ summary: { inProgress: 1, completed: 1, convertedHours: '—', platformTime: '—' } })
+  assert.equal(count(html, /class="home-summary-value">—</g), 1)
+  assert.equal(count(html, /class="home-summary-value">1</g), 2)
+  assert.match(html, /<dd>—<\/dd>.*<dd>—<\/dd>/)
 })
 
 test('um inscrito: só o destaque, sem coluna lateral', () => {

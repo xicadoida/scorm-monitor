@@ -76,6 +76,7 @@
 | 14 | [02](Bloco_14/Fase_02.md) | Frontend, o player envia o batimento | pendente | Fase 01 |
 | 14 | [03](Bloco_14/Fase_03.md) | Frontend, cartão "Horas de estudo" clicável | pendente | Fases 01 e 02 |
 | 14 | [04](Bloco_14/Fase_04.md) | Parar de contar quem fica parado | pendente | Fase 02 |
+| 14 | [05](Bloco_14/Fase_05.md) | Correção da retomada do curso e do tempo escondido | pendente | Fases 01, 02 e 04 |
 | 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente, a revisar | Bloco 08 Fase 02 |
 | 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | pendente, a revisar | Fase 01 |
 | 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | pendente, a revisar | Fases 01 e 02 |
@@ -119,7 +120,7 @@ Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/g
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
 
-Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e horas na plataforma (tempo com o curso aberto), no cartão clicável do Início. Fases 01 a 04 prontas para executar; a 04 para de contar, sem deslogar, após 10 minutos sem atividade (`_plan/_duvidas/Bloco_14_tempo_de_estudo.md`). VPS: ver Bloco X.
+Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e horas na plataforma (tempo com o curso aberto), no cartão clicável do Início. Fases 01 a 05 (a 05 corrige a retomada e o tempo escondido); a 04 para de contar, sem deslogar, após 10 minutos sem atividade (`_plan/_duvidas/Bloco_14_tempo_de_estudo.md`). VPS: ver Bloco X.
 
 Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, bloqueada até o contrato ser aprovado. Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação). VPS: não é preocupação agora (ver Bloco X).
 

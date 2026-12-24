@@ -8,7 +8,7 @@ import '/src/styles/lmsFont.css'
 // ?public=gate (segura a lista pública até window.releasePublic()), ?areas=1 (uma área nos filtros),
 // ?gate=1 (segura o progresso até window.releaseProgress()), ?short=1 (títulos de uma linha),
 // ?others=N (cursos sem inscrição), ?courses=gate (segura os inscritos até window.releaseCourses())
-// ou ?courses=fail (os inscritos falham).
+// ou ?courses=fail (os inscritos falham), ?study=fail (a rota das horas de estudo falha).
 // Trilha: ?track=1 (há uma trilha, que só vira a "última" depois de aberta), ?track=last (já é a última),
 // ?track=fail (a rota da última trilha e a da visita falham), ?track=late (a primeira visita só responde
 // em window.releaseVisit()) ou ?track=hang (as duas rotas só terminam se o pedido for abortado).
@@ -56,6 +56,10 @@ window.fetch = async (url, options = {}) => {
     await window.coursesGate
     if (params.get('courses') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
     return Response.json([...enrolled])
+  }
+  if (pathname === '/students/S1/study-time') {
+    if (params.get('study') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
+    return Response.json({ converted_hours: 12, platform_seconds: 8100 })
   }
   if (pathname === '/students/S1/journey') {
     return Response.json({

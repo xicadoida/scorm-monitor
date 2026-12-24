@@ -315,7 +315,8 @@
 }
 
 .home-button:focus-visible,
-.home-link-button:focus-visible {
+.home-link-button:focus-visible,
+.home-summary-toggle:focus-visible {
   outline: 3px solid #f6c149;
   outline-offset: 2px;
 }
@@ -358,6 +359,90 @@
 .home-summary-label {
   font-size: 15px;
   font-weight: 600;
+}
+
+/* Cartão do Resumo que abre no próprio lugar: o botão ocupa o cartão e os detalhes ficam abaixo. */
+.home-summary-item--toggle {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+/*
+ * Em três colunas, só o cartão aberto cresce: ele ocupa uma segunda linha e os vizinhos ficam na
+ * primeira, com a altura de fechados. Em uma coluna cada um já tem a sua linha.
+ */
+@media (min-width: 700px) {
+  .home-summary:has([aria-expanded="true"]) {
+    grid-template-rows: auto 1fr;
+  }
+
+  .home-summary-item:has(> [aria-expanded="true"]) {
+    grid-row: span 2;
+  }
+}
+
+.home-summary-toggle {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 16px 44px 16px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Seta que indica que o cartão abre. */
+.home-summary-toggle::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.home-summary-toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+}
+
+.home-summary-details {
+  padding: 0 20px 16px;
+  font-size: 15px;
+}
+
+.home-summary-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 10px;
+}
+
+.home-summary-details dt {
+  font-weight: 600;
+}
+
+.home-summary-details dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.home-summary-details p {
+  margin: 0;
+  line-height: 1.4;
 }
 
 .home-empty,

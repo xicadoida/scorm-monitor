@@ -74,7 +74,8 @@ export function allowedScormCall(data) {
     (keys[data.version].has(key) || /^cmi\.interactions\.\d{1,5}\.result$/.test(key))
 }
 
-export function connectScormBridge({ iframe, launch, api12, api2004, getResume, onError = () => {}, hostWindow = window }) {
+// `onActivity`: o player isolado avisa que há alguém mexendo no curso, que o LMS não enxerga.
+export function connectScormBridge({ iframe, launch, api12, api2004, getResume, onError = () => {}, onActivity = () => {}, hostWindow = window }) {
   let disposed = false
   let documentId = null
   let channel = null
@@ -109,8 +110,13 @@ export function connectScormBridge({ iframe, launch, api12, api2004, getResume, 
       }
       return
     }
-    if (!initialized || data.type !== 'call' || data.documentId !== documentId || data.channel !== channel || !allowedScormCall(data)) return
+    if (!initialized || data.documentId !== documentId || data.channel !== channel) return
     if (launch.scope && (data.scope?.launchId !== launch.scope.launchId || data.scope?.courseCode !== launch.scope.courseCode)) return
+    if (data.type === 'activity') {
+      onActivity()
+      return
+    }
+    if (data.type !== 'call' || !allowedScormCall(data)) return
     // Nenhuma URL, identidade ou session_id vindo do pacote é executado.
     // As APIs capturadas pertencem somente ao curso/sessão abertos pelo LMS.
     const api = data.version === '1.2' ? api12 : api2004

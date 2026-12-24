@@ -90,6 +90,17 @@ try {
   await waitProgress(a.page, 'synthetic-12', 'pagina-3')
   passed.push('PASS: gateway autorizado executa SCORM 1.2 aninhado e persiste retomada no SQLite real')
 
+  // Mexer no curso isolado precisa chegar ao LMS, com o escopo da concessão (tempo de estudo).
+  await a.page.evaluate(() => {
+    window.fixtureActivity = []
+    addEventListener('message', event => { if (event.data?.type === 'activity') window.fixtureActivity.push(event.data) })
+  })
+  // O player avisa no máximo uma vez a cada 5 s.
+  await a.page.waitForTimeout(5100)
+  await a.frame.locator('body').hover()
+  await a.page.waitForFunction(() => window.fixtureActivity.length > 0, null, { timeout: 5000 })
+  assert.equal(await a.page.evaluate(() => window.fixtureActivity[0].scope.launchId), a.grant.grant_id)
+
   const b = await open('2004')
   assert.notEqual(a.grant.player_origin, b.grant.player_origin)
   assert.equal(b.result.resume, 'private-resume-2004')

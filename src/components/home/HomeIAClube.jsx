@@ -10,15 +10,29 @@ import { estimateProgress, splitFeatured } from '../../utils/homeCourses'
 import '../catalog/catalog.css'
 import './Home.css'
 
-/** Os três blocos do Resumo. Enquanto carrega mostra "—", para não afirmar um zero que ainda não se sabe. */
-function summaryItems({ inProgress, completed, hours }, loading) {
+const STUDY_TIME_NOTE = "Convertidas: carga horária dos cursos concluídos. Na plataforma: tempo com o curso aberto, contado a partir de agora."
+
+/**
+ * Os três blocos do Resumo; o de horas abre as duas medidas. Enquanto carrega mostra "—", para não
+ * afirmar um zero que ainda não se sabe.
+ */
+function summaryItems({ inProgress, completed, convertedHours, platformTime }, loading) {
+  const converted = loading ? "—" : convertedHours
   return [
     {
       value: loading ? "—" : inProgress,
       label: !loading && inProgress === 1 ? "Curso em andamento" : "Cursos em andamento"
     },
     { value: loading ? "—" : completed, label: !loading && completed === 1 ? "Concluído" : "Concluídos" },
-    { value: loading ? "—" : hours, label: "Horas de estudo" }
+    {
+      value: converted,
+      label: "Horas de estudo",
+      details: [
+        { label: "Convertidas", value: converted },
+        { label: "Na plataforma", value: loading ? "—" : platformTime }
+      ],
+      note: STUDY_TIME_NOTE
+    }
   ]
 }
 
@@ -33,7 +47,8 @@ function summaryItems({ inProgress, completed, hours }, loading) {
  * @param {object | null} [props.lastTrack] ver `buildHomeTrack`; null = sem trilha
  * @param {Array} props.otherCourses cursos do ambiente sem inscrição; vazio esconde a seção
  * @param {Record<string, object>} props.progressData progresso por `course_code`
- * @param {{inProgress: number, completed: number, hours: string}} props.summary ver `buildHomeSummary`
+ * @param {{inProgress: number, completed: number, convertedHours: string, platformTime: string}} props.summary
+ *   ver `buildHomeSummary`
  * @param {boolean} props.loading true enquanto a lista de inscritos, o progresso ou a lista pública
  *   não chegaram
  * @param {boolean} [props.othersLoading] true durante uma nova tentativa da lista pública

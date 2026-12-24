@@ -20,9 +20,10 @@ A saída é o player avisar o servidor de tempos em tempos (batimento) e o servi
 ## Fases
 | Fase | O que entrega | Estado |
 |---|---|---|
-| 01 | Backend: coluna, batimento e rota do tempo de estudo | pendente |
-| 02 | Frontend: o player envia o batimento | pendente |
-| 03 | Frontend: cartão "Horas de estudo" clicável com as duas medidas | pendente |
-| 04 | Parar de contar quem fica 10 minutos parado (sem deslogar) | pendente |
+| 01 | Backend: coluna, batimento e rota do tempo de estudo | implementada e verificada |
+| 02 | Frontend: o player envia o batimento | implementada e verificada |
+| 03 | Frontend: cartão "Horas de estudo" clicável com as duas medidas | implementada e verificada |
+| 04 | Parar de contar quem fica 10 minutos parado (sem deslogar) | implementada e verificada |
+| 05 | Correção: ponto de retomada do curso e tempo escondido fora da conta | implementada e verificada |
 
 Dúvidas: `_plan/_duvidas/Bloco_14_tempo_de_estudo.md`.

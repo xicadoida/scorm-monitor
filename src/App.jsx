@@ -13,6 +13,7 @@ import { buildPlayerNavItems } from './utils/playerNav'
 import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/appHistory'
 import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser } from './utils/environmentChooser'
 import { otherEnvironments } from './utils/environmentSwitcher'
+import { startHeartbeat, watchActivity } from './utils/heartbeat'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -57,7 +58,11 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     sessionsCount: 0
   })
 
-  const [sessionId, setSessionId] = useState(null)
+  // Encerra a sessão aberta no player (último batimento e finish). O logout chama antes de sair,
+  // porque a limpeza do efeito do player só roda quando o token já foi apagado.
+  const endStudyRef = useRef(() => Promise.resolve())
+  // Parado há tempo demais: a contagem parou e o aviso "Você ainda está aí?" está na tela.
+  const [idle, setIdle] = useState(false)
   const [loggedStudent, setLoggedStudent] = useState(null)
   const [landingEvent, setLandingEvent] = useState(null)
   const [pendingCourseCode, setPendingCourseCode] = useState(() => new URLSearchParams(window.location.search).get("curso"))
@@ -97,6 +102,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // Mesma saída para o dashboard e para o cabeçalho do player.
   async function logout() {
     try {
+      await endStudyRef.current()
       await fetch(`${API_URL}/auth/logout`, { method: "POST" })
     } catch {
       // Mesmo sem rede, nao manter uma sessao local que a pessoa pediu para encerrar.
@@ -118,11 +124,22 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     }
   }
 
+  // keepalive: o pedido precisa chegar mesmo com a aba fechando. O Authorization vem de main.jsx.
   async function finishBackendSession(id) {
     if (!id) return
 
     await fetch(`${API_URL}/sessions/${id}/finish`, {
-      method: "POST"
+      method: "POST",
+      keepalive: true
+    })
+  }
+
+  // Avisa que o curso segue aberto; o servidor calcula o trecho desde o aviso anterior.
+  // `resume` marca a volta de uma pausa: o servidor não soma o trecho parado.
+  async function sendHeartbeat(id, resume) {
+    await fetch(`${API_URL}/sessions/${id}/heartbeat${resume ? '?resume=true' : ''}`, {
+      method: "POST",
+      keepalive: true
     })
   }
 
@@ -347,32 +364,6 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
 
 
   useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (sessionId) {
-        navigator.sendBeacon(
-          `${API_URL}/sessions/${sessionId}/finish`
-        )
-      }
-    }
-
-    window.addEventListener(
-      "beforeunload",
-      handleBeforeUnload
-    )
-
-    return () => {
-      window.removeEventListener(
-        "beforeunload",
-        handleBeforeUnload
-      )
-
-      if (sessionId) {
-        finishBackendSession(sessionId)
-      }
-    }
-  }, [sessionId])
-
-  useEffect(() => {
     const generation = ++progressGenerationRef.current
     let cancelled = false
     if (selectedCourse && currentPage === 'player') {
@@ -490,7 +481,12 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     if (!selectedCourse || !selectedStudent || currentPage !== "player" || scormLaunch?.mode === 'blocked') return
 
     let currentSessionId = null
+    // Existe do momento em que a sessão abre até o player sair da tela; chamar encerra uma vez só.
+    let endStudy = null
     let cancelled = false
+    const registerActivity = () => endStudy?.activity()
+    // Vê o app e os quadros de mesma origem; o player isolado avisa pela ponte SCORM.
+    const stopWatching = watchActivity(window, registerActivity)
     let contentGrantId = null
     let pendingSessionUpdate = {}
     const interactionResults = new Map()
@@ -528,7 +524,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       console.info("[SCORM] Resposta capturada:", match[1], normalizedResult)
     }
 
-    // A sessao e criada no servidor; setSessionId ocorre apos esse POST.
+    // A sessao e criada no servidor; o batimento so comeca apos esse POST.
     const sessionReady = scormLaunch.mode === 'legacy' ? startBackendSession() : progressRequestRef.current.then(() => {
       if (cancelled) throw new Error('Abertura cancelada.')
       return startBackendSession()
@@ -536,7 +532,14 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     sessionReady.then(id => {
       if (!cancelled) {
         currentSessionId = id
-        setSessionId(id)
+        endStudy = startHeartbeat({
+          beat: ({ resume }) => sendHeartbeat(id, resume),
+          finish: () => finishBackendSession(id),
+          doc: document,
+          clock: window,
+          onIdle: setIdle,
+        })
+        endStudyRef.current = endStudy
         if (Object.keys(pendingSessionUpdate).length > 0) {
           updateBackendSession(id, pendingSessionUpdate, contentGrantId).catch(() => {
             if (!cancelled) setPlayerError('Não foi possível gravar o progresso.')
@@ -736,6 +739,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         if (cancelled) { revokeGrant(contentGrantId); return }
         disconnectBridge = connectScormBridge({ iframe, launch, api12: api, api2004,
           getResume: () => resumeRequest,
+          onActivity: registerActivity,
           onError: () => { revokeGrant(contentGrantId); setPlayerError('Acesso ao conteúdo expirado ou indisponível. Reabra o curso.') },
         })
         setProtectedLaunch({ courseCode: courseId, launch })
@@ -746,6 +750,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       const resumeRequest = progressRequestRef.current
       disconnectBridge = connectScormBridge({
         iframe, launch: scormLaunch, api12: api, api2004,
+        onActivity: registerActivity,
         getResume: async () => {
           await sessionReady
           return await resumeRequest
@@ -770,8 +775,15 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       }
     }
 
+    // Fechar a aba não roda a limpeza do efeito.
+    const handleBeforeUnload = () => { endStudy?.({ unloading: true }) }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+
     return () => {
       cancelled = true
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      endStudy?.()
+      stopWatching()
       disconnectBridge()
       if (contentGrantId) revokeGrant(contentGrantId)
       clearTimeout(completionTimer)
@@ -993,6 +1005,25 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         }}
         onLogout={logout}
       />
+
+      {/* O curso continua montado por baixo, no mesmo ponto; a caixa não bloqueia a tela. */}
+      {idle && (
+        <div data-idle-warning role="alert" style={{
+          position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 1998,
+          width: 'min(340px, calc(100vw - 32px))', boxSizing: 'border-box', padding: '24px',
+          background: '#fff', borderRadius: '12px', boxShadow: '0 12px 40px rgba(0, 0, 0, 0.35)',
+          textAlign: 'center', color: 'var(--lms-navy, #0f3b6f)', fontFamily: 'var(--lms-font, sans-serif)',
+        }}>
+          <p style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 700 }}>Você ainda está aí?</p>
+          <p style={{ margin: '0 0 16px', color: '#333' }}>O tempo de estudo parou de contar.</p>
+          <button type="button" onClick={() => endStudyRef.current.activity?.()} style={{
+            padding: '10px 24px', border: 'none', borderRadius: '8px', cursor: 'pointer',
+            background: 'var(--lms-navy, #0f3b6f)', color: '#fff', font: 'inherit', fontWeight: 600,
+          }}>
+            Continuar
+          </button>
+        </div>
+      )}
 
       <div style={{ flex: 1 }}>
         {scormLaunch?.mode === 'blocked' || playerError ? (

@@ -37,6 +37,11 @@ class CourseSession(Base):
     updated_at = Column(DateTime, default=datetime.utcnow)
     completed_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
+    # Tempo com o curso aberto, somado pelo servidor a cada batimento
+    # (migrate_add_session_active_seconds.py). NULL em last_heartbeat_at = a
+    # sessão ainda não recebeu batimento, e o trecho conta desde started_at.
+    active_seconds = Column(Integer, nullable=False, default=0, server_default="0")
+    last_heartbeat_at = Column(DateTime, nullable=True)
 
 
 class Course(Base):

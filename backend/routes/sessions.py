@@ -1,3 +1,8 @@
+"""Rotas das sessões de curso: abrir, atualizar, encerrar, progresso e tempo de estudo.
+
+Não entrega o conteúdo SCORM; isso fica em ``routes/scorm_access.py``.
+"""
+
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Header
@@ -8,10 +13,16 @@ from schemas import (
     SessionStartRequest,
     SessionUpdateRequest
 )
-from auth_utils import CurrentUser, get_current_user, require_admin
+from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
 from event_utils import student_can_access_course
+from journey import hours_converted, is_course_completed
+from routes.students import _journey_courses
 
 router = APIRouter()
+
+# Teto de um batimento: intervalo maior (computador suspenso, aba congelada)
+# não vira tempo de estudo.
+HEARTBEAT_MAX_SECONDS = 90
 
 
 def _has_active_course_access(
@@ -229,6 +240,8 @@ def get_progress(
 
     Além do estado da última sessão, traz `last_access_at` (ISO 8601 UTC com
     "Z") e `score` (maior nota entre as sessões); ambos são `null` sem dados.
+    `suspend_data` e `lesson_location` vêm juntos da sessão mais recente que
+    tem um dos dois preenchido; sem nenhuma, são vazios.
     """
     if not current_user.is_admin and current_user.student_code != student_id:
         raise HTTPException(status_code=403, detail="Você não tem acesso ao progresso de outra pessoa.")
@@ -266,9 +279,16 @@ def get_progress(
             "score": None
         }
 
-    latest_session = max(
-        sessions,
-        key=lambda session: session.updated_at or session.started_at
+    def recency(session):
+        return session.updated_at or session.started_at
+
+    latest_session = max(sessions, key=recency)
+
+    # Reabrir o curso cria uma sessão vazia: ela não pode apagar o ponto de retomada.
+    resume_session = max(
+        (s for s in sessions if s.suspend_data or s.lesson_location),
+        key=recency,
+        default=None,
     )
 
     # As datas ficam gravadas em UTC sem fuso; o "Z" avisa o cliente disso.
@@ -286,8 +306,8 @@ def get_progress(
     completed = any(session.status == "passed" for session in sessions)
 
     result = {
-        "suspend_data": latest_session.suspend_data,
-        "lesson_location": latest_session.lesson_location,
+        "suspend_data": (resume_session.suspend_data or "") if resume_session else "",
+        "lesson_location": (resume_session.lesson_location or "") if resume_session else "",
         "student_id": student_id,
         "course_id": course_id,
         "completed": completed,
@@ -306,6 +326,7 @@ def get_progress(
     return result
 @router.post("/sessions/{session_id}/finish")
 def finish_session(session_id: int, current_user: CurrentUser = Depends(get_current_user)):
+    """Encerra a sessão gravando apenas ``ended_at``."""
     db = SessionLocal()
 
     session = db.query(CourseSession).filter(
@@ -329,11 +350,106 @@ def finish_session(session_id: int, current_user: CurrentUser = Depends(get_curr
         db.close()
         raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
 
+    # updated_at fica como está: encerrar uma aba antiga não pode fazer a sessão
+    # dela passar à frente de uma que gravou progresso depois.
     session.ended_at = datetime.utcnow()
-    session.updated_at = datetime.utcnow()
 
     db.commit()
     db.refresh(session)
     db.close()
 
     return {"message": "Session finished"}
+
+
+@router.post("/sessions/{session_id}/heartbeat")
+def heartbeat_session(
+    session_id: int,
+    resume: bool = False,
+    current_user: CurrentUser = Depends(get_current_user),
+):
+    """Soma à sessão o tempo com o curso aberto desde o último batimento.
+
+    Sem corpo: o trecho é calculado pelo relógio do servidor, em segundos
+    inteiros e limitado a ``HEARTBEAT_MAX_SECONDS``, contado desde o último
+    batimento (ou ``started_at``, no primeiro). Sessão encerrada não soma.
+    Com ``resume=true`` (volta de uma pausa) nada é somado: o instante só passa
+    a ser o ponto de partida do próximo trecho.
+    Autorização igual à de ``POST /sessions/{session_id}/finish``.
+    """
+    db = SessionLocal()
+    try:
+        session = db.query(CourseSession).filter(CourseSession.id == session_id).first()
+
+        if not session:
+            return {"error": "Session not found"}
+
+        if not current_user.is_admin and current_user.student_code != session.student_id:
+            raise HTTPException(status_code=403, detail="Você não pode registrar tempo nesta sessão.")
+
+        if not current_user.is_admin and not _has_active_course_access(
+            db,
+            current_user.student_code,
+            session.course_id,
+            current_user.active_event_id,
+        ):
+            raise HTTPException(status_code=403, detail="Você não tem acesso a este curso.")
+
+        if session.ended_at is None:
+            now = datetime.utcnow()
+            since = session.last_heartbeat_at or session.started_at
+            if since and not resume:
+                # Trunca em vez de arredondar: senão batimentos muito próximos
+                # somariam mais do que o tempo decorrido.
+                elapsed = int((now - since).total_seconds())
+                session.active_seconds += max(0, min(elapsed, HEARTBEAT_MAX_SECONDS))
+            session.last_heartbeat_at = now
+            # updated_at fica como está: ele elege a sessão que GET /progress
+            # usa para retomar o curso, e uma aba parada não pode vencer.
+            db.commit()
+
+        return {"message": "Heartbeat recorded"}
+    finally:
+        db.close()
+
+
+@router.get("/students/{student_code}/study-time")
+def get_study_time(
+    student_code: str,
+    current_user: CurrentUser = Depends(require_self_or_admin),
+):
+    """Devolve ``{"converted_hours", "platform_seconds"}`` do aluno.
+
+    ``converted_hours`` é a carga horária (em horas) dos cursos concluídos, cada
+    curso uma vez, qualquer que seja o tempo gasto; ``platform_seconds`` é o
+    tempo somado pelos batimentos. As duas medidas consideram os mesmos cursos
+    visíveis em ``GET /students/{student_code}/courses``.
+    """
+    db = SessionLocal()
+    try:
+        courses = _journey_courses(db, student_code, current_user)
+        sessions_by_course = {}
+        for session in (
+            db.query(
+                CourseSession.course_id,
+                CourseSession.status,
+                CourseSession.active_seconds,
+            )
+            .filter(CourseSession.student_id == student_code)
+            .all()
+        ):
+            sessions_by_course.setdefault(session.course_id, []).append(session)
+    finally:
+        db.close()
+
+    return {
+        "converted_hours": hours_converted(
+            course.duration_hours
+            for course in courses
+            if is_course_completed(sessions_by_course.get(course.course_code, []))
+        ),
+        "platform_seconds": sum(
+            session.active_seconds
+            for course in courses
+            for session in sessions_by_course.get(course.course_code, [])
+        ),
+    }

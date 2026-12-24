@@ -14,7 +14,7 @@ const docA = 'document-00000000-0000-4000-8000-000000000001'
 const docB = 'document-00000000-0000-4000-8000-000000000002'
 const ready = documentId => ({ protocol: SCORM_PROTOCOL, type: 'ready', documentId })
 
-function fixture(getResume = async () => ({ suspend_data: 'saved', lesson_location: 'chapter-2' }), launch = isolated()) {
+function fixture(getResume = async () => ({ suspend_data: 'saved', lesson_location: 'chapter-2' }), launch = isolated(), onActivity) {
   const listeners = new Map()
   const frameListeners = new Map()
   const sent = []
@@ -40,7 +40,7 @@ function fixture(getResume = async () => ({ suspend_data: 'saved', lesson_locati
   )
   const dispose = connectScormBridge({
     iframe, launch, api12: api('1.2'), api2004: api('2004'),
-    getResume, onError: error => errors.push(error.message), hostWindow,
+    getResume, onError: error => errors.push(error.message), onActivity, hostWindow,
   })
   const emit = async (data, source = iframe.contentWindow, origin = playerOrigin) => {
     await listeners.get('message')?.({ data, source, origin })
@@ -222,4 +222,26 @@ test('somente o último ready pode concluir init mesmo se documentId anterior fo
   assert.equal(inits.length, 1)
   assert.deepEqual(inits[0].message.resume, { suspend_data: 'newest', lesson_location: 'chapter-new' })
   bridge.dispose()
+})
+
+test('aviso de atividade do player só vale depois do init, com origem, canal, documento e escopo certos', async () => {
+  const scope = { launchId: 'c'.repeat(32), courseCode: 'course' }
+  let activities = 0
+  const bridge = fixture(undefined, { ...isolated(), scope }, () => { activities += 1 })
+  const activity = { protocol: SCORM_PROTOCOL, type: 'activity', documentId: docA, channel: 'unknown', scope }
+  await bridge.emit(activity)
+  await bridge.emit(ready(docA))
+  const authorized = { ...activity, channel: bridge.sent.at(-1).message.channel }
+  await bridge.emit(authorized, {}, playerOrigin)
+  await bridge.emit(authorized, bridge.iframe.contentWindow, 'https://other.tests.invalid')
+  await bridge.emit(activity)
+  await bridge.emit({ ...authorized, documentId: docB })
+  await bridge.emit({ ...authorized, scope: undefined })
+  assert.equal(activities, 0)
+  await bridge.emit(authorized)
+  assert.equal(activities, 1)
+  assert.deepEqual(bridge.calls, [])
+  bridge.dispose()
+  await bridge.emit(authorized)
+  assert.equal(activities, 1)
 })

@@ -144,6 +144,8 @@ function Dashboard({
   const returningFromInternalRef = useRef(isInternalPage(currentHistoryState()?.lms))
   // Cartão da última trilha (só IAClube): `undefined` enquanto não se sabe; `null` sem trilha ou com falha.
   const [lastTrack, setLastTrack] = useState(undefined)
+  // Resposta de GET /students/{código}/study-time (só IAClube); null enquanto não chega ou se falhar.
+  const [studyTime, setStudyTime] = useState(null)
   // Registro da visita mais recente, para o Início só pedir a última trilha depois que ele chegar.
   const trackVisitRef = useRef(Promise.resolve())
   const [progressData, setProgressData] = useState({})
@@ -567,6 +569,28 @@ function Dashboard({
     }
 
     loadLastTrack()
+    return () => { cancelled = true }
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+
+  // Fica fora de `homeLoading`: a home não espera nem quebra por causa das horas de estudo.
+  useEffect(() => {
+    if (!isIAClubeHome || activeTab !== "inicio" || !selectedStudent) return undefined
+    let cancelled = false
+
+    async function loadStudyTime() {
+      let data = null
+      try {
+        const response = await fetch(
+          `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/study-time`
+        )
+        if (response.ok) data = await response.json()
+      } catch {
+        // Sem o dado, o cartão mostra "—".
+      }
+      if (!cancelled) setStudyTime(data)
+    }
+
+    loadStudyTime()
     return () => { cancelled = true }
   }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
 
@@ -1278,7 +1302,7 @@ function Dashboard({
               onOpenTrack={code => { setActiveTab("trilhas"); openTrack(code) }}
               otherCourses={otherCourses}
               progressData={progressData}
-              summary={buildHomeSummary(safeCourses, progressData)}
+              summary={buildHomeSummary(safeCourses, progressData, studyTime)}
               loading={homeLoading}
               othersLoading={publicRetrying}
               // Com uma lista anterior em mãos, uma falha na recarga não a troca pelo aviso.

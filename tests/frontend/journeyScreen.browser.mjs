@@ -379,8 +379,6 @@ try {
     const noScroll = async label => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `rolagem horizontal ${label}`)
     const smallest = () => page.locator('.journey, .journey *').evaluateAll(nodes => Math.min(...nodes
       .filter(node => [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim()))
-      // O passador de páginas é o do Dashboard (13px), usado como está até existir o do Bloco 16.
-      .filter(node => !(node.tagName === 'BUTTON' && /^(\d+|[‹›])$/.test(node.textContent.trim())))
       .map(node => parseFloat(getComputedStyle(node).fontSize))))
     for (const [width, columns] of [[1440, 4], [1280, 4], [1100, 3], [1024, 2], [500, 1]]) {
       await page.setViewportSize({ width, height: 900 })

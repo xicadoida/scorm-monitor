@@ -7,6 +7,7 @@ import {
   catalogEmptyMessage,
   isRestricted,
   paginate,
+  paginationWindow,
 } from '../../src/utils/catalogCards.js'
 import { searchItems } from '../../src/utils/search.js'
 
@@ -173,4 +174,56 @@ test('cursos: busca, depois filtros, depois paginação (10 cursos, 9 na área, 
   assert.equal(counts.profiles['Gestor'], 9)
   assert.equal(applyCatalogFilters(searched, { area: 'Dados', profile: 'Gestor' }).length, 0)
   courses.forEach(card => assert.equal('tags' in card || 'label' in card, false))
+})
+
+test('paginationWindow: primeira, última e atual com vizinhas; reticências só em buraco de 2 ou mais', () => {
+  const cases = [
+    [7, 1, [1, 2, 'ellipsis', 7]],
+    // 7/4 e 8/5: buraco de uma página mostra o número, como a função `janela` do protótipo.
+    [7, 4, [1, 2, 3, 4, 5, 6, 7]],
+    [7, 7, [1, 'ellipsis', 6, 7]],
+    [5, 3, [1, 2, 3, 4, 5]],
+    [2, 1, [1, 2]],
+    [2, 2, [1, 2]],
+    [1, 1, [1]],
+    [8, 2, [1, 2, 3, 'ellipsis', 8]],
+    [8, 5, [1, 'ellipsis', 4, 5, 6, 7, 8]],
+    [9, 5, [1, 'ellipsis', 4, 5, 6, 'ellipsis', 9]],
+  ]
+  for (const [total, current, expected] of cases) {
+    assert.deepEqual(paginationWindow(total, current), expected, `total ${total}, atual ${current}`)
+  }
+})
+
+test('paginationWindow limita a página atual à faixa e trata total inválido como 1', () => {
+  assert.deepEqual(paginationWindow(7, 0), paginationWindow(7, 1))
+  assert.deepEqual(paginationWindow(7, -3), paginationWindow(7, 1))
+  assert.deepEqual(paginationWindow(7, 99), paginationWindow(7, 7))
+  for (const current of [undefined, Number.NaN, 'x']) {
+    assert.deepEqual(paginationWindow(7, current), paginationWindow(7, 1), String(current))
+  }
+  for (const total of [0, -5, undefined, null, Number.NaN, Number.POSITIVE_INFINITY, 'x']) {
+    assert.deepEqual(paginationWindow(total, 3), [1], String(total))
+  }
+  assert.deepEqual(paginationWindow(), [1])
+})
+
+test('paginationWindow: páginas em ordem, sem repetir, e sem duas reticências seguidas', () => {
+  for (let total = 1; total <= 30; total += 1) {
+    for (let current = -1; current <= total + 2; current += 1) {
+      const shown = paginationWindow(total, current)
+      const pages = shown.filter(item => item !== 'ellipsis')
+      const context = `total ${total}, atual ${current}`
+      assert.equal(pages[0], 1, context)
+      assert.equal(pages.at(-1), total, context)
+      assert.deepEqual(pages, [...new Set(pages)].sort((a, b) => a - b), context)
+      shown.forEach((item, index) => {
+        if (item !== 'ellipsis') return
+        // Reticências ficam entre dois números e escondem pelo menos duas páginas.
+        assert.equal(typeof shown[index - 1], 'number', context)
+        assert.equal(typeof shown[index + 1], 'number', context)
+        assert.ok(shown[index + 1] - shown[index - 1] >= 3, context)
+      })
+    }
+  }
 })

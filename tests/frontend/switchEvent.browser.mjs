@@ -66,8 +66,8 @@ try {
   // Com o aviso aberto, a paginação da aba Cursos continua clicável no fim da rolagem.
   await page.evaluate(() => { window.publicCourses = Array.from({ length: 40 }, (_, i) => ({ course_code: `PUB${i}`, title: `Curso público ${i}` })) })
   await page.getByRole('button', { name: 'Cursos', exact: true }).click()
-  const pageButtons = page.getByRole('button', { name: /^(‹|›|\d+)$/ })
-  await page.getByRole('button', { name: '›', exact: true }).waitFor({ timeout: 5000 })
+  const pageButtons = page.getByRole('navigation', { name: 'Paginação' }).getByRole('button')
+  await page.getByRole('button', { name: 'Próxima', exact: true }).waitFor({ timeout: 5000 })
   await atPageEnd(async width => {
     assert.equal(await dock.getByRole('alert').count(), 1)
     const covered = await pageButtons.evaluateAll(buttons => buttons.filter(button => {

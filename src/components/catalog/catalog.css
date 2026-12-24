@@ -527,6 +527,56 @@
   cursor: pointer;
 }
 
+/* Passador de páginas: alinhado à direita, 28px abaixo da grade (o respiro medido no protótipo). */
+.catalog-pag {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+  font-family: var(--lms-font);
+}
+
+/* Número, seta e reticências ocupam o mesmo círculo de 36px (só alarga com 3 dígitos ou mais). */
+.catalog-pag__btn,
+.catalog-pag__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-navy, #0f3b6f);
+}
+
+.catalog-pag__btn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* --catalog-pag-accent só existe quando o componente recebe a prop `color`. */
+.catalog-pag__btn[aria-current="page"] {
+  background: var(--catalog-pag-accent, var(--lms-orange, #e63616));
+  color: #fff;
+}
+
+.catalog-pag__btn:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
+}
+
+.catalog-pag__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 @media (max-width: 640px) {
   .catalog-tools {
     position: relative;

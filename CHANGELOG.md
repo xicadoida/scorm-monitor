@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Planejamento dos Blocos 16, 17 e 20: exemplos da paginação, catálogo com preferência e cargos
+## 2026-12-24 · Passador de páginas igual ao protótipo (Bloco 16)
 **Estado:** pendente
+
+Abas Cursos e Trilhas, e também a Minha jornada, passam a mostrar a janela de páginas com reticências. Três fases verificadas: APROVADO, 394 testes OK. Só frontend: falta o upload manual na Hostinger.
+
+```
+git add CHANGELOG.md src/components/catalog/CatalogPagination.jsx src/components/catalog/catalog.css src/pages/Dashboard.jsx src/styles/theme.js src/utils/catalogCards.js tests/frontend/catalogCards.test.mjs tests/frontend/catalogPagination.test.mjs tests/frontend/catalogPagination.browser.mjs tests/frontend/dashboardPagination.test.mjs tests/frontend/fixtures/catalog-pagination.html tests/frontend/fixtures/catalog-pagination.jsx tests/frontend/journeyScreen.browser.mjs tests/frontend/switchEvent.browser.mjs _plan/Retorno/Bloco_16 _plan/Verificacao/Bloco_16 _plan/painel.csv _plan/fila.csv
+git commit -m "feat: passador de paginas igual ao prototipo (Bloco 16)
+
+- mostra primeira, ultima, atual e vizinhas, com reticencias
+- circulos sem borda, alinhado a direita, com rotulos de acessibilidade
+- vale para Cursos, Trilhas e Minha jornada
+- remove os estilos antigos do passador"
+git push
+```
+
+---
+
+## 2026-12-24 · Planejamento dos Blocos 16, 17 e 20: exemplos da paginação, catálogo com preferência e cargos
+**Estado:** commitado (417f6bd)
 
 Só planejamento. Bloco 16: exemplos e regra das reticências corrigidos nas três fases, e a dúvida sobre a Minha jornada. Bloco 17: Fase 03 reescrita com a escolha do dono (menus Área e Perfil já marcados, sem pastilhas, com a linha "vindo da sua preferência" e "Mostrando N de M"), dúvida 7 e prévia do catálogo. Bloco 20: cargos e acessos (todos os 7 cargos, por ambiente, toda a lógica agora com tela provisória), Fase 01 descritiva e dúvidas. O painel leva junto a linha da Fase 00 do Bloco 10. Código, relatórios e verificação do Bloco 16 ficam de fora.
 

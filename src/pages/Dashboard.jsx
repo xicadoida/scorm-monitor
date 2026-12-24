@@ -12,6 +12,7 @@ import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
+import { CatalogPagination } from '../components/catalog/CatalogPagination'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
 import {
   decideJourneyPopstate,
@@ -54,10 +55,6 @@ import {
   progressTrack,
   progressFill,
   emptyStateText,
-  paginationWrapper,
-  paginationButton,
-  paginationButtonActive,
-  paginationArrow,
   accountCard,
   input,
   errorMessage,
@@ -874,41 +871,9 @@ function Dashboard({
     )
   }
 
+  // Fica como função porque a "Minha jornada" também a recebe, para o passador ser um só.
   function renderPagination(currentPage, total, onChange) {
-    if (total <= 1) return null
-
-    return (
-      <div style={paginationWrapper}>
-        <button
-          type="button"
-          style={paginationArrow}
-          onClick={() => onChange(Math.max(1, currentPage - 1))}
-          disabled={currentPage === 1}
-        >
-          ‹
-        </button>
-
-        {Array.from({ length: total }, (_, i) => i + 1).map(n => (
-          <button
-            key={n}
-            type="button"
-            style={n === currentPage ? paginationButtonActive : paginationButton}
-            onClick={() => onChange(n)}
-          >
-            {n}
-          </button>
-        ))}
-
-        <button
-          type="button"
-          style={paginationArrow}
-          onClick={() => onChange(Math.min(total, currentPage + 1))}
-          disabled={currentPage === total}
-        >
-          ›
-        </button>
-      </div>
-    )
+    return <CatalogPagination page={currentPage} totalPages={total} onChange={onChange} />
   }
 
   function renderMeusCursos() {

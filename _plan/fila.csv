@@ -82,9 +82,9 @@
 81,15,05,✅,Correção: brechas de acesso e publicação,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 82,15,commit,✅,Commit do Bloco 15,Feito: 6110371
 83,14,06,✅,Horas convertidas contam todo curso já concluído,Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 7 e 8 de _duvidas/Bloco_14_tempo_de_estudo.md). Commitada (63674e1)
-84,16,01,⏳,"Frontend, regra da janela de páginas (função pura)",Aguardando: pronta para executar
-85,16,02,⏳,"Frontend, componente CatalogPagination",Aguardando: depende da Fase 01
-86,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas",Aguardando: depende da Fase 02
+84,16,01,✅,"Frontend, regra da janela de páginas (função pura)",Implementada e verificada: APROVADO. Não commitada
+85,16,02,✅,"Frontend, componente CatalogPagination",Implementada e verificada: APROVADO. Não commitada
+86,16,03,✅,"Frontend, trocar o passador nas abas Cursos e Trilhas",Implementada e verificada: APROVADO. Não commitada; falta upload do frontend
 87,13,02,✅,"Backend, rotas por item, rota de áreas e exportação do catálogo","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 14 a 16 de _duvidas/Bloco_13_contrato_de_dados.md). Não commitada"
 88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (f033a18)
 89,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)

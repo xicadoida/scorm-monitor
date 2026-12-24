@@ -124,3 +124,29 @@ export function paginate(items, page, perPage = CATALOG_PER_PAGE) {
 
   return { items: items.slice(start, start + perPage), page: current, totalPages }
 }
+
+/**
+ * Escolhe o que o passador de páginas mostra: a primeira, a última e a atual com uma vizinha de cada
+ * lado. Buraco de uma só página mostra o número (reticências ocupariam o mesmo lugar); de duas ou
+ * mais vira `'ellipsis'`.
+ * @param {number} totalPages total de páginas; menor que 1 ou inválido vira 1
+ * @param {number} currentPage página atual, a partir de 1; fora da faixa vai para a mais próxima
+ *   válida; inválida vira 1
+ * @returns {Array<number | 'ellipsis'>} na ordem de exibição: `paginationWindow(7, 1)` devolve
+ *   `[1, 2, 'ellipsis', 7]`
+ */
+export function paginationWindow(totalPages, currentPage) {
+  const total = Number.isFinite(Number(totalPages)) ? Math.max(Math.trunc(Number(totalPages)), 1) : 1
+  const requested = Number.isFinite(Number(currentPage)) ? Math.trunc(Number(currentPage)) : 1
+  const current = Math.min(Math.max(requested, 1), total)
+
+  const chosen = [...new Set([1, current - 1, current, current + 1, total])]
+    .filter(page => page >= 1 && page <= total)
+    .sort((a, b) => a - b)
+
+  return chosen.flatMap((page, index) => {
+    const gap = index === 0 ? 0 : page - chosen[index - 1] - 1
+    if (gap === 0) return [page]
+    return gap === 1 ? [page - 1, page] : ['ellipsis', page]
+  })
+}

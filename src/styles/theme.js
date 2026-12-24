@@ -210,42 +210,6 @@ export const emptyStateText = {
   fontSize: "14px"
 }
 
-// ---- Paginação ----
-
-export const paginationWrapper = {
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: "8px",
-  marginTop: "12px"
-}
-
-export const paginationButton = {
-  width: "32px",
-  height: "32px",
-  borderRadius: "999px",
-  border: "1px solid #d1d5db",
-  background: colors.white,
-  color: "#374151",
-  cursor: "pointer",
-  fontSize: "13px",
-  fontWeight: "bold"
-}
-
-export const paginationButtonActive = {
-  ...paginationButton,
-  background: "var(--lms-orange, " + colors.orange + ")",
-  border: "1px solid var(--lms-orange, " + colors.orange + ")",
-  color: colors.white
-}
-
-export const paginationArrow = {
-  ...paginationButton,
-  background: "transparent",
-  border: "none",
-  fontSize: "16px"
-}
-
 // ---- Conta ----
 
 export const accountCard = {

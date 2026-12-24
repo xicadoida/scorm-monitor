@@ -1,6 +1,6 @@
 1. [Implementar] Bloco 17, Fase 01: backend da preferência
 2. [Decisões] Bloco 20, dúvida 4.1: posição na fila
-3. [Decisões] Bloco 20, dúvida 12: estilo dos comentários
+3. [Decisões] Bloco 10, dúvida 13: estilo dos comentários
 4. [Decisões] Bloco 10: escolher o par (P, L, F, K)
 5. [Planejador] Bloco 10, Fase 00: reorganizar fases
 6. [Decisões] Bloco 12: estilo da aba Conta

@@ -22,6 +22,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
 | [11](#d11) | 🤖 | Acertos da jornada antes de publicar |
 | [12](#d12) | 🤖 | Alcance da busca nova |
+| [13](#d13) | 🔴 | Qual estilo dos comentários do professor no pop-up |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -289,5 +290,31 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 
 - O painel admin, "Meus Módulos" do evento e os filtros do relatório seguem com a busca antiga (sem ignorar acento e sem palavras soltas). O plano só mexia no admin se a busca por código falhasse, e ela funciona.
 - "t4" traz só a trilha T4. "T 4", com espaço, traz a T4 primeiro e depois outras com "t" e "4" (C4, E4, T14...). O pedido era achar a T4, e ela vem no topo.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d13"></a>
+## 13 · 🔴 Qual estilo dos comentários do professor no pop-up (C2 na frente)
+
+**Contexto:** a prévia [curso_par.html](../Implementacao/Bloco_10/modelos/curso_par.html) tem 7 estilos para o aluno, o professor e o administrador chegarem aos comentários dentro do pop-up do curso, sem janela por cima. A janela não muda de tamanho ao trocar de tela; a lista cresce até 3 comentários e depois rola.
+
+| Estilo | Em uma frase | Opinião do dono (24/12/2026) |
+|---|---|---|
+| C1 | Abas coladas na beirada direita | **removido** ("o que eu menos gostei") |
+| C2 | Balão redondo no cantinho, com o número de comentários | **"gostei muito, bastante mesmo"** |
+| C3 | Painel encostado ao lado, aberto por uma alça | sem opinião; ajustado para ficar centralizado |
+| C4 | Abas dentro da janela, sob o título | **"extremamente overkill"** |
+| C5 | Carrossel com setas nas beiradas (refeito) | "não é ruim, só não é bom"; refeito, a reavaliar |
+| C6 | Botão "Comentários" ao lado do "Ir para o curso" | novo, sem opinião |
+| C7 | Linguetas coladas no alto da janela | novo, sem opinião |
+| C8 | Balão do C2 com prévia do último comentário | novo, sem opinião |
+
+⭐ **Recomendação:** o **C2**; o C8 é a versão dele que já "conta" o comentário (autor e começo do texto) se você quiser chamar mais a atenção.
+
+❓ **Pergunta:** qual estilo vai para o site (C2 a C8)? Se for o C2, o C8 ou outro, dá para pedir ajustes ou variações.
+
+🔗 Movida do Bloco 20 (era a dúvida 12 de lá, 24/12/2026), porque o pop-up é implementado aqui. Entra na Fase 00. As regras de quem vê e escreve comentários (cargos) seguem no Bloco 20; a 11.2 de lá já está respondida (todas as listas).
 
 [⬆️ Voltar ao índice](#indice)

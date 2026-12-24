@@ -1,6 +1,8 @@
+<link rel="stylesheet" href="duvidas.css">
+
 # Dúvidas · Bloco 20 · Cargos e delegação de acesso
 
-Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1 e 11.3. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
+Status geral (24/12/2026): **nenhuma aberta**; o bloco está liberado para começar (Fase 01), logo depois do Bloco 17. Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1 e 11.3. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
 
 <a id="indice"></a>
 ## Índice
@@ -14,11 +16,10 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 | ↳ [2.3](#d2) | 🤖 | Lançar frequência é chave por professor |
 | ↳ [2.4](#d2) | 🤖 | Professor atribuído a cursos pelo administrador |
 | ↳ [2.5](#d2) | 🤖 | Comentário público sem resposta; administrador oculta |
-| ↳ [2.6](#d2) | ✅ | Comentário público dentro do pop-up do curso (estilo na dúvida 12) |
+| ↳ [2.6](#d2) | ✅ | Comentário público dentro do pop-up do curso (estilo: dúvida 13 do Bloco 10) |
 | ↳ [2.7](#d2) | ✅ | Filtro de comentários para administrador e professor |
 | [3](#d3) | ✅ | Cargo vale na plataforma toda ou por evento |
-| [4](#d4) | 🟡📢 | Escopo: toda a lógica agora; falta a posição na fila |
-| ↳ [4.1](#d4) | 🔴 | Em que posição da fila entra o Bloco 20 |
+| [4](#d4) | ✅ | Toda a lógica agora, logo depois do Bloco 17 |
 | [5](#d5) | 🤖 | O administrador atual continua mestre pela configuração |
 | [6](#d6) | 🤖 | Quem pode criar administradores |
 | [7](#d7) | 🤖 | Aluno é a base e os cargos somam |
@@ -26,7 +27,6 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 | [9](#d9) | 🤖 | Tela agora: ad hoc, na aba Acessos e perfis |
 | [10](#d10) | ✅ | Dado pessoal é só dos administradores |
 | [11](#d11) | ✅ | Clicar no cartão do curso abre o pop-up de detalhes primeiro, em todas as listas |
-| [12](#d12) | 🟡 | Qual estilo dos comentários no pop-up (C2 na frente) |
 | [13](#d13) | ✅ | A prévia mora no Bloco 10 e a Fase 00 reorganiza as fases |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
@@ -78,7 +78,7 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 | 2.3 | 🤖 | A permissão de **lançar frequência** é uma chave **por professor**, desligada por padrão, que o administrador liga e desliga. Ver a frequência não depende dela. |
 | 2.4 | 🤖 | Cada professor é **atribuído pelo administrador** a cursos (ou a um evento) e só vê e comenta o que lhe foi atribuído. |
 | 2.5 | 🤖 | Comentário **público** aparece para os alunos matriculados naquele curso, **sem resposta** do aluno por ora. O professor edita e apaga os próprios; o administrador pode **ocultar** qualquer um. |
-| 2.6 | ✅ | **Decisão (24/12/2026):** o comentário público aparece **no próprio pop-up do curso** (o mesmo pop-up de detalhes do Bloco 10), **sem um segundo pop-up por cima**: um elemento colado ao pop-up troca para a área dos comentários. O formato vem da prévia [curso_par.html](../Implementacao/Bloco_10/modelos/curso_par.html) (7 estilos, C2 a C8); a escolha final é a dúvida 12. |
+| 2.6 | ✅ | **Decisão (24/12/2026):** o comentário público aparece **no próprio pop-up do curso** (o mesmo pop-up de detalhes do Bloco 10), **sem um segundo pop-up por cima**: um elemento colado ao pop-up troca para a área dos comentários. O formato vem da prévia [curso_par.html](../Implementacao/Bloco_10/modelos/curso_par.html) (7 estilos, C2 a C8); a escolha do estilo é a dúvida 13 do Bloco 10, onde o pop-up será implementado. |
 | 2.7 | ✅ | **Decisão (24/12/2026):** a lista de comentários tem um **filtro** (menu "Filtrar" no canto superior direito, no estilo dos menus do catálogo) para o **administrador** e também para o **professor**, "exatamente o mesmo elemento". Critérios: quem vê (todos, só administradores, públicos, ocultos), sobre (curso todo, Essentials, Hands On) e autor. 🤖 O professor não tem a opção "Ocultos" (não vê os que o administrador ocultou) e o aluno não vê o filtro. |
 
 🔗 Ligada à dúvida 3 (o cargo vale por evento) e à 1 (cargo 3 pode virar o caso futuro da empresa).
@@ -105,7 +105,7 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 ---
 
 <a id="d4"></a>
-## 4 · 🟡📢 Quando atacar, e antes ou depois de quê
+## 4 · ✅ Quando atacar, e antes ou depois de quê
 
 **Contexto:** o bloco mexe em segurança (quem pode o quê). Ele pode ir antes do novo design do painel, como você quer, mas disputa tempo com os Blocos 10 (fases pendentes), 11, 17 e 18.
 
@@ -119,12 +119,13 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 - Entra de uma vez: os **7 cargos** (dúvida 1), o alcance **por ambiente** (dúvida 3), a regra de **dados pessoais** só para administradores (dúvida 10), a trava no backend (campo não devolvido, teste por cargo e por ambiente), a chave "lança frequência" por professor, a atribuição de professor a cursos e a ligação da empresa ao evento, e os comentários do professor.
 - A tela é **ad hoc**, no visual atual, na aba Acessos e perfis (dúvida 9). O desenho final fica para o novo design do painel.
 - 👉 Consequência: o bloco fica **maior** e deve ser dividido em várias fases (modelo de cargos e trava no backend primeiro; telas temporárias depois), mas todas dentro do Bloco 20, sem deixar cargo de fora.
+📝 **Decisão do dono (24/12/2026), sobre quando:** "Pode ser a A": **logo depois do Bloco 17**, mantendo o escopo da opção D acima (toda a lógica, interface temporária). A 4.1 confirma.
 
-📢 **Pendências:**
+📢 **Pendências (todas fechadas):**
 
 | Nº | Estado | Pergunta |
 |---|---|---|
-| 4.1 | 🔴 | **Em que posição da fila** entra o Bloco 20? ⭐ Recomendo **depois do Bloco 17** e antes das telas novas do painel, como você quer a lógica pronta antes do design. Ele disputa tempo com as fases pendentes do Bloco 10 e com os Blocos 11 e 18. |
+| 4.1 | ✅ | **Em que posição da fila** entra o Bloco 20? ⭐ **Decisão (24/12/2026):** "Pode ser" a recomendação: **depois do Bloco 17** e antes das telas novas do painel, com a lógica pronta antes do design. O Bloco 17 já está implementado, então o Bloco 20 pode começar pela Fase 01. |
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -228,32 +229,6 @@ Status geral (24/12/2026): **2 abertas** (4.1 e 12). Respondidas: 1 (todos os 7 
 | 11.3 | 🤖 | Aluno **sem comentário público** no curso: o pop-up fica igual ao de hoje, sem botão de comentários (nada de aba vazia). Professor e administrador sempre veem o botão. |
 
 🔗 Liga a 2.6 (onde o comentário aparece) e ao Bloco 10 (pop-up do curso em par).
-
-[⬆️ Voltar ao índice](#indice)
-
----
-
-<a id="d12"></a>
-## 12 · 🟡 Qual estilo dos comentários no pop-up (C2 na frente)
-
-**Contexto:** a prévia [curso_par.html](../Implementacao/Bloco_10/modelos/curso_par.html) tem 7 estilos para o aluno, o professor e o administrador chegarem aos comentários dentro do pop-up do curso, sem janela por cima. A janela não muda de tamanho ao trocar de tela; a lista cresce até 3 comentários e depois rola.
-
-| Estilo | Em uma frase | Opinião do dono (24/12/2026) |
-|---|---|---|
-| C1 | Abas coladas na beirada direita | **removido** ("o que eu menos gostei") |
-| C2 | Balão redondo no cantinho, com o número de comentários | **"gostei muito, bastante mesmo"** |
-| C3 | Painel encostado ao lado, aberto por uma alça | sem opinião; ajustado para ficar centralizado |
-| C4 | Abas dentro da janela, sob o título | **"extremamente overkill"** |
-| C5 | Carrossel com setas nas beiradas (refeito) | "não é ruim, só não é bom"; refeito, a reavaliar |
-| C6 | Botão "Comentários" ao lado do "Ir para o curso" | novo, sem opinião |
-| C7 | Linguetas coladas no alto da janela | novo, sem opinião |
-| C8 | Balão do C2 com prévia do último comentário | novo, sem opinião |
-
-⭐ **Recomendação:** o **C2**; o C8 é a versão dele que já "conta" o comentário (autor e começo do texto) se você quiser chamar mais a atenção.
-
-❓ **Pergunta:** qual estilo vai para o site (C2 a C8)? Se for o C2, o C8 ou outro, dá para pedir ajustes ou variações.
-
-🔗 Entra na Fase 00 do Bloco 10. A 11.2 já está respondida (todas as listas).
 
 [⬆️ Voltar ao índice](#indice)
 

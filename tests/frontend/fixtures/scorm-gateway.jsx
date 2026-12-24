@@ -15,6 +15,12 @@ window.fixtureGatewayMessages = []
 window.addEventListener('message', event => window.fixtureGatewayMessages.push(event.data))
 window.fetch = async (resource, options) => {
   const source = new URL(resource, location.origin)
+  // O servidor do gateway não sobe o router de alunos: a jornada é montada da lista de cursos real.
+  if (source.pathname.endsWith('/journey')) {
+    const list = await authenticated(config.apiOrigin + source.pathname.replace(/journey$/, 'courses'))
+    const courses = (await list.json()).map(course => ({ ...course, thumbnail_url: null, progress: 50, last_access_at: null }))
+    return Response.json({ courses, tracks: [], summary: {} })
+  }
   const target = config.apiOrigin + source.pathname + source.search
   const response = await authenticated(target, options)
   if (source.pathname === '/scorm/launches' && response.ok) window.fixtureGatewayLaunches.push(await response.clone().json())

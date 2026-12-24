@@ -11,10 +11,16 @@ async function backToCourses(page) {
   await page.getByRole('button', { name: 'Início', exact: true }).click()
 }
 
-// Os cursos matriculados com "Acessar" ficam em "Meus Cursos", que abre pelo link da home e não
-// espera o progresso chegar.
+// Os cursos matriculados ficam na aba Cursos da "Minha jornada", que abre pelo link da home e não
+// espera o progresso curso a curso.
 async function seeMyCourses(page) {
   await page.getByRole('button', { name: 'Ver todos os meus cursos' }).click()
+}
+
+// Botão (Iniciar, Continuar ou Revisar) do cartão do curso; o título vem quebrado em linhas.
+function courseButton(page, version) {
+  const heading = page.getByRole('heading', { name: new RegExp(`SCORM\\s*fictício\\s*${version}$`) })
+  return page.getByRole('listitem').filter({ has: heading }).getByRole('button')
 }
 const lms = process.argv[3]
 const content = process.argv[4]
@@ -35,7 +41,7 @@ try {
     const response = await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html${query}`)
     assert.equal(response.headers()['content-security-policy'].includes(isolated ? `frame-src ${content}` : "frame-src 'self'"), true)
     await seeMyCourses(page)
-    await page.getByText(`SCORM fictício ${version}`, { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+    await courseButton(page, version).click()
   }
   const courseFrame = async suffix => {
     await page.waitForFunction(() => document.querySelector('iframe[title="SCORM"]'))
@@ -77,7 +83,7 @@ try {
 
   await backToCourses(page)
   await seeMyCourses(page)
-  await page.getByText('SCORM fictício 2004', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+  await courseButton(page, '2004').click()
   const reopened = await result(await courseFrame('/scorm/synthetic-2004/index.html'))
   assert.equal(reopened.resume, 'fixture-2004-updated')
   assert.equal(reopened.location, 'pagina-2004')
@@ -160,7 +166,7 @@ try {
   // Um snapshot compartilhado sem geração enviaria a retomada A ao pacote B.
   await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html?playerOrigin=${encodeURIComponent(content)}&race=1`)
   await seeMyCourses(page)
-  await page.getByText('SCORM fictício 12', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+  await courseButton(page, '12').click()
   await page.waitForFunction(() => window.fixtureDelayedProgress.length >= 2)
   await backToCourses(page)
   const held = []
@@ -170,7 +176,7 @@ try {
     else return route.continue()
   })
   await seeMyCourses(page)
-  await page.getByText('SCORM fictício 2004', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+  await courseButton(page, '2004').click()
   await page.waitForFunction(() => window.fixtureRequests.some(request => request.path.endsWith('/sessions/start') && request.body.course_id === 'synthetic-2004'))
   await page.evaluate(() => window.fixtureReleaseProgress())
   await page.waitForTimeout(100)
@@ -183,7 +189,7 @@ try {
   for (const failure of ['403', '500', 'network']) {
     await page.goto(`${lms}/tests/frontend/fixtures/scorm-isolation.html?playerOrigin=${encodeURIComponent(content)}&sessionError=${failure}`)
     await seeMyCourses(page)
-    await page.getByText('SCORM fictício 12', { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+    await courseButton(page, '12').click()
     await page.getByRole('alert').filter({ hasText: /Não foi possível iniciar/ }).waitFor()
     assert.equal(page.frames().some(frame => frame.url().includes('/scorm/synthetic-')), false)
     assert.equal(await page.evaluate(() => window.fixtureRequests.some(request => request.path.endsWith('/update'))), false)

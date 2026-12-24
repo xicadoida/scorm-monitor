@@ -53,16 +53,21 @@ try {
   console.log('PASS: painel admin cria entrada e o Voltar do navegador leva ao dashboard')
 
   // Curso: o mesmo (o conteúdo SCORM fictício pode dar erro; a tela do curso continua sendo "player").
-  await page.getByRole('button', { name: 'Meus Cursos' }).click()
-  await page.getByRole('button', { name: 'Acessar' }).first().click()
+  // O curso é aberto pela "Minha jornada", que tem a própria entrada: são duas acima da inicial.
+  await page.getByRole('button', { name: 'Minha jornada' }).click()
+  await page.getByRole('button', { name: 'Iniciar' }).click()
   await page.getByRole('button', { name: 'Abrir menu da plataforma' }).waitFor({ timeout: 3000 })
   now = await state()
-  assert.deepEqual([now.length, now.lms, now.path], [initial.length + 1, 'player', initial.path])
+  assert.deepEqual([now.length, now.lms, now.path], [initial.length + 2, 'player', initial.path])
   await noDock()
   await page.goBack()
   await onDashboard()
+  await page.getByRole('heading', { name: 'Minha jornada' }).waitFor({ timeout: 3000 })
   assert.equal(await page.evaluate(() => window.sameDocument), true)
   console.log('PASS: curso cria entrada e o Voltar do navegador leva ao dashboard')
+  await page.goBack()
+  await page.getByRole('heading', { name: 'Últimos acessos' }).waitFor({ timeout: 3000 })
+  assert.equal((await state()).lms, null)
 
   // 3. Sair pelo app: a entrada é desfeita e o próximo Voltar sai da plataforma (não é "Voltar que não faz nada").
   await page.getByRole('button', { name: 'Painel admin' }).click()

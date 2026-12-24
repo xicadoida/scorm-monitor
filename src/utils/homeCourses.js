@@ -4,7 +4,8 @@
 
 /**
  * Abas do menu do IAClube, no dashboard e no cabeçalho do curso, na ordem do desenho.
- * "Minha jornada" usa a chave `meus-cursos`: abre a tela dos cursos em que a pessoa está inscrita.
+ * "Minha jornada" usa a chave `meus-cursos`, a mesma da tela "Meus Cursos" do evento; no IAClube ela
+ * abre a jornada (pages/Journey.jsx).
  * "Trilhas" só existe no IAClube (evento não tem trilha): a lista de evento é `buildEventTabs`.
  */
 export const IACLUBE_TABS = [

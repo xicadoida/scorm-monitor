@@ -28,6 +28,11 @@ window.fetch = async (resource, options = {}) => {
   const body = typeof options.body === 'string' ? JSON.parse(options.body) : null
   window.fixtureRequests.push({ path: url.pathname, method: options.method || 'GET', body })
   if (url.pathname.includes('/events/slug/')) return Response.json({ success: false })
+  if (url.pathname.endsWith('/journey')) {
+    return Response.json({
+      courses: courses.map(course => ({ ...course, progress: 50, last_access_at: null })), tracks: [], summary: {},
+    })
+  }
   if (url.pathname.endsWith('/courses/public')) return Response.json({ courses })
   if (url.pathname.endsWith('/courses')) return Response.json(courses)
   if (url.pathname.includes('/progress/')) {

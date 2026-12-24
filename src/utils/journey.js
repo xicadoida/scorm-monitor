@@ -1,0 +1,131 @@
+// Regras puras da tela "Minha jornada": status, resumo, ordenação, filtro, busca e contagens sobre os
+// cursos e trilhas de `GET /students/{código}/journey`. Sem React nem DOM, para testar com Node. Não
+// busca dados nem pagina (paginação: `paginate`, em `catalogCards.js`).
+//
+// Situação de um item (também o filtro do menu): "nao" não iniciado, "and" em andamento, "con" concluído.
+// Ela sai sempre de `progress`; o `status` que a API manda não é lido.
+
+import { filterByTitle } from "./catalogCards.js"
+
+const ACTION_LABELS = { nao: "Iniciar", and: "Continuar", con: "Revisar" }
+
+/** Percentual limitado a 0–100; ausente ou não numérico vale 0. */
+function clampProgress(progress) {
+  const value = Number(progress)
+  return Number.isNaN(value) ? 0 : Math.min(Math.max(value, 0), 100)
+}
+
+/** Nome do item: curso traz `title`, trilha traz `name`. */
+function itemName(item) {
+  return String(item.title ?? item.name ?? "")
+}
+
+/** Instante (ms) de `last_access_at`, ou null se ausente ou inválido. */
+function accessTime(item) {
+  const time = Date.parse(item.last_access_at)
+  return Number.isNaN(time) ? null : time
+}
+
+/**
+ * Converte o percentual na situação do item.
+ * @param {number} [progress] de 0 a 100; fora da faixa é limitado, ausente vale 0
+ * @returns {"nao" | "and" | "con"}
+ */
+export function journeyStatus(progress) {
+  const value = clampProgress(progress)
+  if (value >= 100) return "con"
+  if (value <= 0) return "nao"
+  return "and"
+}
+
+/**
+ * Devolve o texto do botão do cartão: "Iniciar", "Continuar" ou "Revisar".
+ * @param {number} [progress] mesmo formato de `journeyStatus`
+ * @returns {string}
+ */
+export function actionLabel(progress) {
+  return ACTION_LABELS[journeyStatus(progress)]
+}
+
+/**
+ * Ordena do último acesso mais recente ao mais antigo, sem alterar a lista recebida.
+ * Acessos iguais mantêm a ordem de entrada; itens sem acesso vão para o fim, por nome.
+ * @param {Array<{title?: string, name?: string, last_access_at?: string | null}>} items
+ * @returns {Array} nova lista com os mesmos objetos
+ */
+export function sortByLastAccess(items) {
+  return [...items].sort((a, b) => {
+    const timeA = accessTime(a)
+    const timeB = accessTime(b)
+    if (timeA !== null && timeB !== null) return timeB - timeA
+    if (timeA !== null) return -1
+    if (timeB !== null) return 1
+    return itemName(a).localeCompare(itemName(b), "pt-BR")
+  })
+}
+
+/**
+ * Filtra por situação e por nome, sem diferenciar maiúsculas nem acentos.
+ * @param {Array<{title?: string, name?: string, progress?: number}>} items
+ * @param {{status?: "todas" | "nao" | "and" | "con", query?: string}} [filters] busca vazia não filtra
+ * @returns {Array} nova lista com os mesmos objetos, na ordem original
+ */
+export function filterJourney(items, { status = "todas", query = "" } = {}) {
+  const byStatus = status === "todas" ? items : items.filter(item => journeyStatus(item.progress) === status)
+  const named = byStatus.map(item => ({ title: itemName(item), item }))
+  return filterByTitle(named, query).map(entry => entry.item)
+}
+
+/**
+ * Conta os itens por situação, para o menu "Situação".
+ * @param {Array<{progress?: number}>} items
+ * @returns {{todas: number, and: number, nao: number, con: number}}
+ */
+export function countByStatus(items) {
+  const counts = { todas: items.length, and: 0, nao: 0, con: 0 }
+  for (const item of items) counts[journeyStatus(item.progress)] += 1
+  return counts
+}
+
+/**
+ * Conta os itens de cada aba (Tudo, Trilhas, Cursos).
+ * @param {Array} [courses]
+ * @param {Array} [tracks]
+ * @returns {{tudo: number, trilhas: number, cursos: number}}
+ */
+export function tabCounts(courses = [], tracks = []) {
+  return { tudo: courses.length + tracks.length, trilhas: tracks.length, cursos: courses.length }
+}
+
+/**
+ * Monta o painel "Continue de onde parou" e os números do resumo.
+ * @param {Array} [courses] `courses` da resposta da API
+ * @param {Array} [tracks] `tracks` da resposta da API
+ * @param {number} [hoursConverted] `summary.hours_converted` da API, repassado sem cálculo
+ * @returns {{inProgress: number, completed: number, hoursStudied: number | undefined, featured: object | null}}
+ *   `inProgress` e `completed` somam trilhas e cursos (os contadores da API contam só cursos);
+ *   `featured` é o item em andamento de acesso mais recente (em empate, o curso vem antes da trilha),
+ *   ou null sem nada em andamento
+ */
+export function buildSummary(courses = [], tracks = [], hoursConverted) {
+  const items = [...courses, ...tracks]
+  const counts = countByStatus(items)
+
+  return {
+    inProgress: counts.and,
+    completed: counts.con,
+    hoursStudied: hoursConverted,
+    featured: sortByLastAccess(filterJourney(items, { status: "and" }))[0] ?? null
+  }
+}
+
+/**
+ * Texto do estado vazio; chame quando a lista visível estiver vazia.
+ * @param {{hasAny: boolean, hasQuery: boolean}} state `hasAny`: a pessoa tem algum curso ou trilha;
+ *   `hasQuery`: há texto na busca
+ * @returns {string | null} null quando há itens e não há busca
+ */
+export function journeyEmptyMessage({ hasAny, hasQuery }) {
+  if (!hasAny) return "Você ainda não começou nenhum curso ou trilha."
+  return hasQuery ? "Nenhum resultado para esta busca." : null
+}

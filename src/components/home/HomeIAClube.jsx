@@ -43,7 +43,7 @@ function summaryItems({ inProgress, completed, hours }, loading) {
  * @param {(code: string) => void} props.onOpenTrack abre a tela da trilha
  * @param {(course: object) => void} props.onEnroll inscreve a pessoa no curso
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
- * @param {() => void} props.onSeeAllMine abre a lista "Meus Cursos"
+ * @param {() => void} props.onSeeAllMine abre a aba Cursos da "Minha jornada"
  * @param {() => void} props.onSeeCourses abre a aba Cursos
  */
 function HomeIAClube({

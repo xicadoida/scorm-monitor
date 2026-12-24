@@ -5,6 +5,8 @@ from sqlalchemy import func
 
 from database import SessionLocal
 from models import (
+    Course,
+    CourseSession,
     EmailVerificationToken,
     Enrollment,
     Event,
@@ -13,6 +15,9 @@ from models import (
     PasswordResetToken,
     RegistrationProfile,
     Student,
+    Track,
+    TrackCourse,
+    TrackVisit,
 )
 from schemas import (
     StudentCreateRequest,
@@ -21,8 +26,25 @@ from schemas import (
     DeleteAccountRequest,
 )
 from security import hash_password, verify_password
-from event_utils import get_confirmed_events_for_student, normalize_email, serialize_event
+from event_utils import (
+    course_is_available_for_event,
+    get_confirmed_events_for_student,
+    normalize_email,
+    serialize_event,
+)
 from auth_utils import CurrentUser, require_admin, require_self_or_admin
+from journey import (
+    STATUS_COMPLETED,
+    STATUS_IN_PROGRESS,
+    course_progress,
+    hours_converted,
+    is_course_completed,
+    last_access,
+    progress_status,
+    track_progress,
+    utc_iso,
+)
+from routes.tracks import COUNTABLE_COURSE
 
 router = APIRouter()
 
@@ -266,3 +288,148 @@ def self_delete_account(
         db.close()
 
     return {"success": True, "message": "Conta desativada e histórico preservado."}
+
+
+def _journey_courses(db, student_code, current_user):
+    """Cursos com matrícula ativa, com a mesma visibilidade de ``GET /students/{code}/courses``."""
+    enrolled = db.query(Enrollment.course_code).filter(
+        Enrollment.student_code == student_code,
+        Enrollment.active.is_(True),
+    )
+    courses = db.query(Course).filter(
+        Course.course_code.in_(enrolled),
+        Course.active.is_(True),
+    ).all()
+    if current_user.is_admin:
+        return courses
+    return [
+        course for course in courses
+        if course_is_available_for_event(course, current_user.active_event_id)
+    ]
+
+
+def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course):
+    """Trilhas que o aluno abriu ou em que tem curso matriculado, por nome.
+
+    Só contam os cursos de ``COUNTABLE_COURSE``; trilha sem nenhum fica de fora.
+    """
+    visits = dict(
+        db.query(TrackVisit.track_id, TrackVisit.visited_at)
+        .filter(TrackVisit.student_code == student_code)
+        .all()
+    )
+    rows = (
+        db.query(
+            Track.id, Track.code, Track.name, Course.course_code, Course.duration_hours
+        )
+        .join(TrackCourse, TrackCourse.track_id == Track.id)
+        .join(Course, Course.id == TrackCourse.course_id)
+        .filter(Track.active.is_(True), *COUNTABLE_COURSE)
+        .order_by(TrackCourse.position.is_(None), TrackCourse.position, Course.id)
+        .all()
+    )
+    tracks = {}
+    for track_id, code, name, course_code, duration_hours in rows:
+        track = tracks.setdefault(track_id, {"code": code, "name": name, "courses": []})
+        track["courses"].append((course_code, duration_hours))
+
+    result = []
+    for track_id, track in sorted(
+        tracks.items(), key=lambda item: (item[1]["name"].casefold(), item[1]["code"])
+    ):
+        codes = [course_code for course_code, _ in track["courses"]]
+        if track_id not in visits and enrolled_codes.isdisjoint(codes):
+            continue
+        sessions = [sessions_by_course.get(course_code, []) for course_code in codes]
+        progress = track_progress(sum(map(is_course_completed, sessions)), len(codes))
+        result.append({
+            "code": track["code"],
+            "name": track["name"],
+            "courses_count": len(codes),
+            "duration_hours": sum(hours or 0 for _, hours in track["courses"]),
+            "progress": progress,
+            "status": progress_status(progress),
+            "last_access_at": utc_iso(last_access(
+                [session for items in sessions for session in items], visits.get(track_id)
+            )),
+            "courses": [
+                {"course_code": course_code, "progress": course_progress(items)}
+                for course_code, items in zip(codes, sessions)
+            ],
+        })
+    return result
+
+
+@router.get("/students/{student_code}/journey")
+def get_student_journey(
+    student_code: str,
+    current_user: CurrentUser = Depends(require_self_or_admin),
+):
+    """Devolve em uma chamada os cursos, as trilhas e o resumo da "Minha jornada".
+
+    Resposta: ``{"courses": [{"course_code", "title", "tool", "duration_hours",
+    "thumbnail_url", "progress", "status", "last_access_at"}], "tracks":
+    [{"code", "name", "courses_count", "duration_hours", "progress", "status",
+    "last_access_at", "courses": [{"course_code", "progress"}]}], "summary":
+    {"in_progress", "completed", "hours_converted"}}``.
+
+    - ``progress`` vai de 0 a 100; ``status`` é ``not_started``, ``in_progress``
+      ou ``completed``; ``last_access_at`` é ISO 8601 UTC com "Z" ou ``null``.
+    - O percentual do curso é a estimativa de ``course_progress``; o da trilha é
+      cursos concluídos sobre o total, sem depender do percentual de cada um.
+    - ``courses`` e ``summary`` seguem as matrículas ativas; ``summary`` não
+      conta trilhas, e ``hours_converted`` é a carga horária dos concluídos.
+    - Sessão de evento recebe ``tracks: []``: trilhas só existem no IAClube.
+
+    O número de consultas não cresce com o número de cursos ou trilhas.
+    """
+    db = SessionLocal()
+    try:
+        courses = _journey_courses(db, student_code, current_user)
+        sessions_by_course = {}
+        for session in (
+            db.query(
+                CourseSession.course_id,
+                CourseSession.status,
+                CourseSession.updated_at,
+                CourseSession.started_at,
+            )
+            .filter(CourseSession.student_id == student_code)
+            .all()
+        ):
+            sessions_by_course.setdefault(session.course_id, []).append(session)
+        tracks = (
+            []
+            if current_user.active_event_id is not None
+            else _journey_tracks(
+                db, student_code, {course.course_code for course in courses}, sessions_by_course
+            )
+        )
+    finally:
+        db.close()
+
+    items = []
+    for course in sorted(courses, key=lambda item: ((item.title or "").casefold(), item.id)):
+        sessions = sessions_by_course.get(course.course_code, [])
+        progress = course_progress(sessions)
+        items.append({
+            "course_code": course.course_code,
+            "title": course.title,
+            "tool": course.tool or None,
+            "duration_hours": course.duration_hours,
+            "thumbnail_url": course.thumbnail_url or None,
+            "progress": progress,
+            "status": progress_status(progress),
+            "last_access_at": utc_iso(last_access(sessions)),
+        })
+
+    completed = [item for item in items if item["status"] == STATUS_COMPLETED]
+    return {
+        "courses": items,
+        "tracks": tracks,
+        "summary": {
+            "in_progress": sum(item["status"] == STATUS_IN_PROGRESS for item in items),
+            "completed": len(completed),
+            "hours_converted": hours_converted(item["duration_hours"] for item in completed),
+        },
+    }

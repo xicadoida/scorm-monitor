@@ -51,6 +51,12 @@ window.fetch = async (url, options = {}) => {
   if (path.pathname.endsWith('/courses') && path.pathname.includes('/students/')) {
     return Response.json([{ course_code: currentSlug ? 'EV1' : 'PAD1', title: currentSlug ? 'Curso do evento' : 'Curso padrão', scorm_path: '/x/index.html' }])
   }
+  if (path.pathname.endsWith('/journey')) {
+    return Response.json({
+      courses: [{ course_code: 'PAD1', title: 'Curso padrão', thumbnail_url: null, progress: 0, last_access_at: null }],
+      tracks: [], summary: { hours_converted: 0 },
+    })
+  }
   if (path.pathname.endsWith('/courses/public')) return Response.json({ courses: window.publicCourses || [] })
   if (path.pathname.includes('/progress/')) return Response.json({ completed: false, sessions_count: 0 })
   if (path.pathname === '/attendance/modules') return Response.json([])

@@ -57,6 +57,12 @@ window.fetch = async (url, options = {}) => {
     if (params.get('courses') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
     return Response.json([...enrolled])
   }
+  if (pathname === '/students/S1/journey') {
+    return Response.json({
+      courses: enrolled.map(course => ({ ...course, thumbnail_url: null, progress: 0, last_access_at: null })),
+      tracks: [], summary: { hours_converted: 0 },
+    })
+  }
   if (pathname === '/courses/public') {
     await window.publicGate
     if (window.failPublic) return Response.json({ detail: 'indisponível' }, { status: 500 })

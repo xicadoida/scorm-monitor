@@ -1,0 +1,131 @@
+/*
+ * Leiaute da tela "Minha jornada": filtros, carrosséis da aba Tudo e grade das abas Trilhas e Cursos.
+ * As peças (cartões, painel, abas, menu) têm o próprio CSS em components/journey e catalog.
+ */
+
+.journey {
+  font-family: var(--lms-font);
+}
+
+.journey > h1 {
+  margin-bottom: 20px;
+}
+
+.journey-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.journey-error .catalog-button {
+  align-self: auto;
+  margin-top: 0;
+}
+
+.journey-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 22px 0;
+}
+
+.journey-section {
+  margin-bottom: 32px;
+}
+
+.journey-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.journey-section-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--lms-navy);
+}
+
+.journey-see-all {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lms-orange);
+  cursor: pointer;
+}
+
+.journey-see-all:hover {
+  text-decoration: underline;
+}
+
+.journey-see-all:focus-visible,
+.journey-carousel:focus-visible,
+.journey-error .catalog-button:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
+}
+
+/* Cortado na borda, sem barra de rolagem; a folga interna deixa a sombra dos cartões aparecer. */
+.journey-carousel {
+  margin: 0 -4px;
+  padding: 4px 4px 18px;
+  overflow-x: auto;
+  border-radius: 20px;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.journey-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.journey-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.journey-carousel-list {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+}
+
+.journey-carousel-list > * {
+  flex: none;
+  width: 272px;
+}
+
+/* Grade: 4 colunas; 3 até 1279px; 2 até 1024px; 1 até 640px. */
+.journey-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1279px) {
+  .journey-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .journey-grid {
+    grid-template-columns: 1fr;
+  }
+}

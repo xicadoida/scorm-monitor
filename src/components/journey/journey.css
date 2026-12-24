@@ -1,0 +1,275 @@
+/*
+ * Peças da "Minha jornada": anel, cartões, abas, menu Situação e painel. Os estilos base de cartão,
+ * botão e menu vêm de catalog.css; aqui só o que muda. Azul e vermelho vêm de --lms-navy e
+ * --lms-orange (theme.js, ou as cores do evento); --journey-yellow e --journey-muted são postos pelos
+ * componentes a partir de theme.js. Nenhum texto fica abaixo de 15px.
+ */
+
+/* Anel do protótipo: direto sobre a capa, sem fundo; o SVG tem 64px, então o texto tem 15px reais. */
+.journey-ring {
+  display: block;
+  flex: none;
+  font-family: var(--lms-font);
+}
+
+.journey-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 7;
+}
+
+.journey-ring-fill {
+  fill: none;
+  stroke: var(--journey-yellow);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.journey-ring-text {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Curso: o invólucro só dá um alvo de CSS ao CatalogCard. */
+.journey-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.journey-card > .catalog-card {
+  position: relative;
+  flex: 1;
+}
+
+/* Canto inferior direito da capa: 120px da capa - 10px de folga - 64px do anel. */
+.journey-card-ring {
+  position: absolute;
+  top: 46px;
+  right: 12px;
+  z-index: 1;
+}
+
+.journey-track-ring {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+}
+
+/*
+ * Caminho (`.cam` do protótipo): 55% da capa. Trilha longa alarga até parar antes do anel (14px de
+ * recuo + 96px de anel e folgas) e só então passa à linha de baixo. Cada intervalo ocupa 16px no
+ * mínimo (12 de ponto, 4 de linha); o último, 8px a mais, para as linhas saírem iguais. Os dois
+ * últimos vão juntos em `.journey-tail`, para o ponto final não sobrar sozinho na linha de baixo.
+ */
+.journey-path {
+  position: absolute;
+  left: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: max(55%, min(var(--journey-steps) * 16px + 20px, 100% - 96px));
+  row-gap: 6px;
+}
+
+.journey-step {
+  display: flex;
+  flex: 1 1 16px;
+  align-items: center;
+  /*
+   * Na linha quebrada, impede que os pontos que sobram se espalhem pela largura toda. O piso de
+   * 16px é necessário: com a linha quebrada, a fração fica menor que isso e encolheria o intervalo.
+   */
+  max-width: max(16px, 100% / var(--journey-steps));
+}
+
+.journey-step:last-child {
+  flex-basis: 24px;
+}
+
+.journey-path > .journey-step:first-child {
+  flex: none;
+}
+
+/* Vale por dois intervalos (16 + 24px) e é quem limita o crescimento dos dois. */
+.journey-tail {
+  display: flex;
+  flex: 2 1 40px;
+  max-width: max(40px, 200% / var(--journey-steps) + 8px);
+}
+
+.journey-tail > .journey-step {
+  max-width: none;
+}
+
+.journey-step .catalog-path-line {
+  min-width: 4px;
+}
+
+/* Dois seletores de classe: vencem .catalog-path-dot seja qual for a ordem em que os CSS carreguem. */
+.journey-path .journey-dot {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  background: var(--journey-yellow);
+}
+
+.journey-path .journey-dot-end {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--journey-yellow);
+  background: #fff;
+}
+
+/* Abas G2 "Sublinhado". */
+.journey-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 0 4px;
+  border-bottom: 2px solid rgba(21, 42, 71, 0.15);
+  font-family: var(--lms-font);
+}
+
+.journey-tab {
+  margin-bottom: -2px;
+  padding: 10px 2px 12px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.journey-tab:hover,
+.journey-tab[aria-selected="true"] {
+  border-bottom-color: var(--lms-orange);
+  font-weight: 800;
+}
+
+.journey-tab-count {
+  margin-left: 4px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgba(21, 42, 71, 0.08);
+  font-size: 15px;
+}
+
+/* Menu Situação: o contorno de foco que os menus do catálogo não têm, e as bolinhas por situação. */
+.journey-status {
+  font-family: var(--lms-font);
+}
+
+.journey-status .catalog-dd-option:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: -3px;
+}
+
+.journey-status .journey-status-dot-and {
+  background: var(--journey-yellow);
+}
+
+.journey-status .journey-status-dot-nao {
+  background: var(--journey-muted);
+}
+
+.journey-tab:focus-visible,
+.journey-status .catalog-dd-trigger:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
+}
+
+/* Painel P3 "Faixa". */
+.journey-panel {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(21, 42, 71, 0.12);
+  font-family: var(--lms-font);
+  font-size: 15px;
+  color: var(--lms-navy);
+}
+
+.journey-panel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.journey-panel-label {
+  display: block;
+  font-weight: 700;
+  color: var(--lms-orange);
+}
+
+.journey-panel-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.journey-panel-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.journey-panel-progress span {
+  min-width: 44px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.journey-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid #79747e;
+  border-radius: 32px;
+  background: #fff;
+}
+
+.journey-bar i {
+  display: block;
+  height: 100%;
+  background: var(--journey-yellow);
+}
+
+/* O botão base empurra para baixo e para a direita; na faixa quem posiciona é a grade. */
+.journey-panel .catalog-button {
+  margin-top: 0;
+}
+
+.journey-panel-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(21, 42, 71, 0.25);
+  font-weight: 600;
+}
+
+.journey-panel-totals b {
+  font-size: 17px;
+}
+
+@media (max-width: 640px) {
+  .journey-panel-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .journey-panel-row .catalog-button {
+    justify-self: end;
+  }
+}

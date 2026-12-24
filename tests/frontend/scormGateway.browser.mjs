@@ -11,10 +11,16 @@ async function backToCourses(page) {
   await page.getByRole('button', { name: 'Início', exact: true }).click()
 }
 
-// Os cursos matriculados com "Acessar" ficam em "Meus Cursos", que abre pelo link da home e não
-// espera o progresso chegar.
+// Os cursos matriculados ficam na aba Cursos da "Minha jornada", que abre pelo link da home e não
+// espera o progresso curso a curso.
 async function seeMyCourses(page) {
   await page.getByRole('button', { name: 'Ver todos os meus cursos' }).click()
+}
+
+// Botão (Iniciar, Continuar ou Revisar) do cartão do curso; o título vem quebrado em linhas.
+function courseButton(page, version) {
+  const heading = page.getByRole('heading', { name: new RegExp(`SCORM\\s*protegido\\s*${version}$`) })
+  return page.getByRole('listitem').filter({ has: heading }).getByRole('button')
 }
 
 const config = JSON.parse(await readFile(process.env.LMS_GATEWAY_CONFIG, 'utf8'))
@@ -48,7 +54,7 @@ try {
     const page = await context.newPage()
     await page.goto(`${config.lmsOrigin}/tests/frontend/fixtures/scorm-gateway.html?gatewayOrigin=${encodeURIComponent(config.gatewayOrigin)}`)
     await seeMyCourses(page)
-    await page.getByText(`SCORM protegido ${version}`, { exact: true }).locator('..').getByRole('button', { name: 'Acessar', exact: true }).click()
+    await courseButton(page, version).click()
     await page.waitForFunction(() => window.fixtureGatewayLaunches.length === 1)
     const grant = await page.evaluate(() => window.fixtureGatewayLaunches[0])
     for (let i = 0; i < 100; i++) {

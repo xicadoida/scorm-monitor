@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import TrackDetail from './TrackDetail'
+import Journey from './Journey'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import AdminDock from '../components/AdminDock'
@@ -12,7 +13,15 @@ import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
-import { decideTrackPopstate, isInternalPage, trackCodeFromState, trackEntryState } from '../utils/appHistory'
+import {
+  decideJourneyPopstate,
+  decideTrackPopstate,
+  isInternalPage,
+  journeyEntryState,
+  journeyFromState,
+  trackCodeFromState,
+  trackEntryState
+} from '../utils/appHistory'
 import {
   IACLUBE_TABS,
   buildLatestAccess,
@@ -81,6 +90,17 @@ function currentHistoryState() {
   return typeof window === "undefined" ? null : window.history.state
 }
 
+// Desfaz as `depth` entradas da jornada no topo do histórico (ver utils/appHistory.js). Com 0, a
+// própria entrada comum é que está marcada: só tira a marca.
+function discardJourneyEntries(depth, keepTabRef) {
+  if (depth > 0) {
+    keepTabRef.current = true
+    window.history.go(-depth)
+  } else {
+    window.history.replaceState(null, "")
+  }
+}
+
 function Dashboard({
   selectedStudent,
   courses,
@@ -105,7 +125,20 @@ function Dashboard({
   // Trilha aberta (subestado da aba "Trilhas"). Ao montar, vem da entrada de histórico: assim
   // recarregar a página, ou voltar do curso pelo navegador, reabre a mesma trilha.
   const [selectedTrackCode, setSelectedTrackCode] = useState(() => trackCodeFromState(currentHistoryState()))
-  const [activeTab, setActiveTab] = useState(() => selectedTrackCode ? "trilhas" : initialTab)
+  // Aba da "Minha jornada" (só IAClube). Como a trilha, ao montar vem da entrada de histórico: é o
+  // que faz o Voltar do curso e o F5 caírem na mesma aba.
+  const [journeyTab, setJourneyTab] = useState(() => journeyFromState(currentHistoryState())?.tab ?? "tudo")
+  const [activeTab, setActiveTab] = useState(() => {
+    if (selectedTrackCode) return "trilhas"
+    return isIAClubeHome && journeyFromState(currentHistoryState()) ? "meus-cursos" : initialTab
+  })
+  const journeyOpen = isIAClubeHome && activeTab === "meus-cursos"
+  // Entradas da jornada sobre a entrada comum; 0 = o Voltar do navegador não é assunto da jornada.
+  const journeyDepthRef = useRef(journeyFromState(currentHistoryState())?.depth ?? 0)
+  // Aba de onde a pessoa entrou na jornada: o Voltar a partir da primeira entrada leva a ela.
+  const journeyOriginRef = useRef("inicio")
+  // O próximo popstate vem de um back() ou go() pedido aqui: vale a aba que a pessoa escolheu.
+  const keepTabRef = useRef(false)
   // Montou ainda sobre a entrada de um curso, painel ou relatório: o App vai desfazê-la com back().
   const returningFromInternalRef = useRef(isInternalPage(currentHistoryState()?.lms))
   // Cartão da última trilha (só IAClube): `undefined` enquanto não se sabe; `null` sem trilha ou com falha.
@@ -178,16 +211,43 @@ function Dashboard({
   if (!isIAClubeHome && activeTab === "trilhas") setActiveTab("inicio")
   if (!isIAClubeHome && selectedTrackCode) setSelectedTrackCode(null)
 
-  // Voltar e avançar do navegador entre a lista de trilhas e a tela de uma trilha.
+  // Voltar e avançar do navegador: abas da jornada e tela de uma trilha.
   useEffect(() => {
     function handlePopState(popEvent) {
-      const decision = decideTrackPopstate({
-        state: popEvent.state,
-        returningFromInternal: returningFromInternalRef.current
-      })
+      const returningFromInternal = returningFromInternalRef.current
+      const appPop = keepTabRef.current || returningFromInternal
       returningFromInternalRef.current = false
+      keepTabRef.current = false
+
+      if (isIAClubeHome) {
+        const journey = journeyFromState(popEvent.state)
+        const journeyDecision = decideJourneyPopstate({ state: popEvent.state, appPop })
+
+        if (journeyDecision === "show") {
+          journeyDepthRef.current = journey.depth
+          setJourneyTab(journey.tab)
+          setSelectedTrackCode(null)
+          setActiveTab("meus-cursos")
+          return
+        }
+        if (journeyDecision === "discard") {
+          journeyDepthRef.current = 0
+          setSelectedTrackCode(null)
+          discardJourneyEntries(journey.depth, keepTabRef)
+          return
+        }
+        if (journeyDecision === "leave" && journeyDepthRef.current > 0) {
+          journeyDepthRef.current = 0
+          const origin = journeyOriginRef.current
+          setActiveTab(current => current === "meus-cursos" ? origin : current)
+        }
+      }
+
+      const decision = decideTrackPopstate({ state: popEvent.state, returningFromInternal })
 
       if (decision === "discard") {
+        // Ainda é a volta de uma tela interna: a entrada de baixo também não troca a aba escolhida.
+        keepTabRef.current = true
         window.history.back()
       } else if (decision === "open" && isIAClubeHome) {
         setActiveTab("trilhas")
@@ -202,24 +262,103 @@ function Dashboard({
   }, [isIAClubeHome])
 
   // Uma entrada só para a tela da trilha: trocar de trilha (pré-requisito) a substitui, então o
-  // Voltar do navegador sempre leva à lista.
+  // Voltar do navegador sempre leva a de onde ela foi aberta (lista, home ou jornada).
   function openTrack(code) {
     returningFromInternalRef.current = false
-    const method = trackCodeFromState(window.history.state) ? "replaceState" : "pushState"
-    window.history[method](trackEntryState(code), "")
+    const state = window.history.state
+    const onTrack = trackCodeFromState(state) !== null
+    const overJourney = onTrack ? state.overJourney === true : journeyFromState(state) !== null
+    const method = onTrack ? "replaceState" : "pushState"
+    window.history[method](trackEntryState(code, overJourney), "")
     setSelectedTrackCode(code)
     window.scrollTo(0, 0)
   }
 
   function closeTrack() {
     setSelectedTrackCode(null)
-    if (trackCodeFromState(window.history.state)) window.history.back()
+    if (trackCodeFromState(window.history.state)) {
+      keepTabRef.current = true
+      window.history.back()
+    }
   }
 
-  useEffect(() => {
-    async function loadProgress() {
-      if (!selectedStudent) return
+  // Garante a entrada da aba atual da jornada, para o Voltar (do curso, da trilha ou de outra aba)
+  // cair nela.
+  function markJourneyEntry() {
+    const current = journeyFromState(window.history.state)
+    if (current) return current
+    window.history.replaceState(journeyEntryState(journeyTab, 0), "")
+    return { tab: journeyTab, depth: 0 }
+  }
 
+  function changeJourneyTab(tab) {
+    if (tab === journeyTab) return
+    const depth = markJourneyEntry().depth + 1
+    window.history.pushState(journeyEntryState(tab, depth), "")
+    journeyDepthRef.current = depth
+    setJourneyTab(tab)
+  }
+
+  // Depois de um F5 no curso a entrada do player fica para trás. Nada pode ser empilhado sobre ela:
+  // ao voltar para essa entrada, o App daria mais um back(), até sair da plataforma.
+  function dropStaleInternalEntry() {
+    if (isInternalPage(window.history.state?.lms)) window.history.replaceState(null, "")
+  }
+
+  // Entrada na jornada vinda de outra aba: empilha uma entrada, para o Voltar levar de volta a ela.
+  function enterJourney(tab) {
+    returningFromInternalRef.current = false
+    const state = window.history.state
+    const onTrack = trackCodeFromState(state) !== null
+    setSelectedTrackCode(null)
+    setActiveTab("meus-cursos")
+
+    if (onTrack && state.overJourney) {
+      // A trilha foi aberta pela própria jornada: basta voltar à entrada de baixo.
+      window.history.back()
+      return
+    }
+
+    journeyOriginRef.current = activeTab
+    dropStaleInternalEntry()
+    // Uma trilha aberta por outro caminho cede a entrada dela à jornada.
+    window.history[onTrack ? "replaceState" : "pushState"](journeyEntryState(tab, 1), "")
+    journeyDepthRef.current = 1
+    setJourneyTab(tab)
+  }
+
+  function leaveJourney() {
+    const current = journeyFromState(window.history.state)
+    journeyDepthRef.current = 0
+    setJourneyTab("tudo")
+    if (current) discardJourneyEntries(current.depth, keepTabRef)
+  }
+
+  function openTrackFromJourney(code) {
+    markJourneyEntry()
+    setActiveTab("trilhas")
+    openTrack(code)
+  }
+
+  // A resposta da jornada não traz o `scorm_path`: o player recebe o curso da lista de matriculados.
+  function openCourseFromJourney(code) {
+    const course = safeCourses.find(item => item.course_code === code)
+    if (!course) {
+      alert("Não foi possível abrir este curso. Recarregue a página.")
+      return
+    }
+    markJourneyEntry()
+    onOpenCourse(course)
+  }
+
+  // Lista de cursos para a qual o progresso já foi pedido, para trocar de aba não repetir o laço.
+  const progressRequestedForRef = useRef(null)
+  useEffect(() => {
+    // A "Minha jornada" recebe o progresso na própria resposta: o laço curso a curso espera outra aba.
+    if (!selectedStudent || journeyOpen || progressRequestedForRef.current === safeCourses) return
+    progressRequestedForRef.current = safeCourses
+
+    async function loadProgress() {
       const results = {}
 
       try {
@@ -240,7 +379,7 @@ function Dashboard({
     }
 
     loadProgress()
-  }, [safeCourses, selectedStudent, API_URL])
+  }, [safeCourses, selectedStudent, API_URL, journeyOpen])
 
   useEffect(() => {
     async function loadAttendance() {
@@ -1092,8 +1231,14 @@ function Dashboard({
           <Navbar
             activeTab={activeTab}
             onTabChange={tab => {
-              setActiveTab(tab)
-              if (selectedTrackCode) closeTrack()
+              dropStaleInternalEntry()
+              if (isIAClubeHome && tab === "meus-cursos") {
+                if (activeTab !== tab) enterJourney("tudo")
+              } else {
+                if (journeyOpen) leaveJourney()
+                setActiveTab(tab)
+                if (selectedTrackCode) closeTrack()
+              }
               if (tab !== activeTab) { setPublicPage(1); setTrackPage(1) }
             }}
             logoUrl={event?.logo_url}
@@ -1140,30 +1285,23 @@ function Dashboard({
               onOpenCourse={onOpenCourse}
               onEnroll={handleEnroll}
               onRetryOthers={retryPublicCourses}
-              onSeeAllMine={() => setActiveTab("meus-cursos")}
+              onSeeAllMine={() => enterJourney("cursos")}
               onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
             />
           )}
-          {isIAClubeHome && activeTab === "meus-cursos" && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("inicio")}
-              style={{
-                background: "none",
-                border: "none",
-                padding: 0,
-                marginBottom: "16px",
-                cursor: "pointer",
-                color: "var(--lms-navy, #0F3B6F)",
-                fontFamily: "var(--lms-font)",
-                fontSize: "14px",
-                fontWeight: 600
-              }}
-            >
-              ← Voltar ao início
-            </button>
+          {journeyOpen && selectedStudent && (
+            <Journey
+              API_URL={API_URL}
+              studentCode={selectedStudent.student_code}
+              waiting={coursesLoading}
+              tab={journeyTab}
+              onTabChange={changeJourneyTab}
+              onOpenCourse={openCourseFromJourney}
+              onOpenTrack={openTrackFromJourney}
+              renderPagination={renderPagination}
+            />
           )}
-          {activeTab === "meus-cursos" && renderMeusCursos()}
+          {!isIAClubeHome && activeTab === "meus-cursos" && renderMeusCursos()}
           {activeTab === "todos-cursos" && renderTodosCursos()}
           {isIAClubeHome && activeTab === "trilhas" && !selectedTrackCode && renderTrilhas()}
           {isIAClubeHome && activeTab === "trilhas" && selectedTrackCode && selectedStudent && (

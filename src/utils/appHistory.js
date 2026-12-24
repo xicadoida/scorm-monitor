@@ -16,6 +16,10 @@ export function isInternalPage(page) {
 // A tela de uma trilha é um subestado da aba Trilhas, dentro do dashboard: não entra em
 // INTERNAL_PAGES (o App a trata como dashboard) e quem cuida da entrada dela é o Dashboard.
 // A exceção é a saída da conta, que o App trata com `shouldForgetTrack`.
+//
+// As abas da "Minha jornada" também são subestados do dashboard. Cada entrada delas guarda a aba e
+// `depth`: quantas entradas da jornada há empilhadas sobre a entrada comum do dashboard (0 = a própria
+// entrada comum, marcada como jornada). Assim sair da jornada pela interface desfaz todas de uma vez.
 
 /** Rótulo (`state.lms`) da entrada de histórico da tela de uma trilha. */
 export const TRACK_ENTRY = "track"
@@ -23,10 +27,11 @@ export const TRACK_ENTRY = "track"
 /**
  * Monta o `state` da entrada de histórico de uma trilha.
  * @param {string} code código da trilha
- * @returns {{lms: string, track: string}}
+ * @param {boolean} [overJourney] a entrada logo abaixo é da "Minha jornada"
+ * @returns {{lms: string, track: string, overJourney?: boolean}}
  */
-export function trackEntryState(code) {
-  return { lms: TRACK_ENTRY, track: code }
+export function trackEntryState(code, overJourney = false) {
+  return { lms: TRACK_ENTRY, track: code, ...(overJourney && { overJourney }) }
 }
 
 /**
@@ -39,15 +44,59 @@ export function trackCodeFromState(state) {
   return typeof state.track === "string" && state.track ? state.track : null
 }
 
+/** Rótulo (`state.lms`) das entradas de histórico das abas da "Minha jornada". */
+export const JOURNEY_ENTRY = "journey"
+
+/** Abas da "Minha jornada", na ordem da tela. */
+const JOURNEY_TABS = ["tudo", "trilhas", "cursos"]
+
 /**
- * Diz se a entrada de trilha no topo do histórico deve ser descartada: na tela de login a sessão já
- * acabou, e essa entrada faria o próximo login abrir direto na trilha.
- * @param {{page: string, state: {lms?: string, track?: string} | null | undefined}} args
+ * Monta o `state` da entrada de histórico de uma aba da jornada.
+ * @param {"tudo" | "trilhas" | "cursos"} tab
+ * @param {number} depth ver o comentário do topo do módulo
+ * @returns {{lms: string, tab: string, depth: number}}
+ */
+export function journeyEntryState(tab, depth) {
+  return { lms: JOURNEY_ENTRY, tab, depth }
+}
+
+/**
+ * Lê a aba e a profundidade de um `history.state` da jornada.
+ * @param {{lms?: string, tab?: string, depth?: number} | null | undefined} state
+ * @returns {{tab: "tudo" | "trilhas" | "cursos", depth: number} | null} `null` se a entrada não é da
+ *   jornada ou tem uma aba desconhecida
+ */
+export function journeyFromState(state) {
+  if (!state || state.lms !== JOURNEY_ENTRY || !JOURNEY_TABS.includes(state.tab)) return null
+  return { tab: state.tab, depth: Number.isInteger(state.depth) && state.depth > 0 ? state.depth : 0 }
+}
+
+/**
+ * Decide o que o dashboard faz com a jornada ao receber `popstate`.
+ * - "show": o navegador chegou a uma aba da jornada; mostrá-la.
+ * - "discard": o próprio app pediu o `back()` e caiu numa entrada da jornada; desfazê-la, para
+ *   respeitar a aba que a pessoa escolheu.
+ * - "leave": o navegador voltou para uma entrada comum; quem estava na jornada volta à aba anterior.
+ * - "none": entrada de trilha ou de tela interna, ou o `back()` do app caiu numa entrada comum.
+ * @param {{state: object | null | undefined, appPop?: boolean}} args `appPop` = o `popstate` veio
+ *   de um `history.back()` ou `go()` do próprio app
+ * @returns {"show" | "discard" | "leave" | "none"}
+ */
+export function decideJourneyPopstate({ state, appPop = false }) {
+  if (journeyFromState(state)) return appPop ? "discard" : "show"
+  if (appPop || isInternalPage(state?.lms) || trackCodeFromState(state)) return "none"
+  return "leave"
+}
+
+/**
+ * Diz se a entrada de trilha ou da jornada no topo do histórico deve ser descartada: na tela de login
+ * a sessão já acabou, e essa entrada faria o próximo login abrir direto nela.
+ * @param {{page: string, state: {lms?: string} | null | undefined}} args
  *   `page` = valor de `currentPage`; `state` = `history.state` atual
  * @returns {boolean}
  */
 export function shouldForgetTrack({ page, state }) {
-  return page === "login" && trackCodeFromState(state) !== null
+  return page === "login" && (trackCodeFromState(state) !== null || journeyFromState(state) !== null)
 }
 
 /**

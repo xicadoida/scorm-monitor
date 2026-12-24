@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import {
   INTERNAL_PAGES,
   decideHistoryOnPage,
+  decideJourneyPopstate,
   decidePopstate,
   isInternalPage,
+  journeyEntryState,
+  journeyFromState,
   shouldForgetTrack,
   trackEntryState,
 } from '../../src/utils/appHistory.js'
@@ -94,4 +97,33 @@ test('sequência completa: abrir, sair pelo app e apertar Voltar mantém a pilha
   go('dashboard')
   assert.equal(stack.length, 1)
   assert.equal(decidePopstate({ page, state: stack.at(-1) }), 'none')
+})
+
+test('entrada da jornada guarda aba e profundidade; aba desconhecida ou outra entrada não vale', () => {
+  assert.deepEqual(journeyFromState(journeyEntryState('cursos', 2)), { tab: 'cursos', depth: 2 })
+  assert.deepEqual(journeyFromState({ lms: 'journey', tab: 'tudo' }), { tab: 'tudo', depth: 0 })
+  for (const state of [null, undefined, {}, { lms: 'journey', tab: 'x' }, trackEntryState('T1'), { lms: 'player' }]) {
+    assert.equal(journeyFromState(state), null)
+  }
+})
+
+test('só a trilha aberta pela jornada leva a marca overJourney', () => {
+  assert.deepEqual(trackEntryState('T1'), { lms: 'track', track: 'T1' })
+  assert.deepEqual(trackEntryState('T1', true), { lms: 'track', track: 'T1', overJourney: true })
+})
+
+test('popstate da jornada: navegador mostra a aba, back do app descarta, entrada comum sai', () => {
+  const entry = journeyEntryState('trilhas', 1)
+  assert.equal(decideJourneyPopstate({ state: entry }), 'show')
+  assert.equal(decideJourneyPopstate({ state: entry, appPop: true }), 'discard')
+  assert.equal(decideJourneyPopstate({ state: null }), 'leave')
+  assert.equal(decideJourneyPopstate({ state: {} }), 'leave')
+  assert.equal(decideJourneyPopstate({ state: null, appPop: true }), 'none')
+  assert.equal(decideJourneyPopstate({ state: trackEntryState('T1') }), 'none')
+  for (const lms of INTERNAL_PAGES) assert.equal(decideJourneyPopstate({ state: { lms } }), 'none', lms)
+})
+
+test('na tela de login a entrada da jornada também é descartada', () => {
+  assert.equal(shouldForgetTrack({ page: 'login', state: journeyEntryState('cursos', 1) }), true)
+  assert.equal(shouldForgetTrack({ page: 'dashboard', state: journeyEntryState('cursos', 1) }), false)
 })

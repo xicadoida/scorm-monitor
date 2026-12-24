@@ -21,6 +21,12 @@ PUBLIC_CORS_HEADERS = {
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
 }
+# Data em que este arquivo foi gravado no servidor (UTC). A regra do que entra
+# na lista vive aqui: publicar código novo muda a lista sem mudar o banco, e
+# quem guarda cópia precisa perceber. Depende de a publicação regravar o arquivo.
+CATALOG_CODE_PUBLISHED_AT = datetime.fromtimestamp(
+    os.path.getmtime(__file__), timezone.utc
+).replace(tzinfo=None)
 
 
 def public_catalog_response(payload):
@@ -36,27 +42,26 @@ def catalog_datetime(value):
     return value.astimezone(SAO_PAULO).isoformat(timespec="seconds")
 
 
-def default_course_url(course, events):
-    """Link que o SPA do LMS entende, inclusive para eventos isolados."""
+def default_course_url(course):
+    """Monta o link que o SPA do LMS entende para um curso sem evento."""
     base_url = os.getenv("PUBLIC_APP_URL", "https://lms.iaclube.help").rstrip("/")
-    event = events.get(course.event_id)
-    event_slug = getattr(event, "slug", None) if event else None
-    path = f"/{quote(event_slug)}" if event_slug else ""
-    return f"{base_url}{path}/{quote(course.course_code)}"
+    return f"{base_url}/{quote(course.course_code)}"
 
 
-def serialize_catalog_course(course, events):
+def serialize_catalog_course(course):
+    """Converte um curso sem evento no item da lista pública."""
     status = course.catalog_status or ("active" if course.active else "completed")
     if status not in CATALOG_STATUSES:
         status = "active"
 
     return {
-        "event": events.get(course.event_id).name if course.event_id in events else None,
+        # A chave faz parte do formato publicado; a lista não tem curso de evento.
+        "event": None,
         "title": course.title,
         "tool": course.tool,
         "added_at": course.created_at.date().isoformat() if course.created_at else None,
         "duration_hours": course.duration_hours,
-        "url": course.catalog_url or default_course_url(course, events),
+        "url": course.catalog_url or default_course_url(course),
         "status": status,
         "thumbnail_url": course.thumbnail_url,
         "short_description": course.short_description,
@@ -73,28 +78,27 @@ def get_catalog_state(db):
     return state
 
 
+def catalog_updated_at(state):
+    """Devolve em ISO-8601 a data mais recente: a do banco ou a da publicação."""
+    return catalog_datetime(max(state.updated_at, CATALOG_CODE_PUBLISHED_AT))
+
+
 @router.get("/catalog")
 def get_catalog():
+    """Lista pública, sem login, dos cursos publicados que não são de evento."""
     db = SessionLocal()
     try:
         state = get_catalog_state(db)
-        # Curso/evento arquivado preserva o histórico administrativo, mas não
-        # pode continuar aparecendo como um item acessível do catálogo público.
-        events = {
-            event.id: event
-            for event in db.query(Event).filter(Event.active.is_(True)).all()
-        }
-        # A rota é anônima: vale sempre a visão de aluno.
+        # A rota é anônima: vale a visão de aluno, e curso de evento (ativo ou
+        # não) nunca aparece fora do evento.
         courses = db.query(Course).filter(
-            Course.active.is_(True), *published_filters(Course, is_admin=False)
+            Course.active.is_(True),
+            Course.event_id.is_(None),
+            *published_filters(Course, is_admin=False),
         ).order_by(Course.created_at.desc()).all()
-        courses = [
-            course for course in courses
-            if course.event_id is None or course.event_id in events
-        ]
         return public_catalog_response({
-            "updated_at": catalog_datetime(state.updated_at),
-            "courses": [serialize_catalog_course(course, events) for course in courses],
+            "updated_at": catalog_updated_at(state),
+            "courses": [serialize_catalog_course(course) for course in courses],
         })
     finally:
         db.close()
@@ -102,10 +106,11 @@ def get_catalog():
 
 @router.get("/catalog/last-update")
 def get_catalog_last_update():
+    """Devolve só a data do catálogo, a mesma que ``GET /catalog`` informa."""
     db = SessionLocal()
     try:
         state = get_catalog_state(db)
-        return public_catalog_response({"updated_at": catalog_datetime(state.updated_at)})
+        return public_catalog_response({"updated_at": catalog_updated_at(state)})
     finally:
         db.close()
 

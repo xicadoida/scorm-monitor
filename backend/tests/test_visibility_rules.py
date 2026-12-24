@@ -18,6 +18,7 @@ from sqlalchemy.orm import sessionmaker
 import auth_utils
 from database import Base
 from models import (
+    CatalogState,
     Course,
     CourseSession,
     Enrollment,
@@ -202,7 +203,7 @@ class VisibilityRulesTests(unittest.TestCase):
         visible = {"aberto", "fechado", "pago"}
 
         self.assertEqual(set(self._public()), visible)
-        self.assertEqual(set(self._catalog_codes()), visible | {"evento", "evento-pago"})
+        self.assertEqual(set(self._catalog_codes()), visible)
         self.assertEqual(set(self._enrolled()), visible)
 
         journey = self._json("/students/aluno/journey")
@@ -504,6 +505,38 @@ class VisibilityRulesTests(unittest.TestCase):
             self._get("/courses/public?email=aluno%40tests.invalid", "aluno", self.alpha_id)
             .status_code, 401,
         )
+
+    def test_public_catalog_never_lists_course_of_any_event(self):
+        with self.sessions() as db:
+            closed_event = Event(name="Evento Encerrado", slug="encerrado", active=False)
+            db.add(closed_event)
+            db.commit()
+            closed_id = closed_event.id
+        self._add_course("evento-encerrado", event_id=closed_id)
+
+        self.assertEqual(set(self._catalog_codes()), {"aberto", "fechado", "pago"})
+        courses = self.client.get("/catalog").json()["courses"]
+        for course in courses:
+            self.assertEqual(
+                set(course),
+                {"event", "title", "tool", "added_at", "duration_hours", "url",
+                 "status", "thumbnail_url", "short_description", "access"},
+            )
+            self.assertIsNone(course["event"])
+
+    def test_catalog_date_is_the_latest_of_data_change_and_code_publication(self):
+        published = catalog_routes.catalog_datetime(catalog_routes.CATALOG_CODE_PUBLISHED_AT)
+        for stored, expected in (
+            (datetime(2020, 1, 1), published),
+            (datetime(2100, 1, 1), "2099-12-31T21:00:00-03:00"),
+        ):
+            with self.sessions() as db:
+                state = db.get(CatalogState, 1) or CatalogState(id=1)
+                state.updated_at = stored
+                db.add(state)
+                db.commit()
+            for path in ("/catalog", "/catalog/last-update"):
+                self.assertEqual(self.client.get(path).json()["updated_at"], expected, path)
 
     def test_hidden_event_course_is_hidden_from_member(self):
         self._add_course("evento-oculto", event_id=self.alpha_id, publication="hidden")

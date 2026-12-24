@@ -92,7 +92,7 @@
 91,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
 92,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
 93,13,02,⏳,"Backend, rotas por item, rota de áreas e exportação do catálogo",Aguardando: contrato aprovado e colunas criadas no Bloco 15; pronta para executar
-94,15,06,⏳,Tirar os cursos de evento do catálogo público,Aguardando: pronta para executar
+94,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
 95,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
 96,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
 97,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências

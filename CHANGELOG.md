@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Decisões do dono nas dúvidas dos Blocos 15, 17 e 18
+## 2026-12-24 · Cursos de evento fora do catálogo público (Bloco 15, Fase 06)
 **Estado:** pendente
+
+A rota pública GET /catalog deixa de listar cursos de evento; o site não usa essa lista. Sem migração: basta reiniciar a API (VPS: ver Bloco X).
+
+```
+git add CHANGELOG.md backend/routes/catalog.py backend/tests/test_migration_c102.py backend/tests/test_visibility_rules.py docs/CONTRATO_DADOS_CATALOGO.md _plan/Retorno/Bloco_15/Fase_06.md _plan/Verificacao/Bloco_15/Fase_06.md _plan/painel.csv _plan/fila.csv
+git commit -m "fix: tira os cursos de evento do catalogo publico (Bloco 15)
+
+- GET /catalog nao lista curso com evento, ativo ou nao
+- a data do catalogo muda na publicacao, para quem guarda copia buscar de novo
+- relatorios da fase 06"
+git push
+```
+
+---
+
+## 2026-12-24 · Decisões do dono nas dúvidas dos Blocos 15, 17 e 18
+**Estado:** commitado (c252e53)
 
 Só dúvidas. Bloco 15: a dúvida 1 (curso de evento no catálogo público) fecha na opção A, que vira a Fase 06. Bloco 17: filtros de área e perfil já marcados, sem segundo grau de ordem. Bloco 18: confirmação de zerar progresso em pop-up.
 
@@ -23,7 +40,7 @@ git push
 ---
 
 ## 2026-12-24 · Bloco 17 com a abordagem do dono; fila e painel atualizados
-**Estado:** pendente
+**Estado:** commitado (6c6b9af)
 
 Planejamento: o Bloco 17 ganha a abordagem decidida pelo dono (filtros de área e perfil já marcados, ainda sem fases) e a referência visual. Fila reordenada (concluídos, pendentes por prioridade, pausados) e painel com os Blocos 14, 15 e 17 atualizados. O índice marca o Bloco 15 Fase 05 como verificada e lista a Fase 06. Esta entrada leva também o `CHANGELOG.md`, e por isso deve ser commitada antes da de dúvidas.
 

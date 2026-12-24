@@ -139,7 +139,7 @@ Convenções:
 | `chapters[].description` | texto | não | em 57 de 544 capítulos | falta |
 | `published_at` | data | não | | falta (`courses.created_at` é a data da linha, outra coisa) |
 | `lms_slug` | texto (até 100) | sim | código do curso na aplicação (seção 1); o valor do arquivo é ignorado | `courses.course_code` |
-| `lms_url` | texto | não | **calculado**, o valor do arquivo é ignorado; `null` para o aluno em curso sem entrada (seção 2.4) | `courses.catalog_url` quando há exceção; senão montado de `course_code` e do slug do evento (`backend/routes/catalog.py:38-44`) |
+| `lms_url` | texto | não | **calculado**, o valor do arquivo é ignorado; `null` para o aluno em curso sem entrada (seção 2.4) | `courses.catalog_url` quando há exceção; senão montado de `course_code` e, em curso de evento, do slug do evento (hoje `GET /catalog` só monta o de curso sem evento: `default_course_url` em `backend/routes/catalog.py`) |
 | `event` | texto | não | ver pergunta 7 | `courses.event_id` |
 | `thumbnail_url` | texto (até 500) | não | endereço da capa (pergunta 6) | `courses.thumbnail_url` |
 | `short_description` | texto (até 500) | não | | `courses.short_description` |
@@ -267,7 +267,7 @@ Abreviações das rotas: **C** = `GET /catalog` (pública); **P** = `GET /course
 | `published_at` | não | `added_at` é a data de criação da linha | C | `backend/routes/catalog.py` |
 | `lms_slug` | outro nome | `course_code` (o da aplicação) | P, A, T, J | `backend/routes/courses.py`; `backend/routes/tracks.py`; `backend/routes/students.py` |
 | `lms_url` | outro nome | `url` (calculado); `catalog_url` (só a exceção gravada) | C; A | `backend/routes/catalog.py`; `backend/routes/courses.py` |
-| `event` | parcial | `event` (nome) em C; `event_id` em P e A; P traz o evento da sessão no topo | C; P, A | `backend/routes/catalog.py`; `backend/routes/courses.py` |
+| `event` | parcial | `event` em C (sempre `null`: a lista pública não traz curso de evento); `event_id` em P e A; P traz o evento da sessão no topo | C; P, A | `backend/routes/catalog.py`; `backend/routes/courses.py` |
 | `thumbnail_url` | sim | `thumbnail_url` | C; P, A; T; J | `backend/routes/catalog.py`; `backend/routes/courses.py`; `backend/routes/tracks.py`; `backend/routes/students.py` |
 | `short_description` | sim | `short_description` | C; P, A; T | `backend/routes/catalog.py`; `backend/routes/courses.py`; `backend/routes/tracks.py` |
 | `type` | outro nome | `course_type` | T | `backend/routes/tracks.py` |

@@ -319,8 +319,9 @@ client = TestClient(app)
 response = client.post("/auth/login", json={"email": "admin@tests.invalid", "password": "senha-fixture"})
 assert response.status_code == 200 and response.json().get("access_token")
 headers = {"Authorization": "Bearer " + response.json()["access_token"]}
-catalog = client.get("/catalog").json()
-assert next(course for course in catalog["courses"] if course["title"] == "Curso 2")["tool"] == ""
+assert client.get("/catalog").json()["courses"] == []
+courses = client.get("/courses", headers=headers).json()
+assert next(course for course in courses if course["title"] == "Curso 2")["tool"] == ""
 progress = client.get("/progress/aluno-fixture/curso-1", headers=headers)
 assert progress.status_code == 200 and progress.json().get("completed") is True
 assert client.delete("/courses/curso-2", headers=headers).json().get("success")

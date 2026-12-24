@@ -1,0 +1,17 @@
+/* Letras brancas na visualização dos arquivos de dúvidas, em tema escuro.
+   Trechos de código e links ficam com as cores do tema. */
+
+body.vscode-dark,
+body.vscode-dark h1,
+body.vscode-dark h2,
+body.vscode-dark h3,
+body.vscode-dark p,
+body.vscode-dark li,
+body.vscode-dark li::marker,
+body.vscode-dark strong,
+body.vscode-dark em,
+body.vscode-dark th,
+body.vscode-dark td,
+body.vscode-dark blockquote {
+  color: #f2f2f2 !important;
+}

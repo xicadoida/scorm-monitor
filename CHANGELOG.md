@@ -5,8 +5,55 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Área e perfil preferidos, com o catálogo já filtrado (Bloco 17)
+## 2026-12-24 · Planejamento do Bloco 21: baixar o pacote SCORM
 **Estado:** pendente
+
+Só planejamento. Fase 01 é estudo, sem código; a Fase 02 planeja a solução depois dele. O índice ganha as duas fases.
+
+```
+git add _plan/Implementacao/Bloco_21 _plan/Implementacao/indice.md
+git commit -m "plan: bloco 21 (baixar o pacote SCORM pelo administrador mestre)
+
+- fase 01 estuda o envio atual e os caminhos para devolver o arquivo
+- fase 02 bloqueada: planeja a solucao depois do estudo
+- indice com as duas fases"
+git push
+```
+
+---
+
+## 2026-12-24 · Dúvida do estilo dos comentários passa do Bloco 20 para o 10
+**Estado:** pendente
+
+A pergunta sobre o estilo dos comentários no pop-up vira a dúvida 13 do Bloco 10, onde o pop-up será implementado. O arquivo do Bloco 20 leva também as anotações do dono sobre a dúvida 4.1, ainda não processadas. NEXT.md acompanha.
+
+```
+git add _plan/_duvidas/Bloco_10_minha_jornada.md _plan/_duvidas/Bloco_20_cargos_e_acessos.md NEXT.md
+git commit -m "docs: move a duvida dos comentarios do Bloco 20 para o Bloco 10
+
+- estilo dos comentarios vira a duvida 13 do bloco 10
+- bloco 20 fica so com a 4.1 aberta, com anotacoes do dono
+- lista de proximos passos atualizada"
+git push
+```
+
+---
+
+## 2026-12-24 · Letras claras na leitura dos arquivos de dúvidas
+**Estado:** pendente
+
+Folha de estilo para a visualização das dúvidas em tema escuro. O link para ela está no arquivo do Bloco 20, que vai no commit seguinte.
+
+```
+git add CHANGELOG.md _plan/_duvidas/duvidas.css
+git commit -m "chore: letras claras na visualizacao das duvidas em tema escuro"
+git push
+```
+
+---
+
+## 2026-12-24 · Área e perfil preferidos, com o catálogo já filtrado (Bloco 17)
+**Estado:** commitado (65e3b39, aa4218f)
 
 O aluno do IAClube escolhe área e perfil na aba Conta, e as abas Cursos e Trilhas abrem com esses filtros marcados. Verificado: Fases 01 e 02 APROVADO, Fase 03 APROVADO COM RESSALVAS. 503 testes do backend e 407 do frontend. Publicar primeiro o backend, com a migração (ver Bloco X), depois o upload do frontend.
 

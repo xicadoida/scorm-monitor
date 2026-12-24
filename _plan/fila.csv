@@ -83,10 +83,10 @@
 82,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
 83,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
 84,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
-85,13,01,⏳,Contrato de dados do catálogo (proposta em documento),Aguardando: depende do relatório do Bloco 06 Fase 01 (feito); termina com perguntas ao dono
+85,13,01,✅,Contrato de dados do catálogo (proposta em documento),Implementada e verificada: APROVADO COM RESSALVAS (perguntas em _duvidas/Bloco_13_contrato_de_dados.md). Não commitada
 86,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
 87,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
-88,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo",Pausada: depende da Fase 01 e da aprovação do contrato pelo dono
+88,13,02,⏸️,"Backend, rotas por item, rota de áreas e exportação do catálogo",Pausada: depende da aprovação do contrato (dúvida 13) e das colunas planejadas no Bloco 15
 89,15,01,⏸️,"Backend, esquema do estado, do acesso e do evento da trilha","Em revisão pelo dono (movida do Bloco 06 em 23/12/2026)"
 90,15,02,⏸️,"Backend, regras de visibilidade e de entrada","Em revisão pelo dono; depende da Fase 01"
 91,15,03,⏸️,"Backend, importador do catálogo (3 JSONs)","Em revisão pelo dono; depende das Fases 01 e 02"

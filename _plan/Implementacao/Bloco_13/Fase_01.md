@@ -11,6 +11,16 @@ Escrever o **documento de contrato** do catálogo: para cursos, trilhas e áreas
 - Fronteira com o Bloco 06 (entrada × saída): ver `README.md` deste bloco. O contrato é um só para os dois.
 - Documentação técnica fica em `docs/` (regra do repositório). Nomes de campo e de chave seguem a convenção já usada nos JSONs e na API: mesmo conceito, mesmo nome em todo lugar; chave estável (`slug` para curso e área, `code` para trilha); sem campo derivado gravado como dado.
 
+## Decisões do dono já tomadas (22/12/2026)
+O contrato segue estas decisões; elas **não** voltam como pergunta.
+- `access`, em curso e trilha: `open`, `closed`, `paid`. `closed` quer dizer só "fechado", sem dizer o motivo. O `access` da trilha **não é herdado** pelo curso.
+- `publication`, em curso e trilha: `pending` (na tela, "Aguardando publicação"), `published`, `hidden`. O valor é sempre explícito; vazio não vale como publicado. Não existe `maintenance`, `draft` nem `archived` nesta chave.
+- `event`, em curso e trilha (na trilha pode ser nulo): o que tem evento só aparece dentro do evento. Quem decide isso é `event`, não `access`.
+- Fechado ou pago sem evento aparece como vitrine, sem dar acesso. Pagamento é assunto do futuro.
+- Identidade do curso: a aplicação é a fonte de verdade. O código é gerado do título, com número no final se repetir (`claude-chat-essentials-2`), e não muda depois. `lms_slug` e `lms_url` que vêm dos JSONs são ignorados.
+- Curso citado em trilha e ainda sem cadastro: basta o nome em `planned_courses`.
+- A importação manda nos textos descritivos e nunca sobrescreve campo de sistema (`active`, `event_id`, `color_primary`, `passing_score`, SCORM, código e link).
+
 ## Depende de
 - Bloco 06 Fase 01 (relatório JSONs × banco × importador), já feita. Ler também as rotas em `backend/routes/courses.py`, `tracks.py` e `catalog.py`.
 - Nenhuma decisão aberta do dono.

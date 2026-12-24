@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Tempo de estudo implementado (Bloco 14, Fases 01 a 05)
+## 2026-12-24 · Contrato de dados do catálogo proposto (Bloco 13, Fase 01)
 **Estado:** pendente
+
+Só documento e planejamento: nada a publicar. Falta o dono responder às dúvidas 10 e 13; a seção 4.5 do contrato ainda tem um padrão de publicação a corrigir (dúvida 12).
+
+```
+git add CHANGELOG.md docs/CONTRATO_DADOS_CATALOGO.md _plan/Implementacao/Bloco_13 _plan/Retorno/Bloco_13 _plan/Verificacao/Bloco_13 _plan/_duvidas/Bloco_13_contrato_de_dados.md _plan/painel.csv _plan/fila.csv
+git commit -m "docs: propoe o contrato de dados do catalogo (Bloco 13)
+
+- estrutura de cursos, trilhas e areas, com chaves e valores controlados
+- comparacao dos JSONs com o que a API devolve hoje
+- rotas propostas de lista, item e exportacao
+- perguntas ao dono no arquivo de duvidas do bloco"
+git push
+```
+
+---
+
+## 2026-12-24 · Tempo de estudo implementado (Bloco 14, Fases 01 a 05)
+**Estado:** commitado (e457db9)
 
 Horas convertidas e horas na plataforma no cartão do Início; a contagem para após 10 minutos parado. A Fase 05 corrige a perda do ponto de retomada do curso. Nada publicado: o backend precisa de backup, migração (backend/migrate_add_session_active_seconds.py) e reinício antes do upload manual do frontend (VPS: ver Bloco X). No modo de player isolado, publicar o player antes ou junto do LMS. O painel, a fila e o índice vão junto.
 

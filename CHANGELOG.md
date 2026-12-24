@@ -5,8 +5,75 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Minha jornada sem etiquetas e protótipo com as decisões (Bloco 10)
+## 2026-12-23 · Ficha da trilha em tópicos, Fase 07 do Bloco 10 planejada
 **Estado:** pendente
+
+Só documentos (planejamento; nada implementado). O CHANGELOG entra aqui por ser a entrada pendente mais antiga. `indice.md` e `painel.csv` podem trazer também linhas de outras execuções em andamento: confira com `git diff` antes de colar.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/Fase_07.md _plan/Implementacao/indice.md _plan/painel.csv
+git commit -m "plan: planeja a ficha da trilha em topicos (Bloco 10 Fase 07)
+
+- competencia de saida da tela da trilha vira lista de topicos
+- cartao da ficha com separadores e mais espaco
+- so frontend, sem deploy na VPS"
+git push
+```
+
+---
+
+## 2026-12-23 · Escudo do dock admin escondido
+**Estado:** commitado (169d062)
+
+Mudança de código (CSS). Só o frontend: precisa de build e upload manual do `dist/` no Hostinger se for publicar; nada na VPS. O CHANGELOG vai na entrada pendente mais antiga (Bloco 10), então não entra aqui.
+
+```
+git add src/components/AdminDock.css
+git commit -m "chore: esconde o escudo do dock admin
+
+- admin-dock-seal passa a display none
+- comentario no CSS guarda o valor original (inline-flex)"
+git push
+```
+
+---
+
+## 2026-12-23 · Painel enxuto: só blocos, títulos com a palavra principal na frente
+**Estado:** commitado (ca79dd9)
+
+Só documentos. O CHANGELOG vai na entrada pendente mais antiga (Bloco 10), então não entra aqui.
+
+```
+git add _plan/painel.csv
+git commit -m "plan: enxuga o painel e reescreve os titulos dos blocos pendentes
+
+- remove as linhas de fase dos Blocos 01 a 09 e deixa so a linha de cada bloco
+- titulos dos Blocos 10 a 18, triagem e X comecam pelo assunto principal"
+git push
+```
+
+---
+
+## 2026-12-23 · Prévia da aba Conta com área e perfis preferidos (Bloco 12)
+**Estado:** commitado (7ae3da9)
+
+Só documentos. O CHANGELOG vai na entrada pendente mais antiga (Bloco 10), então não entra aqui.
+
+```
+git add _plan/Implementacao/Bloco_12/README.md _plan/Implementacao/Bloco_12/modelos/conta.html
+git commit -m "plan: acrescenta area e perfis preferidos na previa da aba Conta (Bloco 12)
+
+- novo item so do IAClube com tres formatos: chips, menus e estrela por area
+- ordem original passa a ter Frequencia e Area e perfis empatadas em primeiro
+- menu do prototipo refeito com secoes numeradas e textos explicativos
+- README do bloco atualizado com os novos controles e a URL de cada estado"
+git push
+```
+
+---
+
+## 2026-12-23 · Minha jornada sem etiquetas e protótipo com as decisões (Bloco 10)
+**Estado:** commitado (68bcbef)
 
 Só documentos.
 

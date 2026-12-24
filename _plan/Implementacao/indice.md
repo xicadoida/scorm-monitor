@@ -59,6 +59,7 @@
 | 10 | [04](Bloco_10/Fase_04.md) | Frontend, componentes da jornada (anel, cartões N2 e T1, abas G2, D4, painel P3) | pendente | Fase 03 e Bloco 05 |
 | 10 | [05](Bloco_10/Fase_05.md) | Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas | pendente | Fases 02, 03 e 04 |
 | 10 | [06](Bloco_10/Fase_06.md) | Favoritar uma trilha | pendente | Fases 02 e 05 |
+| 10 | [07](Bloco_10/Fase_07.md) | Frontend, ficha da trilha mais cuidada (competência de saída em tópicos) | pendente | nada |
 | 11 | [01](Bloco_11/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
 | 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
@@ -105,7 +106,7 @@ Bloco 08: Visão de Trilha (item 7 do Figma) e pop-up do curso (item 7.1). Decis
 
 Bloco 09: tela de Início (home do IAClube e do evento) no estilo H3 "Destaque", escolhido pelo dono na prévia `Bloco_09/modelos/inicio.html` (23/12/2026). Último acesso em destaque (curso ou trilha), 2 laterais, "Outros cursos/módulos" em cartões N2 e um Resumo em números (Frequência no evento). Cabeçalho fixo, fundo `#F2F2F2` e espaço acima do cabeçalho de 52 px. Fases 01 a 05 são só frontend; a 06 (backend) e a 08 (tela) põem a última trilha no cartão pequeno de baixo, com rota própria, sem depender do Bloco 10; a 07 (acertos no catálogo) está autorizada. Perguntas respondidas. Dúvidas em `_plan/_duvidas/Bloco_09_tela_de_inicio.md`.
 
-Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) está liberada (o dono respondeu D1 e D2 em `_duvidas/Bloco_10_minha_jornada.md`; as outras 6 dúvidas foram resolvidas); Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. VPS: não é preocupação agora (ver Bloco X).
+Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão do dono em `Bloco_10/decisao.md`: cartões N2, painel P3 Faixa, cartão de trilha T1 Caminho, abas G2, menu Situação D4 e busca B5. Fase 02 (backend, rota da jornada com progresso por curso e por trilha) está liberada (o dono respondeu D1 e D2 em `_duvidas/Bloco_10_minha_jornada.md`; as outras 6 dúvidas foram resolvidas); Fases 03 a 05 (frontend) criam as regras, os componentes e as telas. Fase 07 (pedido do dono em 23/12/2026): ficha da tela da trilha (7.1) com a competência de saída em lista de tópicos e cartão mais cuidado; só frontend. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06. VPS: não é preocupação agora (ver Bloco X).
 

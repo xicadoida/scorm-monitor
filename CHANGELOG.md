@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Cursos de evento fora do catálogo público (Bloco 15, Fase 06)
+## 2026-12-24 · Horas convertidas contam todo curso concluído (Bloco 14, Fase 06)
 **Estado:** pendente
+
+O cartão Horas de estudo passa a somar também o curso concluído que saiu do ar ou perdeu a matrícula. Sem migração: basta reiniciar a API (VPS: ver Bloco X). O painel e a fila levam junto as anotações de espera dos Blocos 10 e 11 e linhas dos Blocos 10 e 20 escritas em outra sessão.
+
+```
+git add CHANGELOG.md backend/routes/sessions.py backend/tests/test_study_time.py backend/tests/test_visibility_rules.py _plan/Implementacao/Bloco_14 _plan/Retorno/Bloco_14/Fase_06.md _plan/Verificacao/Bloco_14/Fase_06.md _plan/_duvidas/Bloco_14_tempo_de_estudo.md _plan/painel.csv _plan/fila.csv
+git commit -m "fix: horas convertidas contam todo curso concluido (Bloco 14)
+
+- curso desativado, ocultado ou sem matricula continua somando
+- arquivo SCORM trocado nao muda o total
+- relatorios da fase 06 e espera dos Blocos 10 e 11 na fila"
+git push
+```
+
+---
+
+## 2026-12-24 · Cursos de evento fora do catálogo público (Bloco 15, Fase 06)
+**Estado:** commitado (f033a18)
 
 A rota pública GET /catalog deixa de listar cursos de evento; o site não usa essa lista. Sem migração: basta reiniciar a API (VPS: ver Bloco X).
 

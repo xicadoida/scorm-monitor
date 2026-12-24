@@ -25,6 +25,6 @@ A saída é o player avisar o servidor de tempos em tempos (batimento) e o servi
 | 03 | Frontend: cartão "Horas de estudo" clicável com as duas medidas | implementada e verificada |
 | 04 | Parar de contar quem fica 10 minutos parado (sem deslogar) | implementada e verificada |
 | 05 | Correção: ponto de retomada do curso e tempo escondido fora da conta | implementada e verificada |
-| 06 | Horas convertidas contam todo curso já concluído, mesmo fora do ar | pendente |
+| 06 | Horas convertidas contam todo curso já concluído, mesmo fora do ar | implementada e verificada |
 
 Dúvidas: `_plan/_duvidas/Bloco_14_tempo_de_estudo.md`.

@@ -81,20 +81,20 @@
 80,15,04,✅,"Frontend, cartão de acesso restrito (vitrine com cadeado)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 81,15,05,✅,Correção: brechas de acesso e publicação,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 82,15,commit,✅,Commit do Bloco 15,Feito: 6110371
-83,14,06,⏳,Horas convertidas contam todo curso já concluído,Aguardando: pronta para executar
-84,10,09,⏳,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Aguardando: depende da Fase 04 (já implementada)
-85,10,10,⏳,Favoritar uma trilha,Aguardando: depende das Fases 02 e 05
-86,10,11,⏳,"Backend e números, par Essentials e Hands On conta como um só",Aguardando: depende da Fase 02 (feita)
-87,16,01,⏳,"Frontend, regra da janela de páginas (função pura)",Aguardando: pronta para executar
-88,16,02,⏳,"Frontend, componente CatalogPagination",Aguardando: depende da Fase 01
-89,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas",Aguardando: depende da Fase 02
-90,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
-91,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
-92,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
-93,13,02,⏳,"Backend, rotas por item, rota de áreas e exportação do catálogo",Aguardando: contrato aprovado e colunas criadas no Bloco 15; pronta para executar
-94,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
-95,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Pausada: depende da Fase 02 e das Fases 03 e 04 do Bloco 08
-96,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+83,14,06,✅,Horas convertidas contam todo curso já concluído,Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 7 e 8 de _duvidas/Bloco_14_tempo_de_estudo.md). Não commitada
+84,16,01,⏳,"Frontend, regra da janela de páginas (função pura)",Aguardando: pronta para executar
+85,16,02,⏳,"Frontend, componente CatalogPagination",Aguardando: depende da Fase 01
+86,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas",Aguardando: depende da Fase 02
+87,13,02,⏳,"Backend, rotas por item, rota de áreas e exportação do catálogo",Aguardando: contrato aprovado e colunas criadas no Bloco 15; pronta para executar
+88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
+89,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+90,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+91,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+92,10,11,⏸️,"Backend e números, par Essentials e Hands On conta como um só",Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+93,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+94,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+95,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+96,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 97,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 98,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 99,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
@@ -108,3 +108,4 @@
 107,17,02,⏳,"Aba Conta, escolher a área e o perfil preferidos",Planejada (24/12/2026): depende da Fase 01
 108,17,03,⏳,"Catálogo abre com os filtros marcados",Planejada (24/12/2026): depende das Fases 01 e 02
 109,20,01,⏸️,"Descrever o problema dos cargos e do acesso delegado","Em espera: o dono responde as dúvidas 1 a 4 e decide a posição na fila (dúvida 4)"
+110,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par, os comentários e os cargos (Bloco 20)"

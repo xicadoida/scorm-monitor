@@ -6,6 +6,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -26,7 +27,10 @@ from models import (
     EventMembership,
     Student,
 )
+from publication_fixtures import FakeFTP
 from routes import sessions as sessions_routes
+from scorm_fixtures import SCORM12
+from scorm_publication import Remote, publish_course
 
 
 class _Clock(datetime):
@@ -326,6 +330,126 @@ class StudyTimeRouteTests(unittest.TestCase):
             self._study_time("aluno-alpha", event_id=self.alpha_id),
             {"converted_hours": 4, "platform_seconds": 200},
         )
+
+    def _change_courses(self, code, **values):
+        with self.sessions() as db:
+            db.query(Course).filter(Course.course_code == code).update(values)
+            db.commit()
+
+    def test_completed_course_keeps_counting_after_leaving_the_catalog(self):
+        changes = {
+            "desativado": {"active": False},
+            "arquivado": {"active": False, "archived_at": self.start},
+            "oculto": {"publication": "hidden"},
+            "pendente": {"publication": "pending"},
+            "revogado": {},
+            "sem-matricula": {},
+        }
+        for hours, code in enumerate(changes, start=1):
+            self._add_course(code, duration_hours=hours)
+            self._add_session(code, status="passed", active_seconds=10)
+        total = sum(range(1, len(changes) + 1))
+        self.assertEqual(self._study_time()["converted_hours"], total)
+
+        for code, values in changes.items():
+            if values:
+                self._change_courses(code, **values)
+        with self.sessions() as db:
+            db.query(Enrollment).filter(Enrollment.course_code == "revogado").update(
+                {Enrollment.active: False}
+            )
+            db.query(Enrollment).filter(Enrollment.course_code == "sem-matricula").delete()
+            db.commit()
+
+        # O tempo na plataforma segue só os cursos que o aluno ainda enxerga.
+        self.assertEqual(self._study_time(), {"converted_hours": total, "platform_seconds": 0})
+        self.assertEqual(self._study_time(reader="admin")["converted_hours"], total)
+
+    def test_current_workload_counts_and_deleted_course_counts_zero(self):
+        self._add_course("fica", duration_hours=2)
+        self._add_course("apagado", duration_hours=9)
+        self._add_session("fica", status="passed")
+        self._add_session("apagado", status="passed")
+
+        self._change_courses("fica", duration_hours=6)
+        with self.sessions() as db:
+            db.query(Course).filter(Course.course_code == "apagado").delete()
+            db.commit()
+
+        self.assertEqual(self._study_time()["converted_hours"], 6)
+
+    def _replace_package(self, course_code):
+        """Troca o pacote SCORM pelo fluxo real de publicação, com FTP simulado."""
+        package = Path(self.temp.name) / "pacote"
+        (package / "scormdriver").mkdir(parents=True)
+        (package / "imsmanifest.xml").write_text(SCORM12, encoding="utf-8")
+        (package / "scormdriver/indexAPI.html").write_bytes(b"pacote novo")
+        ftp = FakeFTP()
+
+        @contextmanager
+        def remote_factory():
+            yield Remote(ftp)
+
+        with patch.dict(os.environ, {
+            "SCORM_FTP_BASE_DIR": "/scorm",
+            "SCORM_FTP_HOST": "synthetic",
+            "SCORM_FTP_USER": "synthetic",
+            "SCORM_PUBLIC_BASE_URL": "https://synthetic.invalid/scorm",
+        }):
+            publish_course(package, course_code, None, self.sessions, remote_factory)
+
+    def test_replacing_the_scorm_file_keeps_the_total(self):
+        self._add_course("c1", duration_hours=8)
+        self._add_session("c1", status="passed", active_seconds=50)
+        before = self._study_time()
+
+        self._replace_package("c1")
+
+        with self.sessions() as db:
+            course = db.query(Course).one()
+            self.assertEqual(
+                (course.course_code, course.scorm_path),
+                ("c1", "https://synthetic.invalid/scorm/c1/scormdriver/indexAPI.html"),
+            )
+        self.assertEqual(self._study_time(), before)
+        self.assertEqual(before, {"converted_hours": 8, "platform_seconds": 50})
+
+        # Reabrir ou passar de novo no pacote novo não conta o curso outra vez.
+        self._add_session("c1")
+        self.assertEqual(self._study_time()["converted_hours"], 8)
+        self._add_session("c1", status="passed")
+        self.assertEqual(self._study_time()["converted_hours"], 8)
+
+    def test_unfinished_or_other_environment_course_stays_out_after_removal(self):
+        self._add_course("publico", student_code="aluno-alpha", duration_hours=3)
+        self._add_course(
+            "do-evento", student_code="aluno-alpha", duration_hours=4, event_id=self.alpha_id
+        )
+        self._add_course(
+            "outro-evento", student_code="aluno-alpha", duration_hours=16,
+            event_id=self.alpha_id + 1,
+        )
+        self._add_course(
+            "reprovado", student_code="aluno-alpha", duration_hours=32, event_id=self.alpha_id
+        )
+        self._add_course(
+            "aberto", student_code="aluno-alpha", duration_hours=64, event_id=self.alpha_id
+        )
+        for code in ("publico", "do-evento", "outro-evento"):
+            self._add_session(code, "aluno-alpha", status="passed")
+        self._add_session("reprovado", "aluno-alpha", status="failed")
+        self._add_session("aberto", "aluno-alpha", status="completed", completed=True)
+        self._add_session("aberto", "outro", status="passed")
+
+        expected = {"converted_hours": 4, "platform_seconds": 0}
+        self.assertEqual(self._study_time("aluno-alpha", event_id=self.alpha_id), expected)
+
+        with self.sessions() as db:
+            db.query(Course).update({Course.active: False, Course.publication: "hidden"})
+            db.query(Enrollment).update({Enrollment.active: False})
+            db.commit()
+
+        self.assertEqual(self._study_time("aluno-alpha", event_id=self.alpha_id), expected)
 
     def test_other_student_is_refused_and_anonymous_is_unauthorized(self):
         self._add_course("c1")

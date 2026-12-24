@@ -1,6 +1,6 @@
 # Bloco 14 · Tempo de estudo: o que decidir
 
-Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Tudo respondido; a dúvida 5 virou a Fase 06, pendente.
+Status: Fases 01 a 06 implementadas e verificadas em 24/12/2026. Abertas as dúvidas 7 e 8; não travam nada.
 
 <a id="indice"></a>
 ## Índice
@@ -13,6 +13,8 @@ Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Tudo respondido
 | [4](#d4) | ✅🤖 | Dá para detectar e quanto pesa |
 | [5](#d5) | ✅ | Curso revogado ou desativado perde as horas |
 | [6](#d6) | 🤖 | Imprecisões pequenas que ficaram |
+| [7](#d7) | 🔴 | Horas da Minha jornada diferentes do Início |
+| [8](#d8) | 🔴 | Nota baixa depois de aprovado |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
 
@@ -95,7 +97,7 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 
 ❓ **Pergunta:** A ou B?
 
-📝 **Decisão (24/12/2026):** **B.** "Tomar cuidado para não confundir com curso que o arquivos SCORM foi apenas trocado." Vira a [Fase 06](../Implementacao/Bloco_14/Fase_06.md), ainda não executada.
+📝 **Decisão (24/12/2026):** **B.** "Tomar cuidado para não confundir com curso que o arquivos SCORM foi apenas trocado." Implementada na [Fase 06](../Implementacao/Bloco_14/Fase_06.md).
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -113,5 +115,33 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 | Vídeo do YouTube ou Vimeo dentro do curso | não é visto; após 10 minutos aparece o aviso |
 | Curso que rola a tela sozinho | conta como atividade e não para |
 | Pacote que apaga o progresso para recomeçar do zero | o ponto antigo volta |
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d7"></a>
+## 7 · 🔴 Horas da Minha jornada diferentes do Início
+
+**Contexto:** o Início agora soma todo curso concluído, mesmo fora do ar. A Minha jornada soma só os cursos que o aluno ainda enxerga. O mesmo aluno pode ver 102 h num lugar e 2 h no outro.
+
+- **A ⭐** A Minha jornada também soma todo curso concluído nas horas; a lista de cursos continua só com os visíveis. 👍 Um número só. 👎 As horas podem não bater com a lista da tela.
+- **B** Deixar como está. 👍 Nada muda na jornada. 👎 Dois totais para a mesma coisa.
+
+⭐ **Recomendação:** A. Só mexo quando você liberar o Bloco 10.
+
+❓ **Pergunta:** A ou B?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d8"></a>
+## 8 · 🔴 Nota baixa depois de aprovado
+
+**Contexto:** já era assim antes destas fases. Se o aluno foi aprovado e, na mesma abertura do curso, o pacote enviar uma nota abaixo da mínima, o curso volta a "reprovado" e sai das horas. Na verificação, 5 h viraram 0 h. Não sei se algum pacote real faz isso.
+
+- **A ⭐** Depois de aprovado, nota baixa não desfaz a aprovação. 👍 O aluno não perde o que conquistou. 👎 Se um dia a última nota tiver de valer, a regra muda.
+- **B** Deixar como está: vale a última nota. 👍 Nada muda. 👎 Revisar o curso pode apagar a aprovação.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A ou B?
 
 [⬆️ Voltar ao índice](#indice)

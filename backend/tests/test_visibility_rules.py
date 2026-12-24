@@ -211,9 +211,10 @@ class VisibilityRulesTests(unittest.TestCase):
         self.assertEqual(
             journey["summary"], {"in_progress": 0, "completed": 1, "hours_converted": 2}
         )
+        # As horas convertidas contam também o concluído que saiu do ar.
         self.assertEqual(
             self._json("/students/aluno/study-time"),
-            {"converted_hours": 2, "platform_seconds": 10},
+            {"converted_hours": 102, "platform_seconds": 10},
         )
 
     def test_student_cannot_open_pending_or_hidden_course(self):

@@ -417,9 +417,14 @@ def get_study_time(
 ):
     """Devolve ``{"converted_hours", "platform_seconds"}`` do aluno.
 
-    ``converted_hours`` é a carga horária (em horas) dos cursos concluídos, cada
-    curso uma vez, qualquer que seja o tempo gasto; ``platform_seconds`` é o
-    tempo somado pelos batimentos. As duas medidas consideram os mesmos cursos
+    ``converted_hours`` é a carga horária atual (em horas) dos cursos já
+    concluídos, cada curso uma vez, qualquer que seja o tempo gasto. O curso
+    continua contando depois de desativado, ocultado ou com a matrícula
+    revogada; apagado do banco, não tem carga e vale 0. Para o aluno entram só
+    os cursos do ambiente da sessão (IAClube ou o evento); o administrador
+    recebe os de todos os ambientes.
+
+    ``platform_seconds`` é o tempo somado pelos batimentos, e só dos cursos
     visíveis em ``GET /students/{student_code}/courses``.
     """
     db = SessionLocal()
@@ -436,15 +441,23 @@ def get_study_time(
             .all()
         ):
             sessions_by_course.setdefault(session.course_id, []).append(session)
+        # A conclusão é do histórico do aluno: por isso a consulta não filtra
+        # matrícula, ``active`` nem ``publication``, ao contrário de ``courses``.
+        completed_query = db.query(Course.duration_hours).filter(
+            Course.course_code.in_([
+                code for code, items in sessions_by_course.items() if is_course_completed(items)
+            ])
+        )
+        if not current_user.is_admin:
+            completed_query = completed_query.filter(
+                Course.event_id == current_user.active_event_id
+            )
+        completed_hours = [duration for duration, in completed_query.all()]
     finally:
         db.close()
 
     return {
-        "converted_hours": hours_converted(
-            course.duration_hours
-            for course in courses
-            if is_course_completed(sessions_by_course.get(course.course_code, []))
-        ),
+        "converted_hours": hours_converted(completed_hours),
         "platform_seconds": sum(
             session.active_seconds
             for course in courses

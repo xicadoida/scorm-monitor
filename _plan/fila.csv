@@ -82,9 +82,9 @@
 81,15,05,✅,Correção: brechas de acesso e publicação,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 82,15,commit,✅,Commit do Bloco 15,Feito: 6110371
 83,14,06,✅,Horas convertidas contam todo curso já concluído,Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 7 e 8 de _duvidas/Bloco_14_tempo_de_estudo.md). Commitada (63674e1)
-84,16,01,✅,"Frontend, regra da janela de páginas (função pura)",Implementada e verificada: APROVADO. Não commitada
-85,16,02,✅,"Frontend, componente CatalogPagination",Implementada e verificada: APROVADO. Não commitada
-86,16,03,✅,"Frontend, trocar o passador nas abas Cursos e Trilhas",Implementada e verificada: APROVADO. Não commitada; falta upload do frontend
+84,16,01,✅,"Frontend, regra da janela de páginas (função pura)",Implementada e verificada: APROVADO. Commitada (dd51d3d)
+85,16,02,✅,"Frontend, componente CatalogPagination",Implementada e verificada: APROVADO. Commitada (dd51d3d)
+86,16,03,✅,"Frontend, trocar o passador nas abas Cursos e Trilhas",Implementada e verificada: APROVADO. Commitada (dd51d3d); falta upload do frontend
 87,13,02,✅,"Backend, rotas por item, rota de áreas e exportação do catálogo","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 14 a 16 de _duvidas/Bloco_13_contrato_de_dados.md). Não commitada"
 88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (f033a18)
 89,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
@@ -100,12 +100,12 @@
 99,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 100,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 101,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-102,17,01,⏳,"Backend, guardar a área e o perfil preferidos do aluno",Planejada (24/12/2026): migração e rotas; sem dependência
+102,17,01,✅,"Backend, guardar a área e o perfil preferidos do aluno",Implementada e verificada: APROVADO. Não commitada
 103,10,12,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão",Bloqueada: depende da Fase 11 e da escolha do dono no protótipo curso_par.html
 104,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
 105,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
 106,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-107,17,02,⏳,"Aba Conta, escolher a área e o perfil preferidos",Planejada (24/12/2026): depende da Fase 01
-108,17,03,⏳,"Catálogo abre com os filtros marcados",Planejada (24/12/2026): depende das Fases 01 e 02
+107,17,02,✅,"Aba Conta, escolher a área e o perfil preferidos",Implementada e verificada: APROVADO. Não commitada
+108,17,03,✅,"Catálogo abre com os filtros marcados","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 8 e 9 de _duvidas/Bloco_17_prioridade_de_visualizacao.md). Não commitada; falta publicar"
 109,20,01,⏸️,"Descrever o problema dos cargos e do acesso delegado","Em espera: o dono responde as dúvidas 1 a 4 e decide a posição na fila (dúvida 4)"
 110,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par, os comentários e os cargos (Bloco 20)"

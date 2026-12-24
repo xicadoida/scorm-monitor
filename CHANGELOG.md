@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Bloco 10: Fase 00 de reorganização e comentários do professor no curso em par
+## 2026-12-24 · Área e perfil preferidos, com o catálogo já filtrado (Bloco 17)
 **Estado:** pendente
+
+O aluno do IAClube escolhe área e perfil na aba Conta, e as abas Cursos e Trilhas abrem com esses filtros marcados. Verificado: Fases 01 e 02 APROVADO, Fase 03 APROVADO COM RESSALVAS. 503 testes do backend e 407 do frontend. Publicar primeiro o backend, com a migração (ver Bloco X), depois o upload do frontend.
+
+```
+git add CHANGELOG.md backend/models.py backend/schemas.py backend/routes/students.py backend/student_preferences.py backend/migrate_add_student_preferences.py backend/migrate_c1_02.py backend/tests/test_student_preferences.py backend/tests/test_migration_c102.py src/pages/Dashboard.jsx src/pages/AccountPreferences.css src/utils/catalogFilters.js src/components/catalog tests/frontend/catalogFilters.test.mjs tests/frontend/accountPreferences.test.mjs tests/frontend/accountPreferences.browser.mjs tests/frontend/catalogPreference.browser.mjs tests/frontend/catalogPagination.browser.mjs tests/frontend/fixtures/home-iaclube.jsx _plan/Implementacao/Bloco_17 _plan/Retorno/Bloco_17 _plan/Verificacao/Bloco_17 _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/_duvidas/Bloco_17_prioridade_de_visualizacao.md _plan/painel.csv _plan/fila.csv
+git commit -m "feat: area e perfil preferidos no catalogo (Bloco 17)
+
+- aluno grava area e perfil na aba Conta, por rota nova
+- abas Cursos e Trilhas abrem com os filtros marcados
+- linha informa que o filtro vem da preferencia e quantos itens mostra
+- migracao cria a tabela da area preferida"
+git push
+```
+
+---
+
+## 2026-12-24 · Bloco 10: Fase 00 de reorganização e comentários do professor no curso em par
+**Estado:** commitado (eb2865a)
 
 Só planejamento e protótipo. Fase 00 do Bloco 10 (bloqueada) para o planejador reavaliar as fases pendentes com as decisões do par, dos comentários e dos cargos. O protótipo do curso em par ganha o grupo "Comentários do professor" (estilos C2 a C8, papéis de aluno, professor e administrador, filtro). O README do Bloco 10 descreve a prévia. O `NEXT.md` fica de fora.
 

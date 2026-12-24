@@ -11,6 +11,7 @@ Na aba **Conta** do aluno do IAClube, uma seção "Área e perfil preferidos" co
 - 🤖 **Só no IAClube.** Em conta de evento a seção não aparece (evento não tem Área nem Perfil).
 - 🤖 **Reuso:** usar `FilterMenu`/`CatalogFilters` (`src/components/catalog/CatalogFilters.jsx`) e as regras de `src/utils/catalogFilters.js` (`chooseArea`, `groupProfilesByArea`, ligação perfil-área). As opções vêm de `GET /catalog/filters`, que hoje só é buscado ao abrir as abas Cursos e Trilhas: passa a ser buscado também ao abrir a aba Conta. Não duplicar a lista.
 - 🤖 **Fluxo:** os menus mostram a escolha atual (lida de `GET /students/{código}/preferences`); botão "Salvar" grava; botão "Limpar" apaga a escolha. Mensagem curta de sucesso e de erro. Erro de rede mantém o que estava gravado.
+- O `PUT` envia **sempre** as duas chaves, `area` e `profile` (chave ausente vale como nula e apagaria a escolha).
 - Texto de interface com pelo menos 15 px, foco visível por teclado, cores do ambiente (como as outras seções da Conta).
 - A leitura da preferência guardada no estado do `Dashboard` é reaproveitada pela Fase 03 (catálogo); aqui basta carregar e atualizar depois de salvar.
 

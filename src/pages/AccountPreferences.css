@@ -1,0 +1,51 @@
+/*
+ * Seção "Área e perfil preferidos" da aba "Conta" (Dashboard.jsx). Os menus são os de catalog.css; aqui
+ * só muda o que o cartão azul e estreito da Conta pede.
+ */
+
+.account-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.account-preferences-text {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* O painel de opções se apoia na linha dos menus, e não em cada pílula: assim ele cabe no cartão em
+   qualquer largura (no catálogo isso só vale até 640px, porque lá os menus ficam à direita). */
+.account-preferences .catalog-tools {
+  position: relative;
+  justify-content: flex-start;
+}
+
+.account-preferences .catalog-dd {
+  position: static;
+}
+
+.account-preferences .catalog-dd-panel {
+  left: 0;
+  right: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* A pílula escolhida é da cor do cartão: a borda branca a mantém visível. */
+.account-preferences .catalog-dd-trigger {
+  max-width: 100%;
+  border-color: #fff;
+}
+
+.account-preferences button:focus-visible {
+  outline: 3px solid #f6c149;
+  outline-offset: 2px;
+}
+
+.account-preferences-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

@@ -118,9 +118,11 @@ class MigrationC102Tests(unittest.TestCase):
     def remove_ficha_schema(self):
         """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha.
 
-        Desfaz também migrate_add_estado_acesso, que é posterior.
+        Desfaz também migrate_add_estado_acesso e migrate_add_student_preferences,
+        que são posteriores.
         """
         with closing(sqlite3.connect(self.db_path)) as db:
+            db.execute("DROP TABLE student_area_preferences")
             db.execute("DROP TABLE track_competencies")
             db.execute("DROP TABLE course_chapters")
             # O CHECK de course_type impede DROP COLUMN: recria courses sem as duas colunas.

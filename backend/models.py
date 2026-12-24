@@ -268,6 +268,17 @@ class StudentLearningProfile(Base):
     __table_args__ = (Index("ix_student_learning_profiles_profile_id", "profile_id"),)
 
 
+class StudentAreaPreference(Base):
+    """Área preferida do aluno, no máximo uma por aluno.
+
+    O perfil preferido fica em ``student_learning_profiles``. Criada por
+    ``migrate_add_student_preferences.py``.
+    """
+    __tablename__ = "student_area_preferences"
+    student_id = Column(Integer, ForeignKey("students.id", ondelete="RESTRICT"), primary_key=True)
+    area_id = Column(Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"), nullable=False)
+
+
 class CatalogState(Base):
     """Registro único com a versão atual do catálogo público."""
     __tablename__ = "catalog_state"

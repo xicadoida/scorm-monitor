@@ -36,8 +36,9 @@ function CheckIcon() {
  * @param {string} props.title título do painel
  * @param {string} props.selected valor escolhido ("" = todos)
  * @param {string} props.selectedLabel texto do botão quando há escolha
- * @param {Array<{value: string, name: string, summary?: string, count: number, initial?: string, dot?: boolean, group?: string}>} props.items
- *   opções na ordem; `group` (só na primeira de cada grupo) vira um cabeçalho antes dela
+ * @param {Array<{value: string, name: string, summary?: string, count?: number, initial?: string, dot?: boolean, group?: string}>} props.items
+ *   opções na ordem; `group` (só na primeira de cada grupo) vira um cabeçalho antes dela; sem `count`
+ *   a opção não mostra número
  * @param {(value: string) => void} props.onSelect
  */
 function FilterMenu({ label, title, selected, selectedLabel, items, onSelect }) {
@@ -131,7 +132,7 @@ function FilterMenu({ label, title, selected, selectedLabel, items, onSelect }) 
                   <b>{item.name}</b>
                   {item.summary && <small>{item.summary}</small>}
                 </span>
-                <span className="catalog-dd-count">{item.count}</span>
+                {item.count !== undefined && <span className="catalog-dd-count">{item.count}</span>}
                 <CheckIcon />
               </div>
             </li>
@@ -144,7 +145,8 @@ function FilterMenu({ label, title, selected, selectedLabel, items, onSelect }) 
 
 /**
  * Filtros D4: menus "Área" e "Perfil" em pílula com funil, mais "Limpar filtros" quando há filtro.
- * Controlado: não guarda o filtro nem filtra cartões (use `applyCatalogFilters`). Vale para cursos e trilhas.
+ * Controlado: não guarda o filtro nem filtra cartões (use `applyCatalogFilters`). Vale para cursos, trilhas
+ * e a escolha preferida da aba "Conta".
  * Sem área escolhida o menu Perfil lista os perfis agrupados por área; escolher um perfil marca a área dele;
  * trocar de área limpa o perfil que não pertence a ela.
  * @param {object} props
@@ -152,15 +154,17 @@ function FilterMenu({ label, title, selected, selectedLabel, items, onSelect }) 
  *   opções vindas de `GET /catalog/filters` (o vínculo perfil-área não é inventado aqui)
  * @param {{area: string, profile: string}} props.value filtro atual ("" = sem filtro)
  * @param {(next: {area: string, profile: string}) => void} props.onChange
- * @param {ReturnType<typeof import("../../utils/catalogFilters").countByOption>} [props.counts] contagens por opção
+ * @param {ReturnType<typeof import("../../utils/catalogFilters").countByOption>} [props.counts] contagens por
+ *   opção; sem elas os menus não mostram números
+ * @param {boolean} [props.clearable] `false` esconde o "Limpar filtros" (a tela tem o próprio botão)
  */
-export function CatalogFilters({ options, value, onChange, counts }) {
+export function CatalogFilters({ options, value, onChange, counts, clearable = true }) {
   const areas = options?.areas ?? []
   const profiles = options?.profiles ?? []
-  const countOf = (group, name) => counts?.[group]?.[name] ?? 0
+  const countOf = (group, name) => (counts ? counts[group]?.[name] ?? 0 : undefined)
 
   const areaItems = [
-    { value: "", name: "Todas as áreas", count: counts?.allAreas ?? 0 },
+    { value: "", name: "Todas as áreas", count: counts?.allAreas },
     ...areas.map(area => ({
       value: area.name,
       name: area.name,
@@ -171,7 +175,7 @@ export function CatalogFilters({ options, value, onChange, counts }) {
   ]
 
   const visibleProfiles = value.area ? profiles.filter(profile => profile.area === value.area) : null
-  const profileItems = [{ value: "", name: "Todos os perfis", count: counts?.allProfiles ?? 0 }]
+  const profileItems = [{ value: "", name: "Todos os perfis", count: counts?.allProfiles }]
   const toItem = (profile, group) => ({
     value: profile.name,
     name: profile.name,
@@ -206,7 +210,7 @@ export function CatalogFilters({ options, value, onChange, counts }) {
         items={profileItems}
         onSelect={profile => onChange(chooseProfile(value, profile, profiles))}
       />
-      {(value.area || value.profile) && (
+      {clearable && (value.area || value.profile) && (
         <button type="button" className="catalog-dd-clear" onClick={() => onChange({ area: "", profile: "" })}>
           Limpar filtros
         </button>

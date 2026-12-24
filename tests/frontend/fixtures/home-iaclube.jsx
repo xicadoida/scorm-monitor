@@ -6,6 +6,8 @@ import '/src/styles/lmsFont.css'
 // Dados fictícios; nenhuma requisição chega ao backend real.
 // Parâmetros: ?enrolled=N (cursos inscritos), ?public=fail (lista pública falha até o teste liberar),
 // ?public=gate (segura a lista pública até window.releasePublic()), ?areas=1 (uma área nos filtros),
+// ?areas=2 (duas áreas com perfis), ?prefs=fail (a preferência não carrega),
+// ?catalog=1 (área e perfil nos cursos e três trilhas com área; usar com ?areas=2),
 // ?gate=1 (segura o progresso até window.releaseProgress()), ?short=1 (títulos de uma linha),
 // ?others=N (cursos sem inscrição), ?courses=gate (segura os inscritos até window.releaseCourses())
 // ou ?courses=fail (os inscritos falham), ?study=fail (a rota das horas de estudo falha).
@@ -30,8 +32,28 @@ const progress = {
 
 const trackSummary = { id: 1, code: 'T1', name: 'Fundamentos de IA na escola', courses_count: 4, areas: [], profiles: [] }
 let visited = params.get('track') === 'last'
+const catalogFilters = params.get('areas') === '2'
+  ? {
+    areas: [{ name: 'Área fictícia' }, { name: 'Outra área' }],
+    profiles: [{ name: 'Perfil fictício', area: 'Área fictícia' }, { name: 'Perfil de outra', area: 'Outra área' }],
+  }
+  : { areas: params.get('areas') ? [{ name: 'Área fictícia' }] : [], profiles: [] }
+
+// Vínculos de `?catalog=1`; O4 e O5 ficam sem área, para sumirem com qualquer filtro.
+const mine = { areas: ['Área fictícia'], profiles: ['Perfil fictício'] }
+const theirs = { areas: ['Outra área'], profiles: ['Perfil de outra'] }
+const links = { M1: mine, M2: mine, M3: theirs, O1: mine, O2: { areas: ['Área fictícia'], profiles: [] }, O3: theirs }
+const linked = course => (params.get('catalog') ? { ...course, ...links[course.course_code] } : course)
+const catalogTracks = [
+  { id: 1, code: 'T1', name: 'Trilha um', courses_count: 4, area: 'Área fictícia', ...mine },
+  { id: 2, code: 'T2', name: 'Trilha dois', courses_count: 3, area: 'Outra área', ...theirs },
+  { id: 3, code: 'T3', name: 'Trilha três', courses_count: 2, area: 'Área fictícia', areas: ['Área fictícia'], profiles: [] },
+]
 
 window.fixtureRequests = []
+// Corpos dos PUT da preferência; o teste liga `failPreferences` para simular queda de rede.
+window.preferenceBodies = []
+window.failPreferences = params.get('prefs') === 'fail'
 window.failPublic = params.get('public') === 'fail'
 window.publicGate = params.get('public') === 'gate' ? new Promise(resolve => { window.releasePublic = resolve }) : null
 window.progressGate = params.get('gate') ? new Promise(resolve => { window.releaseProgress = resolve }) : null
@@ -70,13 +92,16 @@ window.fetch = async (url, options = {}) => {
   if (pathname === '/courses/public') {
     await window.publicGate
     if (window.failPublic) return Response.json({ detail: 'indisponível' }, { status: 500 })
-    return Response.json({ courses: [...enrolled.filter(c => c.course_code.startsWith('M')), ...others] })
+    return Response.json({ courses: [...enrolled.filter(c => c.course_code.startsWith('M')), ...others].map(linked) })
   }
   if (pathname.startsWith('/progress/')) {
     await window.progressGate
     return Response.json(progress[pathname.split('/').pop()] ?? { completed: false, sessions_count: 0 })
   }
-  if (pathname === '/tracks') return Response.json({ tracks: params.get('track') ? [trackSummary] : [] })
+  if (pathname === '/tracks') {
+    if (params.get('catalog')) return Response.json({ tracks: catalogTracks })
+    return Response.json({ tracks: params.get('track') ? [trackSummary] : [] })
+  }
   if (pathname === '/tracks/T1') return Response.json({ ...trackSummary, courses: [] })
   if (params.get('track') === 'hang' && (pathname === '/tracks/T1/visit' || pathname === '/students/S1/last-track')) {
     return hang(options.signal)
@@ -95,7 +120,16 @@ window.fetch = async (url, options = {}) => {
     if (params.get('track') === 'fail') return Response.json({ detail: 'indisponível' }, { status: 500 })
     return Response.json({ track: visited ? { ...trackSummary, completed_courses: 1 } : null })
   }
-  if (pathname === '/catalog/filters') return Response.json({ areas: params.get('areas') ? [{ name: 'Área fictícia' }] : [], profiles: [] })
+  if (pathname === '/catalog/filters') return Response.json(catalogFilters)
+  if (pathname === '/students/S1/preferences') {
+    if (window.failPreferences) throw new TypeError('Failed to fetch')
+    // Guardada na sessão do navegador para sobreviver à recarga da página.
+    if (options.method === 'PUT') {
+      window.preferenceBodies.push(JSON.parse(options.body))
+      sessionStorage.setItem('preferences', options.body)
+    }
+    return Response.json(JSON.parse(sessionStorage.getItem('preferences') ?? '{"area":null,"profile":null}'))
+  }
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
   return Response.json([])
 }

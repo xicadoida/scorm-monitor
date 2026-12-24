@@ -43,6 +43,13 @@ class StudentUpdateRequest(BaseModel):
     name: Optional[str] = None
 
 
+class StudentPreferencesRequest(BaseModel):
+    """Corpo de ``PUT /students/{code}/preferences``: nomes, ou nulo para limpar."""
+
+    area: Optional[str] = None
+    profile: Optional[str] = None
+
+
 class AdminResetPasswordRequest(BaseModel):
     new_password: str
 

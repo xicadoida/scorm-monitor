@@ -1,6 +1,7 @@
-// Filtros de área e perfil (menus D4) das telas "Todos os cursos" e "Todas as trilhas". Puro: sem React
-// nem DOM, para testar com Node. O vínculo "perfil pertence a qual área" vem da API (`GET /catalog/filters`,
-// itens `{ name, area }`); aqui ele só é recebido, nunca inventado.
+// Filtros de área e perfil (menus D4) das telas "Todos os cursos" e "Todas as trilhas", e a escolha
+// preferida do aluno (aba "Conta"), que usa os mesmos menus. Puro: sem React nem DOM, para testar com Node.
+// O vínculo "perfil pertence a qual área" vem da API (`GET /catalog/filters`, itens `{ name, area }`);
+// aqui ele só é recebido, nunca inventado.
 
 /** Filtro vazio: nenhuma área nem perfil escolhidos. */
 export const EMPTY_CATALOG_FILTERS = { area: "", profile: "" }
@@ -91,4 +92,65 @@ export function chooseProfile(current, profile, profileOptions) {
   if (!profile) return { area: current.area, profile: "" }
   const owner = profileOptions?.find(option => option.name === profile)?.area
   return { area: owner || current.area, profile }
+}
+
+/**
+ * Corpo do `PUT /students/{código}/preferences`. As duas chaves vão sempre, com `null` onde não há
+ * escolha: para a API, chave ausente também apaga o campo.
+ * @param {{area?: string, profile?: string}} [value] escolha dos menus ("" = sem escolha)
+ * @returns {{area: string | null, profile: string | null}}
+ */
+export function preferencesBody({ area = "", profile = "" } = {}) {
+  return { area: area || null, profile: profile || null }
+}
+
+/**
+ * Lê a resposta do `GET` ou do `PUT /students/{código}/preferences` no formato dos menus.
+ * @param {unknown} data corpo JSON já interpretado
+ * @returns {{area: string, profile: string} | null} "" onde a API manda nulo; `null` se o corpo não for
+ *   uma preferência (sem as duas chaves), para não passar por "sem preferência"
+ */
+export function readPreferences(data) {
+  if (!data || typeof data !== "object" || !("area" in data) || !("profile" in data)) return null
+  return { area: data.area || "", profile: data.profile || "" }
+}
+
+/**
+ * Filtro com que as abas do catálogo abrem: a preferência gravada, sem os nomes que não estão nas opções.
+ * Cada campo é conferido sozinho, então uma área que saiu do catálogo não leva junto um perfil válido.
+ * @param {{area: string, profile: string} | null} preferences `null` = sem preferência ou ainda não lida
+ * @param {{areas: Array<{name: string}>, profiles: Array<{name: string}>}} options opções de `GET /catalog/filters`;
+ *   enquanto não chegam, nada é marcado
+ * @returns {{area: string, profile: string}}
+ */
+export function initialCatalogFilters(preferences, options) {
+  const known = (list, name) => (list?.some(option => option.name === name) ? name : "")
+  return {
+    area: known(options?.areas, preferences?.area),
+    profile: known(options?.profiles, preferences?.profile)
+  }
+}
+
+/** Primeiro texto da linha abaixo dos filtros. */
+export const PREFERENCE_NOTE = "Vindo da sua preferência. Para mudar de vez, use a aba Conta."
+
+/**
+ * Textos da linha abaixo dos menus de uma aba do catálogo.
+ * @param {object} state
+ * @param {{area: string, profile: string}} state.filters filtro marcado nos menus
+ * @param {{area: string, profile: string}} state.initial filtro que veio da preferência (`initialCatalogFilters`)
+ * @param {number} state.shown cartões depois dos filtros e da busca
+ * @param {number} state.total cartões da aba antes dos filtros
+ * @param {string} state.singular palavra para um cartão ("curso", "trilha")
+ * @param {string} state.plural palavra para vários
+ * @returns {{note: string, count: string} | null} `null` sem filtro marcado ou com a aba vazia (não há
+ *   linha); `note` é "" quando o filtro deixou de ser o da preferência
+ */
+export function catalogFilterSummary({ filters, initial, shown, total, singular, plural }) {
+  if ((!filters.area && !filters.profile) || !total) return null
+  const fromPreference = filters.area === initial.area && filters.profile === initial.profile
+  return {
+    note: fromPreference ? PREFERENCE_NOTE : "",
+    count: `Mostrando ${shown} de ${total} ${total === 1 ? singular : plural}.`
+  }
 }

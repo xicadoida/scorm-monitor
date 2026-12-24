@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 17 · Prioridade de visualização por área e perfis preferidos
 
-Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menus marcados, sem pastilhas.) A área e o perfil que o aluno definir entram como filtros **já marcados** no catálogo; ele tira se quiser ver mais. Referência visual: [prévia do catálogo](../Implementacao/Bloco_17/modelos/preferencia_catalogo.html) (decisão 7). O bloco segue em espera por sua ordem, sem fases.
+Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menus marcados, sem pastilhas.) A área e o perfil que o aluno definir entram como filtros **já marcados** no catálogo; ele tira se quiser ver mais. Referência visual: [prévia do catálogo](../Implementacao/Bloco_17/modelos/preferencia_catalogo.html) (decisão 7). Três fases planejadas; implementação pedida pelo dono em 24/12/2026.
 
 <a id="indice"></a>
 ## Índice
@@ -14,6 +14,8 @@ Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menu
 | [5](#d5) | 🤖 | Onde guardar e relação com o perfil de aprendizagem |
 | [6](#d6) | 🤖 | Quem não escolheu nada, uma área ou várias |
 | [7](#d7) | ✅ | Como mostrar os filtros marcados no catálogo |
+| [8](#d8) | 🤖 | Voltar de um curso marca os filtros de novo |
+| [9](#d9) | 🤖 | Contagem aparece junto de mensagem de erro |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -141,5 +143,25 @@ Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menu
 📝 **Decisão (24/12/2026):** pelo menu da prévia: cenário **Área e perfil**, estilo **E3** (só os menus marcados, sem pastilhas nem faixa) e **os dois interruptores ligados**: o texto "Vindo da sua preferência. Para mudar de vez, use a aba Conta." na esquerda e "Mostrando N de M cursos" na direita, na mesma linha, logo abaixo dos filtros.
 
 🤖 O texto da esquerda só aparece enquanto os filtros são os da preferência; a linha toda some sem filtro. Corrige a Fase 03 (que previa pastilhas com ×) e deixa de valer a imagem `referencia_filtros_marcados.png`; a nota da decisão 1 sobre o "×" por filtro cai.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d8"></a>
+## 8 · 🤖 Voltar de um curso marca os filtros de novo
+
+**Contexto:** o aluno usa "Limpar filtros", abre um curso e volta. Os filtros da preferência aparecem marcados outra vez. Antes deste bloco, ao voltar de um curso os filtros também se perdiam (voltavam vazios).
+
+**🤖 Resolvida por mim:** fica assim. Guardar a escolha da visita ao voltar de um curso é um ajuste à parte, se você quiser.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d9"></a>
+## 9 · 🤖 Contagem aparece junto de mensagem de erro
+
+**Contexto:** se a lista de trilhas já estava na tela e a atualização falha, aparece "Mostrando 1 de 3 trilhas." acima da mensagem de erro, sem nenhum cartão.
+
+**🤖 Resolvida por mim:** fica registrado como defeito pequeno, para corrigir no próximo ajuste do catálogo. Só acontece com falha de rede.
+
+⚠️ Também por pouco tempo a lista aparece sem filtro, até a preferência chegar (ao recarregar ou voltar de um curso).
 
 [⬆️ Voltar ao índice](#indice)

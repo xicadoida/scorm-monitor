@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 
 from database import SessionLocal
@@ -24,6 +24,7 @@ from schemas import (
     StudentUpdateRequest,
     AdminResetPasswordRequest,
     DeleteAccountRequest,
+    StudentPreferencesRequest,
 )
 from security import hash_password, verify_password
 from event_utils import (
@@ -32,7 +33,8 @@ from event_utils import (
     normalize_email,
     serialize_event,
 )
-from auth_utils import CurrentUser, require_admin, require_self_or_admin
+from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from student_preferences import PreferenceError, read_preferences, save_preferences
 from journey import (
     STATUS_COMPLETED,
     STATUS_IN_PROGRESS,
@@ -288,6 +290,66 @@ def self_delete_account(
         db.close()
 
     return {"success": True, "message": "Conta desativada e histórico preservado."}
+
+
+def _require_self(
+    student_code: str,
+    current_user: CurrentUser = Depends(get_current_user),
+) -> CurrentUser:
+    """Deixa passar só o próprio aluno; o administrador não age por outra pessoa."""
+    if current_user.student_code != student_code:
+        raise HTTPException(status_code=403, detail="Você não tem acesso a estes dados.")
+    return current_user
+
+
+def _student_id(db, student_code):
+    """Id numérico do aluno, chave das tabelas de preferência."""
+    return db.query(Student.id).filter(Student.student_code == student_code).scalar()
+
+
+@router.get("/students/{student_code}/preferences")
+def get_student_preferences(
+    student_code: str,
+    current_user: CurrentUser = Depends(_require_self),
+):
+    """Devolve ``{"area": nome|null, "profile": nome|null}`` do próprio aluno.
+
+    Sessão de evento recebe os dois nulos: evento não tem Área nem Perfil.
+    """
+    if current_user.active_event_id is not None:
+        return {"area": None, "profile": None}
+    db = SessionLocal()
+    try:
+        return read_preferences(db, _student_id(db, student_code))
+    finally:
+        db.close()
+
+
+@router.put("/students/{student_code}/preferences")
+def update_student_preferences(
+    student_code: str,
+    data: StudentPreferencesRequest,
+    current_user: CurrentUser = Depends(_require_self),
+):
+    """Grava a área e o perfil preferidos e devolve o que ficou gravado.
+
+    Corpo e resposta usam os nomes de ``GET /catalog/filters``; nulo nos dois
+    limpa a escolha. Escolha inválida responde 422 e não grava; sessão de evento
+    responde 403.
+    """
+    if current_user.active_event_id is not None:
+        raise HTTPException(status_code=403, detail="Área e perfil preferidos são só do IAClube.")
+    db = SessionLocal()
+    try:
+        student_id = _student_id(db, student_code)
+        try:
+            save_preferences(db, student_id, data.area, data.profile)
+        except PreferenceError as error:
+            raise HTTPException(status_code=422, detail=str(error))
+        db.commit()
+        return read_preferences(db, student_id)
+    finally:
+        db.close()
 
 
 def _journey_courses(db, student_code, current_user):

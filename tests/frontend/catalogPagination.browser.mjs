@@ -87,6 +87,8 @@ try {
     const page = await open('?courses=8&tracks=9')
     assert.equal(await nav(page).count(), 0)
     await page.locator('.lms-nav').getByRole('button', { name: 'Trilhas', exact: true }).click()
+    // A lista de trilhas chega depois do clique: sem esperar, o passador ainda não existe.
+    await nav(page).waitFor()
     assert.deepEqual(await items(page), windowAt(['1', '2']))
     console.log('PASS: com 8 itens não há passador; com 9 há duas páginas')
     await page.context().close()

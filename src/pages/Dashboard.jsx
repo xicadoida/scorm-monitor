@@ -12,6 +12,7 @@ import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
+import { CatalogFilterSummary } from '../components/catalog/CatalogFilterSummary'
 import { CatalogPagination } from '../components/catalog/CatalogPagination'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
 import {
@@ -38,7 +39,16 @@ import {
 import { buildEventTabs, buildItemLabels, courseStatus, shouldShowFooter } from '../utils/homeEvent'
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, paginate } from '../utils/catalogCards'
 import { searchItems } from '../utils/search'
-import { EMPTY_CATALOG_FILTERS, applyCatalogFilters, countByOption } from '../utils/catalogFilters'
+import {
+  EMPTY_CATALOG_FILTERS,
+  applyCatalogFilters,
+  catalogFilterSummary,
+  countByOption,
+  initialCatalogFilters,
+  preferencesBody,
+  readPreferences
+} from '../utils/catalogFilters'
+import './AccountPreferences.css'
 import {
   pageBackground,
   sectionTitle,
@@ -164,17 +174,36 @@ function Dashboard({
   const [publicSearch, setPublicSearch] = useState("")
   const [publicPage, setPublicPage] = useState(1)
   // Filtros D4 da aba "Cursos" (cada tela tem os seus) e as opções de Área/Perfil de GET /catalog/filters.
-  const [publicFilters, setPublicFilters] = useState(EMPTY_CATALOG_FILTERS)
+  // `publicChoice` é o que o aluno marcou nos menus; null = ainda não mexeu, e vale o filtro inicial.
+  const [publicChoice, setPublicChoice] = useState(null)
   const [filterOptions, setFilterOptions] = useState({ areas: [], profiles: [] })
   const [enrollingCode, setEnrollingCode] = useState(null)
+
+  // Área e perfil preferidos (só IAClube). `preferences` é o que está gravado na conta, ou null enquanto
+  // não se sabe; `preferenceDraft` é o que foi mexido nos menus e ainda não foi salvo.
+  const [preferences, setPreferences] = useState(null)
+  const [preferenceDraft, setPreferenceDraft] = useState(null)
+  const [preferenceLoadError, setPreferenceLoadError] = useState(false)
+  const [preferenceMessage, setPreferenceMessage] = useState(null)
+  const [savingPreference, setSavingPreference] = useState(false)
 
   // Aba "Trilhas" (só IAClube). `tracksStatus`: "loading" até a primeira resposta, depois "loaded" ou "error".
   const [tracks, setTracks] = useState([])
   const [tracksStatus, setTracksStatus] = useState("loading")
   const [trackSearch, setTrackSearch] = useState("")
   const [trackPage, setTrackPage] = useState(1)
-  // Filtros D4 da aba "Trilhas": estado próprio, separado do da aba "Cursos".
-  const [trackFilters, setTrackFilters] = useState(EMPTY_CATALOG_FILTERS)
+  // Filtros D4 da aba "Trilhas": estado próprio, separado do da aba "Cursos", com a mesma regra.
+  const [trackChoice, setTrackChoice] = useState(null)
+
+  // O filtro inicial é derivado, e não copiado para o estado: assim ele acompanha a preferência salva na
+  // Conta enquanto o aluno não mexe na aba, e não vaza para o ambiente de evento.
+  const initialFilters = useMemo(
+    () => initialCatalogFilters(isIAClubeHome ? preferences : null, filterOptions),
+    [isIAClubeHome, preferences, filterOptions]
+  )
+  const publicFilters = publicChoice ?? initialFilters
+  const trackFilters = trackChoice ?? initialFilters
+  const hasPreference = isIAClubeHome && Boolean(preferences?.area || preferences?.profile)
 
   // Dock do administrador (troca de ambiente): eventos vêm de GET /events.
   const [environmentEvents, setEnvironmentEvents] = useState([])
@@ -480,10 +509,13 @@ function Dashboard({
     return () => setPublicOutdated(true)
   }, [activeTab, selectedStudent, API_URL, publicAttempt])
 
-  // Opções dos filtros D4: ao abrir a aba "Cursos" ou "Trilhas" (a mesma lista serve às duas). Sem elas os
-  // menus ficam vazios e nada quebra.
+  // Opções dos filtros D4: ao abrir a aba "Cursos", "Trilhas" ou, no IAClube, "Conta" (a mesma lista serve
+  // às três). Quem tem preferência já as recebe no Início, para o catálogo abrir filtrado sem piscar. Sem
+  // elas os menus ficam vazios e nada quebra.
   useEffect(() => {
-    if ((activeTab !== "todos-cursos" && activeTab !== "trilhas") || !selectedStudent) return undefined
+    const needsOptions = activeTab === "todos-cursos" || activeTab === "trilhas" || (activeTab === "conta" && isIAClubeHome) ||
+      (activeTab === "inicio" && hasPreference)
+    if (!needsOptions || !selectedStudent) return undefined
     let cancelled = false
 
     async function loadFilterOptions() {
@@ -503,7 +535,47 @@ function Dashboard({
 
     loadFilterOptions()
     return () => { cancelled = true }
-  }, [activeTab, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, hasPreference, selectedStudent, API_URL])
+
+  // Preferência gravada: lida uma vez ao abrir o dashboard e relida a cada abertura da aba "Conta". Uma
+  // falha não apaga a que já se conhecia; na primeira leitura, o catálogo só abre sem filtro marcado.
+  const accountOpen = activeTab === "conta"
+  const preferenceOwnerRef = useRef(null)
+  // Número do pedido que ainda vale: resposta de um anterior (ou de antes de uma gravação) é descartada.
+  // Não há cancelamento na limpeza do efeito, para a leitura inicial sobreviver a uma troca de aba.
+  const preferenceRequestRef = useRef(0)
+  useEffect(() => {
+    if (!isIAClubeHome || !selectedStudent) return
+    if (!accountOpen && preferenceOwnerRef.current === selectedStudent) return
+    preferenceOwnerRef.current = selectedStudent
+    const request = ++preferenceRequestRef.current
+
+    async function loadPreferences() {
+      let saved = null
+      try {
+        const response = await fetch(
+          `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/preferences`
+        )
+        if (response.ok) saved = readPreferences(await response.json())
+      } catch {
+        // Sem resposta: cai no aviso de falha abaixo.
+      }
+      if (request !== preferenceRequestRef.current) return
+      if (saved) setPreferences(saved)
+      setPreferenceLoadError(!saved)
+    }
+
+    loadPreferences()
+  }, [accountOpen, isIAClubeHome, selectedStudent, API_URL])
+
+  // Sair da aba "Conta" descarta o que não foi salvo e a mensagem da última gravação.
+  useEffect(() => {
+    if (!accountOpen) return undefined
+    return () => {
+      setPreferenceDraft(null)
+      setPreferenceMessage(null)
+    }
+  }, [accountOpen])
 
   useEffect(() => {
     if (!isIAClubeHome || activeTab !== "trilhas" || !selectedStudent) return undefined
@@ -989,10 +1061,23 @@ function Dashboard({
               options={filterOptions}
               value={publicFilters}
               counts={publicFilterCounts}
-              onChange={next => { setPublicFilters(next); setPublicPage(1) }}
+              onChange={next => { setPublicChoice(next); setPublicPage(1) }}
             />
           </div>
         </div>
+
+        {isIAClubeHome && (
+          <CatalogFilterSummary
+            summary={catalogFilterSummary({
+              filters: publicFilters,
+              initial: initialFilters,
+              shown: visiblePublicCourses.length,
+              total: publicCourses.length,
+              singular: itemSingularLower,
+              plural: itemPluralLower
+            })}
+          />
+        )}
 
         {renderPublicState() ?? (
           <CatalogGrid label={itemPlural}>
@@ -1048,10 +1133,21 @@ function Dashboard({
               options={filterOptions}
               value={trackFilters}
               counts={trackFilterCounts}
-              onChange={next => { setTrackFilters(next); setTrackPage(1) }}
+              onChange={next => { setTrackChoice(next); setTrackPage(1) }}
             />
           </div>
         </div>
+
+        <CatalogFilterSummary
+          summary={catalogFilterSummary({
+            filters: trackFilters,
+            initial: initialFilters,
+            shown: visibleTracks.length,
+            total: tracks.length,
+            singular: "trilha",
+            plural: "trilhas"
+          })}
+        />
 
         {emptyMessage ? (
           <p className="catalog-empty" role={tracksStatus === "error" ? "alert" : undefined}>{emptyMessage}</p>
@@ -1063,6 +1159,106 @@ function Dashboard({
 
         {!emptyMessage && renderPagination(trackPagination.page, trackPagination.totalPages, setTrackPage)}
       </>
+    )
+  }
+
+  // Grava a escolha na conta. Em qualquer falha, a preferência conhecida continua a mesma.
+  async function savePreference(choice) {
+    // Sem a preferência lida não se grava: os menus vazios apagariam uma escolha que não apareceu.
+    if (!preferences || savingPreference) return
+    const body = preferencesBody(choice)
+    let failure = "Não foi possível salvar. Confira a conexão e tente de novo."
+    setSavingPreference(true)
+    setPreferenceMessage(null)
+
+    try {
+      const response = await fetch(
+        `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/preferences`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      )
+      const data = await response.json()
+      const saved = response.ok ? readPreferences(data) : null
+
+      if (saved) {
+        preferenceRequestRef.current += 1
+        setPreferences(saved)
+        setPreferenceDraft(null)
+        setPreferenceLoadError(false)
+        setPreferenceMessage({ ok: true, text: body.area || body.profile ? "Preferência salva." : "Preferência apagada." })
+        failure = null
+      } else if (response.status === 422 && typeof data.detail === "string") {
+        // Recusa da API, já escrita para o aluno.
+        failure = data.detail
+      }
+    } catch {
+      // Falha de rede ou resposta ilegível: vale a mensagem padrão.
+    }
+
+    if (failure) setPreferenceMessage({ ok: false, text: failure })
+    setSavingPreference(false)
+  }
+
+  // Seção "Área e perfil preferidos" da aba "Conta", com os mesmos menus do catálogo.
+  function renderPreferences() {
+    const shown = preferenceDraft ?? preferences ?? EMPTY_CATALOG_FILTERS
+    const unavailable = !preferences || savingPreference
+    const savedParts = [
+      preferences?.area && `Área: ${preferences.area}`,
+      preferences?.profile && `Perfil: ${preferences.profile}`
+    ].filter(Boolean)
+    const buttonStyle = { ...buttonOutline, fontSize: "15px", opacity: unavailable ? 0.6 : 1 }
+
+    let summary = null
+    if (savedParts.length > 0) summary = `Na sua conta · ${savedParts.join(" · ")}`
+    else if (preferences) summary = "Sem preferência: você vê tudo."
+    else if (!preferenceLoadError) summary = "Carregando sua preferência..."
+
+    return (
+      <section aria-labelledby="account-preferences-title">
+        <p id="account-preferences-title" style={sectionTitle}>Área e perfil preferidos</p>
+
+        <div className="account-preferences" style={accountCard}>
+          {summary && <p className="account-preferences-text" role="status">{summary}</p>}
+          {preferenceLoadError && (
+            <p className="account-preferences-text" role="alert" style={{ color: errorMessage.color }}>
+              Não foi possível carregar sua preferência. Abra a Conta de novo para tentar outra vez.
+            </p>
+          )}
+
+          <div className="catalog-tools">
+            <CatalogFilters
+              options={filterOptions}
+              value={shown}
+              clearable={false}
+              onChange={next => { setPreferenceDraft(next); setPreferenceMessage(null) }}
+            />
+          </div>
+
+          {preferenceMessage && (
+            <p
+              className="account-preferences-text"
+              role={preferenceMessage.ok ? "status" : "alert"}
+              style={{ color: preferenceMessage.ok ? successMessage.color : errorMessage.color }}
+            >
+              {preferenceMessage.text}
+            </p>
+          )}
+
+          {/* `aria-disabled`, e não `disabled`: o foco do teclado fica no botão durante a gravação. */}
+          <div className="account-preferences-actions">
+            <button type="button" style={buttonStyle} aria-disabled={unavailable} onClick={() => savePreference(shown)}>
+              Salvar
+            </button>
+            <button type="button" style={buttonStyle} aria-disabled={unavailable} onClick={() => savePreference(EMPTY_CATALOG_FILTERS)}>
+              Limpar
+            </button>
+          </div>
+        </div>
+      </section>
     )
   }
 
@@ -1095,6 +1291,8 @@ function Dashboard({
             {selectedStudent?.email}
           </p>
         </div>
+
+        {isIAClubeHome && renderPreferences()}
 
         <p style={sectionTitle}>Alterar senha</p>
 

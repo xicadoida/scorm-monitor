@@ -23,7 +23,7 @@ Contexto: bloco planejado em 23/12/2026 a partir da sua resposta à dúvida 1 do
 <a id="d2"></a>
 ## 2 · 🤖 Quem pode zerar
 
-**🤖 Resolvida por mim:** só administrador, um aluno e um curso por vez, com confirmação. Vale para qualquer conta. ⚠️ Zerar um curso aprovado tira também a atividade substitutiva na frequência daquele aluno, até ele refazer. Se quiser limitar a contas de teste, me diga.
+**🤖 Resolvida por mim:** só administrador, um aluno e um curso por vez, com **POP-UP** de confirmação. Vale para qualquer conta. ⚠️ Zerar um curso aprovado tira também a atividade substitutiva na frequência daquele aluno, até ele refazer. Se quiser limitar a contas de teste, me diga.
 
 [⬆️ Voltar ao índice](#indice)
 

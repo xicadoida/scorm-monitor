@@ -1,13 +1,13 @@
 # Bloco 15 · Estado, acesso e importação: o que decidir
 
-Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 1 está aberta; não trava nada.
+Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Tudo respondido; a dúvida 1 virou a Fase 06, pendente.
 
 <a id="indice"></a>
 ## Índice
 
 | Nº | Estado | Resumo |
 |---|---|---|
-| [1](#d1) | 🔴 | Curso de evento no catálogo público |
+| [1](#d1) | ✅ | Curso de evento no catálogo público |
 | [2](#d2) | 🤖 | Administrador não fica trancado |
 | [3](#d3) | 🤖 | Curso de evento sem evento na importação |
 | [4](#d4) | 🤖 | O que a nova importação não apaga |
@@ -16,7 +16,7 @@ Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 1
 🔴 aberta · ✅ fechada · 🤖 resolvida pelo Claude (mude se discordar)
 
 <a id="d1"></a>
-## 1 · 🔴 Curso de evento no catálogo público
+## 1 · ✅ Curso de evento no catálogo público
 
 **Contexto:** a rota pública `GET /catalog`, que não pede login, lista também os cursos de evento. Já era assim antes. Sua regra diz que curso de evento nunca aparece fora do evento, mas essa lista pode estar sendo lida por outro site.
 
@@ -26,6 +26,8 @@ Status: Fases 01 a 05 implementadas e verificadas em 24/12/2026. Só a dúvida 1
 ⭐ **Recomendação:** A, se nenhum site seu depende deles.
 
 ❓ **Pergunta:** A ou B?
+
+📝 **Decisão (24/12/2026):** **A.** Vira a [Fase 06](../Implementacao/Bloco_15/Fase_06.md), ainda não executada.
 
 [⬆️ Voltar ao índice](#indice)
 

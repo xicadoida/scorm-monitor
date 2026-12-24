@@ -8,6 +8,7 @@ Os números das fases já seguem a **ordem de execução** (renumeradas em 23/12
 
 | Fase | O que entrega | Estado | Bloqueada pelo par? | O par afeta? |
 |---|---|---|---|---|
+| [00](Fase_00.md) | **Reavaliar e reorganizar as fases pendentes** com as decisões do par e dos comentários (planejamento, sem código; executa o planejador) | **bloqueada** (aguarda as decisões) | n/a | **sim**: corrige as fases 09 a 12 e cria a dos comentários |
 | [01](Fase_01.md) | Escolha pelo protótipo `jornada.html` | decidida | não | não |
 | [02](Fase_02.md) | Backend, rota da jornada | feita e verificada | não | **sim, depois**: a contagem e o percentual da trilha passam a contar o par como um (Fase 11 mexe aqui) |
 | [03](Fase_03.md) | Regras da jornada (funções puras) | feita e verificada | não | só se recalcularem contagem no navegador (Fase 11 confere) |
@@ -25,6 +26,21 @@ Só a Fase 12 está parada por falta de decisão sobre o par. A Fase 11 está li
 
 Origem: pedido do dono de uma versão o mais fiel possível ao Figma e mais versões criativas, para os itens 6, 6.1 e 6.2 de `_plan/figma_links.md`; depois, de variações do elemento `.seg` (abas), do menu Situação e da barra de busca (incluindo o S2 do Bloco 07), de 5 estilos de layout (o Quadro saiu) e de um painel superior separado do estilo. Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `1001:209` (Minha jornada), `44:56` (Meus Cursos) e `1013:2501` (Minhas Trilhas). **Cabeçalho: o E1 "Header Isolado" do Figma (nó `1539:318`), idêntico ao dos Blocos 05, 06 e 07 no computador, em todos os estilos.** Até 1024 px (celular e tablet), só neste bloco, o header vira dois blocos azuis separados, o do logo e o botão de menu (três barras), e os links abrem num painel azul ao tocar no botão (sugestão a partir de imagem de referência do dono).
 
+## Prévia dos comentários do professor no pop-up do curso (movida do Bloco 20 em 24/12/2026)
+Os comentários vivem dentro de `modelos/curso_par.html` (abre com duplo clique; autônoma, dados fictícios). A versão isolada (`comentarios_popup.html`) foi apagada em 24/12/2026 após a fusão. Mora aqui porque é neste bloco que o pop-up será implementado. As decisões de cargos (professor, administrador) e de dados pessoais estão no **Bloco 20** (`_plan/_duvidas/Bloco_20_cargos_e_acessos.md`). **Só a prévia**: a fase só é escrita pela Fase 00, depois da escolha do dono.
+
+| Controle | Opções |
+|---|---|
+| **Estilo** | C2 Balão no cantinho (o "quadrado verde"; **preferido do dono**) · C3 Painel encostado ao lado, com alça · C4 Abas dentro da janela · C5 Carrossel com setas (setas redondas nas beiradas, telas que deslizam e indicador clicável embaixo; também troca com ← →) · C6 Botão "Comentários" ao lado do "Ir para o curso" · C7 Linguetas coladas no alto da janela · C8 Balão do C2 com prévia do último comentário. O C1 (abas na beirada) saiu a pedido do dono |
+| **Quem está olhando** | Aluno (só comentários públicos) · Professor (os seus e os públicos; escreve, escolhe a visibilidade, apaga os seus) · Administrador (vê tudo e oculta público) |
+| **Tela** | Detalhes · Comentários |
+| **Filtro** (administrador e professor) | Menu "Filtrar" no canto superior direito da lista, no estilo dos menus do catálogo: Quem vê (todos, só administradores, públicos, ocultos; o professor não tem "Ocultos"), Sobre (curso todo, Essentials, Hands On) e Autor, com contagem e "Limpar filtros". O aluno não vê o menu |
+| **Ordem** | qualquer ordem de Versões, Descrição e Capítulos (arrastar, ▲ ▼, Original, Inverter, Sortear) |
+| **Interruptores** | sem comentário público (o aluno não vê botão nem aba) · muitos comentários (testa a rolagem) |
+
+A janela **não muda de tamanho** ao trocar entre Detalhes e Comentários (tem a altura da maior); a lista cresce até 3 comentários e depois rola, com barra de rolagem própria. A escolha fica na URL: `#<ordem>-<C2..C8>-<a|p|m>-<z|m|0>-<d|k>[-fo][-fvadm|-fvpub|-fvoculto][-f]`, ex.: `#abc-C2-p-0-k-f`. Comentário novo vale só enquanto a página está aberta. Nomes, datas e textos são sugestão. **Conferido** em Edge sem janela, em 1280 px (todos os estilos, menu do filtro e tamanho estável). **Não testado:** arrastar e soltar, celular depois dos últimos ajustes, aparelho real, leitor de tela.
+
+**Os comentários também estão dentro do `modelos/curso_par.html`** (24/12/2026): no menu do protótipo, grupo "Comentários do professor (Bloco 20)" (estilo C0 = nenhum, C2 a C8; quem olha; tela; interruptores). Assim dá para ver os estilos dentro do pop-up real do par (P1 a P6, solo, 6 cores K). Na URL entram `-cs<estilo>-cp<a|p|m>-ct<d|k>-cf<z|m|0>` (+ `-cfo` filtro aberto, `-cfv<vis>`). Nos pop-ups lado a lado (P4 a P6) a tela de comentários mostra só o título; abaixo de 1240 px de largura o balão e as setas entram na janela. Não conferido: arrastar, aparelho real, leitor de tela, animação do C5 e C3 em P5/P6.
 ## A prévia
 `modelos/jornada.html` (abre com duplo clique; autônoma, sem servidor, dados fictícios). Menu fechado = botão "Protótipo ▸" no canto superior esquerdo; começa aberto.
 

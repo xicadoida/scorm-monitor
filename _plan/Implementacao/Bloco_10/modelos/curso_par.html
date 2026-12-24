@@ -269,6 +269,173 @@ html[data-k="K4"] { --fb-bd: var(--navy); --fb-fg: var(--navy); --fb-obd: var(--
 .pt-bar .chave[aria-checked="true"] .trilho::after { transform: translateX(16px); background: #111; }
 .pt-bar .desc { margin: 8px 0 0; color: #ccc; }
 .pt-bar .url { margin: 8px 0 0; word-break: break-all; color: #F2B134; font-family: ui-monospace, monospace; }
+/* ---------- comentários (conteúdo) ---------- */
+.pc-chead { margin: 18px 0 4px; font-size: 20px; font-weight: 800; }
+.pc-cnote { margin: 0 0 12px; font-size: 15px; }
+.pc-clist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.pc-cm { padding: 14px 16px; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+.pc-cm.adm { background: var(--soft); border-style: dashed; border-color: var(--navy); }
+.pc-cm.oculto { opacity: .6; }
+.pc-cm .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 15px; }
+.pc-cm .meta b { font-weight: 800; }
+.pc-cm p { margin: 0; font-size: 16px; line-height: 1.4; }
+.pc-tag { display: inline-flex; padding: 2px 10px; border: 1px solid var(--navy); border-radius: 999px; font-size: 15px; font-weight: 600; background: #fff; }
+.pc-tag.vis-pub { background: var(--yellow); border-color: var(--yellow); }
+.pc-tag.vis-adm { background: var(--navy); color: #fff; }
+.pc-cm .acoes { display: flex; gap: 8px; margin-top: 10px; }
+.pc-mini { min-height: 36px; padding: 0 14px; border: 1px solid var(--navy); border-radius: 999px; background: #fff; font-size: 15px; font-weight: 600; }
+.pc-mini:hover { background: var(--soft); }
+.pc-vazio { padding: 18px 16px; border: 2px dashed var(--line); border-radius: 20px; font-size: 16px; }
+.pc-form { margin-top: 16px; padding: 16px; border: 2px solid var(--navy); border-radius: 20px; }
+.pc-form h3 { margin: 0 0 10px; font-size: 18px; }
+.pc-form label.l { display: block; margin: 10px 0 4px; font-size: 15px; font-weight: 700; }
+.pc-form textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; font-size: 16px; resize: vertical; }
+.pc-form select { min-height: 40px; padding: 0 10px; border: 2px solid var(--line); border-radius: 12px; font-size: 16px; background: #fff; }
+.pc-radios { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; border: 0; }
+.pc-radio { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; font-size: 16px; cursor: pointer; }
+.pc-radio input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--navy); }
+.pc-radio small { display: block; font-size: 15px; font-weight: 500; }
+.pc-radio:has(input:checked) { border-color: var(--navy); background: var(--soft); }
+.pc-form .pv-actions { margin-top: 12px; }
+/* filtro de comentários (só administrador), no estilo dos menus do catálogo */
+.pc-chrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 4px; }
+.pc-chrow .pc-chead { margin: 0; }
+.cm3 .pc-chrow { margin-top: 0; }
+.pc-dd { position: relative; display: inline-block; margin-left: auto; }
+.pc-dd-trigger { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 14px; border: 2px solid var(--navy); border-radius: 24px; background: #fff; font-size: 15px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.pc-dd-trigger svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+.pc-dd.open .pc-dd-trigger svg:last-child { transform: rotate(180deg); }
+.pc-dd.on .pc-dd-trigger { background: var(--navy); color: #fff; }
+.pc-dd-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: 300px; max-height: min(52dvh, 380px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--navy) var(--soft); max-width: calc(100vw - 36px); padding: 14px 10px 10px; border: 1px solid color-mix(in srgb, var(--navy) 10%, transparent); border-radius: 20px; background: #fff; box-shadow: 0 14px 34px color-mix(in srgb, var(--navy) 22%, transparent); }
+.pc-dd-sec { margin: 0 0 6px; padding: 0 8px; font-size: 15px; font-weight: 800; color: var(--orange); }
+.pc-dd-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 12px; background: none; text-align: left; font-size: 16px; font-weight: 600; }
+.pc-dd-opt:hover { background: var(--soft); }
+.pc-dd-opt[aria-checked="true"] { background: var(--soft); font-weight: 800; }
+.pc-dd-opt .tx { flex: 1; min-width: 0; }
+.pc-dd-opt .n { font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--navy) 65%, white); }
+.pc-dd-opt .ck { width: 18px; height: 18px; flex: none; opacity: 0; }
+.pc-dd-opt[aria-checked="true"] .ck { opacity: 1; }
+.pc-dd-sep { height: 1px; margin: 8px 6px; background: var(--line); }
+.pc-dd-clear { display: block; width: 100%; min-height: 40px; margin-top: 4px; border: 0; border-radius: 12px; background: none; font-size: 15px; font-weight: 700; text-decoration: underline; }
+.pc-dd-clear:disabled { opacity: .4; cursor: default; text-decoration: none; }
+/* lista de comentários: a janela cresce até 3 comentários; do 4º em diante, rolagem (barra no estilo da interface) */
+.pc-scroll { overflow-y: auto; padding-right: 8px; margin-right: -8px; scrollbar-width: thin; scrollbar-color: var(--navy) var(--soft); overscroll-behavior: contain; }
+.pc-scroll::-webkit-scrollbar { width: 12px; }
+.pc-scroll::-webkit-scrollbar-track { margin: 4px 0; border-radius: 999px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.pc-scroll::-webkit-scrollbar-thumb { border: 3px solid var(--soft); border-radius: 999px; background: var(--navy); }
+.pc-scroll::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+.pc-scroll::-webkit-scrollbar-thumb:active { background: var(--orange-hover); }
+.pc-scroll.rola { box-shadow: inset 0 -14px 12px -12px color-mix(in srgb, var(--navy) 28%, transparent); }
+/* as duas telas ficam empilhadas na mesma célula: a janela tem a altura da maior, e a que não aparece fica invisível */
+.pc-pages { display: grid; }
+.pc-pages > .pcp { grid-area: 1 / 1; min-width: 0; }
+.pc-pages > .pcp:not(.on) { visibility: hidden; }
+.pc-back { border: 0; background: none; padding: 6px 0; font-size: 16px; font-weight: 700; text-decoration: underline; }
+
+
+/* ---------- C6: botão de comentários ao lado do "Ir para o curso" ---------- */
+.pc-cbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px 0 12px; border: 2px solid var(--navy); border-radius: 16px; background: #fff; color: var(--navy); font-size: 16px; font-weight: 700; }
+.pc-cbtn:hover { background: var(--soft); }
+.pc-cbtn svg { width: 22px; height: 22px; }
+.pc-cbtn .ct { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--orange); color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+/* ---------- C7: linguetas coladas no alto da janela ---------- */
+.cm7 .pc-wrap { margin-top: 46px; }
+.cm7 .pc-toptabs { position: absolute; left: 34px; bottom: calc(100% - 1px); display: flex; gap: 6px; }
+.cm7 .pctt { min-height: 46px; padding: 0 20px; border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--navy); color: #fff; font-size: 16px; font-weight: 700; }
+.cm7 .pctt[aria-selected="true"] { background: #fff; color: var(--navy); position: relative; z-index: 2; }
+.cm7 .pctt[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: #fff; }
+/* ---------- C8: balão com prévia do último comentário ---------- */
+.cm8 .pc-bubble { position: absolute; right: -48px; bottom: 64px; z-index: 3; width: 72px; height: 72px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--navy); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--navy) 35%, transparent); display: flex; align-items: center; justify-content: center; }
+.cm8 .pc-bubble:hover { background: var(--orange); }
+.cm8 .pc-bubble svg { width: 32px; height: 32px; }
+.cm8 .pc-bubble .ct { position: absolute; top: -6px; right: -6px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: var(--orange); border: 2px solid #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.cm8 .pc-preview { position: absolute; right: -262px; bottom: 150px; z-index: 3; width: 250px; padding: 12px 14px; text-align: left; border: 2px solid var(--navy); border-radius: 18px 18px 18px 4px; background: #fff; font-size: 15px; line-height: 1.35; box-shadow: 0 6px 18px color-mix(in srgb, var(--navy) 22%, transparent); }
+.cm8 .pc-preview:hover { background: var(--soft); }
+.cm8 .pc-preview b { display: block; font-size: 15px; }
+.cm8 .pc-preview em { display: block; margin-top: 6px; font-style: normal; font-weight: 700; text-decoration: underline; }
+/* ---------- C2: balão no cantinho (o quadrado verde) ---------- */
+.cm2 .pc-bubble { position: absolute; right: -48px; bottom: 64px; z-index: 3; width: 72px; height: 72px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--navy); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--navy) 35%, transparent); display: flex; align-items: center; justify-content: center; }
+.cm2 .pc-bubble:hover { background: var(--orange); }
+.cm2 .pc-bubble svg { width: 32px; height: 32px; }
+.cm2 .pc-bubble .ct { position: absolute; top: -6px; right: -6px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: var(--orange); border: 2px solid #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.cm2 .pc-bubble:hover .ct { background: var(--navy); }
+/* ---------- C3: painel encostado ao lado ---------- */
+.cm3 .pc-handle { position: absolute; left: calc(100% - 1px); top: 70px; width: 52px; padding: 18px 0; border: 2px solid var(--navy); border-left: 0; border-radius: 0 18px 18px 0; background: var(--navy); color: #fff; font-size: 16px; font-weight: 700; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cm3 .pc-handle[aria-expanded="true"] { background: #fff; color: var(--navy); }
+.cm3 .pc-wrap { display: grid; grid-template-columns: auto 360px; align-items: stretch; }
+.cm3 .pc-wrap.fechado { grid-template-columns: auto; padding: 0 52px; }
+.cm3 .pc-side { position: relative; height: 0; min-height: 100%; overflow: hidden; display: flex; flex-direction: column; width: 360px; max-width: 100%; padding: 26px 24px; border-radius: 32px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 40px color-mix(in srgb, var(--navy) 18%, transparent); margin-left: 52px; }
+.cm3 .pc-side .pc-chead { margin-top: 0; }
+.cm3 .pc-side .pc-inner { padding-right: 8px; }
+.cm3 .pc-side .pc-scroll { max-height: none !important; overflow: visible; padding: 0; margin: 0; box-shadow: none; }
+.cm3 .pc-wrap.fechado .pc-side { display: none; }
+/* ---------- C5: carrossel de duas telas, com setas que explicam para onde vão ---------- */
+.cm5 .pc-pages > .pcs { grid-area: 1 / 1; min-width: 0; transition: opacity .3s ease, transform .3s ease, visibility 0s linear 0s; }
+.cm5[data-pg="d"] .pcs.k { opacity: 0; transform: translateX(36px); visibility: hidden; pointer-events: none; transition-delay: 0s, 0s, .3s; }
+.cm5[data-pg="k"] .pcs.d { opacity: 0; transform: translateX(-36px); visibility: hidden; pointer-events: none; transition-delay: 0s, 0s, .3s; }
+.cm5 .pc-arrow { position: absolute; top: 50%; z-index: 3; width: 60px; height: 60px; margin-top: -30px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px color-mix(in srgb, var(--navy) 30%, transparent); transition: transform .2s ease, background .2s ease, opacity .25s ease, visibility 0s linear 0s; }
+.cm5 .pc-arrow svg { width: 28px; height: 28px; }
+.cm5 .pc-arrow:hover { background: var(--orange); }
+.cm5 .pc-arrow.dir { right: -30px; }
+.cm5 .pc-arrow.esq { left: -30px; }
+.cm5 .pc-arrow.dir:hover { transform: translateX(4px); }
+.cm5 .pc-arrow.esq:hover { transform: translateX(-4px); }
+.cm5 .pc-arrow .ct { position: absolute; top: -8px; right: -8px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: var(--orange); border: 2px solid #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.cm5 .pc-arrow:hover .ct { background: var(--navy); }
+/* o nome do destino aparece ao lado da seta (mouse ou teclado) */
+.cm5 .pc-arrow .dica { position: absolute; top: 50%; transform: translateY(-50%); padding: 6px 12px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.cm5 .pc-arrow.dir .dica { left: calc(100% + 10px); }
+.cm5 .pc-arrow.esq .dica { right: calc(100% + 10px); }
+.cm5 .pc-arrow:hover .dica, .cm5 .pc-arrow:focus-visible .dica { opacity: 1; }
+.cm5[data-pg="d"] .pc-arrow.esq, .cm5[data-pg="k"] .pc-arrow.dir { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 0s, 0s, .25s; }
+/* indicador embaixo: dois passos clicáveis ligados por uma linha que desliza */
+.cm5 .pc-step { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cm5 .pc-step .s { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 6px; border: 0; background: none; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--navy) 70%, white); }
+.cm5 .pc-step .s i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--navy); background: #fff; transition: background .25s, transform .25s; }
+.cm5[data-pg="d"] .pc-step .s.d, .cm5[data-pg="k"] .pc-step .s.k { color: var(--navy); font-weight: 800; }
+.cm5[data-pg="d"] .pc-step .s.d i, .cm5[data-pg="k"] .pc-step .s.k i { background: var(--navy); transform: scale(1.2); }
+.cm5 .pc-step .bar { position: relative; width: 56px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.cm5 .pc-step .bar b { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; border-radius: 2px; background: var(--orange); transition: transform .3s ease; }
+.cm5[data-pg="k"] .pc-step .bar b { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .cm5 .pcs, .cm5 .pc-arrow, .cm5 .pc-step i, .cm5 .pc-step .bar b { transition: none !important; } }
+
+@media (max-width: 1180px) {
+  .cm3 .pc-wrap { display: flex; flex-direction: column; align-items: stretch; }
+  .cm3 .pc-side { margin-left: 0; width: 100%; height: auto; min-height: 0; }
+  .cm3 .pc-handle { position: static; writing-mode: horizontal-tb; width: 100%; border: 2px solid var(--navy); border-radius: 18px; padding: 10px; margin-top: 12px; }
+}
+@media (max-width: 1040px) { .cm5 .pc-arrow { display: none; } }
+@media (max-width: 900px) {
+  .cm2 .pc-wrap, .cm4 .pc-wrap, .cm5 .pc-wrap, .cm6 .pc-wrap, .cm7 .pc-wrap, .cm8 .pc-wrap { flex-direction: column; align-items: stretch; }
+  .cm2 .pc-bubble, .cm8 .pc-bubble { position: static; align-self: flex-end; margin-top: 12px; }
+  .cm8 .pc-preview { position: static; width: auto; margin-top: 12px; }
+}
+@media (max-width: 640px) {
+  .pv-modal { padding: 22px 18px; }
+  .pv-mtitle { font-size: 28px; }
+  .pv-caps li { grid-template-columns: 36px minmax(0, 1fr); font-size: 16px; }
+  .pv-stage { padding: 8px; }
+}
+.pc-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--navy) var(--soft); overscroll-behavior: contain; }
+.pc-inner::-webkit-scrollbar { width: 12px; }
+.pc-inner::-webkit-scrollbar-track { margin: 56px 0 4px; border-radius: 999px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.pc-inner::-webkit-scrollbar-thumb { border: 3px solid var(--soft); border-radius: 999px; background: var(--navy); }
+.pc-inner::-webkit-scrollbar-thumb:hover { background: var(--orange); }
+.pc-wrap { position: relative; display: flex; align-items: flex-start; gap: 16px; max-width: 100%; }
+
+/* ---------- encaixe dos comentários no pop-up do par (Bloco 20) ---------- */
+.pv-overlay.pc { overflow-y: auto; overflow-x: hidden; padding: 16px 56px; }
+.pv-modal.pc { display: flex; flex-direction: column; overflow: visible; }
+.pc-wrap { margin: auto; min-width: 0; }
+.pc .pv-mtitle { padding-right: 44px; }
+.pc-inner > .pv-mtitle:first-child { margin-top: 0; }
+.pc-inner { padding-right: 2px; }
+@media (max-width: 1240px) { .pc-wrap.wide .pc-bubble { right: 14px; } .cm8 .pc-wrap.wide .pc-preview { right: 14px; } .cm5 .pc-wrap.wide .pc-arrow { display: none; } }
+.pc-back { text-align: left; }
+.pcp, .pcs { display: flex; flex-direction: column; }
+.pcp > .pv-actions:last-child, .pcs > .pv-actions:last-child { margin-top: auto; padding-top: 16px; }
+@media (max-width: 900px) { .pv-overlay.pc { padding: 16px; } }
+
 </style>
 </head>
 <body>
@@ -436,6 +603,11 @@ function modalHTML() {
     corpo = `<div class="pv-modal" role="dialog" aria-modal="true" aria-labelledby="mt">${topo(chips(v))}
       <h2 id="mt" class="pv-mtitle">${p.nome}</h2>${est.ordem.map(i => blocos[i]).join('')}${acao()}</div>`;
   }
+  const vK = p.v[m.ver], tit = m.solo ? (vK.n ? p.nome + ' - ' + vK.n : p.nome) : p.nome;
+  const chK = (m.solo || !['P4', 'P5', 'P6'].includes(est.p)) ? chips(vK) : '';
+  const headK = (chK ? `<div class="pv-mtop"><div>${chK}</div></div>` : '') + `<h2 class="pv-mtitle">${tit}</h2>`;
+  const cam = cmCamada(corpo, headK);
+  if (cam) return `<div class="pv-overlay pc ${cam.cls}"${cam.attr} data-act="fundo">${cam.html}</div>`;
   return `<div class="pv-overlay" data-act="fundo">${corpo}</div>`;
 }
 
@@ -460,11 +632,11 @@ function favoritar() {
 /* ===== render ===== */
 const $ = (s) => document.querySelector(s);
 function pagina(refoco) { $('#topo').innerHTML = cabecalho(); $('#app').innerHTML = paginaHTML(); if (refoco) { const b = $('[data-act="fav"]'); if (b) b.focus(); } }
-function popup() { $('#modal').innerHTML = modalHTML(); const c = $('.pv-mclose'); if (c && !popup.sem) c.focus(); }
+function popup() { $('#modal').innerHTML = modalHTML(); cmMedir(); const c = $('.pv-mclose'); if (c && !popup.sem) c.focus(); }
 const letras = 'abc';
 function hashAtual() {
   const fl = Object.keys(est.fl).filter(k => est.fl[k]).join('') || '0';
-  return '#' + est.ordem.map(i => letras[i]).join('') + '-' + est.p + '-' + est.l + '-' + est.f + '-' + est.k + '-' + fl + (est.popup ? '-o' : '') + (est.aberto ? '' : '-f');
+  return '#' + est.ordem.map(i => letras[i]).join('') + '-' + est.p + '-' + est.l + '-' + est.f + '-' + est.k + '-' + fl + (est.popup ? '-o' : '') + cmHash() + (est.aberto ? '' : '-f');
 }
 function lerHash() {
   const t = location.hash.replace('#', '').split('-'); if (t.length < 4) return;
@@ -476,6 +648,7 @@ function lerHash() {
   Object.keys(est.fl).forEach(k => { est.fl[k] = fl.includes(k); });
   est.popup = t.includes('o') ? { id: 'ia', ver: 0, solo: false } : null;
   est.aberto = !t.includes('f');
+  cmLer(t);
 }
 function menu() {
   const b = $('#bar');
@@ -485,6 +658,7 @@ function menu() {
   <div class="corpo">
     <div class="rot">Pop-up</div><div class="linha"><button type="button" data-m="popup">${est.popup ? 'Fechar pop-up' : 'Abrir pop-up (Agentes de IA)'}</button></div>
     ${grupo('Pop-up do par', PS, NOMES_P, 'p')}
+    ${cmMenu()}
     ${grupo('Lista de cursos da trilha', LS, NOMES_L, 'l')}
     ${grupo('Botão de favoritar (Fase 06)', FS, NOMES_F, 'f')}
     ${grupo('Cor do favorito (vale para todos os botões)', KS, NOMES_K, 'k')}
@@ -507,6 +681,243 @@ function mover(de, para) {
   const o = est.ordem.slice(); const [x] = o.splice(de, 1); o.splice(para, 0, x);
   est.ordem = o; tudo(true);
 }
+
+/* ===== comentários do professor (Bloco 20): vêm de comentarios_popup.html; classes pc-* e cm2..cm8 ===== */
+const CM_ESTILOS = ['C0', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'];
+const CM_NOMES = { C0: 'Nenhum (pop-up como está)', C2: 'Balão no cantinho', C3: 'Painel encostado ao lado', C4: 'Abas dentro da janela', C5: 'Carrossel com setas', C6: 'Botão ao lado do Ir para o curso', C7: 'Linguetas no alto', C8: 'Balão com prévia' };
+const CM_PAPEIS = ['a', 'p', 'm'];
+const CM_NOMES_P = { a: 'Aluno', p: 'Professor (Helena)', m: 'Administrador' };
+const CM_FICHAS = [['z', 'Sem comentário público (o aluno não vê nada)'], ['m', 'Muitos comentários (testa a rolagem)']];
+const CM_SEMENTE = [
+  { id: 1, autor: 'Profa. Helena', quando: '10/12', vis: 'adm', ver: 0, oculto: false, texto: 'O vídeo do capítulo 2 corta aos 08:40. Pedir novo corte antes da próxima turma.' },
+  { id: 2, autor: 'Profa. Helena', quando: '11/12', vis: 'pub', ver: 0, oculto: false, texto: 'Antes do capítulo 3, revejam o exemplo da aula síncrona: ele mostra o limite de contexto na prática.' },
+  { id: 3, autor: 'Prof. Marcos', quando: '12/12', vis: 'pub', ver: 1, oculto: false, texto: 'No passo 2 do exercício, usem o arquivo de exemplo da pasta Materiais. Ele já traz os dados de teste.' },
+  { id: 4, autor: 'Prof. Marcos', quando: '13/12', vis: 'adm', ver: -1, oculto: false, texto: 'O quiz do capítulo 4 tem uma pergunta ambígua (item 3). Vale revisar o enunciado.' }
+];
+const CM_MUITOS = [
+  { id: 5, autor: 'Profa. Helena', quando: '14/12', vis: 'pub', ver: 0, oculto: false, texto: 'Dúvida frequente na aula: o agente não "pensa", ele segue instruções. O capítulo 1 explica a diferença.' },
+  { id: 6, autor: 'Prof. Marcos', quando: '15/12', vis: 'pub', ver: 1, oculto: false, texto: 'Quem travou na conexão de ferramentas: reinicie o ambiente e repita o passo 3.' },
+  { id: 7, autor: 'Profa. Helena', quando: '16/12', vis: 'adm', ver: 1, oculto: false, texto: 'Três alunos pediram mais exemplos de uso em escritório de advocacia. Sugestão de capítulo extra.' },
+  { id: 8, autor: 'Prof. Marcos', quando: '17/12', vis: 'pub', ver: -1, oculto: false, texto: 'Parabéns à turma: 90% concluiu o Essentials antes da aula prática.' }
+];
+const cm = { c: 'C2', papel: 'a', aba: 'd', fl: { z: false, m: false }, com: CM_SEMENTE.map(x => ({ ...x })), vis: 'adm', sobre: -1, rascunho: '', novo: false, fil: { vis: '', sobre: '', autor: '' }, filAberto: false };
+const cmPar = () => PARES.find(x => x.id === est.popup.id);
+const cmNV = () => { const p = cmPar(); return p.v.length > 1 ? p.v.length : 0; };   // curso sem par: só "o curso todo"
+const cmVer = (c) => (c.ver >= 0 && c.ver < cmNV() ? c.ver : -1);
+const cmTodos = () => (cm.fl.m ? cm.com.concat(CM_MUITOS) : cm.com);
+function cmLista() {
+  const t = cmTodos();
+  if (cm.papel === 'm') return t;
+  if (cm.papel === 'p') return t.filter(c => !c.oculto && (c.vis === 'pub' || c.autor === 'Profa. Helena'));
+  return cm.fl.z ? [] : t.filter(c => c.vis === 'pub' && !c.oculto);
+}
+const cmPodeVer = () => cm.papel !== 'a' || cmLista().length > 0;   // aluno sem nada público: nada de comentário na tela
+const cmConta = () => cmLista().length;
+const cmIcone = (voltar) => voltar
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+function cmTag(c) { const i = cmVer(c); return i < 0 ? 'Curso todo' : cmPar().v[i].n; }
+function cmItem(c) {
+  const meus = cm.papel === 'p' && c.autor === 'Profa. Helena';
+  const adm = cm.papel === 'm';
+  const visTag = c.vis === 'adm' ? '<span class="pc-tag vis-adm">Só administradores</span>' : '<span class="pc-tag vis-pub">Público</span>';
+  const botoes = [];
+  if (meus) botoes.push(`<button type="button" class="pc-mini" data-cact="capagar" data-id="${c.id}">Apagar</button>`);
+  if (adm && c.vis === 'pub') botoes.push(`<button type="button" class="pc-mini" data-cact="coculta" data-id="${c.id}">${c.oculto ? 'Mostrar de novo' : 'Ocultar dos alunos'}</button>`);
+  return `<li class="pc-cm ${c.vis === 'adm' ? 'adm' : ''} ${c.oculto ? 'oculto' : ''}"><div class="meta"><b>${c.autor}</b><span>${c.quando}</span>${cm.papel === 'a' ? '' : visTag}<span class="pc-tag">${cmTag(c)}</span>${c.oculto ? '<span class="pc-tag">Oculto</span>' : ''}</div><p>${c.texto}</p>${botoes.length ? `<div class="acoes">${botoes.join('')}</div>` : ''}</li>`;
+}
+function cmForm() {
+  if (cm.papel !== 'p') return '';
+  if (!cm.novo) return `<div class="pv-actions" style="justify-content:flex-start"><button type="button" class="pc-mini" data-cact="cnovo">+ Novo comentário</button></div>`;
+  const p = cmPar(), nv = cmNV();
+  return `<form class="pc-form" data-cform aria-label="Novo comentário"><h3>Novo comentário</h3>
+    <label class="l" for="cmtx">Comentário</label><textarea id="cmtx" data-crasc placeholder="Escreva sobre o curso...">${cm.rascunho}</textarea>
+    <label class="l" for="cmsb">Sobre</label><select id="cmsb" data-csobre><option value="-1" ${cm.sobre === -1 ? 'selected' : ''}>O curso todo</option>${nv ? p.v.map((v, i) => `<option value="${i}" ${cm.sobre === i ? 'selected' : ''}>${v.n}</option>`).join('') : ''}</select>
+    <fieldset class="pc-radios"><legend class="l" style="font-size:15px;font-weight:700;margin-top:10px">Quem vê</legend>
+      <label class="pc-radio"><input type="radio" name="cmvis" value="adm" ${cm.vis === 'adm' ? 'checked' : ''} data-cvis><span><b>Só administradores</b> (padrão)<small>Os alunos não veem.</small></span></label>
+      <label class="pc-radio"><input type="radio" name="cmvis" value="pub" ${cm.vis === 'pub' ? 'checked' : ''} data-cvis><span><b>Público</b><small>Os alunos matriculados neste curso veem.</small></span></label>
+    </fieldset>
+    <div class="pv-actions" style="gap:12px"><button type="button" class="pc-mini" data-cact="cnovo">Cancelar</button><button type="submit" class="pv-mgo">Publicar comentário</button></div></form>`;
+}
+const CM_PRED = {
+  vis: (c, v) => v === 'adm' ? c.vis === 'adm' : v === 'pub' ? (c.vis === 'pub' && !c.oculto) : v === 'oculto' ? c.oculto : true,
+  sobre: (c, v) => String(cmVer(c)) === v,
+  autor: (c, v) => c.autor === v
+};
+function cmSecoes() {
+  const p = cmPar();
+  return [
+    { k: 'vis', t: 'Quem vê', o: [['', 'Todos'], ['adm', 'Só administradores'], ['pub', 'Públicos'], ['oculto', 'Ocultos']] },
+    { k: 'sobre', t: 'Sobre', o: [['', 'Todos'], ['-1', 'O curso todo']].concat(cmNV() ? p.v.map((v, i) => [String(i), v.n]) : []) },
+    { k: 'autor', t: 'Autor', o: [['', 'Todos'], ['Profa. Helena', 'Profa. Helena'], ['Prof. Marcos', 'Prof. Marcos']] }
+  ];
+}
+const cmAtivos = () => Object.values(cm.fil).filter(Boolean).length;
+const cmAplica = (l, ignorar) => l.filter(c => Object.keys(cm.fil).every(k => k === ignorar || !cm.fil[k] || CM_PRED[k](c, cm.fil[k])));
+const CM_CK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+function cmFiltro() {
+  if (cm.papel === 'a') return '';
+  const base = cmLista(), at = cmAtivos();
+  const funil = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+  const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const painel = cm.filAberto ? `<div class="pc-dd-panel" role="group" aria-label="Filtrar comentários">${cmSecoes().map((sec, i) => `${i ? '<div class="pc-dd-sep"></div>' : ''}<p class="pc-dd-sec">${sec.t}</p>${sec.o.filter(([v]) => !(v === 'oculto' && cm.papel !== 'm')).map(([v, nome]) => {
+    const ofer = cmAplica(base, sec.k);
+    const q = v ? ofer.filter(c => CM_PRED[sec.k](c, v)).length : ofer.length;
+    return `<button type="button" class="pc-dd-opt" role="radio" aria-checked="${cm.fil[sec.k] === v}" data-cact="cfilopt" data-k="${sec.k}" data-v="${v}"><span class="tx">${nome}</span><span class="n">${q}</span>${CM_CK}</button>`;
+  }).join('')}`).join('')}<button type="button" class="pc-dd-clear" data-cact="cfilclear" ${at ? '' : 'disabled'}>Limpar filtros</button></div>` : '';
+  return `<div class="pc-dd ${at ? 'on' : ''} ${cm.filAberto ? 'open' : ''}"><button type="button" class="pc-dd-trigger" data-cact="cfil" aria-haspopup="true" aria-expanded="${cm.filAberto}">${funil}<span>${at ? `Filtros · ${at}` : 'Filtrar'}</span>${seta}</button>${painel}</div>`;
+}
+function cmComentarios(opts) {
+  const todas = cmLista();
+  const adm = cm.papel !== 'a';   // administrador e professor têm o filtro
+  const l = adm ? cmAplica(todas) : todas;
+  const filtrando = adm && cmAtivos() > 0;
+  const nota = (cm.papel === 'a' ? 'Recados dos professores para quem está neste curso.'
+    : cm.papel === 'p' ? 'Você vê os seus comentários e os públicos. Só você apaga os seus.'
+    : 'Você vê todos, inclusive os só para administradores. Pode ocultar um comentário público.')
+    + (filtrando ? ` Mostrando ${l.length} de ${todas.length}.` : '');
+  const vazio = filtrando ? '<p class="pc-vazio">Nenhum comentário com esses filtros. <button type="button" class="pc-back" data-cact="cfilclear">Limpar filtros</button></p>' : '<p class="pc-vazio">Ainda não há comentários neste curso.</p>';
+  const lista_ = l.length ? `<ul class="pc-clist">${l.map(cmItem).join('')}</ul>` : vazio;
+  const titulo = opts && opts.semTitulo ? '' : '<h3 class="pc-chead">Comentários do curso</h3>';
+  const cab = adm ? `<div class="pc-chrow">${titulo || '<span></span>'}${cmFiltro()}</div>` : titulo;
+  return `${cab}<p class="pc-cnote">${nota}</p><div class="pc-scroll">${lista_}</div>${cmForm()}`;
+}
+/* Monta o pop-up com a camada de comentários. corpo = modal original; headK = chips + título repetidos na tela de comentários */
+function cmCamada(corpo, headK) {
+  if (cm.c === 'C0' || !est.popup) return null;
+  const mt = corpo.match(/^<div class="(pv-modal[^"]*)"([^>]*)>(<button type="button" class="pv-mclose"[^>]*>✕<\/button>)([\s\S]*)<\/div>$/);
+  if (!mt) return null;
+  const [, cls, attrs, fechar, rest] = mt;
+  const c = cm.c, n = cmConta(), ver = cmPodeVer(), emCom = cm.aba === 'k' && ver, wide = /larga/.test(cls);
+  const ir = `<button type="button" class="pv-mgo" data-act="ir">Ir para o curso</button>`;
+  const abasPg = () => `<div class="pv-tabs pcg" role="tablist" aria-label="Seção do pop-up"><button type="button" role="tab" class="pv-tab" aria-selected="${cm.aba === 'd'}" data-cact="caba" data-a="d"><b>Detalhes</b></button><button type="button" role="tab" class="pv-tab" aria-selected="${cm.aba === 'k'}" data-cact="caba" data-a="k"><b>Comentários · ${n}</b></button></div>`;
+  const aba = (a) => `data-cact="caba" data-a="${a}"`;
+  let detalhe = rest;
+  if (c === 'C4' && ver) detalhe = rest.replace('</h2>', '</h2>' + abasPg());
+  if (c === 'C6' && ver) {
+    const btn = `<button type="button" class="pc-cbtn" ${aba('k')}>${cmIcone(false)}Comentários <span class="ct" aria-hidden="true">${n}</span></button>`;
+    const i = rest.lastIndexOf('<div class="pv-actions">');
+    detalhe = (!wide && i >= 0) ? rest.slice(0, i) + '<div class="pv-actions" style="justify-content:space-between">' + btn + rest.slice(i + '<div class="pv-actions">'.length) : rest + `<div class="pv-actions" style="justify-content:flex-start">${btn}</div>`;
+  }
+  let acaoK = `<div class="pv-actions">${ir}</div>`;
+  if (c === 'C6') acaoK = `<div class="pv-actions" style="justify-content:space-between"><button type="button" class="pc-cbtn" ${aba('d')}>‹ Voltar aos detalhes</button>${ir}</div>`;
+  const voltar = (c === 'C2' || c === 'C8') ? `<button type="button" class="pc-back" ${aba('d')}>‹ Voltar aos detalhes do curso</button>` : '';
+  const pagK = headK + (c === 'C4' ? abasPg() : '') + voltar + cmComentarios({ semTitulo: c === 'C4' }) + acaoK;
+  const pilha = () => `<div class="pc-pages"><div class="pcp ${emCom ? '' : 'on'}" ${emCom ? 'inert aria-hidden="true"' : ''}>${detalhe}</div><div class="pcp ${emCom ? 'on' : ''}" ${emCom ? '' : 'inert aria-hidden="true"'}>${pagK}</div></div>`;
+  const alvo = emCom ? 'd' : 'k';
+  const bolha = ver ? `<button type="button" class="pc-bubble" ${aba(alvo)} aria-label="${emCom ? 'Voltar aos detalhes do curso' : `Ver comentários do curso (${n})`}">${cmIcone(emCom)}${emCom ? '' : `<span class="ct" aria-hidden="true">${n}</span>`}</button>` : '';
+  let inner = ver ? pilha() : rest, extra = '', fora = '', attr = '';
+  if (c === 'C2') fora = bolha;
+  else if (c === 'C3') {
+    inner = rest;
+    extra = ver ? `<button type="button" class="pc-handle" ${aba(alvo)} aria-expanded="${emCom}" aria-controls="cmlado">${emCom ? 'Fechar comentários ‹' : `Comentários · ${n} ›`}</button>` : '';
+    fora = ver ? `<aside id="cmlado" class="pc-side" aria-label="Comentários do curso"><div class="pc-inner">${cmComentarios()}</div></aside>` : '';
+  } else if (c === 'C4') inner = ver ? pilha() : rest;
+  else if (c === 'C6') inner = ver ? pilha() : rest;
+  else if (c === 'C7') {
+    extra = ver ? `<div class="pc-toptabs" role="tablist" aria-label="Seção do pop-up"><button type="button" role="tab" class="pctt" aria-selected="${!emCom}" ${aba('d')}>Detalhes</button><button type="button" role="tab" class="pctt" aria-selected="${emCom}" ${aba('k')}>Comentários · ${n}</button></div>` : '';
+  } else if (c === 'C8') {
+    const ult = cmLista().slice(-1)[0];
+    fora = bolha + (ver && !emCom && ult ? `<button type="button" class="pc-preview" ${aba('k')} aria-label="Abrir os comentários do curso"><b>${ult.autor}</b>${ult.texto.length > 78 ? ult.texto.slice(0, 78).trimEnd() + '…' : ult.texto}<em>Ver os ${n} comentários ›</em></button>` : '');
+  } else if (c === 'C5') {
+    attr = ` data-pg="${emCom ? 'k' : 'd'}"`;
+    const chev = (dir) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
+    if (ver) {
+      inner = `<div class="pc-pages"><div class="pcs d" ${emCom ? 'inert aria-hidden="true"' : ''}>${detalhe}</div><div class="pcs k" ${emCom ? '' : 'inert aria-hidden="true"'}>${headK + cmComentarios() + acaoK}</div></div>`;
+      extra = `<nav class="pc-step" aria-label="Seções do pop-up"><button type="button" class="s d" ${aba('d')} aria-current="${!emCom}"><i></i>Detalhes</button><span class="bar" aria-hidden="true"><b></b></span><button type="button" class="s k" ${aba('k')} aria-current="${emCom}"><i></i>Comentários · ${n}</button></nav>`
+        + `<button type="button" class="pc-arrow esq" ${aba('d')} aria-label="Voltar aos detalhes do curso" ${emCom ? '' : 'tabindex="-1"'}>${chev(-1)}<span class="dica" aria-hidden="true">Detalhes</span></button><button type="button" class="pc-arrow dir" ${aba('k')} aria-label="Ver comentários do curso (${n})" ${emCom ? 'tabindex="-1"' : ''}>${chev(1)}<span class="ct" aria-hidden="true">${n}</span><span class="dica" aria-hidden="true">Comentários</span></button>`;
+    }
+  }
+  const html = `<div class="pc-wrap${wide ? ' wide' : ''}${c === 'C3' && !emCom ? ' fechado' : ''}"><div class="${cls} pc"${attrs}>${fechar}<div class="pc-inner">${inner}</div>${extra}</div>${fora}</div>`;
+  return { html, attr, cls: 'cm' + c.slice(1) };
+}
+const CM_MAX = 3;   // até 3 comentários a janela cresce; do 4º em diante, rolagem
+function cmMedir() {
+  document.querySelectorAll('.pc-scroll').forEach((el) => {
+    const itens = el.querySelectorAll('.pc-clist > li');
+    el.style.maxHeight = ''; el.classList.remove('rola');
+    if (itens.length <= CM_MAX) return;
+    const gap = parseFloat(getComputedStyle(el.querySelector('.pc-clist')).rowGap) || 0;
+    let h = 0; for (let i = 0; i < CM_MAX; i++) h += itens[i].offsetHeight + (i ? gap : 0);
+    el.style.maxHeight = (h + 4) + 'px'; el.classList.add('rola');
+  });
+}
+function cmRender() { popup.sem = true; popup(); menu(); history.replaceState(null, '', hashAtual()); }
+function cmIrPara(aba) {   // no C5 a troca é no lugar, para a animação de deslizar funcionar
+  cm.aba = aba;
+  const r = document.querySelector('.pv-overlay.cm5');
+  if (cm.c === 'C5' && r && cmPodeVer()) {
+    r.dataset.pg = aba;
+    r.querySelectorAll('.pcs').forEach((el) => { if (el.classList.contains(aba)) { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); } else { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); } });
+    r.querySelectorAll('.pc-arrow').forEach((el) => { el.tabIndex = ((aba === 'd' && el.classList.contains('esq')) || (aba === 'k' && el.classList.contains('dir'))) ? -1 : 0; });
+    r.querySelectorAll('.pc-step .s').forEach((el) => { el.setAttribute('aria-current', String(el.classList.contains(aba))); });
+    const inner = r.querySelector('.pc-inner'); if (inner) inner.scrollTop = 0;
+    menu(); history.replaceState(null, '', hashAtual());
+    return;
+  }
+  cmRender();
+}
+function cmHash() {
+  const fl = Object.keys(cm.fl).filter(k => cm.fl[k]).join('') || '0';
+  return '-cs' + cm.c + '-cp' + cm.papel + '-ct' + cm.aba + '-cf' + fl + (cm.filAberto ? '-cfo' : '') + (cm.fil.vis ? '-cfv' + cm.fil.vis : '');
+}
+function cmLer(t) {
+  const s = t.find(x => /^cs(C[02-8])$/.test(x)); if (s) cm.c = s.slice(2);
+  const p = t.find(x => /^cp[apm]$/.test(x)); if (p) cm.papel = p.slice(2);
+  const a = t.find(x => /^ct[dk]$/.test(x)); if (a) cm.aba = a.slice(2);
+  const f = t.find(x => /^cf[zm0]+$/.test(x)); if (f) Object.keys(cm.fl).forEach(k => { cm.fl[k] = f.includes(k); });
+  cm.filAberto = t.includes('cfo');
+  const fv = t.find(x => /^cfv(adm|pub|oculto)$/.test(x)); if (fv) cm.fil.vis = fv.slice(3);
+}
+function cmMenu() {
+  const g = (rot, lista, nomes, chave) => `<div class="rot">${rot}</div><div class="linha">${lista.map(k => `<button type="button" aria-pressed="${cm[chave] === k}" data-cm="${chave}" data-v="${k}" title="${nomes[k]}">${k.length === 2 ? k + ' ' : ''}${nomes[k]}</button>`).join('')}</div>`;
+  return g('Comentários do professor (Bloco 20): estilo', CM_ESTILOS, CM_NOMES, 'c')
+    + g('Quem está olhando', CM_PAPEIS, CM_NOMES_P, 'papel')
+    + `<div class="rot">Tela dos comentários</div><div class="linha"><button type="button" aria-pressed="${cm.aba === 'd'}" data-cm="aba" data-v="d">Detalhes</button><button type="button" aria-pressed="${cm.aba === 'k'}" data-cm="aba" data-v="k">Comentários</button></div>`
+    + CM_FICHAS.map(([k, nome]) => `<button type="button" class="chave" role="switch" aria-checked="${cm.fl[k]}" data-cmfl="${k}"><span class="trilho"></span>${nome}</button>`).join('');
+}
+document.addEventListener('click', (ev) => {
+  const mb = ev.target.closest('#bar [data-cm], #bar [data-cmfl]');
+  if (mb) {
+    if (mb.dataset.cmfl) cm.fl[mb.dataset.cmfl] = !cm.fl[mb.dataset.cmfl]; else cm[mb.dataset.cm] = mb.dataset.v;
+    if (cm.papel !== 'm' && cm.fil.vis === 'oculto') cm.fil.vis = '';
+    if (!est.popup) est.popup = { id: 'ia', ver: 0, solo: false };
+    return tudo(true);
+  }
+  if (!est.popup) return;
+  if (cm.filAberto && !ev.target.closest('.pc-dd') && !ev.target.closest('#bar')) { cm.filAberto = false; if (!ev.target.closest('[data-cact]')) cmRender(); }
+  const a = ev.target.closest('[data-cact]'); if (!a) return;
+  const act = a.dataset.cact;
+  if (act === 'caba') return cmIrPara(a.dataset.a);
+  if (act === 'cfil') { cm.filAberto = !cm.filAberto; return cmRender(); }
+  if (act === 'cfilopt') { cm.fil[a.dataset.k] = a.dataset.v; return cmRender(); }
+  if (act === 'cfilclear') { cm.fil = { vis: '', sobre: '', autor: '' }; cm.filAberto = false; return cmRender(); }
+  if (act === 'cnovo') { cm.novo = !cm.novo; return cmRender(); }
+  if (act === 'capagar') { cm.com = cm.com.filter(x => x.id !== +a.dataset.id); return cmRender(); }
+  if (act === 'coculta') { const x = cmTodos().find(y => y.id === +a.dataset.id); if (x) x.oculto = !x.oculto; return cmRender(); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (!est.popup) return;
+  if (ev.key === 'Escape' && cm.filAberto) { cm.filAberto = false; cmRender(); return; }
+  if (cm.c !== 'C5' || !cmPodeVer() || ev.target.closest('input, textarea, select, #bar')) return;
+  if (ev.key === 'ArrowRight' && cm.aba === 'd') cmIrPara('k');
+  if (ev.key === 'ArrowLeft' && cm.aba === 'k') cmIrPara('d');
+});
+document.addEventListener('input', (ev) => { if (ev.target.matches('[data-crasc]')) cm.rascunho = ev.target.value; });
+document.addEventListener('change', (ev) => {
+  if (ev.target.matches('[data-cvis]')) cm.vis = ev.target.value;
+  if (ev.target.matches('[data-csobre]')) cm.sobre = +ev.target.value;
+});
+document.addEventListener('submit', (ev) => {
+  if (!ev.target.matches('[data-cform]')) return;
+  ev.preventDefault();
+  const txt = cm.rascunho.trim();
+  if (!txt) return toast('Escreva o comentário antes de publicar.');
+  cm.com.push({ id: Date.now(), autor: 'Profa. Helena', quando: 'hoje', vis: cm.vis, ver: cm.sobre, oculto: false, texto: txt });
+  cm.rascunho = ''; cm.vis = 'adm'; cm.novo = false;
+  toast(cm.com[cm.com.length - 1].vis === 'pub' ? 'Comentário publicado para os alunos do curso.' : 'Comentário enviado aos administradores.');
+  cmRender();
+});
 
 /* ===== eventos ===== */
 document.addEventListener('click', (ev) => {
@@ -531,13 +942,13 @@ document.addEventListener('click', (ev) => {
   if (act === 'fundo') { if (ev.target === a) { est.popup = null; tudo(true); } return; }
   if (act === 'fechar') { est.popup = null; return tudo(true); }
   if (act === 'abrir') { const c = linhasCursos()[+a.dataset.i]; est.popup = { id: c.id, ver: a.dataset.v ? +a.dataset.v : c.ver, solo: c.solo }; return tudo(); }
-  if (act === 'ver') { est.popup.ver = +a.dataset.v; popup.sem = false; $('#modal').innerHTML = modalHTML(); const s = $('[aria-selected="true"],[aria-checked="true"]'); if (s) s.focus(); return; }
+  if (act === 'ver') { est.popup.ver = +a.dataset.v; popup.sem = false; $('#modal').innerHTML = modalHTML(); cmMedir(); const s = $('[aria-selected="true"],[aria-checked="true"]'); if (s) s.focus(); return; }
   if (act === 'burg') { navAberto = !navAberto; return pagina(); }
   if (act === 'falso') return toast('Fora desta prévia (cabeçalho só para dar noção de espaço).');
   if (act === 'ir') return toast('Simulado: aqui o aluno seria inscrito e iria para o curso.');
   if (act === 'fav') return favoritar();
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && est.popup) { est.popup = null; tudo(true); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && est.popup && !cm.filAberto) { est.popup = null; tudo(true); } });
 let origem = null;
 const barra = $('#bar');
 barra.addEventListener('dragstart', (ev) => { const li = ev.target.closest('li'); if (!li) return; origem = +li.dataset.pos; li.classList.add('arrastando'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(origem)); } catch (e) {} });

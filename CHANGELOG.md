@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Passador de páginas igual ao protótipo (Bloco 16)
+## 2026-12-24 · Bloco 10: Fase 00 de reorganização e comentários do professor no curso em par
 **Estado:** pendente
+
+Só planejamento e protótipo. Fase 00 do Bloco 10 (bloqueada) para o planejador reavaliar as fases pendentes com as decisões do par, dos comentários e dos cargos. O protótipo do curso em par ganha o grupo "Comentários do professor" (estilos C2 a C8, papéis de aluno, professor e administrador, filtro). O README do Bloco 10 descreve a prévia. O `NEXT.md` fica de fora.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/Fase_00.md _plan/Implementacao/Bloco_10/README.md _plan/Implementacao/Bloco_10/modelos/curso_par.html
+git commit -m "plan: fase 00 do bloco 10 e comentarios do professor no curso em par
+
+- fase 00 bloqueada: reorganizar as fases pendentes depois das decisoes
+- prototipo do curso em par com os estilos de comentarios C2 a C8
+- readme do bloco 10 descreve a previa"
+git push
+```
+
+---
+
+## 2026-12-24 · Passador de páginas igual ao protótipo (Bloco 16)
+**Estado:** commitado (dd51d3d)
 
 Abas Cursos e Trilhas, e também a Minha jornada, passam a mostrar a janela de páginas com reticências. Três fases verificadas: APROVADO, 394 testes OK. Só frontend: falta o upload manual na Hostinger.
 

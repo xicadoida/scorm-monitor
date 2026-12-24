@@ -97,6 +97,8 @@
 | 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
 | 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
 | 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | pendente | nada |
+| 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | pendente | nada |
+| 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | bloqueada | Fase 01 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |

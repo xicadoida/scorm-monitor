@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 10 · Minha jornada (rota da jornada do aluno)
 
-Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo Claude (🤖) e podem ser revertidas; a 6 foi corrigida pelo dono. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. A 9 (par Essentials e Hands On) e a 10 (busca) foram respondidas; viraram as Fases 09, 10 e 08.
+Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo Claude (🤖) e podem ser revertidas; a 6 foi corrigida pelo dono. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 10. A 9 (par Essentials e Hands On) e a 10 (busca) foram respondidas; viraram as Fases 11, 12 e 08.
 
 <a id="indice"></a>
 ## Índice
@@ -20,6 +20,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | ↳ [9.1](#d9-1) | ✅ | Quando o par está concluído |
 | ↳ [9.2](#d9-2) | ✅ | Quando implementar |
 | [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
+| [11](#d11) | 🤖 | Acertos da jornada antes de publicar |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -61,7 +62,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 
 📝 **Decisão:** sem matrícula de trilha. "Não sei até que ponto a gente tem que pensar a trilha como inscrever [...] mas que a gente pelo menos registre quais foram as últimas trilhas que ele acessou."
 
-🤖 **Li assim:** a trilha é do aluno se ele **abriu a tela dela** ou está matriculado em curso dela. É a mesma regra que você escolheu para a home (item 10 do Bloco 09). O registro das visitas **já existe** desde o Bloco 09 (Fases 06 e 08): guarda a data da última visita a cada trilha, então dá para listar as últimas. Conferido em 23/12/2026 numa cópia do banco local, com a API real. No site publicado só vale depois da publicação (VPS: ver Bloco X).
+🤖 **Li assim:** a trilha é do aluno se ele **abriu a tela dela** ou está matriculado em curso dela. É a mesma regra que você escolheu para a home (item 10 do Bloco 09). O registro das visitas **já existe** desde o Bloco 09 (Fases 10 e 08): guarda a data da última visita a cada trilha, então dá para listar as últimas. Conferido em 23/12/2026 numa cópia do banco local, com a API real. No site publicado só vale depois da publicação (VPS: ver Bloco X).
 
 📢 **Pendências:**
 
@@ -84,7 +85,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 
 ❓ **Pergunta:** A, B ou C?
 
-📝 **Decisão:** um botão de favorito na própria tela da trilha. "Bastaria lá ter um botão de favorito. Para mim já seria suficiente. A gente já tem a tela de trilha mesmo." Planejado em `Bloco_10/Fase_06`, sem bloco novo.
+📝 **Decisão:** um botão de favorito na própria tela da trilha. "Bastaria lá ter um botão de favorito. Para mim já seria suficiente. A gente já tem a tela de trilha mesmo." Planejado em `Bloco_10/Fase_10`, sem bloco novo.
 
 🤖 **Um acréscimo:** na Minha jornada as favoritas vêm primeiro, com uma estrela. Só o botão não teria efeito visível.
 
@@ -194,7 +195,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 
 User: A;
 
-📝 **Decisão:** A. O par só está concluído com os dois concluídos. 🔗 `Bloco_10/Fase_09`.
+📝 **Decisão:** A. O par só está concluído com os dois concluídos. 🔗 `Bloco_10/Fase_11`.
 
 [⬆️ Voltar a 9](#d9)
 
@@ -214,7 +215,7 @@ User: A;
 
 User: Tem uma fase dedicada para isso dentro do bloco 10;
 
-📝 **Decisão:** fase dedicada dentro do Bloco 10: `Fase_09` (regra e números) e `Fase_10` (tela da trilha com o par, bloqueada até o dono escolher o desenho no protótipo `modelos/curso_par.html`).
+📝 **Decisão:** fase dedicada dentro do Bloco 10: `Fase_11` (regra e números) e `Fase_12` (tela da trilha com o par, bloqueada até o dono escolher o desenho no protótipo `modelos/curso_par.html`).
 
 ---
 
@@ -259,3 +260,19 @@ User: A;
 User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for no minha jornada o `T4` deve retornar como relevâncai (ie, primeiro) a trilhas 4 e depois os cursos da trilha 4...
 
 [⬆️ Voltar a 9](#d9) · [⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d11"></a>
+## 11 · 🤖 Acertos da jornada antes de publicar
+
+**Contexto:** achados na verificação da Fase 05 (aprovada com ressalvas, 23/12/2026). 🧪 Nada disso foi corrigido ainda, por causa da parada pedida depois da Fase 05.
+
+🤖 **Resolvida por mim:** corrigir na retomada, antes de publicar. São defeitos ou acabamento, sem mudar o desenho.
+
+- Depois de F5 ou de voltar de um curso, o Voltar do navegador esquece o item do menu de onde a pessoa veio: Conta, jornada, curso, Voltar, Voltar cai no Início e não na Conta. Defeito.
+- Com o histórico cheio (testado com 60 trocas de aba), sair da jornada não limpa as entradas dela e o Voltar seguinte não muda a tela. Caso raro.
+- O painel escreve "1 concluídos"; o certo é "1 concluído".
+- A aba Trilhas sem nenhuma trilha, mas com cursos, diz "Você ainda não começou nenhum curso ou trilha."; deve falar só de trilha.
+
+[⬆️ Voltar ao índice](#indice)

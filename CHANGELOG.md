@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Bloco 10: fases 08 a 12, curso em par e nova ordem de execução
+## 2026-12-23 · Bloco 10: fases 06 a 12 renumeradas na ordem de execução
 **Estado:** pendente
+
+Só documentos (planejamento e dúvidas; nada implementado, nada publicado). Renomeia os arquivos `Fase_06` a `Fase_12` do Bloco 10 para seguirem a ordem em que serão implementados, e atualiza os links e as citações em `README.md` do bloco, `indice.md`, `painel.csv`, `fila.csv` e `_duvidas/Bloco_10_minha_jornada.md`. De antes para agora: 11 virou 06 (cartão da última trilha sem etiqueta e sem contagem), 12 virou 09 (no máximo 10 pontos no caminho), 06 virou 10 (favoritar), 09 virou 11 (o par conta como um) e 10 virou 12 (tela da trilha com o par, bloqueada); 07 e 08 ficaram. As Fases 01 a 05 não mudaram. As entradas antigas deste arquivo e os arquivos de `Retorno/` e `Verificacao/` citam os números de antes. O CHANGELOG entra aqui por ser a única entrada pendente. `indice.md`, `painel.csv` e `fila.csv` podem trazer linhas de outras execuções em andamento.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/ _plan/Implementacao/indice.md _plan/painel.csv _plan/fila.csv _plan/_duvidas/Bloco_10_minha_jornada.md
+git commit -m "plan: renumera as fases 06 a 12 do Bloco 10 na ordem de execucao
+
+- 11 vira 06, 12 vira 09, 06 vira 10, 09 vira 11 e 10 vira 12
+- links e citacoes atualizados no README, indice, painel, fila e duvidas
+- so documentos, sem deploy"
+git push
+```
+
+---
+
+## 2026-12-23 · Bloco 10: fases 08 a 12, curso em par e nova ordem de execução
+**Estado:** commitado (521e45a)
 
 Só documentos (planejamento e dúvidas; nada implementado, nada publicado). Cobre: Fases 08 (busca), 09 (par conta como um), 10 (tela da trilha com o par, bloqueada), 11 (cartão da última trilha sem etiqueta e sem contagem) e 12 (no máximo 10 pontos no caminho) do Bloco 10; ajustes na Fase 06 e anotações nas Fases 02 a 05; dúvidas 9, 9.1, 9.2 e 10 respondidas; tabela de fases no README do Bloco 10 e ordem de execução (11, 07 e 08 primeiro; depois 12, 06, 09 e 10); protótipo `modelos/curso_par.html` (6 pop-ups, 6 listas, 6 botões, 4 cores). O CHANGELOG entra aqui por ser a única entrada pendente. `indice.md`, `painel.csv` e `fila.csv` podem trazer linhas de outras execuções em andamento.
 

@@ -1,40 +1,39 @@
-# Bloco 10 · Fase 12: Cartão de trilha da jornada com no máximo 10 pontos no caminho
+# Bloco 10 · Fase 12: Tela da trilha mostra o par como um só e o pop-up deixa escolher a versão
 
-Status: pendente
+Status: bloqueada (aguarda o dono escolher o desenho no protótipo `modelos/curso_par.html`; depende da Fase 11)
 
 ## Pedido
-Pedido do dono (23/12/2026), olhando um cartão de trilha com **16 cursos**: o caminho da capa desenha 16 bolinhas em duas linhas e fica pesado. **Nunca passar de 10 bolinhas.**
+Na tela da trilha (`src/pages/TrackDetail.jsx`), a lista de cursos mostra **um item por par** Essentials e Hands On, só com o nome-base ("Agentes de IA"). Ao clicar, o pop-up do curso (`CourseDetailModal`) deixa o aluno escolher a versão (Essentials, teórica, ou Hands On, prática) e vê os detalhes e o botão "Ir para o curso" daquela versão. Pedido do dono em 23/12/2026; o desenho vem do protótipo.
 
 ## Premissas
-- O cartão é o `JourneyTrackCard` (`src/components/journey/JourneyTrackCard.jsx`), da aba Minhas Trilhas e da Minha jornada. Hoje ele desenha **um ponto por curso, sem limite**.
-- Os outros cartões de trilha **já têm limite menor** e não mudam: aba Trilhas do catálogo (`MAX_PATH_POINTS = 8` em `src/utils/catalogCards.js`) e home (`HOME_PATH_LIMIT = 6` em `src/utils/homeCourses.js`).
-- 🤖 **Limite:** 10 pontos, numa constante própria (`JOURNEY_PATH_LIMIT = 10`) no mesmo arquivo do componente ou em `src/utils/journey.js`. Trilha com até 10 itens continua igual a hoje.
-- 🤖 **Como cortar:** os pontos só mostram a rota, não a conclusão (quem diz o andamento é o anel); então basta desenhar **10 pontos**, o último sendo o ponto final maior. Não é preciso mapear progresso para pontos.
-- 🤖 **O texto "N cursos" na capa não muda:** continua com o total real da trilha (ex.: "16 cursos"). Só o desenho limita.
-- 🤖 **Conta por unidade (Fase 09):** o corte conta os itens que a lista `courses` tiver na hora. Quando a Fase 09 rodar, ela troca a lista por uma unidade por par; o limite de 10 continua valendo sobre as unidades.
-- 🤖 **Efeito da Fase 09:** quando o par Essentials e Hands On contar como um, a maior trilha cai de 16 para 8 itens e quase nenhuma passa de 10. O limite continua valendo para as trilhas longas que sobrarem.
-- O cálculo da largura do caminho (`--journey-steps`) usa o **número de pontos desenhados**, não o de cursos.
-- Só frontend. Sem backend e sem migração.
+- **Bloqueada por decisão do dono.** O protótipo `_plan/Implementacao/Bloco_10/modelos/curso_par.html` (README do bloco, seção "Prévia extra") compara 4 pop-ups (P1 Abas, P2 Alternador, P3 Cartões de escolha, P4 Lado a lado), 3 listas (L1 só o nome do par, L2 nome do par com etiquetas, L3 separados como hoje) e 3 posições do botão de favoritar (F1 a F3, que pertencem à Fase 10). **Antes de implementar, o planejador reescreve esta fase com a escolha**: estilo do pop-up, estilo da lista e a ordem dos blocos do pop-up.
+- Regras já decididas (dúvida 9): o par aparece como um só; ocupa a posição do primeiro dos dois; Essentials ou Hands On sem parceiro na trilha continua um item comum que abre o pop-up de hoje; a carga dos dois continua somando; os dois cursos continuam sendo dois cartões e duas matrículas.
+- 🤖 **Dados:** a Fase 11 entrega `pair_key` e `pair_role` em cada curso de `GET /tracks/{code}`. O front só **agrupa** por `pair_key` (em `src/utils/trackDetail.js`, função pura); não reconhece o par pelo título.
+- 🤖 **Rótulos da versão:** o nome da versão vem de `pair_role` ("Essentials" e "Hands On"); o chip de tipo e o de horas vêm do próprio curso (`course_type`: Teórico ou Prático, `duration_hours`), como o pop-up faz hoje. Nada é inventado.
+- 🤖 **Cada versão tem a sua matrícula e o seu botão:** "Ir para o curso" age sobre a versão escolhida (mesmo fluxo de inscrever e abrir do pop-up atual). O pop-up abre na versão que o aluno já começou; se nenhuma, no Essentials.
+- 🤖 O progresso por versão só aparece se o dono ligar o interruptor "progresso" no protótipo e a tela da trilha já tiver essa informação; senão fica de fora desta fase.
+- Texto de pelo menos 15 px, foco visível, `role` de abas ou de rádio conforme o estilo escolhido, navegação por teclado (setas entre as versões), pop-up fecha por Esc, X e clique no fundo, como hoje. Até 1024 px e no celular tudo continua utilizável (no lado a lado as colunas empilham).
 
 ## Depende de
-- Fase 04 (o componente já existe). Não depende da Fase 09 nem da 11.
+- Fase 11 (`pair_key`, `pair_role`), Bloco 08 Fases 04 e 05 (tela da trilha e pop-up) e a escolha do dono. Se a Fase 07 já tiver sido feita, manter a ficha como está.
 
 ## Escopo
-- Pode mexer: `src/components/journey/JourneyTrackCard.jsx`, `src/components/journey/journey.css` (só se o limite pedir ajuste), `src/utils/journey.js` (só a constante e uma função pequena de corte), testes de `tests/frontend/` do componente e do corte.
-- Não mexer: o desenho do ponto, o anel, o catálogo, a home, o backend, `Fase_02` a `Fase_11`.
+- Pode mexer: `src/pages/TrackDetail.jsx` e `.css` (lista), `src/components/CourseDetailModal.jsx` e `.css` (seletor de versão), `src/utils/trackDetail.js` (agrupamento), `src/utils/courseDetail.js` (rótulos), `tests/frontend/`.
+- Não mexer: backend, `public/scorm/`, o cartão de trilha do catálogo, a ficha da trilha, o botão de favoritar (Fase 10), `Navbar.jsx`.
 
 ## Cobertura de testes
-- Frontend (`node:test`): a função de corte devolve no máximo 10 itens; com 3, 10, 11 e 16 cursos devolve 3, 10, 10 e 10; a lista vazia continua sem caminho.
-- Navegador (fixture da jornada): uma trilha de 16 cursos desenha 10 pontos, o último é o ponto final, e a capa continua dizendo "16 cursos".
+- `node:test`: o agrupamento junta os dois cursos do par num item, na posição do primeiro; curso sem `pair_key` fica sozinho; ordem preservada; trilha sem par não muda.
+- Teste de navegador (API simulada): lista com 5 pares e 1 curso comum mostra 6 itens; clicar num par abre o pop-up com a escolha e troca o conteúdo ao trocar de versão; "Ir para o curso" usa o curso da versão escolhida; o curso comum abre o pop-up de hoje, sem escolha; Esc fecha. Conferir 1280, 1024 e 500 px.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Um cartão de trilha da jornada com 16 cursos desenha 10 pontos no caminho, com o último como ponto final, e a capa mostra "16 cursos".
-- [ ] 2. Trilhas com até 10 cursos desenham um ponto por curso, como antes.
-- [ ] 3. Os cartões do catálogo (limite 8) e da home (limite 6) não mudaram.
-- [ ] 4. `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam, e o teste de navegador da jornada passa com a conferência nova.
+- [ ] 1. A lista da tela da trilha mostra um item por par, com o nome-base, na posição do primeiro dos dois; curso sem parceiro continua um item comum.
+- [ ] 2. O pop-up do par deixa escolher Essentials ou Hands On; ao trocar, tipo, horas, descrição e capítulos mudam, e "Ir para o curso" abre a versão escolhida.
+- [ ] 3. O pop-up de um curso comum é igual ao de hoje.
+- [ ] 4. Teclado (Tab, setas, Esc), texto de pelo menos 15 px e largura de 1280, 1024 e 500 px conferidos em navegador sem janela.
+- [ ] 5. `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam.
 
 ## Handoff de deploy
-Só frontend: upload manual de `dist/assets/` e depois `dist/index.html` na Hostinger (preservar SCORM e `.htaccess`). Sem VPS.
+Só frontend, depois da Fase 11 no ar na VPS (a lista depende de `pair_key`): upload manual de `dist/assets/` e `dist/index.html`.

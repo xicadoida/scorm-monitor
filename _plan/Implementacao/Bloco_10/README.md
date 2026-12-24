@@ -4,24 +4,24 @@
 
 ## Fases do bloco (estado em 23/12/2026)
 
-Execução depois da Fase 05 (`fila.csv`): primeiro as que **não dependem do par** (11, 07 e 08); depois as que mexem em elementos que as decisões do par afetam (12, 06, 09 e 10). Em cada grupo, do mais simples ao mais complicado. "Par" = curso em par Essentials e Hands On (decisões 9, 9.1 e 9.2 em `_duvidas/Bloco_10_minha_jornada.md`; protótipo `modelos/curso_par.html`).
+Os números das fases já seguem a **ordem de execução** (renumeradas em 23/12/2026, da Fase 06 em diante; as Fases 01 a 05 não mudaram): primeiro as que **não dependem do par** (06, 07 e 08, as três só de frontend); depois as que mexem em elementos que as decisões do par afetam (09, 10, 11 e 12). Em cada grupo, do mais simples ao mais complicado. "Par" = curso em par Essentials e Hands On (decisões 9, 9.1 e 9.2 em `_duvidas/Bloco_10_minha_jornada.md`; protótipo `modelos/curso_par.html`).
 
 | Fase | O que entrega | Estado | Bloqueada pelo par? | O par afeta? |
 |---|---|---|---|---|
 | [01](Fase_01.md) | Escolha pelo protótipo `jornada.html` | decidida | não | não |
-| [02](Fase_02.md) | Backend, rota da jornada | feita e verificada | não | **sim, depois**: a contagem e o percentual da trilha passam a contar o par como um (Fase 09 mexe aqui) |
-| [03](Fase_03.md) | Regras da jornada (funções puras) | feita e verificada | não | só se recalcularem contagem no navegador (Fase 09 confere) |
-| [04](Fase_04.md) | Componentes da jornada | feita e verificada | não | **sim, depois**: o caminho do cartão de trilha desenha um ponto por curso (Fase 09 troca para um por par) |
-| [05](Fase_05.md) | Telas Minha jornada, Meus Cursos e Minhas Trilhas | feita, aguarda verificação | não | **sim, depois**: "N cursos" e pontos da trilha (Fase 09); os cartões de curso continuam dois |
-| [11](Fase_11.md) | Cartão da última trilha na home sem etiqueta e sem contagem (urgente) | pendente | não | não |
-| [07](Fase_07.md) | Ficha da trilha em tópicos | pendente | não | não (mexe no mesmo arquivo da Fase 10) |
+| [02](Fase_02.md) | Backend, rota da jornada | feita e verificada | não | **sim, depois**: a contagem e o percentual da trilha passam a contar o par como um (Fase 11 mexe aqui) |
+| [03](Fase_03.md) | Regras da jornada (funções puras) | feita e verificada | não | só se recalcularem contagem no navegador (Fase 11 confere) |
+| [04](Fase_04.md) | Componentes da jornada | feita e verificada | não | **sim, depois**: o caminho do cartão de trilha desenha um ponto por curso (Fase 11 troca para um por par) |
+| [05](Fase_05.md) | Telas Minha jornada, Meus Cursos e Minhas Trilhas | feita, aguarda verificação | não | **sim, depois**: "N cursos" e pontos da trilha (Fase 11); os cartões de curso continuam dois |
+| [06](Fase_06.md) | Cartão da última trilha na home sem etiqueta e sem contagem (urgente) | pendente | não | não |
+| [07](Fase_07.md) | Ficha da trilha em tópicos | pendente | não | não (mexe no mesmo arquivo da Fase 12) |
 | [08](Fase_08.md) | Busca inteligente | pendente | não | não (decidido: os dois cursos do par continuam sendo dois resultados) |
-| [12](Fase_12.md) | Caminho do cartão de trilha da jornada com no máximo 10 pontos | pendente | não | só de leve: depois da Fase 09 as trilhas encolhem (16 para 8) |
-| [06](Fase_06.md) | Favoritar uma trilha | pendente | **não bloqueia**: vale o F1 até o dono escolher o lugar do botão (F1 a F6) | só a posição do botão |
-| [09](Fase_09.md) | Backend e números: o par conta como um | pendente | **não**: a regra já foi decidida | **é a fase do par** (números) |
-| [10](Fase_10.md) | Tela da trilha e pop-up com o par | **bloqueada** | **sim**: falta o dono escolher no protótipo (pop-up P1 a P6, lista L1 a L6, botão F1 a F6, cor K1 a K4, interruptores) | **é a fase do par** (desenho) |
+| [09](Fase_09.md) | Caminho do cartão de trilha da jornada com no máximo 10 pontos | pendente | não | só de leve: depois da Fase 11 as trilhas encolhem (16 para 8) |
+| [10](Fase_10.md) | Favoritar uma trilha | pendente | **não bloqueia**: vale o F1 até o dono escolher o lugar do botão (F1 a F6) | só a posição do botão |
+| [11](Fase_11.md) | Backend e números: o par conta como um | pendente | **não**: a regra já foi decidida | **é a fase do par** (números) |
+| [12](Fase_12.md) | Tela da trilha e pop-up com o par | **bloqueada** | **sim**: falta o dono escolher no protótipo (pop-up P1 a P6, lista L1 a L6, botão F1 a F6, cor K1 a K4, interruptores) | **é a fase do par** (desenho) |
 
-Só a Fase 10 está parada por falta de decisão sobre o par. A Fase 09 está liberada. O par já está previsto onde mexe nos números (Fases 02, 04 e 05, via Fase 09), mas essas três foram feitas antes da decisão e só mudam quando a Fase 09 rodar.
+Só a Fase 12 está parada por falta de decisão sobre o par. A Fase 11 está liberada. O par já está previsto onde mexe nos números (Fases 02, 04 e 05, via Fase 11), mas essas três foram feitas antes da decisão e só mudam quando a Fase 11 rodar.
 
 Origem: pedido do dono de uma versão o mais fiel possível ao Figma e mais versões criativas, para os itens 6, 6.1 e 6.2 de `_plan/figma_links.md`; depois, de variações do elemento `.seg` (abas), do menu Situação e da barra de busca (incluindo o S2 do Bloco 07), de 5 estilos de layout (o Quadro saiu) e de um painel superior separado do estilo. Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `1001:209` (Minha jornada), `44:56` (Meus Cursos) e `1013:2501` (Minhas Trilhas). **Cabeçalho: o E1 "Header Isolado" do Figma (nó `1539:318`), idêntico ao dos Blocos 05, 06 e 07 no computador, em todos os estilos.** Até 1024 px (celular e tablet), só neste bloco, o header vira dois blocos azuis separados, o do logo e o botão de menu (três barras), e os links abrem num painel azul ao tocar no botão (sugestão a partir de imagem de referência do dono).
 
@@ -69,7 +69,7 @@ Funcionam de verdade: as abas, o menu Situação (teclado: setas, Enter, Esc), a
 
 **Só a prévia**: não há `Fase_NN.md` para isto ainda; a fase sai depois da escolha do dono. Não substitui nem altera `modelos/jornada.html`.
 
-Origem: pedido do dono. Muitos cursos da trilha vêm em pares sobre o mesmo assunto (um teórico, o **Essentials**, e um prático, o **Hands On**). Ideia: a lista mostra só o primeiro nome e, no pop-up do curso, o aluno escolhe a versão. A mesma prévia mostra onde fica o botão de **favoritar a trilha** (Fase 06). Referência: tela da trilha e pop-up do Bloco 08 (`src/pages/TrackDetail.jsx`, `src/components/CourseDetailModal.jsx`).
+Origem: pedido do dono. Muitos cursos da trilha vêm em pares sobre o mesmo assunto (um teórico, o **Essentials**, e um prático, o **Hands On**). Ideia: a lista mostra só o primeiro nome e, no pop-up do curso, o aluno escolhe a versão. A mesma prévia mostra onde fica o botão de **favoritar a trilha** (Fase 10). Referência: tela da trilha e pop-up do Bloco 08 (`src/pages/TrackDetail.jsx`, `src/components/CourseDetailModal.jsx`).
 
 ## A prévia
 `modelos/curso_par.html` (duplo clique; autônoma, dados fictícios). Com o cabeçalho E1 do Figma (aba Trilhas marcada; botão de menu até 1024 px). Mostra a tela da trilha (V4 do Bloco 08) com a lista de cursos, o pop-up do curso e a prévia da Minha jornada. Menu "Protótipo ▸" no canto superior esquerdo, começa aberto.

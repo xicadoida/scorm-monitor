@@ -23,7 +23,7 @@ Decisões do dono (dúvida 10, 23/12/2026): 10.1 A, 10.2 A e 10.3 A, com a regra
 - **Aba Trilhas do catálogo (e a de Cursos):** a busca devolve só itens daquele tipo. Na aba Trilhas, só trilhas, pelo nome e pelo código da própria trilha; ela **não** olha os cursos da trilha.
 - **Minha jornada (aba Tudo):** pesquisar `T4` mostra **primeiro a trilha T4 e, logo depois, os cursos dela**; os demais acertos vêm em seguida. Nas abas Trilhas e Cursos da jornada vale a regra do catálogo (só trilhas, ou só cursos). Para isso a função de busca recebe, para cada curso, os códigos das trilhas a que ele pertence (a rota da jornada já traz a lista de cursos de cada trilha; se faltar o código da trilha no cartão do curso, a Fase 05 e a função pura da Fase 03 expõem isso, sem mudar a API).
 - 🤖 **Mesma regra nas quatro barras:** a função de comparação fica num arquivo só (`src/utils/search.js`, novo), e as barras chamam essa função.
-- 🤖 O par Essentials e Hands On (Fase 09) não muda a busca: os dois cursos continuam sendo dois cartões e os dois são achados pelo nome.
+- 🤖 O par Essentials e Hands On (Fase 11) não muda a busca: os dois cursos continuam sendo dois cartões e os dois são achados pelo nome.
 
 ## Depende de
 - Bloco 05 (barras de Cursos e Trilhas e `filterByTitle`).

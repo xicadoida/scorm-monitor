@@ -180,10 +180,9 @@ test('splitFeatured com trilha deixa um curso a menos ao lado; o destaque contin
   assert.deepEqual(splitFeatured(items, null).side, [items[1], items[2]])
 })
 
-test('buildHomeTrack monta contagem, parte concluída e pontos do caminho', () => {
+test('buildHomeTrack monta nome, parte concluída e pontos do caminho, sem texto de contagem', () => {
   const track = extra => ({ track: { code: 'T1', name: 'Fundamentos', courses_count: 4, completed_courses: 1, ...extra } })
-  assert.deepEqual(buildHomeTrack(track()), { code: 'T1', name: 'Fundamentos', countLabel: '1 de 4 cursos', percent: 25, pathCount: 4 })
-  assert.equal(buildHomeTrack(track({ courses_count: 1, completed_courses: 0 })).countLabel, '0 de 1 curso')
+  assert.deepEqual(buildHomeTrack(track()), { code: 'T1', name: 'Fundamentos', percent: 25, pathCount: 4 })
   assert.equal(buildHomeTrack(track({ courses_count: 3, completed_courses: 2 })).percent, 67)
   assert.equal(buildHomeTrack(track({ courses_count: 20 })).pathCount, HOME_PATH_LIMIT)
 })

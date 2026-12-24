@@ -158,7 +158,9 @@ export function JourneyView({
     const courses = sortByLastAccess(data.courses)
     const tracks = sortByLastAccess(data.tracks)
     const filters = { status: situation, query }
-    const visibleCourses = filterJourney(courses, filters)
+    // Só na aba Tudo o código de uma trilha traz os cursos dela; a aba Cursos responde só pelo curso.
+    const ownCourses = filterJourney(courses, filters)
+    const visibleCourses = tab === "tudo" ? filterJourney(courses, { ...filters, tracks }) : ownCourses
     const visibleTracks = filterJourney(tracks, filters)
 
     const tabItems = { tudo: [...tracks, ...courses], trilhas: tracks, cursos: courses }[tab]
@@ -168,9 +170,10 @@ export function JourneyView({
       hasQuery: Boolean(query.trim()) || situation !== "todas"
     })
 
+    // `seeAllCount` é o que a aba de destino vai mostrar, que pode ser menos que a seção.
     const sections = [
-      { id: "trilhas", title: "Minhas trilhas", items: visibleTracks, render: renderTrack },
-      { id: "cursos", title: "Meus cursos", items: visibleCourses, render: renderCourse }
+      { id: "trilhas", title: "Minhas trilhas", items: visibleTracks, seeAllCount: visibleTracks.length, render: renderTrack },
+      { id: "cursos", title: "Meus cursos", items: visibleCourses, seeAllCount: ownCourses.length, render: renderCourse }
     ]
     const pagination = paginate(visible, page)
 
@@ -205,9 +208,11 @@ export function JourneyView({
           <section key={section.id} className="journey-section" aria-labelledby={`journey-${section.id}-title`}>
             <div className="journey-section-head">
               <h2 id={`journey-${section.id}-title`}>{section.title}</h2>
-              <button type="button" className="journey-see-all" onClick={() => seeAll(section.id)}>
-                Ver todas ({section.items.length}) →
-              </button>
+              {section.seeAllCount > 0 && (
+                <button type="button" className="journey-see-all" onClick={() => seeAll(section.id)}>
+                  Ver todas ({section.seeAllCount}) →
+                </button>
+              )}
             </div>
             <Carousel label={`${section.title} (arraste ou use as setas do teclado)`}>
               {section.items.map(section.render)}

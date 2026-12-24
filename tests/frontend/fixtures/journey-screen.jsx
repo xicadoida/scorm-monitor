@@ -5,7 +5,8 @@ import '/src/styles/lmsFont.css'
 
 // App inteiro com dados fictícios; nenhuma requisição chega ao backend real.
 // Parâmetros: ?event=1 (conta de evento), ?empty=1 (jornada vazia), ?journey=fail (a rota da jornada
-// falha até o teste pôr window.failJourney = false).
+// falha até o teste pôr window.failJourney = false), ?catalog=1 (catálogo com os mesmos cursos, C1 a C3 e
+// T1 a T4 numa área fictícia; search.browser.mjs).
 // Abrir um curso (POST /sessions/start) faz o primeiro curso não iniciado passar a "em andamento",
 // para o teste ver os números novos na volta.
 const params = new URLSearchParams(location.search)
@@ -25,6 +26,8 @@ const saved = JSON.parse(sessionStorage.getItem('journeyProgress') || 'null')
 const progress = saved ?? COURSE_TITLES.map((_, i) => [50, 0, 100, 0, 50, 100, 0, 0, 0, 0, 0][i])
 
 const empty = Boolean(params.get('empty'))
+const catalog = Boolean(params.get('catalog'))
+const AREA = 'Área fictícia'
 const courses = () => (empty ? [] : COURSE_TITLES.map((title, i) => ({
   course_code: `C${i + 1}`, title, scorm_path: '/x/index.html', thumbnail_url: null, progress: progress[i],
   last_access_at: progress[i] > 0 ? day(i) : null,
@@ -58,7 +61,9 @@ window.fetch = async (url, options = {}) => {
     return Response.json({ courses: courses(), tracks: tracks(), summary: { hours_converted: 12 } })
   }
   if (pathname === '/students/S1/courses') return Response.json(courses())
-  if (pathname === '/courses/public') return Response.json({ courses: [] })
+  if (pathname === '/courses/public') {
+    return Response.json({ courses: catalog ? courses().map((course, i) => ({ ...course, areas: i < 3 ? [AREA] : [] })) : [] })
+  }
   if (pathname.startsWith('/progress/')) return Response.json({ completed: false, sessions_count: 0 })
   if (pathname === '/sessions/start') {
     const next = progress.indexOf(0)
@@ -66,14 +71,16 @@ window.fetch = async (url, options = {}) => {
     sessionStorage.setItem('journeyProgress', JSON.stringify(progress))
     return Response.json({ session_id: 1 })
   }
-  if (pathname === '/tracks') return Response.json({ tracks: tracks().map((track, i) => ({ ...track, id: i + 1, areas: [], profiles: [] })) })
+  if (pathname === '/tracks') {
+    return Response.json({ tracks: tracks().map((track, i) => ({ ...track, id: i + 1, areas: catalog && i < 4 ? [AREA] : [], profiles: [] })) })
+  }
   if (/^\/tracks\/[^/]+$/.test(pathname)) {
     const track = tracks().find(item => item.code === pathname.split('/').pop())
     return Response.json({ ...track, areas: [], profiles: [], courses: [] })
   }
   if (pathname.endsWith('/visit')) return Response.json({ message: 'Visita registrada.' })
   if (pathname.endsWith('/last-track')) return Response.json({ track: null })
-  if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
+  if (pathname === '/catalog/filters') return Response.json({ areas: catalog ? [{ name: AREA }] : [], profiles: [] })
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
   return Response.json({ success: true, modules: [], stats: {} })
 }

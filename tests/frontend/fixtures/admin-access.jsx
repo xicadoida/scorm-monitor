@@ -2,6 +2,12 @@ import { createRoot } from 'react-dom/client'
 import AdminPage from '/src/pages/AdminPage.jsx'
 
 // Dados fictícios; nenhuma requisição chega ao backend real.
+// `?courses=1` cadastra cursos, um deles arquivado (search.browser.mjs).
+const courses = new URLSearchParams(location.search).get('courses') ? [
+  { id: 1, course_code: 'curso_001', title: 'Ética com IA', tool: 'Gemini', active: true, event_id: null },
+  { id: 2, course_code: 'PESQ-02', title: 'Deep Research', tool: 'ChatGPT', active: true, event_id: 12 },
+  { id: 3, course_code: 'antigo_03', title: 'Curso antigo', tool: null, active: false, event_id: null },
+] : []
 window.fixtureRequests = []
 window.fetch = async url => {
   const path = new URL(url, window.location.origin)
@@ -13,6 +19,7 @@ window.fetch = async url => {
   if (path.pathname.endsWith('/admin/insights/access-log')) return Response.json({ entries: [] })
   if (path.pathname.endsWith('/admin/insights/ip-activity')) return Response.json({ hashes: [] })
   if (path.pathname.endsWith('/events')) return Response.json([{ id: 12, name: 'Evento fictício' }])
+  if (path.pathname.endsWith('/courses')) return Response.json(courses)
   return Response.json([])
 }
 

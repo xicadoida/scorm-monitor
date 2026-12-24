@@ -35,7 +35,8 @@ import {
   mergeCovers
 } from '../utils/homeCourses'
 import { buildEventTabs, buildItemLabels, courseStatus, shouldShowFooter } from '../utils/homeEvent'
-import { buildCourseCard, buildTrackCard, catalogEmptyMessage, filterByTitle, paginate } from '../utils/catalogCards'
+import { buildCourseCard, buildTrackCard, catalogEmptyMessage, paginate } from '../utils/catalogCards'
+import { searchItems } from '../utils/search'
 import { EMPTY_CATALOG_FILTERS, applyCatalogFilters, countByOption } from '../utils/catalogFilters'
 import {
   pageBackground,
@@ -608,8 +609,9 @@ function Dashboard({
     }
     // Cada entrada leva o cartão N2 (para a busca) e o curso original (para os botões).
     const entries = publicCourses.map(course => ({ ...buildCourseCard(course), course }))
-    return filterByTitle(entries, publicSearch)
-      .sort((a, b) => getPublicPriority(a.course) - getPublicPriority(b.course))
+    // A prioridade vem antes da busca: a relevância manda, e dentro de cada grupo vale esta ordem.
+    entries.sort((a, b) => getPublicPriority(a.course) - getPublicPriority(b.course))
+    return searchItems(entries, publicSearch)
   }, [publicCourses, publicSearch, enrolledCodes, progressData])
 
   // Ordem: busca (no memo acima), depois filtros D4, depois paginação.
@@ -623,9 +625,9 @@ function Dashboard({
   )
   const publicPagination = paginate(visiblePublicCourses, publicPage)
 
-  // Busca por título no cliente, sobre os cartões já montados por `buildTrackCard`; depois os filtros D4.
+  // Busca no cliente por nome e código da trilha, sobre os cartões de `buildTrackCard`; depois os filtros D4.
   const searchedTracks = useMemo(
-    () => filterByTitle(tracks.map(buildTrackCard), trackSearch),
+    () => searchItems(tracks.map(buildTrackCard), trackSearch),
     [tracks, trackSearch]
   )
   const visibleTracks = useMemo(

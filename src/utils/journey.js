@@ -5,7 +5,7 @@
 // Situação de um item (também o filtro do menu): "nao" não iniciado, "and" em andamento, "con" concluído.
 // Ela sai sempre de `progress`; o `status` que a API manda não é lido.
 
-import { filterByTitle } from "./catalogCards.js"
+import { searchItems } from "./search.js"
 
 const ACTION_LABELS = { nao: "Iniciar", and: "Continuar", con: "Revisar" }
 
@@ -64,16 +64,34 @@ export function sortByLastAccess(items) {
   })
 }
 
+/** Códigos das trilhas de cada curso, por `course_code`. */
+function trackCodesByCourse(tracks) {
+  const codes = new Map()
+  for (const track of tracks) {
+    for (const course of track.courses ?? []) {
+      codes.set(course.course_code, [...(codes.get(course.course_code) ?? []), track.code])
+    }
+  }
+  return codes
+}
+
 /**
- * Filtra por situação e por nome, sem diferenciar maiúsculas nem acentos.
- * @param {Array<{title?: string, name?: string, progress?: number}>} items
- * @param {{status?: "todas" | "nao" | "and" | "con", query?: string}} [filters] busca vazia não filtra
- * @returns {Array} nova lista com os mesmos objetos, na ordem original
+ * Filtra por situação e pela busca (nome e código; regras e ordem em `searchItems`).
+ * @param {Array<{title?: string, name?: string, course_code?: string, code?: string, progress?: number}>} items
+ *   cursos (`title`, `course_code`) e trilhas (`name`, `code`)
+ * @param {{status?: "todas" | "nao" | "and" | "con", query?: string, tracks?: Array}} [filters] busca vazia
+ *   não filtra. `tracks` são as trilhas da jornada: passadas, o código de uma trilha traz também os
+ *   cursos dela (aba Tudo); sem elas, cada item só responde pelo próprio nome e código
+ * @returns {Array} nova lista com os mesmos objetos; sem busca, na ordem original
  */
-export function filterJourney(items, { status = "todas", query = "" } = {}) {
+export function filterJourney(items, { status = "todas", query = "", tracks = [] } = {}) {
   const byStatus = status === "todas" ? items : items.filter(item => journeyStatus(item.progress) === status)
-  const named = byStatus.map(item => ({ title: itemName(item), item }))
-  return filterByTitle(named, query).map(entry => entry.item)
+  const trackCodes = trackCodesByCourse(tracks)
+  return searchItems(byStatus, query, item => ({
+    name: itemName(item),
+    code: item.course_code ?? item.code,
+    parentCodes: trackCodes.get(item.course_code)
+  }))
 }
 
 /**

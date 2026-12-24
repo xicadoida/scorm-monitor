@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/montserrat'
 import App from '/src/App.jsx'
 import '/src/styles/lmsFont.css'
 
@@ -14,6 +15,25 @@ const trackCourses = [
   { course_code: 'C2', title: 'Curso novo', description: 'Outra descrição.', course_type: 'workshop', duration_hours: 2, chapters: chapters(30) },
   { course_code: 'C3', title: 'Curso sem dados', description: null, course_type: null, duration_hours: null, chapters: [] },
 ]
+
+// `?competencias=N` preenche os quatro grupos da ficha da trilha, com N competências
+// (trackDetail.browser.mjs). Sem o parâmetro a ficha só tem o Tema.
+const competencies = new URLSearchParams(window.location.search).get('competencias')
+const sheet = competencies === null
+  ? { theme: 'Teste', target_audience: [], prerequisite: null, exit_competencies: [] }
+  : {
+      theme: 'Pesquisa',
+      target_audience: [
+        { name: 'Gestores', area: null },
+        { name: 'Profissionais de comunicação, jornalismo e relações institucionais do setor público', area: null },
+      ],
+      prerequisite: 'T2',
+      exit_competencies: [
+        'Pesquisar com fontes verificáveis.',
+        'conduzir uma investigação aprofundada com apoio de IA, conferindo cada citação na origem;',
+        'Documentar o método Pneumoultramicroscopicossilicovulcanoconiótico.',
+      ].slice(0, Number(competencies)),
+    }
 
 window.fixtureRequests = []
 
@@ -33,7 +53,10 @@ window.fetch = async (url, options = {}) => {
     return Response.json({ tracks: [{ id: 1, code: 'T1', name: 'Trilha de teste', courses_count: 3, area: null, areas: [], profiles: [] }] })
   }
   if (pathname === '/tracks/T1') {
-    return Response.json({ id: 1, code: 'T1', name: 'Trilha de teste', theme: 'Teste', target_audience: [], prerequisite: null, exit_competencies: [], courses: trackCourses })
+    return Response.json({ id: 1, code: 'T1', name: 'Trilha de teste', ...sheet, courses: trackCourses })
+  }
+  if (pathname === '/tracks/T2') {
+    return Response.json({ id: 2, code: 'T2', name: 'Trilha exigida', theme: null, target_audience: [], prerequisite: null, exit_competencies: [], courses: [] })
   }
   if (pathname.includes('/enroll/')) {
     // O teste segura a resposta (promessa em `window.enrollGate`) e liga `window.failEnroll` para a recusa.

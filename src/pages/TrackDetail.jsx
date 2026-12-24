@@ -48,7 +48,11 @@ function SheetValue({ group, onOpenTrack }) {
     )
   }
 
-  return <p className="track-competencies">{group.text}</p>
+  return (
+    <ul className="track-competencies">
+      {group.items.map((item, index) => <li key={index}>{item}</li>)}
+    </ul>
+  )
 }
 
 /**

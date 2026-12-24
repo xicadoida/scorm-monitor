@@ -5,15 +5,15 @@ import {
   buildCourseCard,
   buildTrackCard,
   catalogEmptyMessage,
-  filterByTitle,
   paginate,
 } from '../../src/utils/catalogCards.js'
+import { searchItems } from '../../src/utils/search.js'
 
 test('CATALOG_PER_PAGE vale 8', () => {
   assert.equal(CATALOG_PER_PAGE, 8)
 })
 
-test('buildCourseCard devolve só título, capa e as listas de área e perfil, sem label nem tags', () => {
+test('buildCourseCard devolve só título, código, capa e as listas de área e perfil, sem label nem tags', () => {
   const card = buildCourseCard({
     course_code: 'c1',
     title: 'Excel Básico',
@@ -27,6 +27,7 @@ test('buildCourseCard devolve só título, capa e as listas de área e perfil, s
   assert.deepEqual(card, {
     key: 'c1',
     title: 'Excel Básico',
+    code: 'c1',
     imageUrl: 'https://x.test/a.png',
     areas: ['Dados', 'Gestão'],
     profiles: ['Iniciante', 'Líder'],
@@ -37,7 +38,7 @@ test('buildCourseCard devolve só título, capa e as listas de área e perfil, s
 
 test('buildCourseCard tolera resposta antiga da API (campos ausentes)', () => {
   const card = buildCourseCard({ course_code: 'old', title: 'Antigo' })
-  assert.deepEqual(card, { key: 'old', title: 'Antigo', imageUrl: null, areas: [], profiles: [] })
+  assert.deepEqual(card, { key: 'old', title: 'Antigo', code: 'old', imageUrl: null, areas: [], profiles: [] })
   assert.doesNotThrow(() => buildCourseCard(null))
   assert.doesNotThrow(() => buildCourseCard({ course_code: 'x', areas: null, profiles: 'texto', tools: 5 }))
 })
@@ -80,18 +81,6 @@ test('buildTrackCard: singular, no máximo 8 pontos (texto com o número real) e
   assert.doesNotThrow(() => buildTrackCard(undefined))
 })
 
-test('filterByTitle ignora maiúsculas e acentos e devolve tudo com consulta vazia', () => {
-  const cards = [{ title: 'Introdução à Programação' }, { title: 'Excel Avançado' }, { title: 'GESTÃO de projetos' }]
-  assert.deepEqual(filterByTitle(cards, 'introducao').map(c => c.title), ['Introdução à Programação'])
-  assert.deepEqual(filterByTitle(cards, 'gestao').map(c => c.title), ['GESTÃO de projetos'])
-  assert.deepEqual(filterByTitle(cards, 'EXCEL').map(c => c.title), ['Excel Avançado'])
-  assert.deepEqual(filterByTitle(cards, 'ão').map(c => c.title), ['Introdução à Programação', 'GESTÃO de projetos'])
-  assert.equal(filterByTitle(cards, '').length, 3)
-  assert.equal(filterByTitle(cards, '   ').length, 3)
-  assert.equal(filterByTitle(cards, 'zzz').length, 0)
-  assert.equal(filterByTitle(cards, undefined).length, 3)
-})
-
 test('paginate recorta 8 por página e limita a página ao intervalo válido', () => {
   const items = Array.from({ length: 20 }, (_, i) => i + 1)
   const first = paginate(items, 1)
@@ -131,7 +120,7 @@ test('9 cursos: página 1 com 8 cartões e página 2 com 1; busca sem acento red
   assert.equal(paginate(cards, 1).items.length, 8)
   assert.equal(paginate(cards, 2).items.length, 1)
   assert.equal(paginate(cards, 2).totalPages, 2)
-  const found = filterByTitle(cards, 'GESTAO AGIL')
+  const found = searchItems(cards, 'GESTAO AGIL')
   assert.equal(found.length, 1)
   assert.equal(paginate(found, 2).page, 1)
 })
@@ -149,7 +138,7 @@ test('cursos: busca, depois filtros, depois paginação (10 cursos, 9 na área, 
     areas: i === 9 ? ['Dados'] : ['Negócios'],
     profiles: i === 9 ? ['Analista'] : ['Gestor']
   }))
-  const searched = filterByTitle(courses, 'gestao')
+  const searched = searchItems(courses, 'gestao')
   const filtered = applyCatalogFilters(searched, { area: 'Negócios', profile: '' })
   assert.equal(filtered.length, 9)
   assert.equal(paginate(filtered, 1).items.length, 8)

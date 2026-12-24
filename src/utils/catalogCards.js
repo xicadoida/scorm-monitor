@@ -1,5 +1,7 @@
 // Regras puras do catálogo (telas "Todos os cursos" e "Todas as trilhas"): monta o que o cartão N2
-// mostra, filtra por título e pagina (filtros de área e perfil: `catalogFilters.js`). Sem React nem DOM, para testar com Node. Não busca dados.
+// mostra e pagina (busca: `search.js`; filtros de área e perfil: `catalogFilters.js`). Sem React nem DOM, para testar com Node. Não busca dados.
+
+import { normalizeSearch } from "./search.js"
 
 /** Cartões por página no catálogo (fixo, não varia com a largura da tela). */
 export const CATALOG_PER_PAGE = 8
@@ -18,9 +20,10 @@ function listOf(list) {
 /**
  * Dados do cartão de um curso do catálogo (item de `GET /courses/public`).
  * O cartão de curso não mostra etiqueta alguma (nem ferramenta, área, perfil ou horas): `areas` e
- * `profiles` seguem completas só para os filtros da tela.
+ * `profiles` seguem completas só para os filtros da tela. `code` (o código do curso) não aparece no
+ * cartão: serve à busca.
  * @param {object} course curso; campos ausentes são tolerados
- * @returns {{key: string, title: string, imageUrl: string | null, areas: string[], profiles: string[]}}
+ * @returns {{key: string, title: string, code: string, imageUrl: string | null, areas: string[], profiles: string[]}}
  */
 export function buildCourseCard(course) {
   const safe = course ?? {}
@@ -29,6 +32,7 @@ export function buildCourseCard(course) {
   return {
     key: String(safe.course_code ?? safe.id ?? ""),
     title: cleanText(safe.title),
+    code: cleanText(safe.course_code),
     imageUrl: imageUrl || null,
     areas: listOf(safe.areas),
     profiles: listOf(safe.profiles)
@@ -68,27 +72,6 @@ export function buildTrackCard(track) {
     profiles: listOf(safe.profiles),
     pathCount: hasCount ? Math.min(Math.max(Math.trunc(total), 0), MAX_PATH_POINTS) : 0
   }
-}
-
-/** Minúsculas e sem acentos, para comparar texto na busca. */
-function normalizeSearch(text) {
-  return String(text ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-}
-
-/**
- * Filtra cartões cujo título contém a consulta, sem diferenciar maiúsculas nem acentos.
- * @param {Array<{title: string}>} cards
- * @param {string} query consulta vazia (ou só espaços) devolve todos os cartões
- * @returns {Array} nova lista, na ordem original
- */
-export function filterByTitle(cards, query) {
-  const needle = normalizeSearch(query)
-  if (!needle) return [...cards]
-  return cards.filter(card => normalizeSearch(card.title).includes(needle))
 }
 
 /**

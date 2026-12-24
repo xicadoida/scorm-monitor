@@ -87,14 +87,15 @@ test('inscrição em andamento: "Inscrevendo..." e botão desativado só naquele
   assert.equal(count(html, />Inscrever<\/button>/g), 3)
 })
 
-const track = { code: 'T1', name: 'Fundamentos de IA', countLabel: '1 de 4 cursos', percent: 25, pathCount: 4 }
+const track = { code: 'T1', name: 'Fundamentos de IA', percent: 25, pathCount: 4 }
 
-test('com trilha: destaque, curso anterior em cima e a trilha no lugar de baixo, com selo, contagem e pilha', () => {
+test('com trilha: destaque, curso anterior em cima e a trilha no lugar de baixo, com pilha e sem etiqueta nem contagem', () => {
   const html = render({ lastTrack: track, otherCourses: [] })
-  assert.match(html, /home-featured-title">Curso A<.*home-side-title">Curso B<.*<div class="home-stack">.*Trilha T1.*1 de 4 cursos.*home-side-title">Fundamentos de IA<.*>Continuar<\/button>/)
+  assert.match(html, /home-featured-title">Curso A<.*home-side-title">Curso B<.*<div class="home-stack">.*home-side-title">Fundamentos de IA<.*>Continuar<\/button>/)
+  assert.doesNotMatch(html, /home-track-|>Trilha |de 4 cursos/)
   assert.doesNotMatch(html, /Curso C/)
   assert.equal(count(html, /<article class="home-side">/g), 1)
-  assert.equal(count(html, /<article class="home-side home-side--track">/g), 1)
+  assert.equal(count(html, /<article class="home-side home-side--track" aria-label="Trilha T1: Fundamentos de IA">/g), 1)
   assert.match(html, /class="home-path" aria-hidden="true">/)
   assert.equal(count(html, /<i><\/i>/g), 4)
   assert.match(html, /aria-label="Progresso de Fundamentos de IA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"/)

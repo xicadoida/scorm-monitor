@@ -7,14 +7,24 @@ function cleanText(value) {
 }
 
 /**
+ * Limpa as frases de competência de saída: sem espaços nas pontas, sem "." nem ";" no fim e sem item
+ * vazio. A ordem é a recebida.
+ * @param {string[]} [phrases]
+ * @returns {string[]}
+ */
+function competencyItems(phrases) {
+  if (!Array.isArray(phrases)) return []
+  return phrases.map(phrase => cleanText(phrase).replace(/[\s.;]+$/, "")).filter(Boolean)
+}
+
+/**
  * Junta as frases de competência de saída num texto corrido, separadas por "; " e com ponto final.
  * A pontuação que a frase já traz no fim sai, para não dobrar.
  * @param {string[]} [phrases]
  * @returns {string} "" se não houver frase
  */
 export function joinCompetencies(phrases) {
-  if (!Array.isArray(phrases)) return ""
-  const parts = phrases.map(phrase => cleanText(phrase).replace(/[\s.;]+$/, "")).filter(Boolean)
+  const parts = competencyItems(phrases)
   return parts.length > 0 ? `${parts.join("; ")}.` : ""
 }
 
@@ -24,7 +34,8 @@ export function joinCompetencies(phrases) {
  * @returns {{code: string, name: string, groups: object[], courses: object[]}}
  *   `groups` vem na ordem da tela, cada um com `key` (nome do campo na API), `label` e o seu valor:
  *   `theme` → `value` (texto); `target_audience` → `profiles` ([{name, area}], `area` nula se o perfil
- *   não tiver); `prerequisite` → `code` (código da trilha exigida); `exit_competencies` → `text`.
+ *   não tiver); `prerequisite` → `code` (código da trilha exigida); `exit_competencies` → `items`
+ *   (uma frase por tópico) e `text` (as mesmas frases num texto corrido).
  *   `courses` são os objetos da API, na ordem recebida.
  */
 export function buildTrackDetail(track) {
@@ -34,13 +45,18 @@ export function buildTrackDetail(track) {
     .map(profile => ({ name: cleanText(profile?.name), area: cleanText(profile?.area) || null }))
     .filter(profile => profile.name)
   const prerequisite = cleanText(safe.prerequisite)
-  const competencies = joinCompetencies(safe.exit_competencies)
+  const competencies = competencyItems(safe.exit_competencies)
 
   const groups = [
     theme && { key: "theme", label: "Tema", value: theme },
     profiles.length > 0 && { key: "target_audience", label: "Público-alvo", profiles },
     prerequisite && { key: "prerequisite", label: "Pré-requisito", code: prerequisite },
-    competencies && { key: "exit_competencies", label: "Competência de saída", text: competencies }
+    competencies.length > 0 && {
+      key: "exit_competencies",
+      label: "Competência de saída",
+      items: competencies,
+      text: joinCompetencies(competencies)
+    }
   ].filter(Boolean)
 
   return {

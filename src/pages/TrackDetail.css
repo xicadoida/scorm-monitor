@@ -77,18 +77,21 @@
 
 .track-sheet {
   margin: 0;
-  padding: 20px 22px 6px;
+  padding: 22px;
   border-radius: 20px;
   background: white;
   box-shadow: 0 2px 10px rgba(21, 42, 71, 0.12);
 }
 
-.track-group {
-  margin-bottom: 16px;
+/* Separador fino entre os grupos, no mesmo tom da sombra do cartão. */
+.track-group + .track-group {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(21, 42, 71, 0.12);
 }
 
 .track-label {
-  margin: 0 0 6px;
+  margin: 0 0 10px;
   font-size: 15px;
   font-weight: 700;
   color: var(--lms-orange);
@@ -114,11 +117,14 @@
   max-width: 100%;
   padding: 3px 12px;
   border: 0;
-  border-radius: 999px;
+  /* 14px passa da metade da altura de uma linha, que segue pílula; com o texto quebrado, o chip vira
+     um retângulo de cantos arredondados. */
+  border-radius: 14px;
   background: var(--track-chip-bg);
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--lms-navy);
   overflow-wrap: anywhere;
 }
@@ -130,9 +136,16 @@
 
 .track-competencies {
   margin: 0;
+  padding-left: 20px;
+  list-style: disc;
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.track-competencies li + li {
+  margin-top: 8px;
 }
 
 .track-courses {

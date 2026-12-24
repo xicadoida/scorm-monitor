@@ -122,9 +122,8 @@ export function splitFeatured(items = [], track = null) {
  * @param {{track?: {code?: string, name?: string, courses_count?: number,
  *   completed_courses?: number} | null} | null | undefined} payload resposta de
  *   `GET /students/{código}/last-track`
- * @returns {{code: string, name: string, countLabel: string, percent: number, pathCount: number} | null}
- *   `countLabel` como "1 de 4 cursos"; `percent` é a parte concluída, de 0 a 100; null sem trilha
- *   utilizável
+ * @returns {{code: string, name: string, percent: number, pathCount: number} | null}
+ *   `percent` é a parte concluída, de 0 a 100; null sem trilha utilizável
  */
 export function buildHomeTrack(payload) {
   const track = payload?.track
@@ -134,7 +133,6 @@ export function buildHomeTrack(payload) {
   return {
     code: track.code,
     name: track.name,
-    countLabel: `${completed} de ${total} ${total === 1 ? "curso" : "cursos"}`,
     percent: Math.round((completed / total) * 100),
     pathCount: Math.min(total, HOME_PATH_LIMIT)
   }

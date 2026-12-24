@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Minha jornada implementada (Bloco 10, Fases 02 a 05)
+## 2026-12-23 · Busca, ficha da trilha e cartão da home (Bloco 10, Fases 06 a 08)
 **Estado:** pendente
+
+Código, testes e relatórios. Estas fases são só frontend, mas um build novo leva junto a Minha jornada, que precisa da rota no servidor antes do upload (VPS: ver Bloco X). O painel e a fila trazem também a reordenação da fila feita em outra sessão.
+
+```
+git add CHANGELOG.md src tests/frontend _plan/Retorno/Bloco_10 _plan/Verificacao/Bloco_10 _plan/painel.csv _plan/fila.csv _plan/_duvidas/Bloco_10_minha_jornada.md
+git commit -m "feat: melhora a busca, a ficha da trilha e o cartao da home (Bloco 10)
+
+- busca por nome, codigo e palavras soltas em Cursos, Trilhas e Minha jornada
+- competencia de saida da trilha vira lista de topicos
+- cartao da ultima trilha sem etiqueta e sem contagem
+- relatorios das fases 06 a 08"
+git push
+```
+
+---
+
+## 2026-12-23 · Minha jornada implementada (Bloco 10, Fases 02 a 05)
+**Estado:** commitado (183978d)
 
 Código, testes e relatórios. Nada publicado: a rota nova pede deploy do backend (VPS: ver Bloco X) e, depois dele, upload manual do frontend. Acertos pendentes na dúvida 11 do Bloco 10. Comitar depois da entrada da renumeração, que leva o CHANGELOG, o painel, a fila e as dúvidas.
 
@@ -24,7 +42,7 @@ git push
 ---
 
 ## 2026-12-23 · Bloco 10: fases 06 a 12 renumeradas na ordem de execução
-**Estado:** pendente
+**Estado:** commitado (a73863d)
 
 Só documentos (planejamento e dúvidas; nada implementado, nada publicado). Renomeia os arquivos `Fase_06` a `Fase_12` do Bloco 10 para seguirem a ordem em que serão implementados, e atualiza os links e as citações em `README.md` do bloco, `indice.md`, `painel.csv`, `fila.csv` e `_duvidas/Bloco_10_minha_jornada.md`. De antes para agora: 11 virou 06 (cartão da última trilha sem etiqueta e sem contagem), 12 virou 09 (no máximo 10 pontos no caminho), 06 virou 10 (favoritar), 09 virou 11 (o par conta como um) e 10 virou 12 (tela da trilha com o par, bloqueada); 07 e 08 ficaram. As Fases 01 a 05 não mudaram. As entradas antigas deste arquivo e os arquivos de `Retorno/` e `Verificacao/` citam os números de antes. O CHANGELOG entra aqui por ser a única entrada pendente. `indice.md`, `painel.csv` e `fila.csv` podem trazer linhas de outras execuções em andamento.
 

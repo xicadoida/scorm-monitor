@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { buildTrackCard, filterByTitle, paginate } from '../../src/utils/catalogCards.js'
+import { buildTrackCard, paginate } from '../../src/utils/catalogCards.js'
+import { searchItems } from '../../src/utils/search.js'
 
 let server
 let Dashboard
@@ -60,7 +61,8 @@ test('9 trilhas: 8 cartões na página 1 e 1 na página 2, com a paginação do 
   assert.equal(paginate(cards, 2).items.length, 1)
   assert.equal(first.items[0].coursesLabel, '3 cursos')
   assert.equal(first.items[0].code, 'T1')
-  assert.equal(filterByTitle(cards, 'zzz').length, 0)
+  assert.equal(searchItems(cards, 'zzz').length, 0)
+  assert.equal(searchItems(cards, 't 4')[0].code, 'T4')
 })
 
 test('Dashboard.jsx: textos e comportamentos da aba Trilhas estão no código', () => {

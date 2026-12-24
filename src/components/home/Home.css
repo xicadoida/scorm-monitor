@@ -210,38 +210,6 @@
   background: color-mix(in srgb, var(--lms-navy) 14%, #fff);
 }
 
-.home-track-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-bottom: 6px;
-}
-
-.home-track-seal {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 1px 10px;
-  border-radius: 999px;
-  background: var(--lms-navy);
-  font-size: 15px;
-  font-weight: 800;
-  color: #fff;
-}
-
-.home-track-seal svg {
-  flex: none;
-  width: 15px;
-  height: 15px;
-}
-
-.home-track-count {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--lms-orange);
-}
-
 /* Mini caminho na capa: um ponto por curso, o último é a chegada. */
 .home-path {
   position: absolute;

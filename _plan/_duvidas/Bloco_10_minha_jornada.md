@@ -21,6 +21,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | ↳ [9.2](#d9-2) | ✅ | Quando implementar |
 | [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
 | [11](#d11) | 🤖 | Acertos da jornada antes de publicar |
+| [12](#d12) | 🤖 | Alcance da busca nova |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -274,5 +275,19 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 - Com o histórico cheio (testado com 60 trocas de aba), sair da jornada não limpa as entradas dela e o Voltar seguinte não muda a tela. Caso raro.
 - O painel escreve "1 concluídos"; o certo é "1 concluído".
 - A aba Trilhas sem nenhuma trilha, mas com cursos, diz "Você ainda não começou nenhum curso ou trilha."; deve falar só de trilha.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d12"></a>
+## 12 · 🤖 Alcance da busca nova
+
+**Contexto:** a Fase 08 foi aprovada com ressalvas (23/12/2026). A busca nova vale em Cursos, Trilhas e Minha jornada.
+
+🤖 **Resolvida por mim:** fica como está; qualquer um dos itens pode virar fase se você pedir.
+
+- O painel admin, "Meus Módulos" do evento e os filtros do relatório seguem com a busca antiga (sem ignorar acento e sem palavras soltas). O plano só mexia no admin se a busca por código falhasse, e ela funciona.
+- "t4" traz só a trilha T4. "T 4", com espaço, traz a T4 primeiro e depois outras com "t" e "4" (C4, E4, T14...). O pedido era achar a T4, e ela vem no topo.
 
 [⬆️ Voltar ao índice](#indice)

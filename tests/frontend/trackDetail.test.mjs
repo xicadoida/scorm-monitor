@@ -69,6 +69,24 @@ test('competências: texto corrido com "; " e um ponto final', () => {
   assert.equal(joinCompetencies(undefined), '')
 })
 
+const competencyGroup = phrases => buildTrackDetail({ ...empty, exit_competencies: phrases })
+  .groups.find(group => group.key === 'exit_competencies')
+
+test('competências em tópicos: items limpo, na ordem recebida; text como antes; sem frase, sem grupo', () => {
+  const group = competencyGroup(['  Fazer C.  ', 'fazer A;', ' ', null, ' .; ', 'fazer B . ;'])
+  assert.deepEqual(group.items, ['Fazer C', 'fazer A', 'fazer B'])
+  assert.equal(group.text, 'Fazer C; fazer A; fazer B.')
+  assert.deepEqual(competencyGroup(['Só uma.']).items, ['Só uma'])
+  for (const phrases of [[], [' ', ';'], undefined, null]) assert.equal(competencyGroup(phrases), undefined)
+})
+
+test('tela: uma competência vira lista de um item; sem competência, o grupo some', () => {
+  const one = view({ track: { ...track, exit_competencies: ['Só uma.'] } })
+  assert.match(one, /<ul class="track-competencies"><li>Só uma<\/li><\/ul>/)
+  const none = view({ track: { ...track, exit_competencies: [] } })
+  assert.doesNotMatch(none, /track-competencies|Competência de saída/)
+})
+
 test('cursos mantêm a ordem recebida; sem cursos, lista vazia', () => {
   assert.deepEqual(buildTrackDetail(track).courses.map(course => course.title), ['Zeta', 'Alfa', 'Meio'])
   assert.deepEqual(buildTrackDetail(empty).courses, [])
@@ -84,7 +102,7 @@ test('tela: h1, chip com código, nome, ficha, uma pílula e um "Acessar" por cu
   }
   assert.match(html, /<li class="track-chip"><span>Estudantes<\/span><\/li>/)
   assert.match(html, /<button type="button" class="track-chip track-chip-link" aria-label="Abrir a trilha T1">T1<\/button>/)
-  assert.match(html, /Pesquisar com fontes verificáveis; conduzir deep research\./)
+  assert.match(html, /<ul class="track-competencies"><li>Pesquisar com fontes verificáveis<\/li><li>conduzir deep research<\/li><\/ul>/)
   assert.equal(html.match(/class="track-course-name"/g).length, 3)
   for (const title of ['Zeta', 'Alfa', 'Meio']) assert.ok(html.includes(`aria-label="Acessar ${title}">Acessar</button>`), title)
   assert.ok(html.indexOf('Zeta') < html.indexOf('Alfa') && html.indexOf('Alfa') < html.indexOf('Meio'))
@@ -213,4 +231,10 @@ test('CSS: texto de 15px para cima, colunas 340px e uma coluna até 1024px, sem 
   assert.match(css, /grid-template-columns:\s*340px minmax\(0, 1fr\);\s*align-items:\s*start;\s*gap:\s*56px;/)
   assert.match(css, /@media \(max-width: 1024px\)/)
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i)
+})
+
+test('CSS: ficha com separador entre os grupos, tópicos com marcador e chip de raio 14px', () => {
+  assert.match(css.match(/\.track-group \+ \.track-group\s*\{([^}]*)\}/)[1], /border-top:\s*1px solid/)
+  assert.match(css.match(/\.track-competencies\s*\{([^}]*)\}/)[1], /list-style:\s*disc;/)
+  assert.match(css.match(/\.track-chip\s*\{([^}]*)\}/)[1], /border-radius:\s*14px;/)
 })

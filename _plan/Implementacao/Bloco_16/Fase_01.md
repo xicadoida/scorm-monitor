@@ -8,7 +8,8 @@ O protótipo não mostra todas as páginas: mostra a primeira, a última e a atu
 ## Premissas
 - Nova função `paginationWindow(totalPages, currentPage)` em `src/utils/catalogCards.js` (ao lado de `paginate`, sem React nem DOM). Devolve uma lista na ordem de exibição; cada item é um número de página ou o texto `'ellipsis'`.
 - Regra (igual à função `janela` do protótipo `Bloco_05/modelos/catalogo.html`): entram a página 1, a última, a atual, a anterior e a seguinte (só as que existem). Entre duas páginas escolhidas: se faltar **exatamente uma** página, ela aparece (sem reticências); se faltarem **duas ou mais**, entra `'ellipsis'`.
-- Exemplos obrigatórios: total 7, atual 1 → `[1, 2, 'ellipsis', 7]`; total 7, atual 4 → `[1, 'ellipsis', 3, 4, 5, 'ellipsis', 7]`; total 7, atual 7 → `[1, 'ellipsis', 6, 7]`; total 5, atual 3 → `[1, 2, 3, 4, 5]`; total 2 → `[1, 2]`; total 1 → `[1]`.
+- Exemplos obrigatórios: total 7, atual 1 → `[1, 2, 'ellipsis', 7]`; total 7, atual 4 → `[1, 2, 3, 4, 5, 6, 7]`; total 7, atual 7 → `[1, 'ellipsis', 6, 7]`; total 5, atual 3 → `[1, 2, 3, 4, 5]`; total 2 → `[1, 2]`; total 1 → `[1]`.
+- 🤖 Exemplos de total 7 (atual 4) e total 8 (atual 5) corrigidos em 24/12/2026: contrariavam a regra e o protótipo, que valem.
 - Resiliência: `currentPage` fora da faixa é limitado a `1..totalPages`; `totalPages` menor que 1 ou inválido vira 1.
 - `paginate`, `CATALOG_PER_PAGE` e o resto do arquivo não mudam.
 
@@ -20,7 +21,7 @@ O protótipo não mostra todas as páginas: mostra a primeira, a última e a atu
 - Não mexer: componentes, `Dashboard.jsx`, `theme.js`, `backend/`.
 
 ## Cobertura de testes (obrigatória, `node:test`)
-- Os seis exemplos acima, mais total 8 com atual 2 (`[1, 2, 3, 'ellipsis', 8]`) e total 8 com atual 5 (`[1, 'ellipsis', 4, 5, 6, 'ellipsis', 8]`).
+- Os seis exemplos acima, mais total 8 com atual 2 (`[1, 2, 3, 'ellipsis', 8]`) e total 8 com atual 5 (`[1, 'ellipsis', 4, 5, 6, 7, 8]`).
 - Valores inválidos: atual 0, atual maior que o total, total 0, total ausente.
 - A lista nunca repete página nem tem duas `'ellipsis'` seguidas.
 

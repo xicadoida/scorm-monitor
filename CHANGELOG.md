@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Catálogo na API: rotas por item, áreas e exportação (Bloco 13, Fase 02)
+## 2026-12-24 · Planejamento dos Blocos 16, 17 e 20: exemplos da paginação, catálogo com preferência e cargos
 **Estado:** pendente
+
+Só planejamento. Bloco 16: exemplos e regra das reticências corrigidos nas três fases, e a dúvida sobre a Minha jornada. Bloco 17: Fase 03 reescrita com a escolha do dono (menus Área e Perfil já marcados, sem pastilhas, com a linha "vindo da sua preferência" e "Mostrando N de M"), dúvida 7 e prévia do catálogo. Bloco 20: cargos e acessos (todos os 7 cargos, por ambiente, toda a lógica agora com tela provisória), Fase 01 descritiva e dúvidas. O painel leva junto a linha da Fase 00 do Bloco 10. Código, relatórios e verificação do Bloco 16 ficam de fora.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_16/Fase_01.md _plan/Implementacao/Bloco_16/Fase_02.md _plan/Implementacao/Bloco_16/Fase_03.md _plan/Implementacao/Bloco_17/Fase_03.md _plan/Implementacao/Bloco_17/README.md _plan/Implementacao/Bloco_17/modelos _plan/Implementacao/Bloco_20/Fase_01.md _plan/Implementacao/Bloco_20/README.md _plan/_duvidas/Bloco_16_paginacao.md _plan/_duvidas/Bloco_17_prioridade_de_visualizacao.md _plan/_duvidas/Bloco_20_cargos_e_acessos.md _plan/painel.csv
+git commit -m "plan: blocos 16, 17 e 20 (paginacao, preferencia no catalogo, cargos)
+
+- bloco 16: exemplos e regra das reticencias corrigidos, duvidas registradas
+- bloco 17: fase 03 sem pastilhas, linha com preferencia e contagem, duvida 7 e previa
+- bloco 20: cargos por ambiente, fase 01 descritiva e duvidas atualizadas
+- painel atualizado"
+git push
+```
+
+---
+
+## 2026-12-24 · Catálogo na API: rotas por item, áreas e exportação (Bloco 13, Fase 02)
+**Estado:** commitado (e50fa12)
 
 Dez rotas novas de leitura no formato dos três JSONs. Verificada: APROVADO COM RESSALVAS, 489 testes OK. Na VPS a migração vem antes do código (ver Bloco X); o frontend não muda. O índice, o painel e a fila levam junto linhas do Bloco 10 escritas em outra sessão.
 

@@ -7,6 +7,7 @@ Usar o `CatalogPagination` nas duas abas que paginam cartões (Cursos e Trilhas)
 
 ## Premissas
 - Em `src/pages/Dashboard.jsx`, `renderPagination(currentPage, total, onChange)` passa a devolver `<CatalogPagination page={currentPage} totalPages={total} onChange={onChange} />` (ou os dois pontos de chamada, abas `todos-cursos` e `trilhas`, usam o componente direto). A regra "só aparece com mais de uma página" continua; a aba Trilhas continua escondendo a paginação quando há mensagem de vazio.
+- 🤖 **Minha jornada também troca** (atualizado em 24/12/2026): `src/pages/Journey.jsx` recebe `renderPagination` do `Dashboard.jsx` nas abas Trilhas e Cursos dela. Manter a função `renderPagination` devolvendo o `CatalogPagination`, para as telas da jornada mudarem junto, sem outra alteração nelas. Conferir que continuam paginando e atualizar os testes da jornada que dependam do passador antigo. Nenhuma outra parte da jornada muda.
 - Remover o que ficou sem uso: os estilos `paginationWrapper`, `paginationButton`, `paginationButtonActive` e `paginationArrow` de `src/styles/theme.js` e seus `import`s no `Dashboard.jsx`. **Conferir por busca no repositório** (`src/` e `tests/`) antes de apagar; se algum arquivo ainda usar, manter só o que for usado e registrar no Retorno.
 - Dado o contrato de dados e o `paginate` de 8 por página: nada muda.
 - O dock do administrador reserva altura no pé da página para não cobrir a paginação (comentário na linha ~67 do `Dashboard.jsx`): conferir que continua valendo com o novo alinhamento à direita.

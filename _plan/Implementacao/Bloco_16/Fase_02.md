@@ -27,7 +27,7 @@ Criar o componente do passador de páginas com o desenho do protótipo, sem aind
 
 ## Cobertura de testes (obrigatória, `node:test`, SSR com `renderToStaticMarkup`)
 - Total 7, página 1: 1 atual (`aria-current`), reticências, 7, seta Anterior desabilitada, Próxima ativa.
-- Total 7, página 4: `1 … 3 4 5 … 7`; total 7, página 7: Próxima desabilitada.
+- Total 9, página 5: `1 … 4 5 6 … 9`; total 7, página 4: as sete páginas, sem reticências (a regra da Fase 01 não esconde uma página sozinha); total 7, página 7: Próxima desabilitada.
 - Total 1 e total 0: nada é renderizado.
 - Setas com `aria-label`; reticências com `aria-hidden`; contêiner é `nav` com rótulo.
 - Clicar (teste de interação com o componente ou função de callback) chama `onChange` com a página certa e não chama nas setas desabilitadas.

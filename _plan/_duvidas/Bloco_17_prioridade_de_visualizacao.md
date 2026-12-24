@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 17 · Prioridade de visualização por área e perfis preferidos
 
-Status geral (24/12/2026): **tudo resolvido.** A área e o perfil que o aluno definir entram como filtros **já marcados** no catálogo; ele tira se quiser ver mais. Referência visual: [filtros marcados](../Implementacao/Bloco_17/referencia_filtros_marcados.png). O bloco segue em espera por sua ordem, sem fases.
+Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menus marcados, sem pastilhas.) A área e o perfil que o aluno definir entram como filtros **já marcados** no catálogo; ele tira se quiser ver mais. Referência visual: [prévia do catálogo](../Implementacao/Bloco_17/modelos/preferencia_catalogo.html) (decisão 7). O bloco segue em espera por sua ordem, sem fases.
 
 <a id="indice"></a>
 ## Índice
@@ -13,6 +13,7 @@ Status geral (24/12/2026): **tudo resolvido.** A área e o perfil que o aluno de
 | [4](#d4) | ✅ | Convivência com a ordem e os filtros atuais |
 | [5](#d5) | 🤖 | Onde guardar e relação com o perfil de aprendizagem |
 | [6](#d6) | 🤖 | Quem não escolheu nada, uma área ou várias |
+| [7](#d7) | ✅ | Como mostrar os filtros marcados no catálogo |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -32,7 +33,7 @@ Status geral (24/12/2026): **tudo resolvido.** A área e o perfil que o aluno de
 
 📝 **Decisão (24/12/2026):** **B**, filtro por padrão. "Essa informação ela é a primeira coisa que aparece já de cara para ele. Os menus que a gente tem de filtros, eles já vêm selecionados [...] e o usuário apenas decide se ele quer continuar vendo só aqueles [...] ou ele mesmo escolhe remover esses filtros e ver mais."
 
-🤖 Os filtros marcados aparecem com um "×" para tirar cada um, como na sua imagem, para ficar claro que a lista está filtrada.
+🤖 ~~Os filtros marcados aparecem com um "×" para tirar cada um~~ **Revisto pela decisão 7:** sem pastilhas; os menus Área e Perfil começam marcados e o aluno tira pelo próprio menu ou por "Limpar filtros".
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -127,5 +128,18 @@ Status geral (24/12/2026): **tudo resolvido.** A área e o perfil que o aluno de
 ❓ **Pergunta:** o que acontece com quem não escolheu, e a escolha é de uma área ou de várias?
 
 🤖 **Resolvida por mim:** quem não definiu nada vê o catálogo como hoje, sem janela pedindo para escolher. Uma área e um perfil, como nos menus atuais.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d7"></a>
+## 7 · ✅ Como mostrar os filtros marcados no catálogo
+
+**Contexto:** a decisão 1 (filtro por padrão) pedia que o aluno percebesse que a lista está filtrada. A prévia [preferencia_catalogo.html](../Implementacao/Bloco_17/modelos/preferencia_catalogo.html) comparou três jeitos: E1 pastilhas com ×, E2 faixa única com "Ver tudo" e E3 só os menus marcados.
+
+📝 **Decisão (24/12/2026):** pelo menu da prévia: cenário **Área e perfil**, estilo **E3** (só os menus marcados, sem pastilhas nem faixa) e **os dois interruptores ligados**: o texto "Vindo da sua preferência. Para mudar de vez, use a aba Conta." na esquerda e "Mostrando N de M cursos" na direita, na mesma linha, logo abaixo dos filtros.
+
+🤖 O texto da esquerda só aparece enquanto os filtros são os da preferência; a linha toda some sem filtro. Corrige a Fase 03 (que previa pastilhas com ×) e deixa de valer a imagem `referencia_filtros_marcados.png`; a nota da decisão 1 sobre o "×" por filtro cai.
 
 [⬆️ Voltar ao índice](#indice)

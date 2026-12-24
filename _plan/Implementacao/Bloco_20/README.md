@@ -13,6 +13,9 @@ Origem: pedido do dono em 24/12/2026. Hoje só existe um "grão-mestre" (a conta
 2. Dúvidas: define **o quê, como, por quê e quando** (arquivo de dúvidas do bloco).
 3. Depois das respostas: o planejador escreve as fases de código (modelo de dados e regras no backend primeiro, tela ad hoc por último).
 
+## Prévia dos comentários do professor
+Movida em 24/12/2026 para o **Bloco 10**, junto do protótipo do curso em par, porque é lá que o pop-up será implementado: [`../Bloco_10/modelos/curso_par.html`](../Bloco_10/modelos/curso_par.html), descrita no `README.md` do Bloco 10. As decisões de cargos e dados pessoais continuam aqui, nas dúvidas deste bloco. A reorganização das fases fica na **Fase 00 do Bloco 10**.
+
 ## Fora deste bloco
 - Redesenho do painel do administrador (aguarda o novo design).
 - Mudar a visualização da interface atual do aluno.

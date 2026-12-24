@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · Bloco 17 · Catálogo que abre com a preferência do aluno</title>
+<style>
+/* Cores da marca: src/styles/theme.js (as do pop-up do Bloco 10). Cartões e menus copiam catalog.css do site. */
+:root {
+  --navy: #0F3B6F; --orange: #E63616; --orange-hover: #C42D10; --yellow: #F6C149;
+  --white: #FFFFFF; --page: #EEF1F6; --line: color-mix(in srgb, var(--navy) 22%, white); --soft: color-mix(in srgb, var(--navy) 8%, white);
+  --font: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--navy); font-family: var(--font); font-size: 15px; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pv-wrap { max-width: 1440px; margin: 0 auto; padding: 72px 32px 80px; }
+.pv-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 88px; padding: 12px 40px; border-radius: 34px; background: var(--navy); color: #fff; }
+.pv-logo { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.pv-nav .gr { display: flex; flex-wrap: wrap; gap: 12px; }
+.pv-hpill { height: 40px; padding: 0 16px; border: 1px solid #fff; border-radius: 20px; background: transparent; color: #fff; font-size: 17px; font-weight: 700; }
+.pv-hpill.on { background: var(--orange); border-color: transparent; }
+.pv-main { display: flex; flex-direction: column; gap: 22px; margin-top: 36px; }
+/* ----- título e ferramentas (como .catalog-header, .catalog-tools) ----- */
+.catalog-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.catalog-title { margin: 0; font-size: 24px; font-weight: 800; color: var(--orange); }
+.catalog-tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px 16px; }
+.catalog-search-b5 { display: flex; align-items: center; width: 48px; height: 48px; padding: 0 12px; border: 2px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); }
+.catalog-search-b5 svg { width: 22px; height: 22px; flex: none; }
+.catalog-dd { position: relative; display: inline-block; }
+.catalog-dd-trigger { display: inline-flex; align-items: center; gap: 8px; max-width: min(340px, calc(100vw - 36px)); height: 40px; padding: 0 12px 0 14px; border: 2px solid var(--navy); border-radius: 24px; background: #fff; font-size: 15px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.catalog-dd-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.catalog-dd-trigger svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+.catalog-dd.open .catalog-dd-trigger svg:last-child { transform: rotate(180deg); }
+.catalog-dd.on .catalog-dd-trigger { background: var(--navy); color: #fff; }
+.catalog-dd-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: max-content; min-width: min(340px, calc(100vw - 36px)); max-width: min(420px, calc(100vw - 36px)); max-height: min(68vh, 470px); margin: 0; padding: 14px 10px 10px; overflow: auto; list-style: none; border: 1px solid color-mix(in srgb, var(--navy) 10%, transparent); border-radius: 20px; background: #fff; box-shadow: 0 14px 34px color-mix(in srgb, var(--navy) 18%, transparent); }
+.catalog-dd-title { padding: 0 12px 10px; font-size: 15px; font-weight: 800; color: var(--orange); }
+.catalog-dd-group { display: block; padding: 10px 12px 4px; font-size: 15px; font-weight: 800; opacity: .7; }
+.catalog-dd-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: none; text-align: left; font-size: 15px; font-weight: 600; }
+.catalog-dd-option:hover { background: var(--page); }
+.catalog-dd-option[aria-selected="true"] { background: var(--soft); font-weight: 800; }
+.catalog-dd-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--navy); }
+.catalog-dd-initial { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--orange); font-size: 16px; font-weight: 800; color: #fff; }
+.catalog-dd-text { flex: 1; min-width: 0; }
+.catalog-dd-count { margin-left: auto; padding-left: 8px; font-weight: 600; opacity: .65; }
+.catalog-dd-check { flex: none; width: 16px; height: 16px; opacity: 0; }
+.catalog-dd-option[aria-selected="true"] .catalog-dd-check { opacity: 1; }
+.catalog-dd-clear { padding: 6px 4px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--orange); text-decoration: underline; }
+/* ----- pastilhas (E1): igual à imagem de referência do Bloco 17 ----- */
+.pv-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pv-pill { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px 0 20px; border: 0; border-radius: 999px; background: #fff; font-size: 17px; font-weight: 500; color: var(--navy); }
+.pv-pill b { font-weight: 800; }
+.pv-pill .x { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; }
+.pv-pill .x:hover { background: var(--soft); }
+.pv-pill .x svg { width: 18px; height: 18px; }
+.pv-linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; }
+.pv-nota { margin: 0; font-size: 15px; }
+.pv-cont { margin: 0; font-size: 15px; font-weight: 700; }
+/* ----- faixa (E2) ----- */
+.pv-faixa { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 14px 20px; border: 2px solid var(--navy); border-radius: 20px; background: #fff; font-size: 16px; }
+.pv-faixa .tx b { font-weight: 800; }
+.pv-faixa button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 700; }
+.pv-faixa button:hover { background: var(--orange-hover); }
+/* ----- grade e cartões (como catalog.css) ----- */
+.catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1099px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .catalog-grid { grid-template-columns: 1fr; } }
+.catalog-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 2px 10px color-mix(in srgb, var(--navy) 12%, transparent); }
+.catalog-cover { position: relative; display: flex; align-items: flex-start; justify-content: space-between; height: 120px; padding: 12px; background: linear-gradient(135deg, var(--navy), var(--orange)); }
+.catalog-label, .catalog-count { padding: 2px 10px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+.catalog-label { background: #fff; color: var(--navy); }
+.catalog-count { background: rgba(0,0,0,.28); color: #fff; }
+.catalog-path { position: absolute; left: 18px; bottom: 16px; display: flex; align-items: center; width: calc(66.667% - 18px); }
+.catalog-path i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.85); }
+.catalog-path b { flex: 1; min-width: 6px; height: 3px; background: rgba(255,255,255,.65); }
+.catalog-path i:last-child { width: 22px; height: 22px; border: 4px solid var(--orange); background: #fff; }
+.catalog-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 18px 18px; }
+.catalog-card-title { margin: 0; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.catalog-status { font-size: 15px; font-weight: 700; color: var(--orange); }
+.catalog-sub { font-size: 15px; font-weight: 500; opacity: .8; }
+.catalog-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 8px; }
+.catalog-area-tag { min-width: 0; padding: 2px 10px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, #F2F2F2 90%, var(--navy)); font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-button { margin-left: auto; padding: 8px 18px; border: 0; border-radius: 999px; background: var(--orange); font-size: 15px; font-weight: 700; color: #fff; }
+.catalog-button:hover { background: var(--orange-hover); }
+.catalog-empty { margin: 0; font-size: 15px; }
+.catalog-empty button { margin-left: 6px; }
+.pv-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9500; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) {
+  .pv-wrap { padding: 64px 16px 60px; }
+  .catalog-tools { width: 100%; justify-content: flex-start; }
+  .catalog-dd { position: static; }
+  .catalog-dd-panel { left: 0; right: 0; width: auto; min-width: 0; max-width: none; }
+}
+/* ---------- menu do protótipo (só da prévia) ---------- */
+.pt-bar { position: fixed; top: 10px; left: 10px; z-index: 9999; width: max-content; max-width: calc(100vw - 20px); background: #111; color: #fff; border-radius: 14px; font: 12px/1.3 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.pt-bar .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; }
+.pt-bar button { border: 1px solid #555; background: #222; color: #fff; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.pt-bar button[aria-pressed="true"] { background: #F2B134; color: #111; border-color: #F2B134; font-weight: 700; }
+.pt-bar button:disabled { opacity: .35; cursor: default; }
+.pt-bar .corpo { padding: 2px 12px 12px; width: 400px; max-width: calc(100vw - 44px); max-height: calc(100vh - 70px); overflow: auto; }
+.pt-bar.fechado .corpo, .pt-bar.fechado .topo b { display: none; }
+.pt-bar .rot { margin: 10px 0 5px; color: #aaa; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.pt-bar .linha { display: flex; gap: 6px; flex-wrap: wrap; }
+.pt-bar ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.pt-bar li { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 8px; border: 1px solid #444; border-radius: 10px; background: #1b1b1b; cursor: grab; }
+.pt-bar li.arrastando { opacity: .4; } .pt-bar li.alvo { border-color: #F2B134; }
+.pt-bar li .pos { width: 20px; height: 20px; border-radius: 50%; background: #F2B134; color: #111; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.pt-bar li .nome { flex: 1; min-width: 0; }
+.pt-bar .chave { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; text-align: left; }
+.pt-bar .chave .trilho { position: relative; width: 34px; height: 18px; border-radius: 9px; background: #555; flex: none; }
+.pt-bar .chave .trilho::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.pt-bar .chave[aria-checked="true"] .trilho { background: #F2B134; }
+.pt-bar .chave[aria-checked="true"] .trilho::after { transform: translateX(16px); background: #111; }
+.pt-bar .desc { margin: 8px 0 0; color: #ccc; }
+.pt-bar .url { margin: 8px 0 0; word-break: break-all; color: #F2B134; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div id="bar" class="pt-bar"></div>
+<div class="pv-wrap">
+  <header class="pv-nav"><span class="pv-logo">iaclube.help</span><nav class="gr" id="nav"></nav></header>
+  <main class="pv-main" id="tela"></main>
+</div>
+<div id="toast"></div>
+<script>
+/* ===== dados fictícios (nenhum dado real de aluno) ===== */
+const AREAS = [
+  { name: 'Saúde', summary: 'Clínicas, hospitais e consultórios' },
+  { name: 'Jurídico', summary: 'Advocacia e departamentos jurídicos' },
+  { name: 'Educação', summary: 'Escolas e formação de professores' },
+  { name: 'Administração', summary: 'Gestão de equipes e rotinas' }
+];
+const MED = 'Médico(a) de consultório e ambulatório', ENF = 'Enfermagem', ADV = 'Advogado(a) autônomo(a)', ESC = 'Escritório de advocacia grande', PRO = 'Professor(a) da educação básica', GES = 'Gestor(a) de equipes';
+const PERFIS = [
+  { name: MED, area: 'Saúde' }, { name: ENF, area: 'Saúde' }, { name: ADV, area: 'Jurídico' },
+  { name: ESC, area: 'Jurídico' }, { name: PRO, area: 'Educação' }, { name: GES, area: 'Administração' }
+];
+/* st: 0 não inscrito, 1 em andamento, 2 concluído (a ordem do site: 0, depois 1, depois 2) */
+const CURSOS = [
+  { t: 'Agentes de IA para o consultório', tipo: 'Prático', h: 3, areas: ['Saúde'], profiles: [MED], st: 1 },
+  { t: 'Prontuário com apoio de IA', tipo: 'Teórico', h: 2, areas: ['Saúde'], profiles: [MED, ENF], st: 0 },
+  { t: 'Escalas e plantões com IA', tipo: 'Prático', h: 2, areas: ['Saúde', 'Administração'], profiles: [ENF, GES], st: 0 },
+  { t: 'Ética e privacidade com IA', tipo: 'Teórico', h: 1.5, areas: ['Saúde', 'Jurídico', 'Administração'], profiles: [MED, ENF, ADV, ESC, GES], st: 2 },
+  { t: 'Triagem de casos com assistentes', tipo: 'Prático', h: 3, areas: ['Saúde'], profiles: [ENF], st: 0 },
+  { t: 'Petições e prazos com IA', tipo: 'Prático', h: 3, areas: ['Jurídico'], profiles: [ADV, ESC], st: 0 },
+  { t: 'Jurisprudência: pesquisa guiada', tipo: 'Teórico', h: 2, areas: ['Jurídico'], profiles: [ADV], st: 1 },
+  { t: 'Contratos: revisão assistida', tipo: 'Prático', h: 2.5, areas: ['Jurídico'], profiles: [ESC], st: 0 },
+  { t: 'Planos de aula com IA', tipo: 'Prático', h: 2, areas: ['Educação'], profiles: [PRO], st: 0 },
+  { t: 'Avaliação e devolutivas', tipo: 'Teórico', h: 1.5, areas: ['Educação'], profiles: [PRO], st: 0 },
+  { t: 'Reuniões e atas automáticas', tipo: 'Prático', h: 1.5, areas: ['Administração'], profiles: [GES], st: 0 },
+  { t: 'Rotinas de equipe com agentes', tipo: 'Teórico', h: 2, areas: ['Administração'], profiles: [GES], st: 2 },
+  { t: 'Primeiros passos com IA', tipo: 'Teórico', h: 1, areas: ['Saúde', 'Jurídico', 'Administração'], profiles: [MED, ENF, ADV, ESC, GES], st: 0 },
+  { t: 'Prompts que funcionam', tipo: 'Prático', h: 1.5, areas: ['Saúde', 'Jurídico', 'Administração'], profiles: [MED, ENF, ADV, ESC, GES], st: 1 }
+];
+const TRILHAS = [
+  { t: 'T1 · IA aplicada à Saúde', area: 'Saúde', profiles: [MED, ENF], n: 5 },
+  { t: 'T2 · IA aplicada ao Direito', area: 'Jurídico', profiles: [ADV, ESC], n: 6 },
+  { t: 'T3 · Enfermagem digital', area: 'Saúde', profiles: [ENF], n: 4 },
+  { t: 'T4 · IA na sala de aula', area: 'Educação', profiles: [PRO], n: 4 },
+  { t: 'T5 · Gestão de equipes com IA', area: 'Administração', profiles: [GES], n: 5 },
+  { t: 'T6 · Fundamentos de IA', area: 'Administração', profiles: [GES, MED, ADV], n: 3 }
+];
+const STATUS = ['', 'Em andamento', 'Concluído'];
+/* o que o aluno gravou na Conta (cenários do menu); "Turismo" é uma área que deixou de existir */
+const CEN = {
+  a: { nome: 'Sem preferência (como hoje)', pref: null },
+  b: { nome: 'Área e perfil', pref: { area: 'Saúde', profile: MED } },
+  c: { nome: 'Só a área', pref: { area: 'Saúde', profile: '' } },
+  d: { nome: 'Só o perfil', pref: { area: '', profile: ENF } },
+  e: { nome: 'Área e perfil que não combinam (lista vazia)', pref: { area: 'Educação', profile: MED } },
+  f: { nome: 'Área que deixou de existir', pref: { area: 'Turismo', profile: ENF } }
+};
+const ESTILOS = ['E1', 'E2', 'E3'];
+const NOMES_E = { E1: 'Pastilhas com ×', E2: 'Faixa única com "Ver tudo"', E3: 'Só os menus marcados' };
+const DESC_E = { E1: 'O que está planejado na Fase 03: uma pastilha por filtro, como na imagem de referência.', E2: 'Um aviso só, em frase, com um botão que tira tudo de uma vez.', E3: 'Sem elemento novo: os menus Área e Perfil já abrem azuis, com o link "Limpar filtros" que o site já tem.' };
+const ITENS = ['Título, busca e menus', 'Pastilhas ou faixa', 'Lista de cartões'];
+const ORIGINAL = [0, 1, 2], N = 3, letras = 'abc';
+const FICHAS = [['n', 'Texto "vindo da sua preferência, mude na aba Conta" (só aparece enquanto o filtro é o da preferência)'], ['c', 'Contagem "Mostrando N de M" (sugestão minha)']];
+const est = { e: 'E1', cen: 'b', aba: 'c', ordem: ORIGINAL.slice(), fl: { n: true, c: false }, aberto: true };
+let fil = { c: { area: '', profile: '' }, t: { area: '', profile: '' } };
+let menuAberto = null;
+const $ = (s) => document.querySelector(s);
+
+/* ===== lógica copiada de src/utils/catalogFilters.js ===== */
+const aplica = (cards, { area = '', profile = '' } = {}) => cards.filter(c => (!area || (c.area ? [c.area] : c.areas || []).includes(area)) && (!profile || (c.profiles || []).includes(profile)));
+function contagem(cards, { area = '', profile = '' } = {}) {
+  const pa = aplica(cards, { profile }), pp = aplica(cards, { area }), areas = {}, perfis = {};
+  pa.forEach(c => new Set(c.area ? [c.area] : c.areas).forEach(n => { areas[n] = (areas[n] || 0) + 1; }));
+  pp.forEach(c => new Set(c.profiles).forEach(n => { perfis[n] = (perfis[n] || 0) + 1; }));
+  return { areas, perfis, todasAreas: pa.length, todosPerfis: pp.length };
+}
+function escolheArea(cur, area) {
+  const dono = (PERFIS.find(p => p.name === cur.profile) || {}).area;
+  return { area, profile: cur.profile && (!area || dono === area) ? cur.profile : '' };
+}
+function escolhePerfil(cur, profile) {
+  if (!profile) return { area: cur.area, profile: '' };
+  const dono = (PERFIS.find(p => p.name === profile) || {}).area;
+  return { area: dono || cur.area, profile };
+}
+/* a preferência vira o filtro inicial; nome que não existe mais é ignorado, sem erro */
+function inicial() {
+  const p = CEN[est.cen].pref; if (!p) return { area: '', profile: '' };
+  return { area: AREAS.some(a => a.name === p.area) ? p.area : '', profile: PERFIS.some(x => x.name === p.profile) ? p.profile : '' };
+}
+function recarregar() { fil = { c: inicial(), t: inicial() }; menuAberto = null; }
+
+/* ===== telas ===== */
+const hfmt = (h) => (h % 1 ? String(h).replace('.', ',') : h) + 'h';
+function lista() {
+  if (est.aba === 'c') return CURSOS.map((c, i) => ({ ...c, i })).sort((a, b) => a.st - b.st);   // ordem do site: não inscritos, em andamento, concluídos
+  return TRILHAS;
+}
+const cartaoCurso = (c) => `<article class="catalog-card"><div class="catalog-cover"><span class="catalog-label">${c.tipo}</span></div><div class="catalog-body"><h3 class="catalog-card-title">${c.t}</h3><span class="catalog-sub">${hfmt(c.h)}</span>${c.st ? `<span class="catalog-status">${STATUS[c.st]}</span>` : ''}<div class="catalog-foot"><button type="button" class="catalog-button" data-a="falso">Acessar</button></div></div></article>`;
+const cartaoTrilha = (t) => `<article class="catalog-card"><div class="catalog-cover"><span class="catalog-count">${t.n} cursos</span><div class="catalog-path">${'<i></i><b></b>'.repeat(Math.min(t.n, 4) - 1)}<i></i><b></b><i></i></div></div><div class="catalog-body"><h3 class="catalog-card-title">${t.t}</h3><div class="catalog-foot"><span class="catalog-area-tag">${t.area}</span><button type="button" class="catalog-button" data-a="falso">Acessar</button></div></div></article>`;
+const SVG = {
+  funil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  ck: '<svg class="catalog-dd-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+};
+function menuHTML(id, rot, titulo, sel, itens) {
+  const aberto = menuAberto === id;
+  const painel = aberto ? `<ul class="catalog-dd-panel" role="listbox" aria-label="${rot}"><li class="catalog-dd-title">${titulo}</li>${itens.map(it => `<li>${it.group ? `<span class="catalog-dd-group">${it.group}</span>` : ''}<button type="button" role="option" class="catalog-dd-option" aria-selected="${sel === it.value}" data-a="${id}" data-v="${it.value}">${it.initial ? `<span class="catalog-dd-initial">${it.initial}</span>` : ''}${it.dot ? '<span class="catalog-dd-dot"></span>' : ''}<span class="catalog-dd-text"><b>${it.name}</b></span><span class="catalog-dd-count">${it.count}</span>${SVG.ck}</button></li>`).join('')}</ul>` : '';
+  return `<div class="catalog-dd ${sel ? 'on' : ''} ${aberto ? 'open' : ''}"><button type="button" class="catalog-dd-trigger" aria-haspopup="listbox" aria-expanded="${aberto}" data-a="abre" data-id="${id}">${SVG.funil}<span>${sel || rot}</span>${SVG.seta}</button>${painel}</div>`;
+}
+function ferramentas(f, cnt) {
+  const itensA = [{ value: '', name: 'Todas as áreas', count: cnt.todasAreas }].concat(AREAS.map(a => ({ value: a.name, name: a.name, count: cnt.areas[a.name] || 0, initial: a.name[0] })));
+  const perf = f.area ? PERFIS.filter(p => p.area === f.area) : null;
+  const itensP = [{ value: '', name: 'Todos os perfis', count: cnt.todosPerfis }];
+  const toIt = (p, g) => ({ value: p.name, name: p.name, count: cnt.perfis[p.name] || 0, dot: true, group: g });
+  if (perf) perf.forEach(p => itensP.push(toIt(p)));
+  else AREAS.forEach(a => PERFIS.filter(p => p.area === a.name).forEach((p, i) => itensP.push(toIt(p, i === 0 ? a.name : undefined))));
+  const limpar = (f.area || f.profile) ? '<button type="button" class="catalog-dd-clear" data-a="limpar">Limpar filtros</button>' : '';
+  return `<div class="catalog-header"><h2 class="catalog-title">${est.aba === 'c' ? 'Todos os cursos' : 'Todas as trilhas'}</h2><div class="catalog-tools"><span class="catalog-search-b5" aria-hidden="true">${SVG.lupa}</span>${menuHTML('area', 'Área', 'Filtrar por área', f.area, itensA)}${menuHTML('perfil', 'Perfil', f.area ? 'Filtrar por perfil · ' + f.area : 'Filtrar por perfil', f.profile, itensP)}${limpar}</div></div>`;
+}
+function avisos(f, total, shown) {
+  if (!f.area && !f.profile) return '';
+  const ini = inicial(), daPref = f.area === ini.area && f.profile === ini.profile && (ini.area || ini.profile);
+  const cont = est.fl.c ? `<p class="pv-cont">Mostrando ${shown} de ${total} ${est.aba === 'c' ? 'cursos' : 'trilhas'}.</p>` : '';
+  const nota = est.fl.n && daPref ? '<p class="pv-nota">Vindo da sua preferência. Para mudar de vez, use a aba Conta.</p>' : '';
+  const linha = (cont || nota) ? `<div class="pv-linha">${nota || '<span></span>'}${cont}</div>` : '';
+  if (est.e === 'E3') return linha;
+  if (est.e === 'E2') {
+    const partes = [f.area ? `a área <b>${f.area}</b>` : '', f.profile ? `o perfil <b>${f.profile}</b>` : ''].filter(Boolean).join(' e ');
+    return `<div class="pv-faixa" role="status"><span class="tx">Mostrando ${est.aba === 'c' ? 'cursos' : 'trilhas'} para ${partes}${daPref ? ' (sua preferência)' : ''}.${est.fl.c ? ` ${shown} de ${total}.` : ''}</span><button type="button" data-a="limpar">Ver tudo</button></div>${nota}`;
+  }
+  const pill = (rot, val, k) => val ? `<span class="pv-pill"><span><b>${rot}:</b> ${val}</span><button type="button" class="x" data-a="tira" data-k="${k}" aria-label="Remover filtro de ${k === 'area' ? 'área' : 'perfil'} ${val}">${SVG.x}</button></span>` : '';
+  return `<div class="pv-pills">${pill('Área', f.area, 'area')}${pill('Perfil', f.profile, 'profile')}</div>${linha}`;
+}
+function tela() {
+  const f = fil[est.aba], base = lista(), cnt = contagem(base, f), vis = aplica(base, f);
+  const vazio = `<p class="catalog-empty">${est.aba === 'c' ? 'Nenhum curso encontrado' : 'Nenhuma trilha encontrada'} com esses filtros.<button type="button" class="catalog-dd-clear" data-a="limpar">Limpar filtros</button></p>`;
+  const grade = vis.length ? `<div class="catalog-grid">${vis.map(est.aba === 'c' ? cartaoCurso : cartaoTrilha).join('')}</div>` : vazio;
+  const blocos = [ferramentas(f, cnt), avisos(f, base.length, vis.length), grade];
+  $('#tela').innerHTML = est.ordem.map(i => blocos[i]).join('');
+  $('#nav').innerHTML = ['Início', 'Cursos', 'Trilhas', 'Minha jornada', 'Conta'].map((a, i) => `<button type="button" class="pv-hpill${(est.aba === 'c' ? i === 1 : i === 2) ? ' on' : ''}" data-a="${i === 1 ? 'aba-c' : i === 2 ? 'aba-t' : 'falso'}">${a}</button>`).join('');
+}
+
+/* ===== menu do protótipo, hash ===== */
+function hashAtual() {
+  const fl = Object.keys(est.fl).filter(k => est.fl[k]).join('') || '0';
+  return '#' + est.ordem.map(i => letras[i]).join('') + '-' + est.e + '-' + est.cen + '-' + est.aba + '-' + fl + (est.aberto ? '' : '-f');
+}
+function lerHash() {
+  const t = location.hash.replace('#', '').split('-'); if (t.length < 5) return;
+  const o = t[0].split('').map(c => letras.indexOf(c));
+  if (o.length === N && new Set(o).size === N && o.every(i => i >= 0)) est.ordem = o;
+  if (ESTILOS.includes(t[1])) est.e = t[1];
+  if (CEN[t[2]]) est.cen = t[2];
+  est.aba = t[3] === 't' ? 't' : 'c';
+  Object.keys(est.fl).forEach(k => { est.fl[k] = t[4].includes(k); });
+  est.aberto = !t.includes('f');
+}
+function menu() {
+  const b = $('#bar'); b.className = 'pt-bar' + (est.aberto ? '' : ' fechado');
+  const btn = (chave, v, txt, on) => `<button type="button" aria-pressed="${on}" data-m="${chave}" data-v="${v}">${txt}</button>`;
+  b.innerHTML = `<div class="topo"><b>Protótipo · catálogo com a preferência do aluno</b><button type="button" data-m="aberto" aria-expanded="${est.aberto}">${est.aberto ? '◂ Fechar' : 'Protótipo ▸'}</button></div>
+  <div class="corpo">
+    <div class="rot">O que o aluno gravou na Conta</div>
+    <div class="linha" style="flex-direction:column">${Object.keys(CEN).map(k => btn('cen', k, CEN[k].nome, est.cen === k)).join('')}</div>
+    <div class="rot">Aba aberta</div><div class="linha">${btn('aba', 'c', 'Cursos', est.aba === 'c')}${btn('aba', 't', 'Trilhas', est.aba === 't')}</div>
+    <div class="rot">Como mostrar os filtros marcados</div>
+    <div class="linha">${ESTILOS.map(k => btn('e', k, k + ' ' + NOMES_E[k], est.e === k)).join('')}</div>
+    <p class="desc">${DESC_E[est.e]}</p>
+    <div class="rot">Quando a página recarrega</div><div class="linha"><button type="button" data-m="recarrega">Recarregar (filtros voltam à preferência)</button></div>
+    <div class="rot">Ordem dos blocos da tela</div>
+    <ol>${est.ordem.map((idx, pos) => `<li draggable="true" data-pos="${pos}"><span class="pos">${pos + 1}</span><span class="nome">${ITENS[idx]}</span><button type="button" data-mv data-pos="${pos}" data-d="-1" ${pos === 0 ? 'disabled' : ''}>▲</button><button type="button" data-mv data-pos="${pos}" data-d="1" ${pos === N - 1 ? 'disabled' : ''}>▼</button></li>`).join('')}</ol>
+    <div class="linha" style="margin-top:6px"><button type="button" data-m="orig">Original</button><button type="button" data-m="inv">Inverter</button><button type="button" data-m="sort">Sortear</button></div>
+    <div class="rot">Interruptores</div>
+    ${FICHAS.map(([k, n]) => `<button type="button" class="chave" role="switch" aria-checked="${est.fl[k]}" data-fl="${k}"><span class="trilho"></span>${n}</button>`).join('')}
+    <p class="desc">Os filtros que o aluno mexe na hora não ficam na URL: a página sempre abre com a preferência.</p>
+    <p class="url">${location.href.split('#')[0]}${hashAtual()}</p>
+  </div>`;
+}
+function tudo() { tela(); menu(); history.replaceState(null, '', hashAtual()); }
+function mover(de, para) { if (para < 0 || para >= N || de === para) return; const o = est.ordem.slice(); const [x] = o.splice(de, 1); o.splice(para, 0, x); est.ordem = o; tudo(); }
+let tt = null;
+function toast(msg) { $('#toast').innerHTML = `<div class="pv-toast" role="status">${msg}</div>`; clearTimeout(tt); tt = setTimeout(() => { $('#toast').innerHTML = ''; }, 2600); }
+
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('#bar')) {
+    const mv = ev.target.closest('[data-mv]'); if (mv) return mover(+mv.dataset.pos, +mv.dataset.pos + +mv.dataset.d);
+    const fl = ev.target.closest('[data-fl]'); if (fl) { est.fl[fl.dataset.fl] = !est.fl[fl.dataset.fl]; return tudo(); }
+    const m = ev.target.closest('[data-m]'); if (!m) return;
+    const k = m.dataset.m;
+    if (k === 'aberto') est.aberto = !est.aberto;
+    else if (k === 'recarrega') { recarregar(); toast('Página recarregada: os filtros voltaram à preferência gravada.'); }
+    else if (k === 'orig') est.ordem = ORIGINAL.slice();
+    else if (k === 'inv') est.ordem = est.ordem.slice().reverse();
+    else if (k === 'sort') { const o = est.ordem.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } est.ordem = o; }
+    else { est[k] = m.dataset.v; if (k === 'cen') recarregar(); }
+    return tudo();
+  }
+  const a = ev.target.closest('[data-a]');
+  if (!a) { if (menuAberto) { menuAberto = null; tudo(); } return; }
+  const act = a.dataset.a, f = fil[est.aba];
+  if (act !== 'abre' && act !== 'area' && act !== 'perfil' && menuAberto && !a.closest('.catalog-dd')) menuAberto = null;
+  if (act === 'abre') { menuAberto = menuAberto === a.dataset.id ? null : a.dataset.id; return tudo(); }
+  if (act === 'area') { fil[est.aba] = escolheArea(f, a.dataset.v); menuAberto = null; return tudo(); }
+  if (act === 'perfil') { fil[est.aba] = escolhePerfil(f, a.dataset.v); menuAberto = null; return tudo(); }
+  if (act === 'limpar') { fil[est.aba] = { area: '', profile: '' }; return tudo(); }
+  if (act === 'tira') { fil[est.aba] = a.dataset.k === 'area' ? escolheArea(f, '') : escolhePerfil(f, ''); return tudo(); }
+  if (act === 'aba-c' || act === 'aba-t') { est.aba = act === 'aba-c' ? 'c' : 't'; menuAberto = null; return tudo(); }
+  if (act === 'falso') return toast('Fora desta prévia.');
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && menuAberto) { menuAberto = null; tudo(); } });
+let origem = null; const barra = $('#bar');
+barra.addEventListener('dragstart', (ev) => { const li = ev.target.closest('li'); if (!li) return; origem = +li.dataset.pos; li.classList.add('arrastando'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(origem)); } catch (e) {} });
+barra.addEventListener('dragover', (ev) => { const li = ev.target.closest('li'); if (!li || origem === null) return; ev.preventDefault(); barra.querySelectorAll('li.alvo').forEach(x => x.classList.remove('alvo')); li.classList.add('alvo'); });
+barra.addEventListener('drop', (ev) => { const li = ev.target.closest('li'); if (!li || origem === null) return; ev.preventDefault(); const de = origem; origem = null; mover(de, +li.dataset.pos); });
+barra.addEventListener('dragend', () => { origem = null; barra.querySelectorAll('li').forEach(x => x.classList.remove('arrastando', 'alvo')); });
+
+lerHash(); recarregar(); tudo();
+</script>
+</body>
+</html>

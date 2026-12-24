@@ -69,7 +69,11 @@ def _validate_schema(connection):
         # (migrate_add_track_area.py) e tracks, a theme
         # (migrate_add_trilha_ficha.py) e publication, access e event_id
         # (migrate_add_estado_acesso.py); o importador não preenche nenhuma.
+        # tools pode ter has_slug (migrate_add_contrato_catalogo.py), que fica
+        # no padrão do banco.
         allowed = {"id", "code", "name", "active"}
+        if table == "tools":
+            allowed = allowed | ({"has_slug"} & set(cols))
         if table in ("tracks", "learning_profiles") and "area_id" in cols:
             allowed = allowed | {"area_id"}
         if table == "tracks":
@@ -93,6 +97,9 @@ def _validate_schema(connection):
     for table, (first, second) in RELATIONS.items():
         cols = {row[1]: row for row in connection.execute(f'PRAGMA table_info("{table}")')}
         expected = {first[2], second[2]} | ({"position"} if table == "track_courses" else set())
+        # Opcional (migrate_add_contrato_catalogo.py); o vínculo novo fica sem posição.
+        if table == "track_profiles":
+            expected |= {"position"} & set(cols)
         if set(cols) != expected or {cols[first[2]][5], cols[second[2]][5]} != {1, 2}:
             raise ValueError(f"{table}: chave composta incompativel")
         foreign_keys = {(row[3], row[2], row[4], row[6].upper()) for row in

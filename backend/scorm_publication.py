@@ -301,7 +301,10 @@ def publish_course(root, code, metadata=None, session_factory=SessionLocal, remo
     operation_token = uuid4().hex
     with session_factory() as db:
         existing = db.query(Course).filter(Course.course_code == code).first()
-        if metadata is not None and existing is not None:
+        # Curso novo também não repete o source_key (slug no contrato) de outro.
+        if metadata is not None and (
+            existing is not None or db.query(Course.id).filter(Course.source_key == code).first()
+        ):
             raise PublicationError('Código de curso já cadastrado.')
         if metadata is None and existing is None:
             raise PublicationError('Curso não encontrado.')

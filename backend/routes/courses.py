@@ -26,6 +26,7 @@ from scorm_package import InvalidPackage, prepare_package, validate_course_code
 import ftplib
 import tempfile
 from starlette.concurrency import run_in_threadpool
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course, Remote
 
@@ -172,7 +173,11 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
     if db.get(ScormPublication, data.course_code) is not None:
         db.close()
         raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
-    if db.query(Course.id).filter(Course.course_code == data.course_code).first():
+    # O ``source_key`` de outro curso é o ``slug`` dele nas rotas do contrato:
+    # repeti-lo como código daria dois cursos com o mesmo ``slug``.
+    if db.query(Course.id).filter(
+        or_(Course.course_code == data.course_code, Course.source_key == data.course_code)
+    ).first():
         db.close()
         raise HTTPException(
             status_code=409,

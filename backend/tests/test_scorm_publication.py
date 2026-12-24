@@ -169,6 +169,20 @@ class PublicationTests(PublicationFixture, unittest.TestCase):
         self.assertEqual(self.remote.events, [])
         self.assert_old()
 
+    def test_source_key_of_another_course_rejected_before_ftp(self):
+        with self.sessions() as db:
+            db.add(Course(title='Do arquivo', course_code='outro-codigo', source_key='course'))
+            db.commit()
+
+        def forbidden():
+            self.fail('operação remota não pode começar')
+
+        with self.assertRaisesRegex(PublicationError, 'já cadastrado'):
+            publish_course(self.package, 'course', {'title': 'Novo'}, self.sessions, forbidden)
+        with self.sessions() as db:
+            self.assertEqual(db.query(Course).count(), 1)
+            self.assertEqual(db.query(ScormPublication).count(), 0)
+
     def test_new_scorm_code_can_reuse_archived_title_without_reassigning_history(self):
         self.previous()
         archived_at = datetime(2026, 1, 1, 12, 0)

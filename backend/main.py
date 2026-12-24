@@ -25,6 +25,7 @@ from routes.catalog import router as catalog_router
 from routes.insights import router as insights_router
 from routes.scorm_access import router as scorm_access_router
 from routes.tracks import router as tracks_router
+from routes.catalog_contract import router as catalog_contract_router
 
 
 app = FastAPI()
@@ -41,6 +42,7 @@ app.include_router(catalog_router)
 app.include_router(insights_router)
 app.include_router(scorm_access_router)
 app.include_router(tracks_router)
+app.include_router(catalog_contract_router)
 
 app.add_middleware(
     CORSMiddleware,

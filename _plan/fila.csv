@@ -81,12 +81,12 @@
 80,15,04,✅,"Frontend, cartão de acesso restrito (vitrine com cadeado)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 81,15,05,✅,Correção: brechas de acesso e publicação,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 82,15,commit,✅,Commit do Bloco 15,Feito: 6110371
-83,14,06,✅,Horas convertidas contam todo curso já concluído,Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 7 e 8 de _duvidas/Bloco_14_tempo_de_estudo.md). Não commitada
+83,14,06,✅,Horas convertidas contam todo curso já concluído,Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 7 e 8 de _duvidas/Bloco_14_tempo_de_estudo.md). Commitada (63674e1)
 84,16,01,⏳,"Frontend, regra da janela de páginas (função pura)",Aguardando: pronta para executar
 85,16,02,⏳,"Frontend, componente CatalogPagination",Aguardando: depende da Fase 01
 86,16,03,⏳,"Frontend, trocar o passador nas abas Cursos e Trilhas",Aguardando: depende da Fase 02
-87,13,02,⏳,"Backend, rotas por item, rota de áreas e exportação do catálogo",Aguardando: contrato aprovado e colunas criadas no Bloco 15; pronta para executar
-88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
+87,13,02,✅,"Backend, rotas por item, rota de áreas e exportação do catálogo","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 14 a 16 de _duvidas/Bloco_13_contrato_de_dados.md). Não commitada"
+88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (f033a18)
 89,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
 90,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
 91,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10

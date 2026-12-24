@@ -8,6 +8,7 @@ inválido pode impedir o início. Não executa migrações legadas nem cargas.
 """
 
 import argparse
+import re
 import sqlite3
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from sqlalchemy.dialects.sqlite import dialect as sqlite_dialect
 from sqlalchemy.schema import CreateIndex, CreateTable
 
 from database import Base
+from migrate_add_contrato_catalogo import COLUMNS as CONTRACT_COLUMNS
 import models  # noqa: F401 -- registra as tabelas na metadata
 
 
@@ -83,12 +85,27 @@ def _validate_legacy_schema(connection):
             raise MigrationError(f"Chave primária legada inesperada em {name}")
 
 
+def _without_later_columns(table_name, sql):
+    """Tira do SQL de uma tabela C1 as colunas de ``CONTRACT_COLUMNS``.
+
+    O banco pode tê-las ou não. Cobre as duas formas gravadas: a do
+    ``ALTER TABLE`` da migração e a linha própria do ``CREATE TABLE`` do modelo.
+    """
+    for table, column, definition in CONTRACT_COLUMNS:
+        if table == table_name:
+            sql = sql.replace(f", {column} {definition}", "")
+            sql = re.sub(rf"\n\t(?:{column}|CONSTRAINT ck_{table}_{column}) [^\n]*, (?=\n)", "", sql)
+    return sql
+
+
 def _validate_c1_schema(connection, tables):
     for table in tables:
         row = connection.execute(
             "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table.name,)
         ).fetchone()
-        if not row or not row[0] or _normalized(row[0]) != _normalized(_table_sql(table)):
+        if not row or not row[0] or (
+                _without_later_columns(table.name, _normalized(row[0]))
+                != _without_later_columns(table.name, _normalized(_table_sql(table)))):
             raise MigrationError(f"Esquema C1 incompatível: {table.name}")
         actual = {
             row[0]: _normalized(row[1]) for row in connection.execute(

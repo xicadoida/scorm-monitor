@@ -15,10 +15,10 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 09 | Backup; `migrate_add_track_visits.py`; publicar o backend (Fase 06) |
 | 14 | Backup; `migrate_add_session_active_seconds.py`; publicar o backend (Fases 01 e 05) |
 | 10 | Publicar o backend (Fase 02, rota da jornada) |
-| 13 | Ainda não implementado: a Fase 02 (rotas por item e exportação) vai pedir publicação |
+| 13 | Backup; `migrate_add_contrato_catalogo.py` **antes** de publicar o código; publicar o backend (Fase 02). Depois, rodar o importador para marcar ordem do percurso e ferramentas sem `slug` |
 | 15 | Backup; `migrate_add_estado_acesso.py`; publicar o backend (Fases 02 e 05). O importador `import_catalog_json.py` só roda depois disso, com backup e `--apply` |
 
-Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py` e `migrate_add_estado_acesso.py`, e só então reiniciar a API.
+Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py`, `migrate_add_estado_acesso.py` e `migrate_add_contrato_catalogo.py`, e só então reiniciar a API.
 
 ## A confirmar antes
 

@@ -17,7 +17,7 @@ As duas pontas usam o **mesmo contrato**, por isso o documento de contrato da Fa
 
 ## Fases
 1. **Fase 01 (só documento):** proposta do contrato (`docs/CONTRATO_DADOS_CATALOGO.md`), comparando os JSONs com as respostas atuais da API, com perguntas ao dono.
-2. **Fase 02 (backend, bloqueada):** rotas por item, rota de áreas e exportação, conforme o contrato aprovado.
+2. **Fase 02 (backend):** migração pequena (ordem do percurso do perfil e ferramenta sem `slug`), rotas por item, rota de áreas e exportação, conforme o contrato aprovado.
 
 ## Regras
 - **Compatível, não quebra:** as respostas atuais usadas pelo site continuam como estão; o que for novo entra ao lado (rotas novas ou campos acrescentados). Mudança que quebre o site exige fase própria e aprovação do dono.

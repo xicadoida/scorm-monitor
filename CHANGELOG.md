@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Horas convertidas contam todo curso concluído (Bloco 14, Fase 06)
+## 2026-12-24 · Catálogo na API: rotas por item, áreas e exportação (Bloco 13, Fase 02)
 **Estado:** pendente
+
+Dez rotas novas de leitura no formato dos três JSONs. Verificada: APROVADO COM RESSALVAS, 489 testes OK. Na VPS a migração vem antes do código (ver Bloco X); o frontend não muda. O índice, o painel e a fila levam junto linhas do Bloco 10 escritas em outra sessão.
+
+```
+git add CHANGELOG.md backend/routes/catalog_contract.py backend/routes/courses.py backend/main.py backend/models.py backend/scorm_publication.py backend/migrate_add_contrato_catalogo.py backend/migrate_c1_02.py backend/c1_importer.py backend/import_catalog_json.py backend/tests docs/CONTRATO_DADOS_CATALOGO.md docs/IMPORTACAO_CATALOGO.md _plan/Implementacao/Bloco_13 _plan/Retorno/Bloco_13/Fase_02.md _plan/Verificacao/Bloco_13/Fase_02.md _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/Implementacao/indice.md _plan/_duvidas/Bloco_13_contrato_de_dados.md _plan/painel.csv _plan/fila.csv
+git commit -m "feat: catalogo por item e exportacao na API (Bloco 13)
+
+- rotas de areas, trilhas e cursos no formato do contrato
+- exportacao completa restrita ao administrador
+- migracao guarda ordem do percurso do perfil e ferramenta sem slug
+- curso novo nao pode repetir o codigo de catalogo de outro"
+git push
+```
+
+---
+
+## 2026-12-24 · Horas convertidas contam todo curso concluído (Bloco 14, Fase 06)
+**Estado:** commitado (63674e1)
 
 O cartão Horas de estudo passa a somar também o curso concluído que saiu do ar ou perdeu a matrícula. Sem migração: basta reiniciar a API (VPS: ver Bloco X). O painel e a fila levam junto as anotações de espera dos Blocos 10 e 11 e linhas dos Blocos 10 e 20 escritas em outra sessão.
 

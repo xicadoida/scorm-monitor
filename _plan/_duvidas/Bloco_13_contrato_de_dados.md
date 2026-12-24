@@ -20,6 +20,9 @@ Status: tudo respondido em 24/12/2026. O documento é [CONTRATO_DADOS_CATALOGO.m
 | [11](#d11) | 🤖 | Curso importado entra como pendente |
 | [12](#d12) | 🤖 | Valor padrão de publicação no banco |
 | [13](#d13) | ✅ | Aprovar o contrato e liberar a Fase 02 |
+| [14](#d14) | 🤖 | O que o admin vê nas listas novas |
+| [15](#d15) | 🤖 | Cinco ferramentas saem como se tivessem código |
+| [16](#d16) | 🤖 | Link de curso de evento sem código |
 
 🔴 aberta · ✅ fechada · 🤖 resolvida pelo Claude (mude se discordar)
 
@@ -140,5 +143,32 @@ Status: tudo respondido em 24/12/2026. O documento é [CONTRATO_DADOS_CATALOGO.m
 ❓ **Pergunta:** A, B ou C?
 
 📝 **Decisão (24/12/2026):** **A.** O dono respondeu "A": contrato aprovado; a Fase 02 espera o Bloco 15.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d14"></a>
+## 14 · 🤖 O que o admin vê nas listas novas
+
+**Contexto:** o contrato diz que, nas rotas novas de lista e item, o administrador vê "o mesmo recorte do ambiente em que está". Já o site hoje mostra ao admin também o que está pendente ou oculto.
+
+**🤖 Resolvida por mim:** vale a letra do contrato. Nas rotas novas o admin vê só o publicado, como o aluno; pendentes e ocultos saem na exportação. Nenhuma tela usa essas rotas ainda, então mudar é barato.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d15"></a>
+## 15 · 🤖 Cinco ferramentas saem como se tivessem código
+
+**Contexto:** `cursor`, `llms`, `mcp`, `notebooklm` e `python` não têm `slug` nos arquivos. A atualização do banco não tem como descobrir isso sozinha, porque o nome é uma palavra só.
+
+**🤖 Resolvida por mim:** fica assim até a próxima importação do catálogo, que marca as cinco corretamente. Nenhuma tela usa essa informação hoje.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d16"></a>
+## 16 · 🤖 Link de curso de evento sem código
+
+**Contexto:** o link de um curso de evento leva o código do evento no endereço. O plano não dizia o que fazer com um evento sem código.
+
+**🤖 Resolvida por mim:** o link sai sem o trecho do evento, como o endereço comum do curso.
 
 [⬆️ Voltar ao índice](#indice)

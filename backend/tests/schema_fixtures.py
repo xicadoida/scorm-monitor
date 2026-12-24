@@ -4,18 +4,32 @@ ESTADO_ACESSO_COLUMNS = {
     "courses": ("publication", "access", "source_key"),
     "tracks": ("publication", "access", "event_id"),
 }
+CONTRATO_CATALOGO_COLUMNS = {
+    "tools": ("has_slug",),
+    "track_profiles": ("position",),
+}
 
 
 def remove_estado_acesso_schema(db):
-    """Desfaz ``migrate_add_estado_acesso`` numa conexão ``sqlite3`` e confirma.
+    """Desfaz ``migrate_add_estado_acesso`` numa conexão ``sqlite3`` e confirma."""
+    db.execute("DROP TABLE track_planned_courses")
+    _remove_columns(db, ESTADO_ACESSO_COLUMNS)
+
+
+def remove_contrato_catalogo_schema(db):
+    """Desfaz ``migrate_add_contrato_catalogo`` numa conexão ``sqlite3`` e confirma."""
+    _remove_columns(db, CONTRATO_CATALOGO_COLUMNS)
+
+
+def _remove_columns(db, columns_by_table):
+    """Recria cada tabela sem as colunas dadas.
 
     O SQLite não remove coluna citada em CHECK de tabela: cada tabela é recriada
     sem as colunas, os CHECK e os índices delas. Só serve para banco criado pelos
     modelos (uma cláusula por linha) e com as chaves estrangeiras desligadas.
     Tabela ausente (banco anterior à C1-02 não tem ``tracks``) é ignorada.
     """
-    db.execute("DROP TABLE track_planned_courses")
-    for table, removed in ESTADO_ACESSO_COLUMNS.items():
+    for table, removed in columns_by_table.items():
         row = db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
                          (table,)).fetchone()
         if row is None:

@@ -1,6 +1,6 @@
-# Contrato de dados do catálogo (PROPOSTA)
+# Contrato de dados do catálogo
 
-Versão do contrato proposta: **1.0**. Estado: **aguarda as respostas da seção 6**. Nada aqui está implementado; o documento não altera rota, banco nem tela.
+Versão do contrato: **1.0**. Estado: **aprovado (24/12/2026)**. As rotas da seção 4.2 estão em `backend/routes/catalog_contract.py`; a coluna "Banco hoje" da seção 2 e a comparação da seção 3 são o retrato de antes da aprovação (o que passou a existir está na 4.5).
 
 Já estão decididos pelo dono (22/12/2026) os valores de `access` e `publication`, o papel de `event` (seção 2.4), a identidade do curso (seção 1) e as regras de importação marcadas como decididas na seção 5.
 
@@ -299,9 +299,9 @@ Abreviações das rotas: **C** = `GET /catalog` (pública); **P** = `GET /course
 
 Não há hoje rota de um curso só, nem rota de áreas com os dados da área, nem exportação.
 
-Essas rotas não conhecem `access` nem `publication`. Aplicar nelas as regras da seção 2.4 muda o que aparece no site (não a forma da resposta) e não faz parte desta proposta.
+Desde o Bloco 15 essas rotas já conhecem `access` e `publication`: o aluno só recebe o que está `published`, e curso ou trilha `closed` ou `paid` sem evento aparece sem dar entrada. A forma das respostas continua a descrita na seção 3, com `access` (e, nas rotas de admin, `publication`) acrescentados.
 
-### 4.2 Propostas (todas novas, só leitura)
+### 4.2 Rotas do contrato (todas novas, só leitura)
 
 | Recurso | Uso | Rota | Quem | Devolve |
 |---|---|---|---|---|
@@ -347,19 +347,19 @@ A lista não é paginada: os três arquivos somam cerca de 400 KB.
 
 ### 4.5 O que falta para a API cumprir o contrato
 
-**Antes das rotas** (sem isto a resposta sairia sem um campo obrigatório ou com valor errado):
+**Antes das rotas** (sem isto a resposta sairia sem um campo obrigatório ou com valor errado). Os cinco itens abaixo existem no código; cada banco precisa das migrações `migrate_add_estado_acesso.py` (itens 1 e 3) e `migrate_add_contrato_catalogo.py` (itens 4 e 5). `source_key`, a ordem do percurso e as ferramentas sem `slug` só ficam completos depois de rodar o importador no banco.
 
-1. **Coluna `courses.source_key`**, única, com o `slug` do arquivo. É a mesma planejada para o importador (Bloco 15): não criar outra. Precisa estar preenchida nos cursos que já existem (casamento da seção 5); sem isso, o curso sairia com o `course_code` no lugar do `slug`.
-2. **Código e `source_key` sem colisão:** um `course_code` novo não pode repetir o `source_key` de outro curso, senão dois cursos sairiam com o mesmo `slug`.
-3. **Colunas `access` e `publication`**, em curso e trilha, sempre preenchidas. Tudo o que já está no banco, com ou sem par nos arquivos, recebe `open` e `published` (pergunta 2). O valor do arquivo vale para o `access` do item criado pela importação (seção 5).
-4. **Ordem do percurso do perfil** (`track_profiles` não tem posição). Vale para as rotas de áreas.
-5. **Distinção entre ferramenta com e sem `slug`** (nota da seção 2.3). Vale para as rotas de cursos.
+1. (existe, Bloco 15) **Coluna `courses.source_key`**, única, com o `slug` do arquivo. É a mesma planejada para o importador (Bloco 15): não criar outra. Precisa estar preenchida nos cursos que já existem (casamento da seção 5); sem isso, o curso sairia com o `course_code` no lugar do `slug`.
+2. (existe) **Código e `source_key` sem colisão:** um `course_code` novo não pode repetir o `source_key` de outro curso, senão dois cursos sairiam com o mesmo `slug`.
+3. (existe, Bloco 15) **Colunas `access` e `publication`**, em curso e trilha, sempre preenchidas. Tudo o que já está no banco, com ou sem par nos arquivos, recebe `open` e `published` (pergunta 2). O valor do arquivo vale para o `access` do item criado pela importação (seção 5).
+4. (existe: `track_profiles.position`) **Ordem do percurso do perfil**. Vale para as rotas de áreas.
+5. (existe: `tools.has_slug`) **Distinção entre ferramenta com e sem `slug`** (nota da seção 2.3). Vale para as rotas de cursos.
 
 **Curso criado depois da migração.** `POST /courses` e `POST /courses/upload` não recebem `slug`, `access` nem `publication`, e o formato deles não muda. A aplicação grava `access` e `publication` nos dois caminhos (o upload cria o curso em `backend/scorm_publication.py`), com os valores da pergunta 2; o `slug` sai do `course_code` (seção 1); os demais campos novos ficam `null` ou `[]`. Trilha não tem rota de cadastro. Hoje quem a cria é o carregador local e o importador C1 (`backend/c1_importer.py:218-223`); depois, também o importador planejado (Bloco 15). Todos precisam deixar as duas chaves preenchidas.
 
 **Importador C1.** Ele confere o esquema e recusa o banco que tenha coluna que não conhece: em `tools`, `tracks`, `learning_profiles` e `knowledge_areas` (`backend/c1_importer.py:71-77`) e nas tabelas de vínculo, como uma posição em `track_profiles` (`:94-96`). Os itens 3, 4 e 5, e depois os campos novos de área, perfil e trilha, exigem ajustar essa conferência na mesma entrega (o Bloco 15 Fase 01 já prevê o ajuste). Como ele insere só `code`, `name` e `active`, coluna obrigatória nova precisa de valor padrão no banco: `publication` `published` e `access` `open`. Só o importador planejado grava `pending` (pergunta 11).
 
-**Pode vir depois** (até lá o campo sai `null`, ou `[]` se for lista): área e perfil (`logo`, `summary`, `description`); trilha (`summary`, `description`, `planned_courses`, `event`); curso (`company`, `language`, `version`, `duration_minutes`, `published_at`); capítulo (`description`). A coluna de `event` da trilha precisa existir antes da primeira trilha de evento.
+**Pode vir depois** (até lá o campo sai `null`, ou `[]` se for lista): área e perfil (`logo`, `summary`, `description`); trilha (`summary`, `description`, `planned_courses`, `event`); curso (`company`, `language`, `version`, `duration_minutes`, `published_at`); capítulo (`description`). A coluna de `event` da trilha precisa existir antes da primeira trilha de evento. Já existem `planned_courses` (`track_planned_courses`) e `event` da trilha (`tracks.event_id`); os demais continuam sem coluna.
 
 Cada mudança de banco exige um `backend/migrate_*.py` próprio.
 

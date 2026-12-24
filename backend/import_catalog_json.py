@@ -149,10 +149,13 @@ def read_catalog(areas_json, trails_json, courses_json):
             area_of_track[code] = area["slug"]
         for profile in area.get("profiles", []):
             profiles.append({"code": profile["code"], "name": profile["name"], "area": area["slug"]})
-            for code in profile.get("path", []):
+            path = profile.get("path", [])
+            for position, code in enumerate(path, start=1):
                 if code not in trails_by_code:
                     raise LoadError(f"Perfil {profile['code']} cita trilha desconhecida: {code}")
-                track_profiles.append((code, profile["code"]))
+                # Trilha repetida no percurso vale pela primeira posição.
+                if code not in path[:position - 1]:
+                    track_profiles.append((code, profile["code"], position))
     _unique([profile["code"] for profile in profiles], "Perfil")
 
     missing = {}
@@ -195,8 +198,10 @@ def read_catalog(areas_json, trails_json, courses_json):
             tool_code = base._tool_code(tool)
             if tool_code not in tools:
                 name = base.TOOL_NAMES.get(tool_code, tool["name"])
-                tools[tool_code] = {"code": tool_code, "name": name}
+                tools[tool_code] = {"code": tool_code, "name": name, "has_slug": False}
                 tool_names[tool_code] = {name}
+            # Basta uma ocorrência com ``slug`` para o código ser um ``slug``.
+            tools[tool_code]["has_slug"] |= bool(tool.get("slug"))
             if tool["name"] not in tool_names[tool_code]:
                 tool_names[tool_code].add(tool["name"])
                 conflicts.append(f"{tool_code}: {tools[tool_code]['name']} / {tool['name']}")
@@ -470,6 +475,30 @@ def _link_track_courses(db, track, desired, report):
             + ", ".join(code for (code,) in codes))
 
 
+def _link_track_profiles(db, links, track_id, profile_id, stats):
+    """Grava o percurso dos perfis; ``links`` são ``(trilha, perfil, posição)``.
+
+    Nenhum vínculo é apagado. O que está no banco e não no arquivo continua;
+    perde a posição (vai para o fim) se ela passou a ser de outra trilha.
+    """
+    paths = {}
+    for track, profile, position in links:
+        paths.setdefault(profile, {})[track] = position
+    for profile, path in paths.items():
+        rows = (db.query(TrackProfile, Track.code)
+                .join(Track, Track.id == TrackProfile.track_id)
+                .filter(TrackProfile.profile_id == profile_id[profile]))
+        for row, code in rows:
+            if code not in path and row.position in path.values():
+                row.position = None
+                stats["track_profiles"]["atualizar"] += 1
+    for track, profile, position in links:
+        if track in track_id:
+            base._link(db, TrackProfile,
+                       {"track_id": track_id[track], "profile_id": profile_id[profile]},
+                       {"position": position}, stats, "track_profiles")
+
+
 def _warn_titles(db, data, tracks, report):
     """Avisa título repetido entre cursos e curso planejado que já existe."""
     by_title = {}
@@ -514,8 +543,7 @@ def apply_import(db, data):
                             "area_id": area_id[item["area"]]}, stats, "profiles")
         profile_id[item["code"]] = row.id
     for item in data["tools"]:
-        row = base._upsert(db, Tool, (Tool.code, item["code"]),
-                           {"code": item["code"], "name": item["name"]}, stats, "tools")
+        row = base._upsert(db, Tool, (Tool.code, item["code"]), dict(item), stats, "tools")
         tool_id[item["code"]] = row.id
 
     course_id = _import_courses(db, data, report)
@@ -532,11 +560,7 @@ def apply_import(db, data):
             report["warnings"].append(
                 f"Trilha {item['code']}: sem vínculo com curso recusado: {', '.join(left_out)}")
 
-    for track, profile in data["track_profiles"]:
-        if track in track_id:
-            base._link(db, TrackProfile,
-                       {"track_id": track_id[track], "profile_id": profile_id[profile]},
-                       {}, stats, "track_profiles")
+    _link_track_profiles(db, data["track_profiles"], track_id, profile_id, stats)
     for item in data["courses"]:
         if item["slug"] not in course_id:
             continue
@@ -568,8 +592,9 @@ def run(session_factory, data, apply=False):
             raise LoadError(
                 f"banco sem as migrações (falta {', '.join(missing)}). Rode antes, conforme o "
                 "que falta: migrate_c1_02.py, migrate_add_track_area.py, "
-                "migrate_add_trilha_ficha.py (ficha da trilha) e migrate_add_estado_acesso.py "
-                "(publicação e acesso)")
+                "migrate_add_trilha_ficha.py (ficha da trilha), migrate_add_estado_acesso.py "
+                "(publicação e acesso) e migrate_add_contrato_catalogo.py (ordem do percurso "
+                "e ferramenta sem slug)")
         report = apply_import(db, data)
         if not apply:
             db.rollback()

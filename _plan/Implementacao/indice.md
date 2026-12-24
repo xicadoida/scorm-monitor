@@ -53,6 +53,7 @@
 | 09 | [07](Bloco_09/Fase_07.md) | Frontend, acertos no catálogo (hover do evento, carregando e erro) | pendente | Fases 03 e 04 |
 | 09 | [08](Bloco_09/Fase_08.md) | Frontend, última trilha no cartão pequeno de baixo | pendente | Fase 06 |
 | 09 | [09](Bloco_09/Fase_09.md) | Frontend, cabeçalho atual do Figma (IAClube e evento) | pendente | Fase 08 |
+| 10 | [00](Bloco_10/Fase_00.md) | Reavaliar e reorganizar as fases pendentes com as decisões do par e dos comentários (planejamento, sem código) | bloqueada (decisões do dono) | decisões do dono |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
 | 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno | pendente | Bloco 09 Fase 06 |
 | 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
@@ -71,7 +72,7 @@
 | 11 | [04](Bloco_11/Fase_04.md) | Frontend, ícone do perfil nos chips Público-alvo da trilha | bloqueada | Fase 02 e Bloco 08 Fases 03 e 04 |
 | 12 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
 | 13 | [01](Bloco_13/Fase_01.md) | Contrato de dados do catálogo (proposta em documento) | pendente | Bloco 06 Fase 01 |
-| 13 | [02](Bloco_13/Fase_02.md) | Backend, rotas por item, rota de áreas e exportação do catálogo | bloqueada | Fase 01 e aprovação do contrato |
+| 13 | [02](Bloco_13/Fase_02.md) | Backend, rotas por item, rota de áreas e exportação do catálogo | pendente | Fase 01 e Bloco 15 (concluídos) |
 | 14 | [01](Bloco_14/Fase_01.md) | Backend, batimento e tempo de estudo | pendente | nada |
 | 14 | [02](Bloco_14/Fase_02.md) | Frontend, o player envia o batimento | pendente | Fase 01 |
 | 14 | [03](Bloco_14/Fase_03.md) | Frontend, cartão "Horas de estudo" clicável | pendente | Fases 01 e 02 |
@@ -128,7 +129,7 @@ Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de back
 
 Bloco 14: tempo de estudo. Horas convertidas (carga dos cursos concluídos) e horas na plataforma (tempo com o curso aberto), no cartão clicável do Início. Fases 01 a 05 (a 05 corrige a retomada e o tempo escondido); a 04 para de contar, sem deslogar, após 10 minutos sem atividade (`_plan/_duvidas/Bloco_14_tempo_de_estudo.md`). VPS: ver Bloco X.
 
-Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, bloqueada até o contrato ser aprovado. Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação). VPS: não é preocupação agora (ver Bloco X).
+Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`, `trails.json`, `courses_merge.json`) são a referência da estrutura; a API passa a seguir esse formato, ganha rota por item (curso, área) e exportação do catálogo. Fase 01 só documento (`docs/CONTRATO_DADOS_CATALOGO.md`) com perguntas ao dono; Fase 02 backend, liberada em 24/12/2026 (contrato aprovado e Bloco 15 concluído). Fronteira com o Bloco 06: ele cuida da entrada (JSON para banco), este cuida da saída (banco para API e exportação). VPS: não é preocupação agora (ver Bloco X).
 
 Bloco de triagem e limpeza (sem data, sob demanda): triagem do que é exemplo, adaptação ou rascunho. Decide o destino de cada item (fica, vira contrato, vira bloco novo, provisório e sai) em `Bloco_triagem_limpeza/triagem.csv`, mantido por um prompt reutilizável (`Bloco_triagem_limpeza/prompt_triagem.md`). A Fase 01 é só relatório e pode rodar sempre; a Fase 02 apaga só o aprovado pelo dono, com backup, e só com ordem expressa. VPS: não é preocupação agora (ver Bloco X).
 

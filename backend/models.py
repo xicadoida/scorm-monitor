@@ -123,7 +123,13 @@ def _learning_catalog_checks(table_name):
 
 class Tool(_LearningCatalogEntity, Base):
     __tablename__ = "tools"
-    __table_args__ = _learning_catalog_checks(__tablename__)
+    # migrate_add_contrato_catalogo.py repete o padrão e o CHECK de has_slug.
+    __table_args__ = _learning_catalog_checks(__tablename__) + (
+        CheckConstraint("has_slug IN (false, true)", name="ck_tools_has_slug"),
+    )
+    # Falso = a ferramenta não tem ``slug`` no arquivo de catálogo: ``code`` foi
+    # derivado do nome e não sai como ``slug`` nas rotas do contrato.
+    has_slug = Column(Boolean, nullable=False, default=True, server_default=true())
 
 
 class Track(_LearningCatalogEntity, Base):
@@ -243,7 +249,16 @@ class TrackProfile(Base):
     __tablename__ = "track_profiles"
     track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
     profile_id = Column(Integer, ForeignKey("learning_profiles.id", ondelete="RESTRICT"), primary_key=True)
-    __table_args__ = (Index("ix_track_profiles_profile_id", "profile_id"),)
+    # Ordem da trilha no percurso do perfil (a partir de 1); NULL vai para o fim.
+    # Pode repetir. migrate_add_contrato_catalogo.py repete o CHECK.
+    position = Column(Integer, nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            "position IS NULL OR (position > 0 AND position = CAST(position AS INTEGER))",
+            name="ck_track_profiles_position",
+        ),
+        Index("ix_track_profiles_profile_id", "profile_id"),
+    )
 
 
 class StudentLearningProfile(Base):

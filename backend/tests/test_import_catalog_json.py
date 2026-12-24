@@ -24,11 +24,14 @@ from models import (
     CourseChapter,
     CourseTool,
     Event,
+    LearningProfile,
+    Tool,
     Track,
     TrackCourse,
     TrackPlannedCourse,
+    TrackProfile,
 )
-from schema_fixtures import remove_estado_acesso_schema
+from schema_fixtures import remove_contrato_catalogo_schema, remove_estado_acesso_schema
 
 AREAS = [{
     "slug": "juridico", "name": "Jurídico", "trails": ["J1"],
@@ -333,6 +336,55 @@ class ImportCatalogJsonTests(unittest.TestCase):
         self.assertEqual(code, 1)
         for missing in ("courses.publication", "courses.source_key", "tracks.event_id",
                         "track_planned_courses", "migrate_add_estado_acesso.py"):
+            self.assertIn(missing, err)
+        self.assertEqual(self.database.read_bytes(), before)
+
+    def path_of(self, profile):
+        """``[(trilha, posição)]`` do percurso gravado, por posição (sem posição no fim)."""
+        with self.factory() as db:
+            rows = (db.query(Track.code, TrackProfile.position)
+                    .join(TrackProfile, TrackProfile.track_id == Track.id)
+                    .join(LearningProfile, LearningProfile.id == TrackProfile.profile_id)
+                    .filter(LearningProfile.code == profile).all())
+        return sorted(rows, key=lambda row: (row[1] is None, row[1] or 0))
+
+    def test_grava_a_ordem_do_percurso_sem_apagar_vinculo(self):
+        trails = [trail("J1", []), trail("J2", []), trail("J3", [])]
+
+        def areas(path):
+            return [{**AREAS[0], "trails": ["J1", "J2", "J3"],
+                     "profiles": [{"code": "PJ1", "name": "Advogado(a)", "path": path}]}]
+
+        self.apply(trails=trails, areas=areas(["J2", "J1", "J2"]))
+        self.assertEqual(self.path_of("PJ1"), [("J2", 1), ("J1", 2)])
+        # J2 sai do arquivo e a posição 1 passa a ser de J3: J2 vai para o fim.
+        self.apply(trails=trails, areas=areas(["J3", "J1"]))
+        self.assertEqual(self.path_of("PJ1"), [("J3", 1), ("J1", 2), ("J2", None)])
+        code, out, _ = self.apply(trails=trails, areas=areas(["J3", "J1"]))
+        self.assertEqual(code, 0)
+        self.assertIn("TOTAL: 0 criar, 0 atualizar, 0 remover", out)
+
+    def test_grava_has_slug_se_alguma_ocorrencia_tem_slug(self):
+        self.add(Tool(code="cursor", name="Cursor"))
+        courses = [
+            course("curso-a", "Curso A", tools=[{"name": "Notebook LM", "slug": None},
+                                                {"name": "MCP", "slug": None},
+                                                {"name": "Cursor", "slug": None}]),
+            course("curso-b", "Curso B", tools=[{"name": "MCP", "slug": "mcp"}]),
+        ]
+        self.apply(courses=courses)
+        self.assertEqual({row.code: row.has_slug for row in self.rows(Tool)},
+                         {"notebook lm": False, "mcp": True, "cursor": False})
+
+    def test_recusa_banco_sem_a_migracao_do_contrato(self):
+        connection = sqlite3.connect(self.database)
+        remove_contrato_catalogo_schema(connection)
+        connection.close()
+        before = self.database.read_bytes()
+        code, _, err = self.apply()
+        self.assertEqual(code, 1)
+        for missing in ("tools.has_slug", "track_profiles.position",
+                        "migrate_add_contrato_catalogo.py"):
             self.assertIn(missing, err)
         self.assertEqual(self.database.read_bytes(), before)
 

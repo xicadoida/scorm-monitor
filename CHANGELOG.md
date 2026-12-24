@@ -5,6 +5,24 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
+## 2026-12-23 · Minha jornada implementada (Bloco 10, Fases 02 a 05)
+**Estado:** pendente
+
+Código, testes e relatórios. Nada publicado: a rota nova pede deploy do backend (VPS: ver Bloco X) e, depois dele, upload manual do frontend. Acertos pendentes na dúvida 11 do Bloco 10. Comitar depois da entrada da renumeração, que leva o CHANGELOG, o painel, a fila e as dúvidas.
+
+```
+git add backend/journey.py backend/routes/students.py backend/tests/test_journey.py src/components/journey src/components/home/HomeIAClube.jsx src/pages/Dashboard.jsx src/pages/Journey.jsx src/pages/Journey.css src/utils tests/frontend _plan/Retorno/Bloco_10 _plan/Verificacao/Bloco_10
+git commit -m "feat: implementa a Minha jornada (Bloco 10, fases 02 a 05)
+
+- rota GET /students/{code}/journey com cursos, trilhas e resumo
+- regras puras e componentes: anel, cartoes, abas, situacao e painel
+- tela Minha jornada no IAClube, com as abas Tudo, Trilhas e Cursos
+- relatorios de implementacao e verificacao"
+git push
+```
+
+---
+
 ## 2026-12-23 · Bloco 10: fases 06 a 12 renumeradas na ordem de execução
 **Estado:** pendente
 

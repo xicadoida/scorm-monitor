@@ -14,6 +14,7 @@ Origem: respostas do dono às dúvidas do Bloco 06 (22/12/2026, `_plan/_duvidas/
 | 03 | Backend, importador do catálogo (3 JSONs, regras do dono) | pendente |
 | 04 | Frontend, cartão de acesso restrito (vitrine com cadeado) | pendente |
 | 05 | Correção: brechas de acesso e publicação (inscrição, ficha da trilha, home e jornada) | pendente |
+| 06 | Tirar os cursos de evento do catálogo público | pendente |
 
 Ordem: 01 → 02 → (03 e 04 em qualquer ordem) → 05.
 

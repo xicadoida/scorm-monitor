@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-23 · Ficha da trilha em tópicos, Fase 07 do Bloco 10 planejada
+## 2026-12-23 · Bloco 10: fases 08 a 12, curso em par e nova ordem de execução
 **Estado:** pendente
+
+Só documentos (planejamento e dúvidas; nada implementado, nada publicado). Cobre: Fases 08 (busca), 09 (par conta como um), 10 (tela da trilha com o par, bloqueada), 11 (cartão da última trilha sem etiqueta e sem contagem) e 12 (no máximo 10 pontos no caminho) do Bloco 10; ajustes na Fase 06 e anotações nas Fases 02 a 05; dúvidas 9, 9.1, 9.2 e 10 respondidas; tabela de fases no README do Bloco 10 e ordem de execução (11, 07 e 08 primeiro; depois 12, 06, 09 e 10); protótipo `modelos/curso_par.html` (6 pop-ups, 6 listas, 6 botões, 4 cores). O CHANGELOG entra aqui por ser a única entrada pendente. `indice.md`, `painel.csv` e `fila.csv` podem trazer linhas de outras execuções em andamento.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/ _plan/Implementacao/indice.md _plan/painel.csv _plan/fila.csv _plan/_duvidas/Bloco_10_minha_jornada.md
+git commit -m "plan: planeja as fases 08 a 12 do Bloco 10 e o curso em par
+
+- fases 08 (busca), 09 (par conta como um), 10 (tela da trilha com o par, bloqueada), 11 e 12 (cartoes de trilha)
+- duvidas 9, 9.1, 9.2 e 10 respondidas e prototipo curso_par.html
+- tabela de fases no README e nova ordem de execucao
+- so documentos, sem deploy"
+git push
+```
+
+---
+
+## 2026-12-23 · Ficha da trilha em tópicos, Fase 07 do Bloco 10 planejada
+**Estado:** commitado (52ff18b)
 
 Só documentos (planejamento; nada implementado). O CHANGELOG entra aqui por ser a entrada pendente mais antiga. `indice.md` e `painel.csv` podem trazer também linhas de outras execuções em andamento: confira com `git diff` antes de colar.
 

@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 10 · Minha jornada (rota da jornada do aluno)
 
-Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo Claude (🤖) e podem ser revertidas; a 6 foi corrigida pelo dono. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. Nenhuma pergunta aberta.
+Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo Claude (🤖) e podem ser revertidas; a 6 foi corrigida pelo dono. A Fase 02 (backend) está liberada. A 2.1 (favoritar trilha) também foi decidida: virou a Fase 06. A 9 (par Essentials e Hands On) e a 10 (busca) foram respondidas; viraram as Fases 09, 10 e 08.
 
 <a id="indice"></a>
 ## Índice
@@ -16,6 +16,10 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | [6](#d6) | ✅ | Interruptores "etiquetas" e "contagem de cursos" |
 | [7](#d7) | 🤖 | O que vale como "horas estudadas" |
 | [8](#d8) | 🤖 | Curso oculto ou restrito na jornada |
+| [9](#d9) | ✅ | Par Essentials e Hands On conta como um |
+| ↳ [9.1](#d9-1) | ✅ | Quando o par está concluído |
+| ↳ [9.2](#d9-2) | ✅ | Quando implementar |
+| [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -147,3 +151,111 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 🤖 **Resolvida por mim:** a jornada **segue as mesmas regras do catálogo**: curso `pending` ou `hidden` não aparece (nem conta nos números); curso `closed` ou `paid` em que o aluno já estava matriculado **aparece**, com o cartão de acesso restrito (Bloco 15 Fase 04) e sem botão de entrada. Trilha sem curso publicado some. Motivo: uma regra só em todo o site. Até o Bloco 15 ser implementado, vale o que existe hoje (nada é filtrado).
 
 [⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d9"></a>
+## 9 · ✅ Par Essentials e Hands On conta como um
+
+**Contexto:** há trilhas com cursos demais na tela. 📦 No banco local (23/12/2026): 46 das 52 trilhas com curso têm pelo menos um par. Contando o par como um, a maior trilha cai de **16 para 8** e a mediana de 6 para 4.
+
+📝 **Decisão:** o par conta como um na apresentação, e a carga dos dois continua somando. "Toda vez que a gente tiver o par Essentials e Hands-on, mostrar e contar como se fosse um só [...] a carga efetiva dos dois ela é contada, mas [...] para fins de apresentação fica mais agradável."
+
+🤖 **Detalhes que resolvi** (podem ser revertidos):
+
+- Vale onde a **trilha** é contada ou desenhada: "N cursos", pontos do caminho e percentual, na jornada, em Trilhas, na tela da trilha e na home.
+- Os cartões de curso continuam **dois**: são conteúdos diferentes para abrir.
+- Essentials ou Hands On sem o parceiro na mesma trilha conta como um (34 casos hoje).
+- O par ocupa a posição do primeiro dos dois (em 59 dos 150 pares eles não são vizinhos).
+- O par é reconhecido pelo fim do título ("Essentials", "Hands On"), numa função só. Uma chave própria nos dados compartilhados pode substituir isso depois.
+
+📢 **Pendências:**
+
+| Nº | Estado | Assunto |
+|---|---|---|
+| [9.1](#d9-1) | ✅ | Quando o par está concluído |
+| [9.2](#d9-2) | ✅ | Quando implementar |
+| [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d9-1"></a>
+### 9.1 · ✅ Quando o par está concluído
+
+**Contexto:** o aluno concluiu o Essentials de um par e não o Hands On. Isso muda o percentual da trilha.
+
+- **A ⭐ Só com os dois concluídos.** 👍 "Concluído" continua querendo dizer que fez tudo. 👎 Quem fez metade do par não vê a trilha andar.
+- **B. Cada metade vale meio.** 👍 Todo curso concluído aparece no percentual. 👎 "N de M" deixa de fechar com o que se vê.
+- **C. Basta o Essentials.** 👍 Trilha anda rápido. 👎 100 % sem a prática.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
+
+User: A;
+
+📝 **Decisão:** A. O par só está concluído com os dois concluídos. 🔗 `Bloco_10/Fase_09`.
+
+[⬆️ Voltar a 9](#d9)
+
+<a id="d9-2"></a>
+### 9.2 · ✅ Quando implementar
+
+**Contexto:** o Bloco 10 está sendo implementado agora, e a regra também mexe em telas que ele não toca (Trilhas, tela da trilha, home).
+
+- **A ⭐ Bloco próprio, logo depois do Bloco 10.** 👍 Uma regra só, aplicada em todas as telas de uma vez. 👎 A jornada nasce contando separado.
+- **B. Dentro do Bloco 10, só na jornada.** 👍 A jornada já sai agrupada. 👎 Os números ficam diferentes entre a jornada e as outras telas.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A ou B?
+
+[⬆️ Voltar a 9](#d9)
+
+User: Tem uma fase dedicada para isso dentro do bloco 10;
+
+📝 **Decisão:** fase dedicada dentro do Bloco 10: `Fase_09` (regra e números) e `Fase_10` (tela da trilha com o par, bloqueada até o dono escolher o desenho no protótipo `modelos/curso_par.html`).
+
+---
+
+<a id="d10"></a>
+## 10 · ✅ Busca inteligente nas barras de pesquisa (Fase 08)
+
+**Contexto:** na aba Trilhas, pesquisar `T4` não acha a trilha T4, porque a busca só compara com o título. O mesmo vale para as outras barras do site (Cursos, Trilhas, Minha jornada, painel admin). Detalhes em `Bloco_10/Fase_08.md`.
+
+Três perguntas, cada uma com opções:
+
+**10.1 · O que conta como acerto?**
+- **A ⭐ Título, código e palavras soltas.** `T4` acha T4; `ia ética` acha "Ética e privacidade com IA". 👍 Cobre quase tudo. 👎 Mais resultados possíveis, por isso a ordem (10.2) importa.
+- **B. Só título, mas tolerante** (espaços, acento, maiúscula e palavras fora de ordem). 👍 Não muda o que aparece. 👎 `T4` continua sem achar nada.
+- **C. Tudo da A, mais o conteúdo dos cursos** (pesquisar um tema acha a trilha que tem curso sobre ele). 👍 Mais útil para descobrir. 👎 Mais trabalho e o cartão pode aparecer sem o termo no nome.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
+
+User: A;
+
+**10.2 · Como ordenar o resultado?**
+- **A ⭐ Relevância:** código exato primeiro, depois nome que começa com a busca, depois o resto (na ordem atual). 👍 `T4` aparece em primeiro. 👎 Muda a ordem que o aluno vê sem busca? Não: só quando há busca.
+- **B. Ordem atual.** 👍 Nada muda de posição. 👎 `T4` pode ficar no meio da lista.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A ou B?
+
+User: A;
+
+**10.3 · A busca de trilha também olha os cursos dela?**
+- **A. Não.** A trilha aparece pelo nome e pelo código. 👍 Simples e previsível. 👎 Não ajuda a achar trilha pelo tema do curso.
+- **B ⭐ Sim, a trilha aparece se um dos seus cursos bater com a busca.** 👍 Útil para descobrir. 👎 Um curso pode puxar uma trilha que o aluno não esperava. (Só vale com 10.1 = C.)
+
+⭐ **Recomendação:** A agora; B se a 10.1 for C.
+
+❓ **Pergunta:** A ou B?
+
+📝 **Decisão:** 10.1 A, 10.2 A, 10.3 A com a regra da Minha jornada: `T4` mostra a trilha T4 e depois os cursos dela. 🔗 `Bloco_10/Fase_08`.
+
+User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for no minha jornada o `T4` deve retornar como relevâncai (ie, primeiro) a trilhas 4 e depois os cursos da trilha 4...
+
+[⬆️ Voltar a 9](#d9) · [⬆️ Voltar ao índice](#indice)

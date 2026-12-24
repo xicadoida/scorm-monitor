@@ -65,10 +65,10 @@
 64,14,03,⏳,"Frontend, cartão Horas de estudo clicável",Aguardando: depende das Fases 01 e 02
 65,14,04,⏳,"Frontend, parar de contar após 10 minutos parado",Aguardando: depende da Fase 02
 66,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
-67,10,02,⏳,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Aguardando: pronta para executar (respostas do dono registradas)
-68,10,03,⏳,"Frontend, regras da jornada (funções puras)",Aguardando: pode começar antes da Fase 02
-69,10,04,⏸️,"Frontend, componentes da jornada","Pausada: depende da Fase 03 e do Bloco 05 (CatalogCard, busca, breakTitle)"
-70,10,05,⏸️,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Pausada: depende das Fases 02, 03 e 04"
+67,10,02,✅,"Backend, rota da jornada do aluno (progresso por curso e trilha)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+68,10,03,✅,"Frontend, regras da jornada (funções puras)","Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada"
+69,10,04,✅,"Frontend, componentes da jornada","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+70,10,05,⏳,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas","Aguardando: dependências (Fases 02, 03 e 04) já feitas; é a fase que deixa a jornada visível"
 71,11,01,⏳,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,"Aguardando: cópia, pastas por área e script tools/build_icon_index.py"
 72,11,02,⏳,"Frontend, funções do índice e componente AreaProfileIcon",Aguardando: depende da Fase 01
 73,11,03,⏳,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Aguardando: depende da Fase 02
@@ -91,4 +91,11 @@
 90,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
 91,18,05,⏸️,"Telas com o percentual real e roteiro de teste","Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
 92,17,—,⏸️,Prioridade de visualização por área e perfis preferidos,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências"
-93,10,06,⏳,"Favoritar uma trilha",Aguardando: depende das Fases 02 e 05
+93,10,11,⏳,"Cartão da última trilha na home sem etiqueta e sem contagem","Aguardando: sem dependências; urgente, roda antes da Fase 06 (pedido do dono, 23/12/2026)"
+94,10,07,⏳,"Ficha da trilha mais cuidada (competência de saída em tópicos)","Aguardando: sem dependências"
+95,10,08,⏳,"Busca inteligente nas barras de pesquisa (T4 acha a trilha T4)","Aguardando: resposta às dúvidas 10.1 a 10.3 (_duvidas/Bloco_10_minha_jornada.md); parte da jornada depende da Fase 05"
+96,10,12,⏳,"Cartão de trilha da jornada com no máximo 10 pontos no caminho","Aguardando: depende da Fase 04 (já implementada)"
+97,10,06,⏳,"Favoritar uma trilha",Aguardando: depende das Fases 02 e 05
+98,10,09,⏳,"Backend e números, par Essentials e Hands On conta como um só","Aguardando: depende da Fase 02 (feita)"
+99,10,10,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão","Bloqueada: depende da Fase 09 e da escolha do dono no protótipo curso_par.html"
+100,X,01,⏸️,"Glossário das funcionalidades do modo administrador atual (era o Bloco 19)","Em espera: só documentação, sem código (Bloco X)"

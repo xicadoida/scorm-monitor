@@ -7,7 +7,7 @@ A tela "Minha jornada" precisa, de uma vez só, os cursos e as trilhas do aluno 
 
 ## Premissas
 - Nova rota `GET /students/{code}/journey` (autorização como `GET /students/{code}/courses`: o próprio aluno ou admin), em `backend/routes/`. Uma chamada devolve tudo, sem loop no frontend.
-- Resposta proposta: `{ courses: [{course_code, title, tool, duration_hours, thumbnail_url, progress (0-100), status, last_access_at}], tracks: [{code, name, courses_count, duration_hours, progress, status, last_access_at, courses: [{course_code, progress}]}], summary: {in_progress, completed, hours_studied} }`.
+- Resposta proposta: `{ courses: [{course_code, title, tool, duration_hours, thumbnail_url, progress (0-100), status, last_access_at}], tracks: [{code, name, courses_count, duration_hours, progress, status, last_access_at, courses: [{course_code, progress}]}], summary: {in_progress, completed, hours_converted} }`.
 - Fontes existentes: `Enrollment(student_code, course_code, active)`, `CourseSession(student_id, course_id texto, status, completed, session_time "HH:MM:SS", started_at, updated_at, completed_at)`, `TrackCourse(track_id, course_id inteiro, position)`, `Track`, `TrackProfile`, `StudentLearningProfile`. `TrackCourse.course_id` é inteiro e sessões/matrículas usam `course_code` texto: a rota faz a ponte via `Course`.
 - Status (regra do protótipo): `progress >= 100` concluído; `progress <= 0` não iniciado; senão em andamento. (Hoje `courseStatus` do frontend usa `sessions_count > 0`; a regra nova valerá só nesta tela.)
 - 🤖 **% da trilha (D3):** concluídos sobre o total de cursos ativos e publicados da trilha (a mesma regra da home, Bloco 09 Fase 06); não depende do % do curso.

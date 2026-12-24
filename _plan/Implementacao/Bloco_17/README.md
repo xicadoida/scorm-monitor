@@ -1,8 +1,19 @@
 # Bloco 17 · Prioridade de visualização por área e perfis preferidos (problema anotado)
 
-**Estado:** só o problema está anotado. **Não há abordagem definida e não há fases.** O planejamento sai depois que o dono decidir as dúvidas em `_plan/_duvidas/Bloco_17_prioridade_de_visualizacao.md`.
+**Estado:** planejado em 24/12/2026, com 3 fases (abaixo). Abordagem definida pelo dono: a área e o perfil do aluno entram como filtros **já marcados** no catálogo. Decisões em `_plan/_duvidas/Bloco_17_prioridade_de_visualizacao.md`.
 
 Origem: pedido do dono em 23/12/2026, ao prototipar a aba Conta (Bloco 12). O aluno do IAClube poderá escolher, no Perfil da Conta, uma **área padrão** e **perfis padrão**. A prévia do Bloco 12 já desenha essa escolha (ver `Bloco_12/README.md`); este bloco trata do que a escolha **faz** no resto da plataforma.
+
+## Fases do bloco (estado em 24/12/2026)
+
+| Fase | O que entrega | Depende de | Deploy |
+|---|---|---|---|
+| [01](Fase_01.md) | Backend: tabela `StudentAreaPreference`, perfil em `StudentLearningProfile`, rotas `GET` e `PUT /students/{código}/preferences` | nada | migração e VPS (adiada) |
+| [02](Fase_02.md) | Aba Conta: seção com os menus Área e Perfil, salvar e limpar | Fase 01 | só frontend |
+| [03](Fase_03.md) | Abas Cursos e Trilhas abrem com os filtros marcados, em pastilhas com × | Fases 01 e 02 | só frontend |
+
+O layout da aba Conta é escolhido no Bloco 12; a Fase 02 entra na aba atual e só muda de lugar depois. Sem preferência, o catálogo abre como hoje.
+
 
 ## O problema
 O aluno marca a área e os perfis que quer ver **primeiro**; o restante ele "sempre vê em segundo grau de prioridade". Falta definir, para a plataforma inteira:

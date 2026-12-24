@@ -5,8 +5,43 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Estado, acesso e importação do catálogo (Bloco 15, Fases 01 a 05)
+## 2026-12-24 · Decisões do dono nas dúvidas dos Blocos 15, 17 e 18
 **Estado:** pendente
+
+Só dúvidas. Bloco 15: a dúvida 1 (curso de evento no catálogo público) fecha na opção A, que vira a Fase 06. Bloco 17: filtros de área e perfil já marcados, sem segundo grau de ordem. Bloco 18: confirmação de zerar progresso em pop-up.
+
+```
+git add _plan/_duvidas
+git commit -m "docs: registra as decisoes do dono nas duvidas dos Blocos 15, 17 e 18
+
+- Bloco 15: curso de evento fora do catalogo publico (opcao A, vira Fase 06)
+- Bloco 17: filtros de area e perfil ja marcados, sem segundo grau de ordem
+- Bloco 18: confirmacao de zerar progresso em pop-up"
+git push
+```
+
+---
+
+## 2026-12-24 · Bloco 17 com a abordagem do dono; fila e painel atualizados
+**Estado:** pendente
+
+Planejamento: o Bloco 17 ganha a abordagem decidida pelo dono (filtros de área e perfil já marcados, ainda sem fases) e a referência visual. Fila reordenada (concluídos, pendentes por prioridade, pausados) e painel com os Blocos 14, 15 e 17 atualizados. O índice marca o Bloco 15 Fase 05 como verificada e lista a Fase 06. Esta entrada leva também o `CHANGELOG.md`, e por isso deve ser commitada antes da de dúvidas.
+
+```
+git add CHANGELOG.md _plan/Implementacao _plan/fila.csv _plan/painel.csv
+git commit -m "plan: atualiza fila, painel e Bloco 17 com a abordagem do dono
+
+- fila reordenada: concluidos, pendentes por prioridade e pausados
+- painel com Blocos 14, 15 e 17 atualizados
+- Bloco 17 com filtros de area e perfil ja marcados, sem fases ainda
+- indice com Bloco 15 Fases 05 e 06 e referencia visual do Bloco 17"
+git push
+```
+
+---
+
+## 2026-12-24 · Estado, acesso e importação do catálogo (Bloco 15, Fases 01 a 05)
+**Estado:** commitado (6110371)
 
 Publicação e acesso de curso e trilha, regras de visibilidade e de entrada, importador dos três JSONs e cartão de acesso restrito; a Fase 05 fecha brechas de inscrição, ficha da trilha, home e jornada. Substitui a entrada que era só do planejamento. Leva também a resposta sobre horas convertidas (Fase 06 do Bloco 14, só planejada). Nada publicado: o backend precisa de backup, migração (backend/migrate_add_estado_acesso.py) e reinício antes do upload manual do frontend (VPS: ver Bloco X).
 

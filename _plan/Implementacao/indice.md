@@ -78,19 +78,24 @@
 | 14 | [04](Bloco_14/Fase_04.md) | Parar de contar quem fica parado | pendente | Fase 02 |
 | 14 | [05](Bloco_14/Fase_05.md) | Correção da retomada do curso e do tempo escondido | pendente | Fases 01, 02 e 04 |
 | 14 | [06](Bloco_14/Fase_06.md) | Horas convertidas contam todo curso já concluído | pendente | Fase 01 |
-| 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | pendente, a revisar | Bloco 08 Fase 02 |
-| 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | pendente, a revisar | Fase 01 |
-| 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | pendente, a revisar | Fases 01 e 02 |
-| 15 | [04](Bloco_15/Fase_04.md) | Frontend, cartão de acesso restrito (vitrine com cadeado) | pendente, a revisar | Fase 02 |
+| 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | implementada e verificada | Bloco 08 Fase 02 |
+| 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | implementada e verificada | Fase 01 |
+| 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | implementada e verificada | Fases 01 e 02 |
+| 15 | [04](Bloco_15/Fase_04.md) | Frontend, cartão de acesso restrito (vitrine com cadeado) | implementada e verificada | Fase 02 |
+| 15 | [05](Bloco_15/Fase_05.md) | Correção: brechas de acesso e publicação | implementada e verificada | Fases 02 e 04 |
+| 15 | [06](Bloco_15/Fase_06.md) | Tirar os cursos de evento do catálogo público | pendente | Fase 02 |
 | 16 | [01](Bloco_16/Fase_01.md) | Frontend, regra da janela de páginas (função pura) | pendente | nada |
 | 16 | [02](Bloco_16/Fase_02.md) | Frontend, componente CatalogPagination fiel ao protótipo | pendente | Fase 01 |
 | 16 | [03](Bloco_16/Fase_03.md) | Frontend, trocar o passador nas abas Cursos e Trilhas e conferir contra o protótipo | pendente | Fase 02 |
-| 17 | (sem fase ainda) | Prioridade de visualização por área e perfis preferidos (problema anotado, sem abordagem) | em espera (dono) | 6 dúvidas em `_duvidas/Bloco_17_prioridade_de_visualizacao.md` |
+| 17 | [01](Bloco_17/Fase_01.md) | Backend, guardar a área e o perfil preferidos do aluno | pendente | nada |
+| 17 | [02](Bloco_17/Fase_02.md) | Aba Conta, escolher a área e o perfil preferidos | pendente | Fase 01 |
+| 17 | [03](Bloco_17/Fase_03.md) | Catálogo abre com os filtros marcados | pendente | Fases 01 e 02 |
 | 18 | [01](Bloco_18/Fase_01.md) | Bateria de medição do que o pacote Rise 360 grava (relatório) | em espera (dono) | nada |
 | 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | em espera (dono) | nada |
 | 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | em espera (dono) | Fase 02 |
 | 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
-| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
+| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
+| 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | pendente | nada |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -127,7 +132,7 @@ Bloco 13: contratos de dados do catálogo. Os três JSONs da raiz (`areas.json`,
 
 Bloco de triagem e limpeza (sem data, sob demanda): triagem do que é exemplo, adaptação ou rascunho. Decide o destino de cada item (fica, vira contrato, vira bloco novo, provisório e sai) em `Bloco_triagem_limpeza/triagem.csv`, mantido por um prompt reutilizável (`Bloco_triagem_limpeza/prompt_triagem.md`). A Fase 01 é só relatório e pode rodar sempre; a Fase 02 apaga só o aprovado pelo dono, com backup, e só com ordem expressa. VPS: não é preocupação agora (ver Bloco X).
 
-Bloco 15: estado, acesso e importação do catálogo. Chaves `publication` (`pending`, `published`, `hidden`) e `access` (`open`, `closed`, `paid`) em curso e trilha, evento da trilha, cursos planejados, regras de visibilidade e de entrada nas rotas, importador dos 3 JSONs e cartão de acesso restrito (vitrine com cadeado). Origem: respostas do dono às dúvidas do Bloco 06. **Planejamento escrito, aguardando revisão do dono** antes de qualquer implementação. VPS: ver Bloco X.
+Bloco 15: estado, acesso e importação do catálogo. Chaves `publication` (`pending`, `published`, `hidden`) e `access` (`open`, `closed`, `paid`) em curso e trilha, evento da trilha, cursos planejados, regras de visibilidade e de entrada nas rotas, importador dos 3 JSONs e cartão de acesso restrito (vitrine com cadeado). Origem: respostas do dono às dúvidas do Bloco 06. Fases 01 a 05 implementadas em 24/12/2026; a 06 (tirar cursos de evento do catálogo público) está pendente. VPS: ver Bloco X.
 
 Bloco 16: paginação (o passador de páginas) do catálogo. O site mostra todas as páginas, com setas ‹ ›, círculos com borda cinza e centralizado; o protótipo (Bloco 05, estado N2 · T5 · D4 · B5) mostra janela com reticências (`1 2 … 7`), triângulos, círculos de 36 px sem borda, atual preenchida e alinhado à direita. Fases: regra da janela, componente `CatalogPagination` e troca nas abas Cursos e Trilhas com conferência lado a lado. Só frontend. Causa: as Fases 04 a 06 do Bloco 05 mandavam não redesenhar a paginação. VPS: não se aplica.
 

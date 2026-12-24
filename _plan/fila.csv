@@ -109,3 +109,5 @@
 108,17,03,✅,"Catálogo abre com os filtros marcados","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 8 e 9 de _duvidas/Bloco_17_prioridade_de_visualizacao.md). Não commitada; falta publicar"
 109,20,01,⏸️,"Descrever o problema dos cargos e do acesso delegado","Em espera: o dono responde as dúvidas 1 a 4 e decide a posição na fila (dúvida 4)"
 110,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par, os comentários e os cargos (Bloco 20)"
+111,21,01,⏳,"Estudar como o mestre baixa e confere o pacote SCORM","Planejada (24/12/2026): só documento; sem dependência"
+112,21,02,⏸️,"Planejar a solução para baixar o pacote SCORM (planejador)","Bloqueada: depende da Fase 01 verificada e da decisão do dono"

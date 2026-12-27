@@ -1,6 +1,6 @@
 # Bloco 20 · Cargos e delegação de acesso (administrador, professor, empresa, aluno)
 
-**Estado:** em definição (24/12/2026). A Fase 01 só descreve o problema; as decisões estão em `_plan/_duvidas/Bloco_20_cargos_e_acessos.md`. **Não há fases de código** até o dono responder as dúvidas abertas e as fases seguintes serem escritas.
+**Estado:** dúvidas respondidas e liberado (24/12/2026), logo depois do Bloco 17. A Fase 01 só descreve o problema; as decisões estão em `_plan/_duvidas/Bloco_20_cargos_e_acessos.md`. **Não há fases de código** até o dono responder as dúvidas abertas e as fases seguintes serem escritas.
 
 Origem: pedido do dono em 24/12/2026. Hoje só existe um "grão-mestre" (a conta do administrador). O dono quer poder **criar outros administradores e delegar acesso**, e ter cargos claros para **professor**, **empresa** e **aluno**.
 

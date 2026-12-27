@@ -5,8 +5,24 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Planejamento do Bloco 21: baixar o pacote SCORM
+## 2026-12-24 · Bloco 20 liberado: dúvidas respondidas e fila atualizada
 **Estado:** pendente
+
+Só planejamento. As respostas do dono às dúvidas 4 e 4.1 entram como decisão (toda a lógica agora, logo depois do Bloco 17, com tela provisória). A Fase 01 do Bloco 20 passa de em espera para pendente na fila, e o painel e o README do bloco acompanham.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_20/README.md _plan/fila.csv _plan/painel.csv
+git commit -m "plan: libera o bloco 20 depois das duvidas respondidas
+
+- fase 01 sai de espera na fila
+- painel e readme do bloco 20 refletem as decisoes do dono"
+git push
+```
+
+---
+
+## 2026-12-24 · Planejamento do Bloco 21: baixar o pacote SCORM
+**Estado:** commitado (961dbd8)
 
 Só planejamento. Fase 01 é estudo, sem código; a Fase 02 planeja a solução depois dele. O índice ganha as duas fases.
 
@@ -23,7 +39,7 @@ git push
 ---
 
 ## 2026-12-24 · Dúvida do estilo dos comentários passa do Bloco 20 para o 10
-**Estado:** pendente
+**Estado:** commitado (d548700)
 
 A pergunta sobre o estilo dos comentários no pop-up vira a dúvida 13 do Bloco 10, onde o pop-up será implementado. O arquivo do Bloco 20 leva também as anotações do dono sobre a dúvida 4.1, ainda não processadas. NEXT.md acompanha.
 
@@ -40,7 +56,7 @@ git push
 ---
 
 ## 2026-12-24 · Letras claras na leitura dos arquivos de dúvidas
-**Estado:** pendente
+**Estado:** commitado (756f966)
 
 Folha de estilo para a visualização das dúvidas em tema escuro. O link para ela está no arquivo do Bloco 20, que vai no commit seguinte.
 

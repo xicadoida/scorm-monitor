@@ -69,3 +69,6 @@ backups/
 *.tgz
 *.7z
 *.private.json
+
+# Catálogo local de trabalho: não publicar no repositório.
+/cursos.json

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "courses": [
+    {
+      "course_code": "exemplo-c104-planejado-visivel",
+      "create": {
+        "title": "Curso fictício C1-04 — planejado visível",
+        "catalog_status": "coming_soon",
+        "catalog_visible": true,
+        "duration_hours": 2,
+        "short_description": "Exemplo sintético para teste; nenhum pacote SCORM é associado."
+      }
+    },
+    {
+      "course_code": "exemplo-c104-planejado-oculto",
+      "create": {
+        "title": "Curso fictício C1-04 — planejado oculto",
+        "catalog_status": "coming_soon",
+        "catalog_visible": false
+      }
+    }
+  ],
+  "tools": [{"code": "exemplo-c104-ferramenta", "name": "Ferramenta fictícia C1-04"}],
+  "tracks": [{"code": "exemplo-c104-trilha", "name": "Trilha fictícia C1-04"}],
+  "knowledge_areas": [{"code": "exemplo-c104-area", "name": "Área fictícia C1-04"}],
+  "learning_profiles": [{"code": "exemplo-c104-perfil", "name": "Perfil fictício C1-04"}],
+  "course_tools": [
+    {"course_code": "exemplo-c104-planejado-visivel", "tool_code": "exemplo-c104-ferramenta"}
+  ],
+  "track_courses": [
+    {"track_code": "exemplo-c104-trilha", "course_code": "exemplo-c104-planejado-visivel", "position": 1},
+    {"track_code": "exemplo-c104-trilha", "course_code": "exemplo-c104-planejado-oculto", "position": 2}
+  ],
+  "course_areas": [
+    {"course_code": "exemplo-c104-planejado-visivel", "area_code": "exemplo-c104-area"}
+  ],
+  "course_profiles": [
+    {"course_code": "exemplo-c104-planejado-visivel", "profile_code": "exemplo-c104-perfil"}
+  ],
+  "track_profiles": [
+    {"track_code": "exemplo-c104-trilha", "profile_code": "exemplo-c104-perfil"}
+  ]
+}

@@ -67,7 +67,12 @@ def _validate_legacy_schema(connection):
         if name not in existing:
             raise MigrationError(f"Tabela legada ausente: {name}")
         columns = {row[1] for row in connection.execute(f'PRAGMA table_info("{name}")')}
-        missing = set(table.columns.keys()) - columns
+        required = set(table.columns.keys())
+        if name == "courses":
+            # Campos da expansão posterior C1-04 não são pré-condição da C1-02.
+            # São validados/adicionados por migrate_c1_04, em seguida.
+            required -= {"publication_state", "catalog_visible"}
+        missing = required - columns
         if missing:
             raise MigrationError(f"Colunas legadas ausentes em {name}: " + ", ".join(sorted(missing)))
     for name in ("courses", "students"):

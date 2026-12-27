@@ -224,6 +224,7 @@ def publish_course(root, code, metadata=None, session_factory=SessionLocal, remo
             raise PublicationError('Código de curso já cadastrado.')
         if metadata is None and existing is None:
             raise PublicationError('Curso não encontrado.')
+        first_publication = metadata is not None or existing.publication_state == 'planned'
         operation = ScormPublication(course_code=code, token=operation_token, state='pending', target_key=target_key())
         db.add(operation)
         try:
@@ -235,7 +236,7 @@ def publish_course(root, code, metadata=None, session_factory=SessionLocal, remo
     try:
         with remote_factory() as remote:
             had_previous = remote.exists(locations['final'])
-            if metadata is not None and had_previous:
+            if first_publication and had_previous:
                 raise PublicationError('Pasta FTP já existe para um novo curso; não será sobrescrita.')
             with session_factory() as db:
                 operation = db.get(ScormPublication, code)
@@ -275,6 +276,11 @@ def publish_course(root, code, metadata=None, session_factory=SessionLocal, remo
                 raise PublicationError('Evento do curso foi arquivado durante a publicação.')
             base_url = os.getenv('SCORM_PUBLIC_BASE_URL', 'https://lms.iaclube.help/scorm').rstrip('/')
             course.scorm_path = f'{base_url}/{code}/{manifest.launcher}'
+            # Promoção atômica com o caminho validado e a decisão do journal.
+            # Troca de aparência/metadata nunca publica um planejado.
+            if course.publication_state == 'planned':
+                course.catalog_status = 'active'
+            course.publication_state = 'published'
             course.updated_at = datetime.utcnow()
             touch_catalog(db)
             operation.state = 'committed'

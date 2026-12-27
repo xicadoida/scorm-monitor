@@ -29,6 +29,7 @@ await build({
       input: {
         login: resolve(root, 'tests/frontend/fixtures/login.html'),
         courses: resolve(root, 'tests/frontend/fixtures/course-code.html'),
+        coursePlanning: resolve(root, 'tests/frontend/fixtures/course-planning.html'),
         admin: resolve(root, 'tests/frontend/fixtures/admin-access.html'),
         isolation: resolve(root, 'tests/frontend/fixtures/scorm-isolation.html'),
         scormPlayer: resolve(root, 'scorm-player.html'),

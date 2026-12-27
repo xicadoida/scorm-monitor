@@ -1,0 +1,17 @@
+test_cli_requires_same_explicit_existing_target (test_migration_c102.MigrationC102Tests.test_cli_requires_same_explicit_existing_target) ... C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_current_release_archives_and_deactivates_without_losing_new_links (test_migration_c102.MigrationC102Tests.test_current_release_archives_and_deactivates_without_losing_new_links) ... ok
+test_failure_after_ddl_is_atomic_and_retry_succeeds (test_migration_c102.MigrationC102Tests.test_failure_after_ddl_is_atomic_and_retry_succeeds) ... ok
+test_fresh_install_contains_legacy_and_new_schema (test_migration_c102.MigrationC102Tests.test_fresh_install_contains_legacy_and_new_schema) ... ok
+test_incompatible_partial_schema_is_not_silently_adopted (test_migration_c102.MigrationC102Tests.test_incompatible_partial_schema_is_not_silently_adopted) ... ok
+test_legacy_read_and_write_continue_after_additive_upgrade (test_migration_c102.MigrationC102Tests.test_legacy_read_and_write_continue_after_additive_upgrade) ... ok
+test_migration_preserves_complete_legacy_state_and_is_idempotent (test_migration_c102.MigrationC102Tests.test_migration_preserves_complete_legacy_state_and_is_idempotent) ... ok
+test_new_relations_and_constraints_are_enforced (test_migration_c102.MigrationC102Tests.test_new_relations_and_constraints_are_enforced) ... ok
+test_previous_release_executes_archive_and_deactivate_with_new_links (test_migration_c102.MigrationC102Tests.test_previous_release_executes_archive_and_deactivate_with_new_links) ... ok
+test_real_database_module_enforces_foreign_keys_per_connection (test_migration_c102.MigrationC102Tests.test_real_database_module_enforces_foreign_keys_per_connection) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 11.907s
+
+OK

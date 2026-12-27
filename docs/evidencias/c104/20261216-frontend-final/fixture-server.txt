@@ -1,0 +1,17 @@
+127.0.0.1 - - [16/Dec/2026 15:17:27] "GET /tests/frontend/fixtures/course-planning.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /tests/frontend/fixtures/course-planning.html?mode=public HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /assets/coursePlanning-BSa3kxhK.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /assets/modulepreload-polyfill-P2Xu9kJm.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /assets/jsx-runtime-BmiNjWUv.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /assets/theme-DmUymH87.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /assets/Dashboard-Bk8sPsoa.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:28] code 404, message File not found
+127.0.0.1 - - [16/Dec/2026 15:17:28] "GET /logo-iaclube.png HTTP/1.1" 404 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /tests/frontend/fixtures/course-planning.html?mode=enrolled HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /assets/coursePlanning-BSa3kxhK.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /assets/modulepreload-polyfill-P2Xu9kJm.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /assets/jsx-runtime-BmiNjWUv.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /assets/theme-DmUymH87.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /assets/Dashboard-Bk8sPsoa.js HTTP/1.1" 200 -
+127.0.0.1 - - [16/Dec/2026 15:17:29] code 404, message File not found
+127.0.0.1 - - [16/Dec/2026 15:17:29] "GET /logo-iaclube.png HTTP/1.1" 404 -

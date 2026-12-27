@@ -13,6 +13,7 @@ from models import (
 )
 from schemas import CourseCreateRequest, CourseUpdateRequest
 from catalog_utils import touch_catalog
+from course_availability import course_access_metadata
 from auth_utils import CurrentUser, get_current_user, require_admin
 from event_utils import get_event_for_student, serialize_event
 
@@ -179,6 +180,10 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
         course_code=data.course_code,
         scorm_path=data.scorm_path,
         active=True,
+        # Cadastro por JSON não comprova material publicado. Somente um ZIP
+        # validado pelo publicador promove este registro para published.
+        publication_state="planned",
+        catalog_visible=data.catalog_visible,
         event_id=data.event_id,
         color_primary=data.color_primary,
         passing_score=data.passing_score or 80,
@@ -187,7 +192,7 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
         catalog_url=data.catalog_url,
         thumbnail_url=data.thumbnail_url,
         short_description=data.short_description,
-        catalog_status=data.catalog_status,
+        catalog_status="coming_soon",
         created_at=datetime.utcnow()
     )
 
@@ -223,6 +228,7 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
         "thumbnail_url": course.thumbnail_url,
         "short_description": course.short_description,
         "catalog_status": course.catalog_status,
+        **course_access_metadata(course),
     }
 
 
@@ -248,6 +254,7 @@ def list_courses(_: CurrentUser = Depends(require_admin)):
             "thumbnail_url": c.thumbnail_url,
             "short_description": c.short_description,
             "catalog_status": c.catalog_status,
+            **course_access_metadata(c),
             "created_at": c.created_at
         }
         for c in courses
@@ -283,7 +290,7 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         ).first()
         event = get_event_for_student(db, student, current_user.active_event_id)
 
-    query = db.query(Course).filter(Course.active == True)
+    query = db.query(Course).filter(Course.active == True, Course.catalog_visible.is_(True))
 
     if current_user.active_event_id is not None:
         courses = query.filter(Course.event_id == current_user.active_event_id).all()
@@ -299,7 +306,8 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
             "active": c.active,
             "event_id": c.event_id,
             "color_primary": c.color_primary
-            ,"passing_score": c.passing_score
+            ,"passing_score": c.passing_score,
+            **course_access_metadata(c),
         }
         for c in courses
     ]
@@ -371,6 +379,9 @@ def update_course(
             return {"success": False, "message": "Status de catálogo inválido."}
         course.catalog_status = data.catalog_status
 
+    if data.catalog_visible is not None:
+        course.catalog_visible = data.catalog_visible
+
     for field in ("tool", "duration_hours", "catalog_url", "thumbnail_url", "short_description"):
         value = getattr(data, field)
         if value is not None:
@@ -399,6 +410,7 @@ def update_course(
         "thumbnail_url": course.thumbnail_url,
         "short_description": course.short_description,
         "catalog_status": course.catalog_status,
+        **course_access_metadata(course),
     }
 
 

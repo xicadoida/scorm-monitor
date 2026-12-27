@@ -1,4 +1,4 @@
-"""Importacao aditiva C1 para SQLite; a pre-visualizacao e o padrao.
+"""Importacao C1 para SQLite; a pre-visualizacao e o padrao.
 
 O formato versionado e documentado em FECHAMENTO_C103.md. Este modulo nao
 carrega configuracao da aplicacao e nunca escolhe um banco implicitamente.
@@ -10,6 +10,8 @@ import sqlite3
 import sys
 import unicodedata
 from pathlib import Path
+
+from c1_course_import import apply_courses, plan_courses
 
 
 ENTITIES = ("tools", "tracks", "learning_profiles", "knowledge_areas")
@@ -47,9 +49,9 @@ def _input_data(path):
         raise ValueError("Nao foi possivel ler o JSON de entrada") from exc
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("O arquivo deve conter version: 1")
-    if set(data) - {"version", *ENTITIES, *RELATIONS}:
+    if set(data) - {"version", "courses", *ENTITIES, *RELATIONS}:
         raise ValueError("Campo desconhecido na raiz do arquivo")
-    for table in (*ENTITIES, *RELATIONS):
+    for table in ("courses", *ENTITIES, *RELATIONS):
         if not isinstance(data.get(table, []), list):
             raise ValueError(f"{table}: esperado uma lista")
     return data
@@ -140,6 +142,12 @@ def _plan(connection, data):
         entities[table] = {code: row_id for row_id, code in connection.execute(
             f'SELECT id, "{code_field}" FROM "{table}"') if code is not None}
 
+    # C1-03 sem courses continua funcionando antes da migração opcional C1-04.
+    courses = plan_courses(connection, data["courses"]) if "courses" in data else None
+    if courses is not None:
+        entities["courses"] = courses["ids"]
+        counts["courses"] = courses["counts"]
+
     relation_inserts = {}
     for table, (first, second) in RELATIONS.items():
         fields = {first[0], second[0]}
@@ -184,7 +192,7 @@ def _plan(connection, data):
             additions.append((key, position))
         relation_inserts[table] = additions
         counts[table] = {"input": len(seen), "insert": len(additions), "existing": len(seen) - len(additions)}
-    return entities, inserts, relation_inserts, counts
+    return entities, inserts, relation_inserts, counts, courses
 
 
 def run_import(database, input_path, apply=False):
@@ -205,8 +213,10 @@ def run_import(database, input_path, apply=False):
             if connection.execute("PRAGMA foreign_keys").fetchone() != (1,):
                 raise ValueError("Nao foi possivel ativar verificacao de chaves estrangeiras")
             connection.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
-            entities, inserts, relations, counts = _plan(connection, data)
+            entities, inserts, relations, counts, courses = _plan(connection, data)
             if apply:
+                if courses is not None:
+                    apply_courses(connection, courses, entities["courses"])
                 for table in ENTITIES:
                     for code, name, active in inserts[table]:
                         cursor = connection.execute(
@@ -235,7 +245,12 @@ def run_import(database, input_path, apply=False):
                     if table == "track_courses":
                         item["position"] = position
                     plan[table].append(item)
-            return {"mode": "apply" if apply else "preview", "counts": counts, "insert_plan": plan}
+            result = {"mode": "apply" if apply else "preview", "counts": counts, "insert_plan": plan}
+            if courses is not None:
+                result["insert_plan"]["courses"] = courses["inserts"]
+                result["update_plan"] = {"courses": courses["updates"]}
+                result["course_state"] = courses["state"]
+            return result
         except Exception:
             connection.rollback()
             raise
@@ -246,7 +261,7 @@ def run_import(database, input_path, apply=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Previa ou importacao aditiva C1 no SQLite")
+    parser = argparse.ArgumentParser(description="Previa ou importacao C1 no SQLite; courses permite edicao editorial explicita")
     parser.add_argument("--database", required=True, help="caminho absoluto de banco SQLite existente")
     parser.add_argument("--input", required=True, help="arquivo JSON versionado")
     parser.add_argument("--apply", action="store_true", help="aplicar o plano validado; padrao: somente previa")

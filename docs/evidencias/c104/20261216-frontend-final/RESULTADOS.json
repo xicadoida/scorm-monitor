@@ -1,0 +1,64 @@
+{
+  "fixture-build": {
+    "exit_code": 0,
+    "duration_seconds": 0.474,
+    "log": "fixture-build.txt",
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\tools\\regression_frontend_build.mjs",
+      "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-c104-frontend-yv9u338o\\site"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor"
+  },
+  "browser-coursePlanning": {
+    "exit_code": 0,
+    "duration_seconds": 2.618,
+    "log": "browser-coursePlanning.txt",
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\tests\\frontend\\coursePlanning.browser.mjs",
+      "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\index.mjs",
+      "http://127.0.0.1:51613"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor",
+    "server_command": [
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\tools\\regression_fixture_server.py",
+      "--port",
+      "51613",
+      "--directory",
+      "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-c104-frontend-yv9u338o\\site",
+      "--role",
+      "lms",
+      "--lms-origin",
+      "http://127.0.0.1:51613",
+      "--content-origin",
+      "http://127.0.0.1:51613"
+    ]
+  },
+  "lint": {
+    "exit_code": 0,
+    "duration_seconds": 5.462,
+    "log": "lint.txt",
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\node_modules\\eslint\\bin\\eslint.js",
+      ".",
+      "--format",
+      "json",
+      "--output-file",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\docs\\evidencias\\c104\\20261216-frontend-final\\lint.json"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor",
+    "errors": 0,
+    "warnings": 7
+  },
+  "input_sha256": {
+    "src/App.jsx": "ee9387a359aa32b332a14c72408d649282688d53142c554e7b42fb91396c281d",
+    "src/pages/Dashboard.jsx": "012e2e6aa8b6c7f741136aa4a39694abe9bdf7210059ed9f6cd2d0decd8223df",
+    "src/utils/courseAvailability.js": "ec49d9e506c0c108f4d9f5b983476c15d1f42248eedf293e1e0f5fd83ce77238",
+    "tests/frontend/fixtures/course-planning.jsx": "420cf08c9cf38b399b67b138c8a0162aa202fbbdf0fa9ee699384feabf7c521b",
+    "tests/frontend/coursePlanning.browser.mjs": "26d9ca0d9347d2be3abb4a2705258c241756d16bdecb95a42e2bd4c7a802d654",
+    "tools/regression_frontend_build.mjs": "de603de7c67d90d5bbbc67a95ad5cc379e96aa65f29ba10cfc2c30736a64d49d"
+  }
+}

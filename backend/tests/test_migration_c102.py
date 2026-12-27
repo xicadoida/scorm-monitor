@@ -297,8 +297,12 @@ client.close()
 
         # O arquivo do Git e extraido em destino temporario, sem modificar o checkout.
         revision = "29cbced02a58c82304176c625f2c145519508fa6"
-        archive = subprocess.run(["git", "archive", revision, "backend"],
-                                 cwd=Path(__file__).resolve().parents[2],
+        checkout = Path(__file__).resolve().parents[2]
+        # O worker pode executar com outro usuário do sandbox. Confiar só
+        # neste caminho e nesta chamada, sem alterar configuração global.
+        archive = subprocess.run(["git", "-c", f"safe.directory={checkout.as_posix()}",
+                                  "archive", revision, "backend"],
+                                 cwd=checkout,
                                  check=True, capture_output=True, timeout=30)
         previous = self.root / "previous"
         previous.mkdir()

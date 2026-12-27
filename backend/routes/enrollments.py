@@ -10,6 +10,7 @@ from event_utils import (
     student_can_access_course,
 )
 from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from course_availability import course_is_executable, course_access_metadata
 
 router = APIRouter()
 
@@ -23,7 +24,7 @@ def _active_student_and_course(db, student_code, course_code):
         Course.course_code == course_code,
         Course.active.is_(True),
     ).first()
-    if not student or not course:
+    if not student or not course_is_executable(course):
         return None, None
     if course.event_id is not None and not db.query(Event.id).filter(
         Event.id == course.event_id,
@@ -165,7 +166,8 @@ def get_student_courses(
             "course_code": c.course_code,
             "scorm_path": c.scorm_path,
             "active": c.active,
-            "color_primary": c.color_primary
+            "color_primary": c.color_primary,
+            **course_access_metadata(c),
         }
         for c in courses
     ]

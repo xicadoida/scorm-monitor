@@ -10,6 +10,7 @@ from schemas import (
 )
 from auth_utils import CurrentUser, get_current_user, require_admin
 from event_utils import student_can_access_course
+from course_availability import course_is_executable
 
 router = APIRouter()
 
@@ -47,7 +48,7 @@ def _has_active_session_entities(db, student_code: str, course_code: str) -> boo
         Course.course_code == course_code,
         Course.active.is_(True),
     ).first()
-    if not student or not course:
+    if not student or not course_is_executable(course):
         return False
     return course.event_id is None or db.query(Event.id).filter(
         Event.id == course.event_id,

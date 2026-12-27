@@ -143,7 +143,9 @@ def has_event_scope(db, student) -> bool:
 def course_is_available_for_event(course, event_id: int | None) -> bool:
     """Mantem a separacao entre catalogo padrao e catalogos de evento."""
 
-    return bool(course and course.active and course.event_id == event_id)
+    from course_availability import course_is_executable
+
+    return bool(course_is_executable(course) and course.event_id == event_id)
 
 
 def student_can_access_course(db, student, course, active_event_id: int | None = None) -> bool:

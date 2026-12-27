@@ -1,0 +1,6 @@
+PASS: planejados visíveis ficam Em breve sem matrícula ou abertura; ocultos não são descobertos
+PASS: curso publicado executável permite matrícula e abertura
+PASS: payload legado continua permitindo matrícula e abertura
+PASS: matrícula antiga não libera planejado nem consulta progresso inacessível
+PASS: ocultação do catálogo preserva acesso de publicado já matriculado
+TOTAL: 5 cenários aprovados

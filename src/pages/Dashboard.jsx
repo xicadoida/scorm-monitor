@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { canExecuteCourse, isCatalogCourseVisible } from '../utils/courseAvailability'
 import {
   pageBackground,
   sectionTitle,
@@ -131,6 +132,7 @@ function Dashboard({
       const results = {}
 
       for (const course of safeCourses) {
+        if (!canExecuteCourse(course)) continue
         const response = await fetch(
           `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
         )
@@ -228,6 +230,7 @@ function Dashboard({
       return 0
     }
     return publicCourses
+      .filter(isCatalogCourseVisible)
       .filter(course =>
         course.title.toLowerCase().includes(publicSearch.toLowerCase())
       )
@@ -245,6 +248,7 @@ function Dashboard({
   )
 
   async function handleEnroll(course) {
+    if (!canExecuteCourse(course)) return
     setEnrollingCode(course.course_code)
 
     const response = await fetch(
@@ -262,6 +266,10 @@ function Dashboard({
     }
 
     await reloadCourses()
+  }
+
+  function handleOpenCourse(course) {
+    if (canExecuteCourse(course)) onOpenCourse(course)
   }
 
   async function handleChangePassword(e) {
@@ -354,11 +362,15 @@ function Dashboard({
 
     const isEnrolled = enrolledCodes.has(course.course_code)
     const isCompleted = Boolean(progress?.completed)
-    const status = isCompleted
-      ? "Concluído"
-      : progress?.sessions_count > 0
-        ? "Em andamento"
-        : "Não iniciado"
+    const executable = canExecuteCourse(course)
+    const unavailableLabel = course.publication_state === 'planned' ? 'Em breve' : 'Indisponível'
+    const status = !executable
+      ? unavailableLabel
+      : isCompleted
+        ? "Concluído"
+        : progress?.sessions_count > 0
+          ? "Em andamento"
+          : "Não iniciado"
 
     let buttonLabel = "Inscrever"
     let buttonAction = () => handleEnroll(course)
@@ -368,11 +380,18 @@ function Dashboard({
     if (!isMeus) {
       if (isEnrolled) {
         buttonLabel = "Acessar"
-        buttonAction = () => onOpenCourse(course)
+        buttonAction = () => handleOpenCourse(course)
         buttonDisabled = false
       } else if (enrollingCode === course.course_code) {
         buttonLabel = "Inscrevendo..."
       }
+    }
+
+    if (!executable) {
+      buttonLabel = unavailableLabel
+      buttonAction = undefined
+      buttonDisabled = true
+      buttonStyle = { ...buttonStyle, opacity: 0.65, cursor: 'not-allowed' }
     }
 
     return (
@@ -383,10 +402,11 @@ function Dashboard({
           {isMeus ? (
             <button
               type="button"
-              onClick={() => onOpenCourse(course)}
-              style={coursePillButton}
+              onClick={() => handleOpenCourse(course)}
+              disabled={!executable}
+              style={executable ? coursePillButton : buttonStyle}
             >
-              Acessar
+              {executable ? 'Acessar' : unavailableLabel}
             </button>
           ) : !isMeus ? (
             <button
@@ -402,11 +422,11 @@ function Dashboard({
 
         <p style={courseCardTitle}>{course.title}</p>
 
-        {isMeus && showProgress && (
+        {isMeus && showProgress && executable && (
           <p style={courseCardSubtitle}>{formatHours(progress?.total_session_time)}</p>
         )}
 
-        {isMeus && showProgress && (
+        {isMeus && showProgress && executable && (
           <div style={progressWrapper}>
             <p style={progressPercentLabel}>{percent}%</p>
             <div style={progressTrack}>

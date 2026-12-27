@@ -17,9 +17,10 @@ class SessionUpdateRequest(BaseModel):
 
 
 class CourseCreateRequest(BaseModel):
+    model_config = {"extra": "forbid"}
     title: str
     course_code: str
-    scorm_path: str
+    scorm_path: Optional[str] = None
     event_id: Optional[int] = None
     color_primary: Optional[str] = None
     passing_score: Optional[int] = 80
@@ -28,7 +29,8 @@ class CourseCreateRequest(BaseModel):
     catalog_url: Optional[str] = None
     thumbnail_url: Optional[str] = None
     short_description: Optional[str] = None
-    catalog_status: Optional[str] = "active"
+    catalog_status: Optional[str] = "coming_soon"
+    catalog_visible: bool = True
 
 
 class StudentCreateRequest(BaseModel):
@@ -50,6 +52,7 @@ class EnrollmentCreateRequest(BaseModel):
     course_code: str
 
 class CourseUpdateRequest(BaseModel):
+    model_config = {"extra": "forbid"}
     title: Optional[str] = None
     active: Optional[bool] = None
     event_id: Optional[int] = None
@@ -61,6 +64,7 @@ class CourseUpdateRequest(BaseModel):
     thumbnail_url: Optional[str] = None
     short_description: Optional[str] = None
     catalog_status: Optional[str] = None
+    catalog_visible: Optional[bool] = None
 
 class ClassCreateRequest(BaseModel):
     name: str

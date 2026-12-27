@@ -47,6 +47,8 @@ def serialize_catalog_course(course, events):
     status = course.catalog_status or ("active" if course.active else "completed")
     if status not in CATALOG_STATUSES:
         status = "active"
+    if course.publication_state == "planned":
+        status = "coming_soon"
 
     return {
         "event": events.get(course.event_id).name if course.event_id in events else None,
@@ -81,7 +83,9 @@ def get_catalog():
             event.id: event
             for event in db.query(Event).filter(Event.active.is_(True)).all()
         }
-        courses = db.query(Course).filter(Course.active.is_(True)).order_by(
+        courses = db.query(Course).filter(
+            Course.active.is_(True), Course.catalog_visible.is_(True),
+        ).order_by(
             Course.created_at.desc()
         ).all()
         courses = [

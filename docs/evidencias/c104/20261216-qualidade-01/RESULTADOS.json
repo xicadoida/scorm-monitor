@@ -1,0 +1,54 @@
+{
+  "lint": {
+    "exit_code": 1,
+    "duration_seconds": 57.522,
+    "log": "lint.txt",
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\node_modules\\eslint\\bin\\eslint.js",
+      ".",
+      "--format",
+      "json",
+      "--output-file",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\docs\\evidencias\\c104\\20261216-qualidade-01\\lint.json"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor",
+    "errors": 1,
+    "warnings": 7
+  },
+  "build-isolado": {
+    "exit_code": 0,
+    "duration_seconds": 27.352,
+    "log": "build-isolado.txt",
+    "command": [
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe",
+      "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor\\tools\\staging_build.py",
+      "--direct-vite",
+      "--api-url",
+      "https://api.tests.invalid",
+      "--lms-origin",
+      "https://lms.tests.invalid",
+      "--gateway-origin",
+      "https://scorm.tests.invalid",
+      "--output",
+      "C:\\Users\\Usu\u00e1rio\\AppData\\Local\\Temp\\iaclube-c104-build-ipcn71h6\\build"
+    ],
+    "cwd": "C:\\Users\\Usu\u00e1rio\\Documents\\scorm-monitor",
+    "sha256": {
+      "favicon.svg": "39aea719969866c40abc9fa7766b18cc9ae6ea888adedf7db2180742c6e07e2d",
+      "footer-ccom.png": "593be75d16f3c271c752a44a05954e879def347cd59e0fe1b79853b282935287",
+      "footer-nmi.png": "c62c1878abe7341e914808c86c154225cd73a42b759a49d3bc2cf15920243f09",
+      "footer-unb.png": "16713c2469162f7706e85f1e86cfca0bfd77f84aba575243667da681550f4fff",
+      "icons.svg": "7ca2d67c9c3aebf50cdc8709ee8aacf8cdb8cc7ea6325ea94939caef5da1c53d",
+      "index.html": "6513e71925e99dc06d9c9d19c0929c84961e554539b50ae1b56686b70cd840c6",
+      "logo-iaclube.png": "e0538658ef59d89b9f0b49e17a5c2096256219f24443f6cc95ba8e4c79fc8fd2",
+      "scorm-player.html": "375fc78e9e539288486b9840e4854d3224a194b4a570b32d2c489b70275d6f31",
+      "assets/app-DfoPoimW.css": "4aa434f0b9912d1ccc53bcbb6bb31ff1c66abc77d67f0b73f6b0ce5147eb2c17",
+      "assets/app-DUgtHIg1.js": "d4aa8db49db536bfff3250ff44a1879aeb05ab3870b286a7bbfaf544ee749d25",
+      "assets/scormIsolation-CR8N8zfx.js": "6d7f9ebb0037d8770c422f4233fff488a50394a2573cacf25eec86aecc7d24c2",
+      "assets/scormPlayer-t-S5ag4Y.js": "23ae491d7834d6e9975147519bcd0c0e5a5b08cf4d37458ea4008298de3e50ad"
+    },
+    "private_csp_verified": true,
+    "scorm_content_copied": false
+  }
+}

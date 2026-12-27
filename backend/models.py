@@ -60,6 +60,18 @@ class Course(Base):
     thumbnail_url = Column(String(500), nullable=True)
     short_description = Column(String(500), nullable=True)
     catalog_status = Column(String(30), default="active")
+    # Estado de publicação é independente do rótulo visual do catálogo.
+    # O padrão preserva cursos legados; cadastros planejados usam "planned".
+    publication_state = Column(
+        String(20),
+        CheckConstraint("publication_state IN ('planned', 'published')", name="ck_courses_publication_state"),
+        nullable=False, default="published", server_default="published",
+    )
+    catalog_visible = Column(
+        Boolean,
+        CheckConstraint("catalog_visible IN (0, 1)", name="ck_courses_catalog_visible"),
+        nullable=False, default=True, server_default=true(),
+    )
     updated_at = Column(DateTime, default=datetime.utcnow)
 
 

@@ -1,0 +1,102 @@
+test_catalog_visibility_and_legacy_contract_are_preserved (test_c104_access.CourseC104AccessTests.test_catalog_visibility_and_legacy_contract_are_preserved) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+ok
+test_hidden_published_course_keeps_enrolled_access (test_c104_access.CourseC104AccessTests.test_hidden_published_course_keeps_enrolled_access) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\courses.py:390: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:83: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  started_at=datetime.utcnow(),
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:84: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  updated_at=datetime.utcnow()
+ok
+test_invalid_zip_and_failure_during_publication_leave_course_planned (test_c104_access.CourseC104AccessTests.test_invalid_zip_and_failure_during_publication_leave_course_planned) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_json_creation_is_unpublished_even_if_given_a_launcher (test_c104_access.CourseC104AccessTests.test_json_creation_is_unpublished_even_if_given_a_launcher) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\courses.py:196: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  created_at=datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:13: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state.updated_at = datetime.utcnow()
+ok
+test_later_valid_scorm12_and_2004_publication_preserves_identity_and_history (test_c104_access.CourseC104AccessTests.test_later_valid_scorm12_and_2004_publication_preserves_identity_and_history) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_publication.py:283: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:83: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  started_at=datetime.utcnow(),
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:84: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  updated_at=datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:13: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state.updated_at = datetime.utcnow()
+ok
+test_legacy_course_and_its_private_gateway_still_work (test_c104_access.CourseC104AccessTests.test_legacy_course_and_its_private_gateway_still_work) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:83: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  started_at=datetime.utcnow(),
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\sessions.py:84: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  updated_at=datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\scorm_content_app.py:55: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  ).update({'ticket_hash': None, 'cookie_hash': digest(cookie), 'redeemed_at': datetime.utcnow()}, synchronize_session=False)
+ok
+test_missing_path_cannot_execute_even_with_published_metadata (test_c104_access.CourseC104AccessTests.test_missing_path_cannot_execute_even_with_published_metadata) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_planned_course_denies_admin_and_student_enrollment_and_sessions (test_c104_access.CourseC104AccessTests.test_planned_course_denies_admin_and_student_enrollment_and_sessions) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_visual_flag_or_existing_bytes_cannot_publish_or_obtain_a_grant (test_c104_access.CourseC104AccessTests.test_visual_flag_or_existing_bytes_cannot_publish_or_obtain_a_grant) ... C:\Users\Usuário\Documents\scorm-monitor\backend\tests\test_c104_access.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  active=True, auth_token_version=0, email_verified_at=datetime.utcnow()))
+C:\Users\Usuário\Documents\scorm-monitor\.venv-c001\Lib\site-packages\sqlalchemy\sql\schema.py:3623: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+C:\Users\Usuário\Documents\scorm-monitor\backend\routes\courses.py:390: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  course.updated_at = datetime.utcnow()
+C:\Users\Usuário\Documents\scorm-monitor\backend\catalog_utils.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  state = CatalogState(id=1, updated_at=datetime.utcnow())
+ok
+test_111_fictitious_courses_history_and_package_bytes_are_preserved (test_c104_importer.ImporterC104Tests.test_111_fictitious_courses_history_and_package_bytes_are_preserved) ... ok
+test_cli_preview_is_default_and_requires_explicit_apply (test_c104_importer.ImporterC104Tests.test_cli_preview_is_default_and_requires_explicit_apply) ... ok
+test_conflict_blocks_whole_batch_without_overwriting_or_reactivating (test_c104_importer.ImporterC104Tests.test_conflict_blocks_whole_batch_without_overwriting_or_reactivating) ... ok
+test_create_exact_match_is_required_for_idempotency (test_c104_importer.ImporterC104Tests.test_create_exact_match_is_required_for_idempotency) ... ok
+test_editorial_update_preserves_identity_history_scope_and_package (test_c104_importer.ImporterC104Tests.test_editorial_update_preserves_identity_history_scope_and_package) ... ok
+test_example_is_self_contained_and_legacy_catalog_json_is_not_an_input (test_c104_importer.ImporterC104Tests.test_example_is_self_contained_and_legacy_catalog_json_is_not_an_input) ... ok
+test_invalid_course_fields_values_and_missing_expected_are_rejected (test_c104_importer.ImporterC104Tests.test_invalid_course_fields_values_and_missing_expected_are_rejected) ... ok
+test_literal_existing_code_and_duplicate_titles_are_preserved (test_c104_importer.ImporterC104Tests.test_literal_existing_code_and_duplicate_titles_are_preserved) ... ok
+test_missing_c104_marker_does_not_block_c103_without_courses (test_c104_importer.ImporterC104Tests.test_missing_c104_marker_does_not_block_c103_without_courses) ... ok
+test_planned_metadata_cannot_claim_published_status (test_c104_importer.ImporterC104Tests.test_planned_metadata_cannot_claim_published_status) ... ok
+test_preview_is_read_only_and_reports_counts_and_visibility (test_c104_importer.ImporterC104Tests.test_preview_is_read_only_and_reports_counts_and_visibility) ... ok
+test_publication_journal_blocks_create_and_update_without_cleanup (test_c104_importer.ImporterC104Tests.test_publication_journal_blocks_create_and_update_without_cleanup) ... ok
+test_same_transaction_creates_planned_courses_and_four_course_relations (test_c104_importer.ImporterC104Tests.test_same_transaction_creates_planned_courses_and_four_course_relations) ... ok
+test_second_apply_is_noop_including_catalog_and_identity (test_c104_importer.ImporterC104Tests.test_second_apply_is_noop_including_catalog_and_identity) ... ok
+test_trigger_failure_rolls_back_courses_catalog_entities_and_links (test_c104_importer.ImporterC104Tests.test_trigger_failure_rolls_back_courses_catalog_entities_and_links) ... ok
+test_unknown_relation_prevents_course_and_entity_insertions (test_c104_importer.ImporterC104Tests.test_unknown_relation_prevents_course_and_entity_insertions) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 19.909s
+
+OK

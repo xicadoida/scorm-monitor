@@ -1,0 +1,14 @@
+test_cli_requires_matching_confirmation_and_uses_only_explicit_database (test_migration_c104.MigrationC104Tests.test_cli_requires_matching_confirmation_and_uses_only_explicit_database) ... ok
+test_complete_columns_without_constraints_are_rejected (test_migration_c104.MigrationC104Tests.test_complete_columns_without_constraints_are_rejected) ... ok
+test_explicit_existing_absolute_target_required_and_hardlinks_rejected (test_migration_c104.MigrationC104Tests.test_explicit_existing_absolute_target_required_and_hardlinks_rejected) ... ok
+test_failure_after_each_ddl_or_before_commit_rolls_back_and_can_retry (test_migration_c104.MigrationC104Tests.test_failure_after_each_ddl_or_before_commit_rolls_back_and_can_retry) ... ok
+test_fresh_install_registers_equivalent_schema_without_rewriting_courses (test_migration_c104.MigrationC104Tests.test_fresh_install_registers_equivalent_schema_without_rewriting_courses) ... ok
+test_legacy_migration_preserves_columns_history_links_files_and_reexecutes (test_migration_c104.MigrationC104Tests.test_legacy_migration_preserves_columns_history_links_files_and_reexecutes) ... ok
+test_missing_c102_registration_is_rejected (test_migration_c104.MigrationC104Tests.test_missing_c102_registration_is_rejected) ... ok
+test_partial_column_state_is_rejected_without_changes (test_migration_c104.MigrationC104Tests.test_partial_column_state_is_rejected_without_changes) ... ok
+test_publication_and_visibility_constraints_reject_invalid_sql (test_migration_c104.MigrationC104Tests.test_publication_and_visibility_constraints_reject_invalid_sql) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.536s
+
+OK

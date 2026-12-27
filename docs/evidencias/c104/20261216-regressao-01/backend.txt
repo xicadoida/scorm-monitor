@@ -1,0 +1,1 @@
+Falha ao executar backend: Command '['C:\\Users\\Usuário\\Documents\\scorm-monitor\\.venv-c001\\Scripts\\python.exe', 'C:\\Users\\Usuário\\Documents\\scorm-monitor\\tools\\run_regressions.py', '--worker-backend', 'C:\\Users\\Usuário\\Documents\\scorm-monitor\\docs\\evidencias\\c104\\20261216-regressao-01\\backend-results.json']' timed out after 300 seconds

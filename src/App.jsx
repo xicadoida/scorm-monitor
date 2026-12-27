@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
 import RegisterPage from './pages/RegisterPage'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
+import { canExecuteCourse } from './utils/courseAvailability'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -350,7 +351,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         }
       }
 
-      if (targetCourse) {
+      if (targetCourse && canExecuteCourse(targetCourse)) {
         setPlayerError('')
         setProtectedLaunch(null)
         setSelectedCourse(targetCourse)
@@ -771,6 +772,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
             }
           }}
           onOpenCourse={(course) => {
+            if (!canExecuteCourse(course)) return
             setPlayerError('')
             setProtectedLaunch(null)
             setSelectedCourse(course)

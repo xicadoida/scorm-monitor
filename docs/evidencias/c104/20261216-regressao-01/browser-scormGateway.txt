@@ -1,0 +1,11 @@
+PASS: gateway autorizado executa SCORM 1.2 aninhado e persiste retomada no SQLite real
+PASS: SCORM 2004 autorizado usa outra origem exclusiva e persiste progresso
+PASS: cookie válido de A não autoriza ler diretório do curso B na mesma origem
+PASS: fetch com cookies e script no-cors entre lançamentos recebem 403 efetivo do servidor
+PASS: URL direta de arquivo privado sem cookie é recusada, mesmo com metadados forjados
+PASS: credencial do conteúdo é HttpOnly host-only e o SCO não lê bearer do LMS
+PASS: concessão de outra sessão/curso não autoriza atualizar a sessão atual
+PASS: ticket não pode ser repetido e sair do player revoga os arquivos imediatamente
+PASS: expiração e revogação impedem novos arquivos e escritas pela bridge
+PASS: logout do LMS revoga acesso do cookie de conteúdo sem expor o bearer
+TOTAL: 10 cenários aprovados

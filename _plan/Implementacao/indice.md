@@ -70,7 +70,11 @@
 | 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
 | 11 | [04](Bloco_11/Fase_04.md) | Frontend, ícone do perfil nos chips Público-alvo da trilha | bloqueada | Fase 02 e Bloco 08 Fases 03 e 04 |
-| 12 | (sem fase ainda) | Aba Conta: layouts para escolha, IAClube e evento (com frequência) | prévia pronta, aguarda escolha | nada |
+| 12 | [01](Bloco_12/Fase_01.md) | Aba Conta do IAClube no estilo C6 (faixa de perfil e acordeão) | pendente | Seção de preferências do Bloco 17 |
+| 12 | [02](Bloco_12/Fase_02.md) | Aba Conta de evento no estilo C6, com a frequência no acordeão | pendente | Fase 01 |
+| 12 | [03](Bloco_12/Fase_03.md) | Backend, guardar várias áreas e perfis preferidos (migração) | pendente | Bloco 17 Fase 01 |
+| 12 | [04](Bloco_12/Fase_04.md) | Conta, escolher várias áreas e perfis | pendente | Fases 01 e 03 |
+| 12 | [05](Bloco_12/Fase_05.md) | Catálogo abre com as várias áreas e perfis preferidos | pendente | Fases 03 e 04 |
 | 13 | [01](Bloco_13/Fase_01.md) | Contrato de dados do catálogo (proposta em documento) | pendente | Bloco 06 Fase 01 |
 | 13 | [02](Bloco_13/Fase_02.md) | Backend, rotas por item, rota de áreas e exportação do catálogo | pendente | Fase 01 e Bloco 15 (concluídos) |
 | 14 | [01](Bloco_14/Fase_01.md) | Backend, batimento e tempo de estudo | pendente | nada |

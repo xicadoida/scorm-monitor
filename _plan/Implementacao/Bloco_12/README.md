@@ -1,4 +1,4 @@
-# Bloco 12 · Aba Conta: prévia com 6 estilos e ordem livre
+# Bloco 12 · Aba Conta: prévia com 7 estilos e ordem livre (estilo C6 escolhido e planejado, 5 fases)
 
 **Objetivo:** o dono escolher o layout da aba Conta, nas duas versões (IAClube base e evento com cores variáveis; só o evento tem a coluna/seção de frequência). **Só a prévia**: não há `Fase_NN.md`; o planejamento sai depois da escolha do dono.
 
@@ -32,4 +32,16 @@ Pedido do dono: o aluno do IAClube escolher, no Perfil, uma **área padrão** e 
 - Cores do evento e botão "Sair": o site usa `--lms-navy`/`--lms-orange`; a prévia só simula.
 
 ## Decisão do dono (28/12/2026)
-Escolhido `modelos/conta_v2.html#daebc-C6-ia-pf2-pe1-ma`: estilo **C6** (faixa de perfil + acordeão), versão IAClube, formato **F2** (menus Área e Perfis), várias áreas ligado, ordem Frequência, Perfil, Área e perfis, Senha, Excluir. Registro em `_plan/_duvidas/Bloco_12_aba_conta.md`. O `conta_v2.html` traz o C6 a mais que o `conta.html`. Ainda sem fases.
+Escolhido `modelos/conta_v2.html#daebc-C6-ia-pf2-pe1-ma`: estilo **C6** (faixa de perfil + acordeão), versão IAClube, formato **F2** (menus Área e Perfis), várias áreas ligado, ordem Frequência, Perfil, Área e perfis, Senha, Excluir. Registro em `_plan/_duvidas/Bloco_12_aba_conta.md`. O `conta_v2.html` traz o C6 a mais que o `conta.html`. 
+
+## Fases (planejado em 28/12/2026)
+
+| Fase | O que entrega | Depende de | Deploy |
+|---|---|---|---|
+| [01](Fase_01.md) | Conta do IAClube no estilo C6: faixa de perfil e acordeão (Área e perfis, Senha, Excluir) | Seção de preferências do Bloco 17 (já existe) | só frontend |
+| [02](Fase_02.md) | Conta de evento no estilo C6, com a Carteira de frequência no acordeão | Fase 01 | só frontend |
+| [03](Fase_03.md) | Backend: guardar várias áreas e perfis preferidos (com migração) | Bloco 17 Fase 01 | backend, migração e VPS (adiada) |
+| [04](Fase_04.md) | Conta: escolher várias áreas e perfis (menus de escolha múltipla) | Fases 01 e 03 | só frontend (exige a 03 no ar) |
+| [05](Fase_05.md) | Catálogo abre com as várias áreas e perfis preferidos | Fases 03 e 04 | só frontend |
+
+Decisões em `_plan/_duvidas/Bloco_12_aba_conta.md` (1 estilo C6; 2 várias áreas, escolhida pelo dono em 28/12/2026, que reverte a dúvida 6 do Bloco 17). Planejado em 5 fases.

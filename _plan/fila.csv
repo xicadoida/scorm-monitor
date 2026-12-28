@@ -120,7 +120,11 @@
 119,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 120,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 121,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-122,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+122,12,01,⏳,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)","Pendente: depende da seção de preferências do Bloco 17 (já existe)"
+131,12,02,⏳,"Frontend, Conta de evento no estilo C6 com a frequência","Pendente: depende da Fase 01"
+132,12,03,⏳,"Backend, várias áreas e perfis preferidos (migração)","Pendente: troca a chave de student_area_preferences; exige migração (VPS adiada)"
+133,12,04,⏳,"Frontend, Conta escolhe várias áreas e perfis","Pendente: depende das Fases 01 e 03"
+134,12,05,⏳,"Frontend, catálogo abre com as várias áreas preferidas","Pendente: depende das Fases 03 e 04"
 123,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 124,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
 125,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências

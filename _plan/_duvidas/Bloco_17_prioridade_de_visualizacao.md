@@ -12,7 +12,7 @@ Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menu
 | [3](#d3) | ✅ | Em quais telas a preferência vale |
 | [4](#d4) | ✅ | Convivência com a ordem e os filtros atuais |
 | [5](#d5) | 🤖 | Onde guardar e relação com o perfil de aprendizagem |
-| [6](#d6) | 🤖 | Quem não escolheu nada, uma área ou várias |
+| [6](#d6) | ✅ | Quem não escolheu nada, uma área ou várias |
 | [7](#d7) | ✅ | Como mostrar os filtros marcados no catálogo |
 | [8](#d8) | 🤖 | Voltar de um curso marca os filtros de novo |
 | [9](#d9) | 🤖 | Contagem aparece junto de mensagem de erro |
@@ -119,7 +119,7 @@ Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menu
 ---
 
 <a id="d6"></a>
-## 6 · 🤖 Quem não escolheu nada, uma área ou várias
+## 6 · ✅ Quem não escolheu nada, uma área ou várias
 
 **Contexto:** a prévia do Bloco 12 tem um interruptor "escolher mais de uma área" (desligado por padrão). Quem nunca escolheu não tem preferência.
 
@@ -129,7 +129,9 @@ Status geral (24/12/2026): **tudo resolvido.** (A 7 refina o visual: só os menu
 
 ❓ **Pergunta:** o que acontece com quem não escolheu, e a escolha é de uma área ou de várias?
 
-🤖 **Resolvida por mim:** quem não definiu nada vê o catálogo como hoje, sem janela pedindo para escolher. Uma área e um perfil, como nos menus atuais.
+🤖 **Resolvida por mim (24/12/2026):** quem não definiu nada vê o catálogo como hoje, sem janela pedindo para escolher. Uma área e um perfil, como nos menus atuais.
+
+📝 **Decisão do dono (28/12/2026), parte "uma ou várias":** **várias áreas**. Revertida a escolha de uma só; o desenho novo está no Bloco 12 (dúvida 2, Fases 03 a 05). Sem escolha continua valendo como hoje.
 
 [⬆️ Voltar ao índice](#indice)
 

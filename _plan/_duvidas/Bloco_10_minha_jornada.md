@@ -197,7 +197,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 
 User: A;
 
-📝 **Decisão:** A. O par só está concluído com os dois concluídos. 🔗 `Bloco_10/Fase_11`.
+📝 **Decisão:** A. O par só está concluído com os dois concluídos. 🔗 `Bloco_10/Fase_09` (renumerada em 28/12/2026; era a 11).
 
 [⬆️ Voltar a 9](#d9)
 
@@ -217,7 +217,7 @@ User: A;
 
 User: Tem uma fase dedicada para isso dentro do bloco 10;
 
-📝 **Decisão:** fase dedicada dentro do Bloco 10: `Fase_11` (regra e números) e `Fase_12` (tela da trilha com o par, bloqueada até o dono escolher o desenho no protótipo `modelos/curso_par.html`).
+📝 **Decisão:** fase dedicada dentro do Bloco 10: `Fase_09` (regra e números; era a 11) e `Fase_11` (tela da trilha com o par; era a 12, liberada em 28/12/2026 com o pop-up P6 e a lista L1, antes bloqueada até o dono escolher o desenho no protótipo `modelos/curso_par.html`).
 
 ---
 

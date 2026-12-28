@@ -2,27 +2,34 @@
 
 **Objetivo:** ver e comparar a área "Minha jornada" do aluno: o que ele está fazendo e já fez, em cursos e trilhas, com progresso. **Só a prévia**: não há `Fase_NN.md`; o planejamento sai depois da escolha do dono.
 
-## Fases do bloco (estado em 23/12/2026)
+## Fases do bloco (estado em 28/12/2026, depois da Fase 00)
 
-Os números das fases já seguem a **ordem de execução** (renumeradas em 23/12/2026, da Fase 06 em diante; as Fases 01 a 05 não mudaram): primeiro as que **não dependem do par** (06, 07 e 08, as três só de frontend); depois as que mexem em elementos que as decisões do par afetam (09, 10, 11 e 12). Em cada grupo, do mais simples ao mais complicado. "Par" = curso em par Essentials e Hands On (decisões 9, 9.1 e 9.2 em `_duvidas/Bloco_10_minha_jornada.md`; protótipo `modelos/curso_par.html`).
+Os números das fases pendentes seguem a **ordem de execução**. Em 28/12/2026 a Fase 00 renumerou as pendentes (09 a 12) e criou a 13; as Fases 01 a 08 não mudaram. "Par" = curso em par Essentials e Hands On (decisões 9, 9.1 e 9.2 em `_duvidas/Bloco_10_minha_jornada.md`; protótipo `modelos/curso_par.html`).
 
-| Fase | O que entrega | Estado | Bloqueada pelo par? | O par afeta? |
-|---|---|---|---|---|
-| [00](Fase_00.md) | **Reavaliar e reorganizar as fases pendentes** com as decisões do par e dos comentários (planejamento, sem código; executa o planejador) | **bloqueada** (aguarda as decisões) | n/a | **sim**: corrige as fases 09 a 12 e cria a dos comentários |
-| [01](Fase_01.md) | Escolha pelo protótipo `jornada.html` | decidida | não | não |
-| [02](Fase_02.md) | Backend, rota da jornada | feita e verificada | não | **sim, depois**: a contagem e o percentual da trilha passam a contar o par como um (Fase 11 mexe aqui) |
-| [03](Fase_03.md) | Regras da jornada (funções puras) | feita e verificada | não | só se recalcularem contagem no navegador (Fase 11 confere) |
-| [04](Fase_04.md) | Componentes da jornada | feita e verificada | não | **sim, depois**: o caminho do cartão de trilha desenha um ponto por curso (Fase 11 troca para um por par) |
-| [05](Fase_05.md) | Telas Minha jornada, Meus Cursos e Minhas Trilhas | feita, aguarda verificação | não | **sim, depois**: "N cursos" e pontos da trilha (Fase 11); os cartões de curso continuam dois |
-| [06](Fase_06.md) | Cartão da última trilha na home sem etiqueta e sem contagem (urgente) | pendente | não | não |
-| [07](Fase_07.md) | Ficha da trilha em tópicos | pendente | não | não (mexe no mesmo arquivo da Fase 12) |
-| [08](Fase_08.md) | Busca inteligente | pendente | não | não (decidido: os dois cursos do par continuam sendo dois resultados) |
-| [09](Fase_09.md) | Caminho do cartão de trilha da jornada com no máximo 10 pontos | pendente | não | só de leve: depois da Fase 11 as trilhas encolhem (16 para 8) |
-| [10](Fase_10.md) | Favoritar uma trilha | pendente | **não bloqueia**: vale o F1 até o dono escolher o lugar do botão (F1 a F6) | só a posição do botão |
-| [11](Fase_11.md) | Backend e números: o par conta como um | pendente | **não**: a regra já foi decidida | **é a fase do par** (números) |
-| [12](Fase_12.md) | Tela da trilha e pop-up com o par | **bloqueada** | **sim**: falta o dono escolher no protótipo (pop-up P1 a P6, lista L1 a L6, botão F1 a F6, cor K1 a K4, interruptores) | **é a fase do par** (desenho) |
+**Decisões do dono que alimentam as fases (28/12/2026):** pop-up P6 (lado a lado alinhado), lista L1 (só o nome do par), favoritar F4 (marcador de livro) na cor K2 (laranja), interruptores ligados: progresso por versão, prévia da Minha jornada (favoritas primeiro) e curso sem par no padrão dos pares; comentários no estilo **C2.1**; horas da Minha jornada somam todo curso concluído (dúvida 7 do Bloco 14).
 
-Só a Fase 12 está parada por falta de decisão sobre o par. A Fase 11 está liberada. O par já está previsto onde mexe nos números (Fases 02, 04 e 05, via Fase 11), mas essas três foram feitas antes da decisão e só mudam quando a Fase 11 rodar.
+| Fase | O que entrega | Estado | Depende de |
+|---|---|---|---|
+| [00](Fase_00.md) | Reavaliar e reorganizar as fases pendentes (planejamento, sem código) | **feita pelo planejador** (aguarda verificação) | n/a |
+| [01](Fase_01.md) | Escolha pelo protótipo `jornada.html` | decidida | nada |
+| [02](Fase_02.md) | Backend, rota da jornada | feita e verificada | nada |
+| [03](Fase_03.md) | Regras da jornada (funções puras) | feita e verificada | nada |
+| [04](Fase_04.md) | Componentes da jornada | feita e verificada | nada |
+| [05](Fase_05.md) | Telas Minha jornada, Meus Cursos e Minhas Trilhas | feita e verificada | nada |
+| [06](Fase_06.md) | Cartão da última trilha na home sem etiqueta e sem contagem | feita e verificada | nada |
+| [07](Fase_07.md) | Ficha da trilha em tópicos | feita e verificada | nada |
+| [08](Fase_08.md) | Busca inteligente | feita e verificada | nada |
+| [09](Fase_09.md) | **Backend:** o par conta como um (`pair_key`, `pair_role`, números) e as horas da Minha jornada somam todo curso concluído | **pendente (primeira a rodar)** | nada |
+| [10](Fase_10.md) | Cartão de trilha da jornada: um ponto por par, no máximo 10 pontos | pendente | Fase 09 |
+| [11](Fase_11.md) | Tela da trilha com o par como um só e pop-up P6 lado a lado com as duas versões | pendente (liberada) | Fase 09 |
+| [12](Fase_12.md) | Favoritar uma trilha (marcador F4 laranja; backend com migração e frontend) | pendente (liberada) | Fases 05 e 11 |
+| [13](Fase_13.md) | Comentários do professor dentro do pop-up (C2.1) | **nova**, pendente | Fase 11 e Bloco 20 Fases 06 e 08 |
+
+**Ordem de execução:** 09, 10, 11, 12, 13. Por quê: a 09 é só backend e entrega os dados do par; a 10 e a 11 usam esses dados; a 12 vem depois da 11 porque as duas mexem em `TrackDetail.jsx`; a 13 usa o pop-up da 11.
+
+**Mapa antes → depois (só pendentes):** antiga 09 (10 pontos) → **10** (e ganhou a conta dos pontos por par, que estava na antiga 11) · antiga 10 (favoritar) → **12** · antiga 11 (par: backend) → **09** (e ganhou as horas da jornada) · antiga 12 (tela do par) → **11** · **13** é nova. Por que a ordem: nenhuma fase mexe no mesmo arquivo em momentos distantes: `JourneyTrackCard.jsx` só na 10, `TrackDetail.jsx` na 11 e na 12 (uma depois da outra), `CourseDetailModal` na 11 e na 13.
+
+Até a Fase 12 o botão de favoritar ainda não existe; a Fase 11 não o implementa.
 
 Origem: pedido do dono de uma versão o mais fiel possível ao Figma e mais versões criativas, para os itens 6, 6.1 e 6.2 de `_plan/figma_links.md`; depois, de variações do elemento `.seg` (abas), do menu Situação e da barra de busca (incluindo o S2 do Bloco 07), de 5 estilos de layout (o Quadro saiu) e de um painel superior separado do estilo. Referência: Figma `V3JB5dnKtwBUv0lBTtzuXK`, nós `1001:209` (Minha jornada), `44:56` (Meus Cursos) e `1013:2501` (Minhas Trilhas). **Cabeçalho: o E1 "Header Isolado" do Figma (nó `1539:318`), idêntico ao dos Blocos 05, 06 e 07 no computador, em todos os estilos.** Até 1024 px (celular e tablet), só neste bloco, o header vira dois blocos azuis separados, o do logo e o botão de menu (três barras), e os links abrem num painel azul ao tocar no botão (sugestão a partir de imagem de referência do dono).
 

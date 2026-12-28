@@ -1,6 +1,6 @@
 # Bloco 10 · Fase 00: Reavaliar e reorganizar as fases pendentes com as decisões do dono (planejamento, sem código)
 
-Status: bloqueada (aguarda as decisões listadas em "Depende de"). Quem executa é a **skill planejador**, não o implementador: a fase só edita documentos de `_plan/`.
+Status: executada pelo planejador em 28/12/2026 (aguarda verificação); as decisões foram tomadas. Quem executa é a **skill planejador**, não o implementador: a fase só edita documentos de `_plan/`.
 
 ## Pedido
 Quando as decisões do dono sobre o pop-up do curso (par Essentials e Hands On e comentários do professor) estiverem tomadas, reler **todas** as fases pendentes do Bloco 10, corrigi-las com base nessas decisões e **reorganizá-las** da forma mais eficiente: sem retrabalho, sem duas fases mexendo no mesmo arquivo em momentos diferentes à toa, com as dependências na ordem certa e cada fase pronta para o implementador executar sem perguntar nada.

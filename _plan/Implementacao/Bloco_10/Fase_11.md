@@ -1,48 +1,47 @@
-# Bloco 10 · Fase 11: Par Essentials e Hands On conta como um só (regra e números)
+# Bloco 10 · Fase 11: Tela da trilha mostra o par como um só e o pop-up deixa escolher a versão
 
-Status: pendente
+Status: pendente (depende da Fase 09)
+
+> Renumerada em 28/12/2026 (era a Fase 12). **Liberada:** o dono escolheu o desenho no protótipo `modelos/curso_par.html` (estado `#abc-P6-L1-F4-K2-pju-o-...`, 28/12/2026).
 
 ## Pedido
-Decisão do dono (dúvida 9, 23/12/2026): quando uma trilha tem o par **Essentials** e **Hands On** do mesmo assunto, a trilha **mostra e conta o par como um só**. Isso deixa as trilhas menos pesadas na tela (na cópia do banco local, 46 das 52 trilhas com curso têm pelo menos um par, e a maior cai de 16 para 8 itens). A **carga horária dos dois continua somando**.
+Na tela da trilha (`src/pages/TrackDetail.jsx`), a lista de cursos mostra **um item por par** Essentials e Hands On, só com o nome-base ("Agentes de IA"). Ao clicar, o pop-up do curso (`CourseDetailModal`) mostra as **duas versões lado a lado** (Essentials, teórica, e Hands On, prática), cada uma com os seus detalhes e o seu botão "Ir para o curso". Pedido do dono em 23/12/2026; desenho escolhido em 28/12/2026.
 
 ## Premissas
-Decisões do dono (dúvidas 9, 9.1 e 9.2): o par conta como um na apresentação; o par só está concluído quando **os dois** estão concluídos (9.1 A); a regra tem **fase própria dentro do Bloco 10** (9.2).
-- **Onde vale:** em todo lugar onde a **trilha** é contada ou desenhada: "N cursos", pontos do caminho (T1) e percentual da trilha na Minha jornada; cartão de trilha da aba Trilhas; cartão da última trilha na home. A lista da tela da trilha é da Fase 12.
-- **Unidade de contagem:** o par vale 1, o curso sem par vale 1. Percentual da trilha = unidades concluídas sobre o total de unidades (arredondamento já usado em `track_progress`). Par com só um dos dois concluído **não** conta como concluído.
-- **Carga horária e horas:** não mudam. `duration_hours` dos dois cursos continua somando onde hoje soma (horas convertidas, carga da trilha).
-- **Cartões de curso continuam dois** (Essentials e Hands On são conteúdos diferentes). Quem abre o curso não muda.
-- 🤖 **Como o par é reconhecido:** pelo **fim do título**, "Essentials" ou "Hands On" (com ou sem hífen, espaço e maiúscula: "Agentes de IA -Essentials", "Agentes de IA - Hands On"), e pelo **mesmo nome-base** (título sem esse fim, sem acento e sem maiúscula) **na mesma trilha**. Uma função só, em `backend/course_pairs.py` (novo), que devolve para cada curso da trilha `pair_key` (o nome-base normalizado, ou `null` se não tem par) e `pair_role` (`essentials`, `hands_on` ou `null`). Uma chave própria nos dados do catálogo pode substituir isto depois, sem mudar quem lê `pair_key`.
-- 🤖 **Parceiro ausente:** Essentials ou Hands On sem o parceiro **na mesma trilha** é um curso comum (`pair_key` nulo). Hoje são 34 casos.
-- 🤖 **Posição do par:** quando a tela desenhar o par (Fase 12), ele ocupa a posição do **primeiro** dos dois na ordem da trilha (em 59 dos 150 pares os dois não são vizinhos).
-- 🤖 **O front não reconhece o par sozinho:** as rotas que devolvem cursos de uma trilha passam a trazer `pair_key` e `pair_role` em cada curso, e a contagem (`courses_count`, `completed_courses`) já sai pronta do backend. Assim a regra mora num lugar só.
-- 🤖 **Cartão da última trilha:** a Fase 06 (23/12/2026) tira dele a etiqueta "Trilha S1" e o texto "N de M cursos". Aqui só importam o **percentual** e os **pontos do mini caminho** (um por unidade); o texto de contagem não precisa mais ser conferido nesse cartão (a contagem continua valendo na jornada e em `GET /tracks`).
-- A função de percentual do curso (estimativa 0/50/100, Bloco 18 trocará) não muda.
-- A conferência dos números reais é só de leitura, numa **cópia** do banco local.
+Decisões do dono, por extenso (28/12/2026, protótipo `curso_par.html`):
+- **Pop-up P6, "lado a lado alinhado":** janela larga com as duas versões em duas colunas, **sem cartões**; uma divisória vertical no meio; as linhas (chips de tipo e horas, título da versão, descrição, capítulos e o botão) ficam **alinhadas** entre as duas colunas. Empilha em uma coluna até 700 px.
+- **Lista L1, "só o nome do par":** o par aparece como **um item** com o nome-base, sem etiquetas e sem texto extra.
+- **Ordem dos blocos de cada coluna:** Escolha da versão (título e chips), Descrição, Capítulos (a ordem original do protótipo).
+- **Interruptores ligados:** (p) **progresso de cada versão** (Concluído, Em andamento com percentual, Não iniciado) em cada coluna; (u) **curso sem par segue o padrão dos pares**: um curso sem o parceiro na trilha abre o mesmo pop-up, com a versão que existe (a coluna do que ele é, sem a do parceiro ausente) e sem cartão de "Hands On" inexistente. Desligados: (j) prévia da Minha jornada (é da Fase 12), (x) simular falha (só do protótipo), (e) esconder etiquetas (as etiquetas de tipo e horas aparecem).
+- **Cor e botão de favoritar (F4, K2)** pertencem à Fase 12; esta fase não os implementa.
+- Regras já decididas (dúvida 9): o par aparece como um só; ocupa a posição do primeiro dos dois; a carga dos dois continua somando; os dois cursos continuam sendo dois cartões e duas matrículas; Essentials ou Hands On sem parceiro na trilha é um item comum (`pair_key` nulo).
+- 🤖 **Dados:** a Fase 09 entrega `pair_key` e `pair_role` em cada curso de `GET /tracks/{code}`. O front só **agrupa** por `pair_key` (função pura em `src/utils/trackDetail.js`); não reconhece o par pelo título.
+- 🤖 **Rótulos da versão:** o nome vem de `pair_role` ("Essentials" e "Hands On"); o chip de tipo e o de horas vêm do próprio curso (`course_type`, `duration_hours`), como o pop-up faz hoje. Nada é inventado.
+- 🤖 **Cada versão tem a sua matrícula e o seu botão:** "Ir para o curso" age sobre a versão da coluna (mesmo fluxo de inscrever e abrir do pop-up atual); o texto do botão cita a versão ("Ir para Essentials", "Ir para Hands On"), como no protótipo.
+- 🤖 **Progresso por versão:** sem backend novo. Usa o progresso por curso que a tela já recebe (os cursos em que o aluno está matriculado, `enrolledCourses`, que o `Dashboard` já tem); versão sem matrícula mostra "Não iniciado". Se a tela da trilha não receber o progresso, passá-lo do `Dashboard` pelas props.
+- 🤖 **Abertura do pop-up:** abre com as duas colunas; nada de versão "escolhida" (o P6 mostra as duas ao mesmo tempo). O foco vai para o botão fechar; Tab percorre as duas colunas.
+- Texto de pelo menos 15 px, foco visível, `role="dialog"` com `aria-modal`, pop-up fecha por Esc, X e clique no fundo, como hoje. Até 1024 px e no celular tudo continua utilizável (as colunas empilham até 700 px).
 
 ## Depende de
-- Fase 02 (rota da jornada, já implementada) e o Bloco 09 Fase 06 (cartão da última trilha). Não depende das Fases 03 a 05, 07, 08 e 10.
+- Fase 09 (`pair_key`, `pair_role`), Bloco 08 Fases 04 e 05 (tela da trilha e pop-up, já entregues). A Fase 07 do bloco (ficha em tópicos) já foi feita: manter a ficha como está.
 
 ## Escopo
-- 🤖 **Caminho do cartão de trilha da jornada** (`src/components/journey/JourneyTrackCard.jsx`, Fase 04): hoje desenha um ponto por curso da lista `courses`. Com o par, passa a desenhar **um ponto por unidade** (agrupando por `pair_key`, sem reconhecer par pelo título). Entra no escopo abaixo, só nessa conta. A Fase 09 (limite de 10 pontos) roda antes e mexe no mesmo arquivo: conferir a Fase 09 antes de editar.
-- Pode mexer: `src/components/journey/JourneyTrackCard.jsx` (só a conta dos pontos do caminho), `backend/course_pairs.py` (novo), `backend/journey.py` e o arquivo da rota da jornada (contagem e percentual por unidade), `backend/routes/tracks.py` (`GET /tracks`, `GET /tracks/{code}`, última trilha: contagem por unidade e `pair_key`/`pair_role` nos cursos), `backend/tests/`, `src/utils/journey.js` e `src/utils/homeCourses.js` (só se hoje recalculam contagem ou percentual no navegador), `tests/frontend/`.
-- Não mexer: o cartão de curso, o player, `public/scorm/`, o que a Fase 12 desenha (lista da tela da trilha e pop-up), os arquivos `Fase_02` a `Fase_05`.
-- Sem migração e sem tabela nova.
+- Pode mexer: `src/pages/TrackDetail.jsx` e `.css` (lista), `src/components/CourseDetailModal.jsx` e `.css` (pop-up do par), `src/utils/trackDetail.js` (agrupamento), `src/utils/courseDetail.js` (rótulos), `tests/frontend/`.
+- Não mexer: backend, `public/scorm/`, o cartão de trilha do catálogo, a ficha da trilha, o botão de favoritar (Fase 12), os comentários (Fase 13), `Navbar.jsx`.
 
 ## Cobertura de testes
-- Backend (`unittest`): `course_pairs` reconhece os dois fins de título e as variações de hífen e espaço; par só vale dentro da mesma trilha; Essentials sozinho vira curso comum; nomes-base iguais em trilhas diferentes não formam par.
-- Backend: trilha com 4 cursos, sendo 2 um par: `courses_count` = 3; com o par pela metade concluída, `completed_courses` não conta o par; com os dois concluídos, conta 1; percentual segue a conta por unidade; horas somam os dois cursos.
-- Backend: jornada, `GET /tracks` e última trilha da home devolvem os mesmos números para a mesma trilha.
-- Frontend (`node:test`): as funções que usam esses números não recalculam por conta própria (ou, se recalculam, dão o mesmo resultado).
+- `node:test`: o agrupamento junta os dois cursos do par num item, na posição do primeiro; curso sem `pair_key` fica sozinho; ordem preservada; trilha sem par não muda; rótulo de progresso por versão (concluído, em andamento com percentual, não iniciado).
+- Teste de navegador (API simulada): lista com 5 pares e 1 curso comum mostra 6 itens; clicar num par abre o pop-up com as duas colunas alinhadas; "Ir para o curso" de cada coluna usa o curso da versão; o curso comum abre o pop-up do padrão dos pares com uma coluna só; Esc fecha. Conferir 1280, 1024 e 500 px.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Numa trilha com par, `courses_count` conta o par como 1, nas três saídas (jornada, `GET /tracks` e última trilha da home), com o mesmo número.
-- [ ] 2. O par só conta como concluído com os dois cursos concluídos; as horas continuam somando os dois.
-- [ ] 3. `pair_key` e `pair_role` vêm em cada curso de `GET /tracks/{code}`; curso sem parceiro na trilha vem com os dois nulos.
-- [ ] 4. Conferido, só por leitura, numa cópia do banco local: a maior trilha cai de 16 para 8 itens e há 34 Essentials ou Hands On sem parceiro tratados como curso comum (anotar no Retorno se os números mudaram).
-- [ ] 5. `python -m unittest discover -s tests` (em `backend/`), `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam.
+- [ ] 1. A lista da tela da trilha mostra um item por par, só com o nome-base, na posição do primeiro dos dois; curso sem parceiro continua um item comum.
+- [ ] 2. O pop-up do par mostra Essentials e Hands On lado a lado, alinhados e separados por uma divisória, cada um com tipo, horas, progresso, descrição, capítulos e o seu botão; os botões abrem a versão certa.
+- [ ] 3. O pop-up de um curso sem parceiro mostra uma coluna só, no mesmo padrão, sem coluna vazia.
+- [ ] 4. Teclado (Tab, Esc), texto de pelo menos 15 px e largura de 1280, 1024 e 500 px conferidos em navegador sem janela (colunas empilham até 700 px).
+- [ ] 5. `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam.
 
 ## Handoff de deploy
-Backend sem migração: deploy na VPS e reinício da API (VPS: ver Bloco X). Frontend só se algum arquivo de `src/` mudar: upload manual de `dist/assets/` e `dist/index.html`. Backend antes do frontend.
+Só frontend, depois da Fase 09 no ar na VPS (a lista depende de `pair_key`): upload manual de `dist/assets/` e `dist/index.html`.

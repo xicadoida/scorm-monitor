@@ -1,6 +1,6 @@
 # Bloco 14 · Tempo de estudo: o que decidir
 
-Status: Fases 01 a 06 implementadas e verificadas em 24/12/2026. Abertas as dúvidas 7 e 8; não travam nada.
+Status: Fases 01 a 06 implementadas e verificadas em 24/12/2026. Dúvida 8 decidida (28/12/2026; falta implementar a regra, que hoje é a contrária). Dúvida 7 decidida: A (28/12/2026; entra no Bloco 10). Nada trava.
 
 <a id="indice"></a>
 ## Índice
@@ -13,8 +13,8 @@ Status: Fases 01 a 06 implementadas e verificadas em 24/12/2026. Abertas as dúv
 | [4](#d4) | ✅🤖 | Dá para detectar e quanto pesa |
 | [5](#d5) | ✅ | Curso revogado ou desativado perde as horas |
 | [6](#d6) | 🤖 | Imprecisões pequenas que ficaram |
-| [7](#d7) | 🔴 | Horas da Minha jornada diferentes do Início |
-| [8](#d8) | 🔴 | Nota baixa depois de aprovado |
+| [7](#d7) | ✅ | Horas da Minha jornada diferentes do Início |
+| [8](#d8) | ✅ | Nota baixa depois de aprovado |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
 
@@ -119,7 +119,7 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d7"></a>
-## 7 · 🔴 Horas da Minha jornada diferentes do Início
+## 7 · ✅ Horas da Minha jornada diferentes do Início
 
 **Contexto:** o Início agora soma todo curso concluído, mesmo fora do ar. A Minha jornada soma só os cursos que o aluno ainda enxerga. O mesmo aluno pode ver 102 h num lugar e 2 h no outro.
 
@@ -130,10 +130,14 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 
 ❓ **Pergunta:** A ou B?
 
+📝 **Resposta do dono (28/12/2026), copiada como veio:** "O painel mostra o tempo que o user permanece na plataforma, ao passar/clicar sobre o mesmo o user tem mais informações apenas... no caso de um retorno efetivo e futuro sobre o cálculo de hora serão computadas somente as horas definidas nos cursos." 
+
+📝 **Decisão (28/12/2026):** **A.** A Minha jornada também soma todo curso concluído nas horas, como o Início; a lista de cursos continua só com os visíveis. 🔗 A mudança é no resumo da Minha jornada, que é do Bloco 10: entra na reorganização das fases (Fase 00 do Bloco 10), não neste bloco.
+
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d8"></a>
-## 8 · 🔴 Nota baixa depois de aprovado
+## 8 · ✅ Nota baixa depois de aprovado
 
 **Contexto:** já era assim antes destas fases. Se o aluno foi aprovado e, na mesma abertura do curso, o pacote enviar uma nota abaixo da mínima, o curso volta a "reprovado" e sai das horas. Na verificação, 5 h viraram 0 h. Não sei se algum pacote real faz isso.
 
@@ -143,5 +147,7 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 ⭐ **Recomendação:** A.
 
 ❓ **Pergunta:** A ou B?
+
+📝 **Decisão (28/12/2026):** **A.** "Se ele aumentar a nota, só aumenta..." Entendido: a nota só sobe. Nota mais alta substitui a anterior; nota mais baixa depois de aprovado não desfaz a aprovação nem tira as horas. 🔗 A regra de hoje é a contrária (vale a última nota): falta uma fase para mudar.
 
 [⬆️ Voltar ao índice](#indice)

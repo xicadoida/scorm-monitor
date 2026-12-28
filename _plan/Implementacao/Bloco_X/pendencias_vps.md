@@ -14,7 +14,7 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 08 | Backup; `migrate_add_trilha_ficha.py`; publicar o backend (Fases 02 e 03) |
 | 09 | Backup; `migrate_add_track_visits.py`; publicar o backend (Fase 06) |
 | 14 | Backup; `migrate_add_session_active_seconds.py`; publicar o backend (Fases 01 e 05) |
-| 10 | Publicar o backend (Fase 02, rota da jornada) |
+| 10 | Publicar o backend (Fase 02, rota da jornada); Fase 09 (par e horas da jornada, sem migração); Fase 12 (favoritar trilha: `migrate_add_track_favorites.py` e rotas), antes do frontend das Fases 10, 11, 12 e 13 |
 | 13 | Backup; `migrate_add_contrato_catalogo.py` **antes** de publicar o código; publicar o backend (Fase 02). Depois, rodar o importador para marcar ordem do percurso e ferramentas sem `slug` |
 | 15 | Backup; `migrate_add_estado_acesso.py`; publicar o backend (Fases 02 e 05). O importador `import_catalog_json.py` só roda depois disso, com backup e `--apply` |
 | 17 | Backup; `migrate_add_student_preferences.py` (exige a C1-02); publicar o backend (Fase 01) antes do frontend das Fases 02 e 03 |

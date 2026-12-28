@@ -26,5 +26,6 @@ A saída é o player avisar o servidor de tempos em tempos (batimento) e o servi
 | 04 | Parar de contar quem fica 10 minutos parado (sem deslogar) | implementada e verificada |
 | 05 | Correção: ponto de retomada do curso e tempo escondido fora da conta | implementada e verificada |
 | 06 | Horas convertidas contam todo curso já concluído, mesmo fora do ar | implementada e verificada |
+| [07](Fase_07.md) | A nota do curso só sobe: aprovado não é desfeito por nota baixa (dúvida 8) | pendente |
 
 Dúvidas: `_plan/_duvidas/Bloco_14_tempo_de_estudo.md`.

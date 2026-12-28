@@ -1,39 +1,43 @@
-# Bloco 10 · Fase 12: Tela da trilha mostra o par como um só e o pop-up deixa escolher a versão
+# Bloco 10 · Fase 12: Favoritar uma trilha
 
-Status: bloqueada (aguarda o dono escolher o desenho no protótipo `modelos/curso_par.html`; depende da Fase 11)
+Status: pendente (depende das Fases 05 e 11)
+
+> Renumerada em 28/12/2026 (era a Fase 10). Passa a rodar **depois** da Fase 11 porque as duas mexem em `TrackDetail.jsx`. **Liberada:** o dono escolheu o botão no protótipo.
 
 ## Pedido
-Na tela da trilha (`src/pages/TrackDetail.jsx`), a lista de cursos mostra **um item por par** Essentials e Hands On, só com o nome-base ("Agentes de IA"). Ao clicar, o pop-up do curso (`CourseDetailModal`) deixa o aluno escolher a versão (Essentials, teórica, ou Hands On, prática) e vê os detalhes e o botão "Ir para o curso" daquela versão. Pedido do dono em 23/12/2026; o desenho vem do protótipo.
+O aluno marca uma trilha como favorita para não perder que ela existe. Decisão do dono (23/12/2026): basta um **botão de favorito na própria tela da trilha**, que já existe (`src/pages/TrackDetail.jsx`).
 
 ## Premissas
-- **Bloqueada por decisão do dono.** O protótipo `_plan/Implementacao/Bloco_10/modelos/curso_par.html` (README do bloco, seção "Prévia extra") compara 4 pop-ups (P1 Abas, P2 Alternador, P3 Cartões de escolha, P4 Lado a lado), 3 listas (L1 só o nome do par, L2 nome do par com etiquetas, L3 separados como hoje) e 3 posições do botão de favoritar (F1 a F3, que pertencem à Fase 10). **Antes de implementar, o planejador reescreve esta fase com a escolha**: estilo do pop-up, estilo da lista e a ordem dos blocos do pop-up.
-- Regras já decididas (dúvida 9): o par aparece como um só; ocupa a posição do primeiro dos dois; Essentials ou Hands On sem parceiro na trilha continua um item comum que abre o pop-up de hoje; a carga dos dois continua somando; os dois cursos continuam sendo dois cartões e duas matrículas.
-- 🤖 **Dados:** a Fase 11 entrega `pair_key` e `pair_role` em cada curso de `GET /tracks/{code}`. O front só **agrupa** por `pair_key` (em `src/utils/trackDetail.js`, função pura); não reconhece o par pelo título.
-- 🤖 **Rótulos da versão:** o nome da versão vem de `pair_role` ("Essentials" e "Hands On"); o chip de tipo e o de horas vêm do próprio curso (`course_type`: Teórico ou Prático, `duration_hours`), como o pop-up faz hoje. Nada é inventado.
-- 🤖 **Cada versão tem a sua matrícula e o seu botão:** "Ir para o curso" age sobre a versão escolhida (mesmo fluxo de inscrever e abrir do pop-up atual). O pop-up abre na versão que o aluno já começou; se nenhuma, no Essentials.
-- 🤖 O progresso por versão só aparece se o dono ligar o interruptor "progresso" no protótipo e a tela da trilha já tiver essa informação; senão fica de fora desta fase.
-- Texto de pelo menos 15 px, foco visível, `role` de abas ou de rádio conforme o estilo escolhido, navegação por teclado (setas entre as versões), pop-up fecha por Esc, X e clique no fundo, como hoje. Até 1024 px e no celular tudo continua utilizável (no lado a lado as colunas empilham).
+- Um botão na ficha da trilha (marcador F4) liga e desliga a marca. Só no IAClube (evento não tem trilha).
+- 🤖 Estado vazio e cheio do marcador: contorno (não favorita) e preenchido (favorita); `aria-pressed` informa o estado; texto de dica de pelo menos 15 px; foco visível por teclado, como os outros botões da tela.
+- 🤖 **Onde a marca aparece:** na "Minha jornada", em "Minhas trilhas" (abas Tudo e Trilhas), as favoritas vêm primeiro, com a estrela no cartão. Sem isso o botão não teria efeito visível. Entre favoritas, e entre as demais, vale a ordem de antes. Favorita entra na lista mesmo sem curso matriculado.
+- A aba "Trilhas" do catálogo e o cartão da última trilha na home não mudam.
+- **Decisão do dono (28/12/2026), protótipo `modelos/curso_par.html`:** botão **F4, marcador de livro** pendurado no alto da ficha da trilha, **na cor K2 (laranja)**. Os rótulos "Favoritar" e "Favorita" valem para o texto acessível e a dica (o marcador é um ícone; usar `aria-label`, `aria-pressed` e `title`). A cor laranja do favorito vale para **todos** os lugares onde a marca aparece (botão e estrela nos cartões da jornada).
+- **Prévia da Minha jornada ligada (28/12/2026, interruptor j):** na Minha jornada, as trilhas favoritas vêm primeiro, com a marca no cartão (como já previsto abaixo).
+- `TrackDetail.jsx` também é mexido pela Fase 11 (que roda antes): reler o arquivo antes de editar.
+- Banco: tabela `track_favorites` (`student_code`, `track_id`, `created_at`; chave pelo par), no padrão de `track_visits` (`backend/models.py`), com migração própria e idempotente `backend/migrate_add_track_favorites.py`, no padrão de `backend/migrate_add_track_visits.py`.
+- Rotas: `PUT /tracks/{code}/favorite` e `DELETE /tracks/{code}/favorite`, do próprio usuário logado, idempotentes, com 404 nas mesmas situações de `POST /tracks/{code}/visit`. `GET /tracks/{code}` passa a trazer `favorite` (do usuário logado) e cada trilha de `GET /students/{code}/journey` também.
+- Se salvar falhar, o botão volta ao estado anterior e a tela avisa.
 
 ## Depende de
-- Fase 11 (`pair_key`, `pair_role`), Bloco 08 Fases 04 e 05 (tela da trilha e pop-up) e a escolha do dono. Se a Fase 07 já tiver sido feita, manter a ficha como está.
+- Fase 02 (rota da jornada), Fase 05 (tela da jornada) e Fase 11 (mesmo arquivo, `TrackDetail.jsx`).
 
 ## Escopo
-- Pode mexer: `src/pages/TrackDetail.jsx` e `.css` (lista), `src/components/CourseDetailModal.jsx` e `.css` (seletor de versão), `src/utils/trackDetail.js` (agrupamento), `src/utils/courseDetail.js` (rótulos), `tests/frontend/`.
-- Não mexer: backend, `public/scorm/`, o cartão de trilha do catálogo, a ficha da trilha, o botão de favoritar (Fase 10), `Navbar.jsx`.
+- Pode mexer: `backend/models.py`, `backend/routes/tracks.py`, o arquivo da rota da jornada, `backend/migrate_add_track_favorites.py` (novo), `backend/tests/`, `src/pages/TrackDetail.jsx` e `.css`, a tela e os componentes da jornada, `src/utils/`, `tests/frontend/`.
+- Não mexer: `Navbar.jsx`, player, home, `public/scorm/`.
 
 ## Cobertura de testes
-- `node:test`: o agrupamento junta os dois cursos do par num item, na posição do primeiro; curso sem `pair_key` fica sozinho; ordem preservada; trilha sem par não muda.
-- Teste de navegador (API simulada): lista com 5 pares e 1 curso comum mostra 6 itens; clicar num par abre o pop-up com a escolha e troca o conteúdo ao trocar de versão; "Ir para o curso" usa o curso da versão escolhida; o curso comum abre o pop-up de hoje, sem escolha; Esc fecha. Conferir 1280, 1024 e 500 px.
+- Backend (`unittest`): marcar e desmarcar duas vezes; um aluno não vê a marca do outro; trilha inexistente ou inativa dá 404; a jornada traz `favorite` e inclui favorita sem curso.
+- Frontend (`node:test` e `*.browser.mjs` com API simulada): o botão alterna; falha volta ao estado anterior; favoritas primeiro.
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. A lista da tela da trilha mostra um item por par, com o nome-base, na posição do primeiro dos dois; curso sem parceiro continua um item comum.
-- [ ] 2. O pop-up do par deixa escolher Essentials ou Hands On; ao trocar, tipo, horas, descrição e capítulos mudam, e "Ir para o curso" abre a versão escolhida.
-- [ ] 3. O pop-up de um curso comum é igual ao de hoje.
-- [ ] 4. Teclado (Tab, setas, Esc), texto de pelo menos 15 px e largura de 1280, 1024 e 500 px conferidos em navegador sem janela.
-- [ ] 5. `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam.
+- [ ] 1. A tela da trilha tem o botão de favoritar (marcador laranja pendurado no alto da ficha), e o estado continua depois de recarregar.
+- [ ] 2. Na "Minha jornada", as favoritas aparecem primeiro e com a marca laranja.
+- [ ] 3. A marca é de cada aluno, coberta por teste, e a migração é idempotente.
+- [ ] 4. `python -m unittest discover -s tests` (em `backend/`), `npm run lint`, `npm run build` e `node --test tests/frontend/*.test.mjs` passam.
 
 ## Handoff de deploy
-Só frontend, depois da Fase 11 no ar na VPS (a lista depende de `pair_key`): upload manual de `dist/assets/` e `dist/index.html`.
+Backend com migração e upload manual do frontend. VPS: ver Bloco X.

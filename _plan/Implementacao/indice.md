@@ -53,7 +53,7 @@
 | 09 | [07](Bloco_09/Fase_07.md) | Frontend, acertos no catálogo (hover do evento, carregando e erro) | pendente | Fases 03 e 04 |
 | 09 | [08](Bloco_09/Fase_08.md) | Frontend, última trilha no cartão pequeno de baixo | pendente | Fase 06 |
 | 09 | [09](Bloco_09/Fase_09.md) | Frontend, cabeçalho atual do Figma (IAClube e evento) | pendente | Fase 08 |
-| 10 | [00](Bloco_10/Fase_00.md) | Reavaliar e reorganizar as fases pendentes com as decisões do par e dos comentários (planejamento, sem código) | bloqueada (decisões do dono) | decisões do dono |
+| 10 | [00](Bloco_10/Fase_00.md) | Reavaliar e reorganizar as fases pendentes com as decisões do par e dos comentários (planejamento, sem código) | feita pelo planejador (aguarda verificação) | decisões do dono |
 | 10 | [01](Bloco_10/Fase_01.md) | Minha jornada, Meus Cursos e Minhas Trilhas, descrição do problema e escolha pelo protótipo | decidida | nada |
 | 10 | [02](Bloco_10/Fase_02.md) | Backend, rota da jornada do aluno | pendente | Bloco 09 Fase 06 |
 | 10 | [03](Bloco_10/Fase_03.md) | Frontend, regras da jornada (funções puras) | pendente | Bloco 05 Fase 04 |
@@ -62,10 +62,11 @@
 | 10 | [06](Bloco_10/Fase_06.md) | Frontend, cartão da última trilha na home sem etiqueta e sem contagem (urgente: a primeira depois da Fase 05) | pendente | nada |
 | 10 | [07](Bloco_10/Fase_07.md) | Frontend, ficha da trilha mais cuidada (competência de saída em tópicos) | pendente | nada |
 | 10 | [08](Bloco_10/Fase_08.md) | Busca inteligente nas barras de pesquisa (T4 acha a trilha T4; na jornada, a trilha e depois os cursos dela) | pendente | Fase 05 para a jornada |
-| 10 | [09](Bloco_10/Fase_09.md) | Frontend, cartão de trilha da jornada com no máximo 10 pontos no caminho | pendente | Fase 04 |
-| 10 | [10](Bloco_10/Fase_10.md) | Favoritar uma trilha | pendente | Fases 02 e 05 |
-| 10 | [11](Bloco_10/Fase_11.md) | Backend e números, par Essentials e Hands On conta como um só | pendente | Fase 02 |
-| 10 | [12](Bloco_10/Fase_12.md) | Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão | bloqueada | Fase 11 e escolha do dono no protótipo `curso_par.html` |
+| 10 | [09](Bloco_10/Fase_09.md) | Backend, o par Essentials e Hands On conta como um (`pair_key`, números) e as horas da jornada somam todo curso concluído | pendente | Fase 02 |
+| 10 | [10](Bloco_10/Fase_10.md) | Frontend, cartão de trilha da jornada com um ponto por par e no máximo 10 pontos | pendente | Fase 09 |
+| 10 | [11](Bloco_10/Fase_11.md) | Frontend, tela da trilha com o par como um só e pop-up P6 lado a lado | pendente | Fase 09 |
+| 10 | [12](Bloco_10/Fase_12.md) | Favoritar uma trilha (marcador F4 laranja, backend com migração e frontend) | pendente | Fases 05 e 11 |
+| 10 | [13](Bloco_10/Fase_13.md) | Frontend, comentários do professor dentro do pop-up (estilo C2.1) | pendente | Fase 11 e Bloco 20 Fases 06 e 08 |
 | 11 | [01](Bloco_11/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
 | 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |
@@ -83,6 +84,7 @@
 | 14 | [04](Bloco_14/Fase_04.md) | Parar de contar quem fica parado | pendente | Fase 02 |
 | 14 | [05](Bloco_14/Fase_05.md) | Correção da retomada do curso e do tempo escondido | pendente | Fases 01, 02 e 04 |
 | 14 | [06](Bloco_14/Fase_06.md) | Horas convertidas contam todo curso já concluído | pendente | Fase 01 |
+| 14 | [07](Bloco_14/Fase_07.md) | A nota do curso só sobe (aprovado não é desfeito por nota baixa) | pendente | nada |
 | 15 | [01](Bloco_15/Fase_01.md) | Backend, esquema do estado, do acesso e do evento da trilha (migração e modelos) | implementada e verificada | Bloco 08 Fase 02 |
 | 15 | [02](Bloco_15/Fase_02.md) | Backend, regras de visibilidade e de entrada (publicação, acesso e evento) | implementada e verificada | Fase 01 |
 | 15 | [03](Bloco_15/Fase_03.md) | Backend, importador do catálogo (3 JSONs para o banco, com as regras do dono) | implementada e verificada | Fases 01 e 02 |
@@ -109,9 +111,12 @@
 | 20 | [07](Bloco_20/Fase_07.md) | Tela provisória de cargos e painel por cargo | pendente | Fases 03 a 05 |
 | 20 | [08](Bloco_20/Fase_08.md) | Tela provisória do professor e da empresa, e comentários | pendente | Fases 05 a 07 |
 | 20 | [09](Bloco_20/Fase_09.md) | Envio de curso só pelo mestre e ajustes da verificação | pendente | Fases 02 a 08 |
-| 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | pendente | nada |
-| 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | bloqueada | Fase 01 |
+| 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | dispensada | n/a |
+| 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | dispensada | n/a |
+| 21 | [03](Bloco_21/Fase_03.md) | Backend, baixar o pacote SCORM publicado (só o mestre) | pendente | nada |
+| 21 | [04](Bloco_21/Fase_04.md) | Painel, botão Baixar SCORM | pendente | Fase 03 |
 | 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | prévia pronta, aguarda escolha | nada |
+| 23 | [00](Bloco_23/Fase_00.md) | A dock do aluno não muda (linha de base) | pendente | nada |
 | 23 | [01](Bloco_23/Fase_01.md) | Base visual e barra do modo admin | pendente | nada |
 | 23 | [02](Bloco_23/Fase_02.md) | Início e busca | pendente | Fase 01 |
 | 23 | [03](Bloco_23/Fase_03.md) | Alunos: lista, ficha e novo aluno | pendente | Fases 01 e 02 |
@@ -122,6 +127,7 @@
 | 23 | [08](Bloco_23/Fase_08.md) | Frequência: eventos, calendário e lançamento | pendente | Fases 01 e 02 |
 | 23 | [09](Bloco_23/Fase_09.md) | Turmas e Acessos e perfis no visual novo | pendente | Fases 01 e 02 |
 | 23 | [10](Bloco_23/Fase_10.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 |
+| 23 | [11](Bloco_23/Fase_11.md) | Cantinho na versão final do design | bloqueada | dúvida 5 (retorno do design) |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |

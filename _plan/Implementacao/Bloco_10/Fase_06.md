@@ -21,7 +21,7 @@ Pedido do dono (23/12/2026), ao olhar a home: o cartão da última trilha tem a 
 
 ## Escopo
 - Pode mexer: `src/components/home/HomeTrackCard.jsx`, `src/components/home/Home.css` (só as regras do selo e da contagem), `src/utils/homeCourses.js` (só `countLabel`), `tests/frontend/homeIAClube.browser.mjs` e os testes de `buildHomeTrack` em `tests/frontend/`.
-- Não mexer: `HomeIAClube.jsx` (salvo se passar `countLabel` ao cartão), o mini caminho, a pilha de cartões, o backend, `public/scorm/`, `Fase_02` a `Fase_12`.
+- Não mexer: `HomeIAClube.jsx` (salvo se passar `countLabel` ao cartão), o mini caminho, a pilha de cartões, o backend, `public/scorm/`, `Fase_02` a `Fase_13`.
 
 ## Cobertura de testes
 - Frontend (`node:test`): `buildHomeTrack` devolve `code`, `name`, `percent` e `pathCount` e não devolve `countLabel`.

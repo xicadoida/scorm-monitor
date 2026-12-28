@@ -236,7 +236,7 @@ Status geral (28/12/2026): **bloco implementado**; falta a Fase 09 (ajustes, dú
 
 | Nº | Estado | Pergunta |
 |---|---|---|
-| 11.1 | 🤖 | O pop-up é **o mesmo do Bloco 10**, um só componente (Fase 12 do Bloco 10). Quem decide em que fase a tela dos comentários entra, e a ordem delas, é a **Fase 00 do Bloco 10**, depois das decisões. O Bloco 10 não muda por causa disto. |
+| 11.1 | 🤖 | O pop-up é **o mesmo do Bloco 10**, um só componente (Fase 11 do Bloco 10; os comentários dentro dele são a Fase 13). Quem decide em que fase a tela dos comentários entra, e a ordem delas, é a **Fase 00 do Bloco 10**, depois das decisões. O Bloco 10 não muda por causa disto. |
 | 11.2 | ✅ | **Decisão (24/12/2026):** "Todas": o clique no cartão abre o pop-up em todas as listas em que o aluno vê um curso (Minha jornada, Início, aba Cursos, tela da trilha). Hoje o pop-up só existe na tela da trilha; cada lista adicional é trabalho próprio, a dimensionar na Fase 00 do Bloco 10. |
 | 11.3 | 🤖 | Aluno **sem comentário público** no curso: o pop-up fica igual ao de hoje, sem botão de comentários (nada de aba vazia). Professor e administrador sempre veem o botão. |
 

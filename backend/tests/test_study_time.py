@@ -315,6 +315,94 @@ class StudyTimeRouteTests(unittest.TestCase):
         self.assertEqual(self._study_time(), {"converted_hours": 2, "platform_seconds": 10830})
         self.assertEqual(self._study_time(reader="admin"), self._study_time())
 
+    def _update(self, session_id, **body):
+        """Envia uma atualização da sessão e devolve o registro gravado."""
+        self._post(f"/sessions/{session_id}/update", **body)
+        return self._record(session_id)
+
+    def _result(self, record):
+        return record.status, record.completed, record.completed_at, record.score_raw
+
+    def test_passed_by_score_keeps_approval_and_converted_hours_after_lower_score(self):
+        self._add_course("c1", duration_hours=5)
+        session_id = self._open_course()
+        approved = self._update(session_id, score_raw=90)
+        approved_at = approved.completed_at
+        expected = ("passed", True, approved_at, 90)
+        self.assertEqual(self._result(approved), expected)
+        self.assertIsNotNone(approved_at)
+        self.assertEqual(self._study_time()["converted_hours"], 5)
+
+        for body in (
+            {"score_raw": 40},
+            {"status": "failed"},
+            {"status": "incomplete"},
+            {"status": "browsed"},
+            {"status": "passed"},
+            {"status": "failed", "score_raw": 10},
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(self._result(self._update(session_id, **body)), expected)
+                self.assertEqual(self._study_time()["converted_hours"], 5)
+
+    def test_passed_session_stores_the_higher_score(self):
+        self._add_course("c1")
+        session_id = self._open_course()
+        approved_at = self._update(session_id, score_raw=85).completed_at
+
+        record = self._update(session_id, score_raw=95)
+
+        self.assertEqual(self._result(record), ("passed", True, approved_at, 95))
+
+    def test_passed_declared_by_package_without_score_fails_on_low_score(self):
+        self._add_course("c1", duration_hours=5)
+        session_id = self._open_course()
+        declared = self._update(session_id, status="passed")
+        self.assertEqual((declared.status, declared.completed), ("passed", True))
+
+        record = self._update(session_id, score_raw=40)
+
+        self.assertEqual(self._result(record), ("failed", False, None, 40))
+        self.assertEqual(self._study_time()["converted_hours"], 0)
+
+    def test_passed_declared_by_package_is_confirmed_by_passing_score(self):
+        self._add_course("c1")
+        session_id = self._open_course()
+        declared_at = self._update(session_id, status="passed").completed_at
+
+        record = self._update(session_id, score_raw=80)
+
+        self.assertEqual(self._result(record), ("passed", True, declared_at, 80))
+
+    def test_higher_score_after_low_one_approves(self):
+        self._add_course("c1", duration_hours=5)
+        session_id = self._open_course()
+        self.assertEqual(self._result(self._update(session_id, score_raw=40)), ("failed", False, None, 40))
+
+        record = self._update(session_id, score_raw=80)
+
+        self.assertEqual(self._result(record), ("passed", True, _Clock.current, 80))
+        self.assertEqual(self._study_time()["converted_hours"], 5)
+
+    def test_low_scores_stay_failed_and_keep_the_highest(self):
+        self._add_course("c1", duration_hours=5)
+        session_id = self._open_course()
+        self._update(session_id, score_raw=60)
+
+        record = self._update(session_id, score_raw=30)
+
+        self.assertEqual(self._result(record), ("failed", False, None, 60))
+        self.assertEqual(self._study_time()["converted_hours"], 0)
+
+    def test_course_passing_score_decides_with_the_best_score(self):
+        self._add_course("c1", passing_score=50)
+        session_id = self._open_course()
+        self._update(session_id, score_raw=55)
+
+        record = self._update(session_id, score_raw=45)
+
+        self.assertEqual((record.status, record.completed, record.score_raw), ("passed", True, 55))
+
     def test_student_without_sessions_gets_zeros(self):
         self.assertEqual(self._study_time(), {"converted_hours": 0, "platform_seconds": 0})
 

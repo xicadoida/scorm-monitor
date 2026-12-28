@@ -5,8 +5,24 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Revisão das fases dos Blocos 10, 12 e 14 antes de implementar
+## 2026-12-28 · Bloco 14 Fase 07: a nota do curso só sobe
 **Estado:** pendente
+
+```
+git add CHANGELOG.md backend/routes/sessions.py backend/tests/test_study_time.py _plan/Retorno/Bloco_14/Fase_07.md _plan/Verificacao/Bloco_14/Fase_07.md _plan/fila.csv _plan/painel.csv
+git commit -m "fix: aprovado por nota nao e desfeito por nota menor (Bloco 14 Fase 07)
+
+- a sessao guarda a maior nota e e ela que decide contra a minima do curso
+- sessao ja aprovada ignora status diferente de passed
+- a data da primeira aprovacao nao e sobrescrita por nova nota
+- 7 testes novos em test_study_time.py; suite do backend com 663 testes OK
+- retorno, veredito (APROVADO), fila e painel atualizados"
+```
+
+---
+
+## 2026-12-28 · Revisão das fases dos Blocos 10, 12 e 14 antes de implementar
+**Estado:** commitado (4615daf)
 
 Só planejamento, sem código. Fases pendentes conferidas contra o código. Bloco 10: Fases 09 a 13 acertadas (dados do par, testes que quebrariam, comentários no par) e Fase 14 nova (pop-up em todas as listas). Bloco 12: Fases 01 a 05 acertadas, com a compatibilidade da API antiga. Bloco 14: Fase 07 protege a aprovação obtida por nota. Decisões registradas como dúvidas 14 (Bloco 10), 3 (Bloco 12) e 9 (Bloco 14).
 

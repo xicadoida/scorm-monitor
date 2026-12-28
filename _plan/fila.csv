@@ -99,44 +99,47 @@
 98,20,07,✅,Tela provisória de cargos e painel por cargo,Planejada (27/12/2026); depende de: Fases 03 a 05
 99,20,08,✅,"Tela provisória do professor e da empresa, e comentários",Planejada (27/12/2026); depende de: Fases 05 a 07
 100,20,09,✅,Envio de curso só pelo mestre e ajustes da verificação,Planejada (28/12/2026); depende de: Fases 02 a 08
-101,14,07,⏳,"Backend, a nota do curso só sobe (aprovado não é desfeito)","Pendente: sem dependências; primeira da fila (dúvida 8 do Bloco 14). Só backend, sem migração"
+101,14,07,✅,"Backend, a nota do curso só sobe (aprovado não é desfeito)","Implementada e verificada: APROVADO (11 OK, suíte 663 OK). Só backend, sem migração (VPS: ver Bloco X)"
 102,10,00,🟡,Reavaliar e reorganizar as fases pendentes com as decisões (par e comentários),Feita pelo planejador em 28/12/2026; aguarda verificação. Reordenou as fases 09 a 12 e criou a 13
 103,10,09,⏳,"Backend, o par conta como um e as horas da jornada somam todo curso concluído","Pendente: primeira a rodar; só backend, sem migração (VPS: ver Bloco X)"
 104,10,10,⏳,"Frontend, cartão de trilha da jornada: um ponto por par e no máximo 10",Pendente: depende da Fase 09
 105,10,11,⏳,"Frontend, tela da trilha com o par como um só e pop-up P6 lado a lado",Pendente: depende da Fase 09; desenho escolhido em 28/12/2026
 106,10,12,⏳,Favoritar uma trilha (marcador F4 laranja; backend com migração e frontend),Pendente: depende da Fase 11 (mesmo arquivo TrackDetail.jsx)
 107,10,13,⏳,"Frontend, comentários do professor dentro do pop-up (C2.1)",Pendente: depende da Fase 11 e do Bloco 20 (rotas já feitas)
-108,12,01,⏳,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)",Pendente: depende da seção de preferências do Bloco 17 (já existe)
-109,12,02,⏳,"Frontend, Conta de evento no estilo C6 com a frequência",Pendente: depende da Fase 01
-110,12,03,⏳,"Backend, várias áreas e perfis preferidos (migração)",Pendente: troca a chave de student_area_preferences; exige migração (VPS adiada)
-111,12,04,⏳,"Frontend, Conta escolhe várias áreas e perfis",Pendente: depende das Fases 01 e 03
-112,12,05,⏳,"Frontend, catálogo abre com as várias áreas preferidas",Pendente: depende das Fases 03 e 04
-113,23,00,⏳,A dock do aluno não muda (linha de base),Planejada em 28/12/2026
-114,23,01,⏳,Base visual e barra do modo admin,Planejada em 28/12/2026
-115,23,02,⏳,Início e busca,Planejada em 28/12/2026
-116,23,03,⏳,"Alunos: lista, ficha e novo aluno",Planejada em 28/12/2026
-117,23,04,⏳,Alunos em lote pelo texto,Planejada em 28/12/2026
-118,23,05,⏳,"Cursos: cartões, janela do curso e novo curso",Planejada em 28/12/2026
-119,23,06,⏳,"Trilhas: ver, publicar e ocultar",Planejada em 28/12/2026
-120,23,07,⏳,"Eventos: cartões, ficha e formulário",Planejada em 28/12/2026
-121,23,08,⏳,"Frequência: eventos, calendário e lançamento",Planejada em 28/12/2026
-122,23,09,⏳,Turmas e Acessos e perfis no visual novo,Planejada em 28/12/2026
-123,23,10,⏳,"Celular, limpeza e roteiro de teste",Planejada em 28/12/2026
-124,21,01,⏸️,Estudar como o mestre baixa e confere o pacote SCORM,"Dispensada (28/12/2026): respondida no planejamento; não executar"
-125,21,02,⏸️,Planejar a solução para baixar o pacote SCORM (planejador),"Dispensada (28/12/2026): planejamento feito; não executar"
-126,21,03,⏳,"Backend, baixar o pacote SCORM publicado (só o mestre)",Planejada (28/12/2026); depende de: nada
-127,21,04,⏳,"Painel, botão Baixar SCORM",Planejada (28/12/2026); depende de: Fase 03
-128,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-129,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-130,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-131,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-132,18,01,⏸️,Medição do que o pacote Rise 360 grava,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-133,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-134,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-135,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-136,18,05,⏸️,Telas com o percentual real e roteiro de teste,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-137,23,11,⏸️,Cantinho na versão final do design,Bloqueada: espera o retorno do responsável pelo design (dúvida 5)
-138,23,commit,⏳,Commit do Bloco 23,Depois das fases
-139,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-140,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-141,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+108,10,14,⏳,O clique no cartão abre o pop-up em todas as listas,"Pendente: depende das Fases 11 e 13; rota nova de detalhe do curso, sem migração (VPS: ver Bloco X)"
+109,10,commit,⏳,Commit do Bloco 10,Fases 09 a 14; as Fases 02 a 08 entraram em 183978d e 7df3929
+110,12,01,⏳,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)",Pendente: depende da seção de preferências do Bloco 17 (já existe)
+111,12,02,⏳,"Frontend, Conta de evento no estilo C6 com a frequência",Pendente: depende da Fase 01
+112,12,03,⏳,"Backend, várias áreas e perfis preferidos (migração)",Pendente: troca a chave de student_area_preferences; exige migração (VPS adiada)
+113,12,04,⏳,"Frontend, Conta escolhe várias áreas e perfis",Pendente: depende das Fases 01 e 03
+114,12,05,⏳,"Frontend, catálogo abre com as várias áreas preferidas",Pendente: depende das Fases 03 e 04
+115,12,commit,⏳,Commit do Bloco 12,
+116,23,00,⏳,A dock do aluno não muda (linha de base),Planejada em 28/12/2026
+117,23,01,⏳,Base visual e barra do modo admin,Planejada em 28/12/2026
+118,23,02,⏳,Início e busca,Planejada em 28/12/2026
+119,23,03,⏳,"Alunos: lista, ficha e novo aluno",Planejada em 28/12/2026
+120,23,04,⏳,Alunos em lote pelo texto,Planejada em 28/12/2026
+121,23,05,⏳,"Cursos: cartões, janela do curso e novo curso",Planejada em 28/12/2026
+122,23,06,⏳,"Trilhas: ver, publicar e ocultar",Planejada em 28/12/2026
+123,23,07,⏳,"Eventos: cartões, ficha e formulário",Planejada em 28/12/2026
+124,23,08,⏳,"Frequência: eventos, calendário e lançamento",Planejada em 28/12/2026
+125,23,09,⏳,Turmas e Acessos e perfis no visual novo,Planejada em 28/12/2026
+126,23,10,⏳,"Celular, limpeza e roteiro de teste",Planejada em 28/12/2026
+127,21,01,⏸️,Estudar como o mestre baixa e confere o pacote SCORM,Dispensada (28/12/2026): respondida no planejamento; não executar
+128,21,02,⏸️,Planejar a solução para baixar o pacote SCORM (planejador),Dispensada (28/12/2026): planejamento feito; não executar
+129,21,03,⏳,"Backend, baixar o pacote SCORM publicado (só o mestre)",Planejada (28/12/2026); depende de: nada
+130,21,04,⏳,"Painel, botão Baixar SCORM",Planejada (28/12/2026); depende de: Fase 03
+131,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+132,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+133,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+134,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+135,18,01,⏸️,Medição do que o pacote Rise 360 grava,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+136,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+137,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+138,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+139,18,05,⏸️,Telas com o percentual real e roteiro de teste,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+140,23,11,⏸️,Cantinho na versão final do design,Bloqueada: espera o retorno do responsável pelo design (dúvida 5)
+141,23,commit,⏳,Commit do Bloco 23,Depois das fases
+142,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
+143,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+144,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"

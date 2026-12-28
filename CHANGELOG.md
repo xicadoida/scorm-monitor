@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Protótipo e planejamento do Bloco 23 (modo admin com a marca)
+## 2026-12-28 · Prévia do Bloco 22 (painel de permissões) e ajustes nos protótipos dos Blocos 10 e 12
 **Estado:** pendente
+
+Só protótipo e dúvidas. Bloco 22: prévia com 4 estilos (tabela, pessoa em detalhe, grupos por cargo, quadro), matriz de permissões e concessão de cargo de mentira. Bloco 10: variação C2.1 do comentário (título com a seta do balão para voltar) e decisões do dono registradas na dúvida 13 (pendência 13.1: C2 ou C2.1). Bloco 12: Conta centralizada nos estilos C3 e C4.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_22 _plan/Implementacao/Bloco_10/modelos/curso_par.html _plan/Implementacao/Bloco_12/modelos/conta.html _plan/_duvidas/Bloco_10_minha_jornada.md
+git commit -m "plan: previa do painel de permissoes (Bloco 22) e ajustes nos prototipos 10 e 12
+
+- previa do Bloco 22 com 4 estilos, matriz de cargos e ordem livre
+- Bloco 10: variacao C2.1 do comentario e decisoes na duvida 13
+- Bloco 12: Conta centralizada nos estilos C3 e C4"
+git push
+```
+
+---
+
+## 2026-12-28 · Protótipo e planejamento do Bloco 23 (modo admin com a marca)
+**Estado:** commitado (21bf0da)
 
 Só planejamento e protótipo. O arquivo trazido pelo dono foi para modelos/ com a logo do site no lugar da provisória, e virou 10 fases de frontend. Duas dúvidas abertas, que não travam as fases. O Bloco 22 e o conta.html ficaram de fora.
 

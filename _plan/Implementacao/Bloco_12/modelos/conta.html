@@ -114,7 +114,9 @@ button, input { font-family: inherit; font-size: 15px; }
 .c2 .col { display: flex; flex-direction: column; gap: 24px; }
 
 /* ===== C3 menu lateral interno + painel ===== */
-.c3 .grade { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 32px; align-items: start; }
+.c3 .grade { display: grid; grid-template-columns: 240px minmax(0,760px); gap: 32px; align-items: start; }
+/* o título "Conta" e o bloco menu + painel dividem a mesma largura (240 + 32 + 760), centralizada: o título nasce na borda esquerda do menu */
+.c3 .pv-tit, .c3 .grade { width: min(1032px, 100%); margin-inline: auto; }
 .c3 .lat { background: var(--white); border: 1px solid #D9DEE7; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 16px; }
 .pv-li { text-align: left; padding: 12px 16px; border-radius: 12px; border: 0; background: transparent; color: var(--navy); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .pv-li.on { background: var(--navy); color: var(--white); }
@@ -123,11 +125,11 @@ button, input { font-family: inherit; font-size: 15px; }
 .c3 .painel { max-width: 760px; }
 
 /* ===== C4 abas internas ===== */
-.c4 .abas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 2px solid var(--linha); }
+.c4 .abas { display: flex; gap: 8px; flex-wrap: wrap; max-width: 860px; margin: 0 auto 20px; border-bottom: 2px solid var(--linha); }
 .pv-ab { padding: 10px 20px; border: 0; background: transparent; font-weight: 700; color: var(--suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .pv-ab.on { color: var(--navy); border-bottom-color: var(--orange); }
 .pv-ab.pg.on { border-bottom-color: var(--falta); color: var(--falta); }
-.c4 .painel { max-width: 860px; }
+.c4 .painel { max-width: 860px; margin: 0 auto; }
 
 /* ===== C5 acordeão (uma página, seções recolhíveis) ===== */
 .c5 .acc { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }

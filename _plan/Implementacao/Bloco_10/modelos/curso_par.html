@@ -432,6 +432,11 @@ html[data-k="K4"] { --fb-bd: var(--navy); --fb-fg: var(--navy); --fb-obd: var(--
 .pc-inner { padding-right: 2px; }
 @media (max-width: 1240px) { .pc-wrap.wide .pc-bubble { right: 14px; } .cm8 .pc-wrap.wide .pc-preview { right: 14px; } .cm5 .pc-wrap.wide .pc-arrow { display: none; } }
 .pc-back { text-align: left; }
+.pc-t21 { margin-bottom: 18px; }
+.pc-back21 { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pc-back21 .sinal { display: inline-flex; color: var(--orange); }
+.pc-back21 .sinal svg { width: 32px; height: 32px; margin-left: -6px; stroke-width: 4; }
+.pc-back21:hover { text-decoration: underline; }
 .pcp, .pcs { display: flex; flex-direction: column; }
 .pcp > .pv-actions:last-child, .pcs > .pv-actions:last-child { margin-top: auto; padding-top: 16px; }
 @media (max-width: 900px) { .pv-overlay.pc { padding: 16px; } }
@@ -683,8 +688,8 @@ function mover(de, para) {
 }
 
 /* ===== comentários do professor (Bloco 20): vêm de comentarios_popup.html; classes pc-* e cm2..cm8 ===== */
-const CM_ESTILOS = ['C0', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'];
-const CM_NOMES = { C0: 'Nenhum (pop-up como está)', C2: 'Balão no cantinho', C3: 'Painel encostado ao lado', C4: 'Abas dentro da janela', C5: 'Carrossel com setas', C6: 'Botão ao lado do Ir para o curso', C7: 'Linguetas no alto', C8: 'Balão com prévia' };
+const CM_ESTILOS = ['C0', 'C2', 'C2.1', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'];
+const CM_NOMES = { C0: 'Nenhum (pop-up como está)', C2: 'Balão no cantinho', 'C2.1': 'Balão no cantinho; título com a seta do balão para voltar', C3: 'Painel encostado ao lado', C4: 'Abas dentro da janela', C5: 'Carrossel com setas', C6: 'Botão ao lado do Ir para o curso', C7: 'Linguetas no alto', C8: 'Balão com prévia' };
 const CM_PAPEIS = ['a', 'p', 'm'];
 const CM_NOMES_P = { a: 'Aluno', p: 'Professor (Helena)', m: 'Administrador' };
 const CM_FICHAS = [['z', 'Sem comentário público (o aluno não vê nada)'], ['m', 'Muitos comentários (testa a rolagem)']];
@@ -802,12 +807,14 @@ function cmCamada(corpo, headK) {
   let acaoK = `<div class="pv-actions">${ir}</div>`;
   if (c === 'C6') acaoK = `<div class="pv-actions" style="justify-content:space-between"><button type="button" class="pc-cbtn" ${aba('d')}>‹ Voltar aos detalhes</button>${ir}</div>`;
   const voltar = (c === 'C2' || c === 'C8') ? `<button type="button" class="pc-back" ${aba('d')}>‹ Voltar aos detalhes do curso</button>` : '';
-  const pagK = headK + (c === 'C4' ? abasPg() : '') + voltar + cmComentarios({ semTitulo: c === 'C4' }) + acaoK;
+  // C2.1: o próprio título vira o botão de voltar, com "<" na frente (sem linha extra)
+  const headK2 = c === 'C2.1' ? headK.replace(/<h2 class="pv-mtitle">([\s\S]*?)<\/h2>/, (m0, t) => `<h2 class="pv-mtitle pc-t21"><button type="button" class="pc-back21" ${aba('d')} aria-label="Voltar aos detalhes do curso"><span class="sinal" aria-hidden="true">${cmIcone(true)}</span>${t}</button></h2>`) : headK;
+  const pagK = headK2 + (c === 'C4' ? abasPg() : '') + voltar + cmComentarios({ semTitulo: c === 'C4' }) + acaoK;
   const pilha = () => `<div class="pc-pages"><div class="pcp ${emCom ? '' : 'on'}" ${emCom ? 'inert aria-hidden="true"' : ''}>${detalhe}</div><div class="pcp ${emCom ? 'on' : ''}" ${emCom ? '' : 'inert aria-hidden="true"'}>${pagK}</div></div>`;
   const alvo = emCom ? 'd' : 'k';
   const bolha = ver ? `<button type="button" class="pc-bubble" ${aba(alvo)} aria-label="${emCom ? 'Voltar aos detalhes do curso' : `Ver comentários do curso (${n})`}">${cmIcone(emCom)}${emCom ? '' : `<span class="ct" aria-hidden="true">${n}</span>`}</button>` : '';
   let inner = ver ? pilha() : rest, extra = '', fora = '', attr = '';
-  if (c === 'C2') fora = bolha;
+  if (c === 'C2' || c === 'C2.1') fora = bolha;
   else if (c === 'C3') {
     inner = rest;
     extra = ver ? `<button type="button" class="pc-handle" ${aba(alvo)} aria-expanded="${emCom}" aria-controls="cmlado">${emCom ? 'Fechar comentários ‹' : `Comentários · ${n} ›`}</button>` : '';
@@ -829,7 +836,7 @@ function cmCamada(corpo, headK) {
     }
   }
   const html = `<div class="pc-wrap${wide ? ' wide' : ''}${c === 'C3' && !emCom ? ' fechado' : ''}"><div class="${cls} pc"${attrs}>${fechar}<div class="pc-inner">${inner}</div>${extra}</div>${fora}</div>`;
-  return { html, attr, cls: 'cm' + c.slice(1) };
+  return { html, attr, cls: 'cm' + c.slice(1).split('.')[0] };
 }
 const CM_MAX = 3;   // até 3 comentários a janela cresce; do 4º em diante, rolagem
 function cmMedir() {
@@ -862,7 +869,7 @@ function cmHash() {
   return '-cs' + cm.c + '-cp' + cm.papel + '-ct' + cm.aba + '-cf' + fl + (cm.filAberto ? '-cfo' : '') + (cm.fil.vis ? '-cfv' + cm.fil.vis : '');
 }
 function cmLer(t) {
-  const s = t.find(x => /^cs(C[02-8])$/.test(x)); if (s) cm.c = s.slice(2);
+  const s = t.find(x => /^cs(C[02-8]|C2\.1)$/.test(x)); if (s) cm.c = s.slice(2);
   const p = t.find(x => /^cp[apm]$/.test(x)); if (p) cm.papel = p.slice(2);
   const a = t.find(x => /^ct[dk]$/.test(x)); if (a) cm.aba = a.slice(2);
   const f = t.find(x => /^cf[zm0]+$/.test(x)); if (f) Object.keys(cm.fl).forEach(k => { cm.fl[k] = f.includes(k); });
@@ -870,7 +877,7 @@ function cmLer(t) {
   const fv = t.find(x => /^cfv(adm|pub|oculto)$/.test(x)); if (fv) cm.fil.vis = fv.slice(3);
 }
 function cmMenu() {
-  const g = (rot, lista, nomes, chave) => `<div class="rot">${rot}</div><div class="linha">${lista.map(k => `<button type="button" aria-pressed="${cm[chave] === k}" data-cm="${chave}" data-v="${k}" title="${nomes[k]}">${k.length === 2 ? k + ' ' : ''}${nomes[k]}</button>`).join('')}</div>`;
+  const g = (rot, lista, nomes, chave) => `<div class="rot">${rot}</div><div class="linha">${lista.map(k => `<button type="button" aria-pressed="${cm[chave] === k}" data-cm="${chave}" data-v="${k}" title="${nomes[k]}">${/^C\d/.test(k) ? k + ' ' : ''}${nomes[k]}</button>`).join('')}</div>`;
   return g('Comentários do professor (Bloco 20): estilo', CM_ESTILOS, CM_NOMES, 'c')
     + g('Quem está olhando', CM_PAPEIS, CM_NOMES_P, 'papel')
     + `<div class="rot">Tela dos comentários</div><div class="linha"><button type="button" aria-pressed="${cm.aba === 'd'}" data-cm="aba" data-v="d">Detalhes</button><button type="button" aria-pressed="${cm.aba === 'k'}" data-cm="aba" data-v="k">Comentários</button></div>`

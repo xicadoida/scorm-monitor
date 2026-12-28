@@ -22,7 +22,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | [10](#d10) | ✅ | Busca inteligente nas barras de pesquisa (Fase 08) |
 | [11](#d11) | 🤖 | Acertos da jornada antes de publicar |
 | [12](#d12) | 🤖 | Alcance da busca nova |
-| [13](#d13) | 🔴 | Qual estilo dos comentários do professor no pop-up |
+| [13](#d13) | 🟡📢 | Qual estilo dos comentários do professor no pop-up |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -296,7 +296,7 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 ---
 
 <a id="d13"></a>
-## 13 · 🔴 Qual estilo dos comentários do professor no pop-up (C2 na frente)
+## 13 · 🟡📢 Qual estilo dos comentários do professor no pop-up (C2 na frente)
 
 **Contexto:** a prévia [curso_par.html](../Implementacao/Bloco_10/modelos/curso_par.html) tem 7 estilos para o aluno, o professor e o administrador chegarem aos comentários dentro do pop-up do curso, sem janela por cima. A janela não muda de tamanho ao trocar de tela; a lista cresce até 3 comentários e depois rola.
 
@@ -314,6 +314,14 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 ⭐ **Recomendação:** o **C2**; o C8 é a versão dele que já "conta" o comentário (autor e começo do texto) se você quiser chamar mais a atenção.
 
 ❓ **Pergunta:** qual estilo vai para o site (C2 a C8)? Se for o C2, o C8 ou outro, dá para pedir ajustes ou variações.
+
+📝 **Decisão (28/12/2026):** o dono escolheu o **C2** e fechou as demais escolhas do protótipo no estado `curso_par.html#abc-P6-L1-F4-K2-pju-o-csC2-cpa-ctd-cfm`: pop-up P6 (lado a lado alinhado), lista L1 (só o nome do par), favoritar F4 (marcador de livro), cor K2 (laranja), interruptores `p`, `j` e `u` ligados, ordem original dos blocos. O designer pediu uma variação, o **C2.1**: mesmo balão, e some o link "‹ Voltar aos detalhes do curso" e o próprio título laranja ganha na frente a mesma seta do botão do balão (SVG do C2) em laranja, mais grossa, com o título no peso normal (800), clicável para voltar; o espaço sob o título fica com metade do que o link ocupava. Prévia feita; falta o dono dizer se fica o C2 ou o C2.1.
+
+📢 **Pendências:**
+
+| Sub | Estado | O que falta |
+|---|---|---|
+| 13.1 | 🔴 | C2 ou C2.1 (título com a seta do balão para voltar)? |
 
 🔗 Movida do Bloco 20 (era a dúvida 12 de lá, 24/12/2026), porque o pop-up é implementado aqui. Entra na Fase 00. As regras de quem vê e escreve comentários (cargos) seguem no Bloco 20; a 11.2 de lá já está respondida (todas as listas).
 

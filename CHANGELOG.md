@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Bloco 14 Fase 07: a nota do curso só sobe
+## 2026-12-28 · README simplificado para subir o servidor local
 **Estado:** pendente
+
+Só o README. Ficou com a primeira vez, o terminal A (API), o terminal B (frontend) e os endereços para conferir. Saíram checklists, publicação VPS, homologação e testes: continuam em `AGENTS.md` e `docs/`. Versão anterior: `git show HEAD:README.md`.
+
+```
+git add CHANGELOG.md README.md
+git commit -m "docs: simplifica o README para subir o servidor local
+
+- deixa so a primeira vez, o terminal A (API) e o terminal B (frontend)
+- tira checklists, publicacao VPS, homologacao e testes do README
+- detalhes continuam em AGENTS.md e docs/"
+git push
+```
+
+---
+
+## 2026-12-28 · Bloco 14 Fase 07: a nota do curso só sobe
+**Estado:** commitado (5993f4d)
 
 ```
 git add CHANGELOG.md backend/routes/sessions.py backend/tests/test_study_time.py _plan/Retorno/Bloco_14/Fase_07.md _plan/Verificacao/Bloco_14/Fase_07.md _plan/fila.csv _plan/painel.csv

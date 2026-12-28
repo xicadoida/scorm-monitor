@@ -18,7 +18,9 @@ Decisões do dono, por extenso (28/12/2026, protótipo `curso_par.html`):
 - 🤖 **Dados:** a Fase 09 entrega `pair_key` e `pair_role` em cada curso de `GET /tracks/{code}`. O front só **agrupa** por `pair_key` (função pura em `src/utils/trackDetail.js`); não reconhece o par pelo título.
 - 🤖 **Rótulos da versão:** o nome vem de `pair_role` ("Essentials" e "Hands On"); o chip de tipo e o de horas vêm do próprio curso (`course_type`, `duration_hours`), como o pop-up faz hoje. Nada é inventado.
 - 🤖 **Cada versão tem a sua matrícula e o seu botão:** "Ir para o curso" age sobre a versão da coluna (mesmo fluxo de inscrever e abrir do pop-up atual); o texto do botão cita a versão ("Ir para Essentials", "Ir para Hands On"), como no protótipo.
-- 🤖 **Progresso por versão:** sem backend novo. Usa o progresso por curso que a tela já recebe (os cursos em que o aluno está matriculado, `enrolledCourses`, que o `Dashboard` já tem); versão sem matrícula mostra "Não iniciado". Se a tela da trilha não receber o progresso, passá-lo do `Dashboard` pelas props.
+- 🤖 **Progresso por versão:** sem backend novo. `enrolledCourses` **não** traz progresso; ele está em `progressData`, no `Dashboard` (`src/pages/Dashboard.jsx`), que hoje não é passado ao `TrackDetail`. Passar por props e calcular como o resto do site (estimativa 0/50/100, então "em andamento" mostra 50%). Versão sem matrícula mostra "Não iniciado".
+- 🤖 **Curso cujo título não termina em Essentials nem Hands On:** pop-up de uma coluna, sem título de coluna, botão "Ir para o curso". O título do par vem de `pair_name` (Fase 09); o front não corta o título sozinho.
+- 🤖 **Par com uma versão aberta e outra restrita (`closed` ou `paid`):** o item da lista só mostra "Acesso restrito" se as **duas** forem restritas; no pop-up, cada coluna segue o seu próprio curso.
 - 🤖 **Abertura do pop-up:** abre com as duas colunas; nada de versão "escolhida" (o P6 mostra as duas ao mesmo tempo). O foco vai para o botão fechar; Tab percorre as duas colunas.
 - Texto de pelo menos 15 px, foco visível, `role="dialog"` com `aria-modal`, pop-up fecha por Esc, X e clique no fundo, como hoje. Até 1024 px e no celular tudo continua utilizável (as colunas empilham até 700 px).
 
@@ -26,11 +28,12 @@ Decisões do dono, por extenso (28/12/2026, protótipo `curso_par.html`):
 - Fase 09 (`pair_key`, `pair_role`), Bloco 08 Fases 04 e 05 (tela da trilha e pop-up, já entregues). A Fase 07 do bloco (ficha em tópicos) já foi feita: manter a ficha como está.
 
 ## Escopo
-- Pode mexer: `src/pages/TrackDetail.jsx` e `.css` (lista), `src/components/CourseDetailModal.jsx` e `.css` (pop-up do par), `src/utils/trackDetail.js` (agrupamento), `src/utils/courseDetail.js` (rótulos), `tests/frontend/`.
+- Pode mexer: `src/pages/TrackDetail.jsx` e `.css` (lista), `src/components/CourseDetailModal.jsx` e `.css` (pop-up do par), `src/utils/trackDetail.js` (agrupamento), `src/utils/courseDetail.js` (rótulos), `src/pages/Dashboard.jsx` (só passar `progressData` ao `TrackDetail`), `src/components/Modal.jsx` e `Modal.css` (`.modal-card` tem 674 px fixos: criar opção de largura, sem mudar o padrão), `tests/frontend/`.
 - Não mexer: backend, `public/scorm/`, o cartão de trilha do catálogo, a ficha da trilha, o botão de favoritar (Fase 12), os comentários (Fase 13), `Navbar.jsx`.
 
 ## Cobertura de testes
 - `node:test`: o agrupamento junta os dois cursos do par num item, na posição do primeiro; curso sem `pair_key` fica sozinho; ordem preservada; trilha sem par não muda; rótulo de progresso por versão (concluído, em andamento com percentual, não iniciado).
+- Testes existentes que ficam defasados com o padrão novo: `tests/frontend/courseDetail.browser.mjs` ("Ir para o curso" nas linhas 53 e 139; chips acima do título nas 110-112), `courseDetail.test.mjs` e `restrictedCards.test.mjs` (teste do pop-up de curso restrito).
 - Teste de navegador (API simulada): lista com 5 pares e 1 curso comum mostra 6 itens; clicar num par abre o pop-up com as duas colunas alinhadas; "Ir para o curso" de cada coluna usa o curso da versão; o curso comum abre o pop-up do padrão dos pares com uma coluna só; Esc fecha. Conferir 1280, 1024 e 500 px.
 
 ## Checklist de verificação (critérios de aceite)

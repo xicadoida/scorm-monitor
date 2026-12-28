@@ -27,6 +27,7 @@ Pedido do dono (23/12/2026), olhando um cartão de trilha com **16 cursos**: o c
 
 ## Cobertura de testes
 - Frontend (`node:test`): o agrupamento junta os dois cursos do par em um ponto, na posição do primeiro; curso sem `pair_key` fica sozinho; a função de corte devolve no máximo 10 unidades; com 3, 10, 11 e 16 unidades devolve 3, 10, 10 e 10; a lista vazia continua sem caminho.
+- Testes existentes que mudam: `tests/frontend/journeyComponents.test.mjs:95-106` (espera 12 e 20 pontos; passam a 10) e `tests/frontend/journeyComponents.browser.mjs:216` (exige quebra de linha em trilhas de 12 e 20; com no máximo 10 pontos não há quebra; fixture em `tests/frontend/fixtures/journey.jsx:29`).
 - Navegador (fixture da jornada): uma trilha de 16 unidades desenha 10 pontos, o último é o ponto final, e a capa mostra a contagem recebida; uma trilha com 4 cursos, sendo 2 um par, desenha 3 pontos.
 
 ## Checklist de verificação (critérios de aceite)

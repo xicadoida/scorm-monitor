@@ -67,6 +67,7 @@
 | 10 | [11](Bloco_10/Fase_11.md) | Frontend, tela da trilha com o par como um só e pop-up P6 lado a lado | pendente | Fase 09 |
 | 10 | [12](Bloco_10/Fase_12.md) | Favoritar uma trilha (marcador F4 laranja, backend com migração e frontend) | pendente | Fases 05 e 11 |
 | 10 | [13](Bloco_10/Fase_13.md) | Frontend, comentários do professor dentro do pop-up (estilo C2.1) | pendente | Fase 11 e Bloco 20 Fases 06 e 08 |
+| 10 | [14](Bloco_10/Fase_14.md) | O clique no cartão abre o pop-up em todas as listas | pendente | Fases 11 e 13 |
 | 11 | [01](Bloco_11/Fase_01.md) | Trazer e organizar os ícones SVG de áreas e perfis e gerar o `index.json` | pendente | nada |
 | 11 | [02](Bloco_11/Fase_02.md) | Frontend, funções do índice e componente AreaProfileIcon | pendente | Fase 01 |
 | 11 | [03](Bloco_11/Fase_03.md) | Frontend, ícones nos menus D4 e na etiqueta de área da trilha | pendente | Fase 02 |

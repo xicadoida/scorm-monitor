@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Decisões do Bloco 22 (visual) e do Bloco 23 (e-mail E9)
+## 2026-12-28 · Revisão das fases dos Blocos 10, 12 e 14 antes de implementar
 **Estado:** pendente
+
+Só planejamento, sem código. Fases pendentes conferidas contra o código. Bloco 10: Fases 09 a 13 acertadas (dados do par, testes que quebrariam, comentários no par) e Fase 14 nova (pop-up em todas as listas). Bloco 12: Fases 01 a 05 acertadas, com a compatibilidade da API antiga. Bloco 14: Fase 07 protege a aprovação obtida por nota. Decisões registradas como dúvidas 14 (Bloco 10), 3 (Bloco 12) e 9 (Bloco 14).
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/ _plan/Implementacao/Bloco_12/ _plan/Implementacao/Bloco_14/Fase_07.md _plan/Implementacao/indice.md _plan/_duvidas/Bloco_10_minha_jornada.md _plan/_duvidas/Bloco_12_aba_conta.md _plan/_duvidas/Bloco_14_tempo_de_estudo.md
+git commit -m "plan: revisa as fases dos blocos 10, 12 e 14 antes de implementar
+
+- bloco 10: fases 09 a 13 acertadas contra o codigo
+- bloco 10: fase 14 nova, pop-up do curso em todas as listas
+- bloco 12: fases 01 a 05 acertadas, sem apagar preferencia na API antiga
+- bloco 14: fase 07 protege a aprovacao obtida por nota
+- duvidas e indice atualizados"
+git push
+```
+
+---
+
+## 2026-12-28 · Decisões do Bloco 22 (visual) e do Bloco 23 (e-mail E9)
+**Estado:** commitado (cd7ff46)
 
 Só planejamento. Bloco 22: visual escolhido pelo link `#cab-E1-m-cmk-g1-x2-u1` (dúvida 4 nova). Bloco 23: estilo do e-mail E9 pelo link `#ltxbr-E9-111-1`, com a dúvida 7 fechada e a Fase 20 liberada. Índice e READMEs atualizados.
 

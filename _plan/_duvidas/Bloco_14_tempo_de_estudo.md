@@ -15,6 +15,7 @@ Status: Fases 01 a 06 implementadas e verificadas em 24/12/2026. Dúvida 8 decid
 | [6](#d6) | 🤖 | Imprecisões pequenas que ficaram |
 | [7](#d7) | ✅ | Horas da Minha jornada diferentes do Início |
 | [8](#d8) | ✅ | Nota baixa depois de aprovado |
+| [9](#d9) | 🤖 | Aprovado só pelo pacote, depois nota baixa |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude
 
@@ -149,5 +150,16 @@ O batimento é 1 gravação por minuto por aluno: 200 alunos juntos dão cerca d
 ❓ **Pergunta:** A ou B?
 
 📝 **Decisão (28/12/2026):** **A.** "Se ele aumentar a nota, só aumenta..." Entendido: a nota só sobe. Nota mais alta substitui a anterior; nota mais baixa depois de aprovado não desfaz a aprovação nem tira as horas. 🔗 A regra de hoje é a contrária (vale a última nota): falta uma fase para mudar.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d9"></a>
+## 9 · 🤖 Aprovado só pelo pacote, depois nota baixa
+
+**Contexto:** alguns pacotes declaram "aprovado" antes de corrigir o questionário. O site manda, 1 s depois, a nota calculada pelas respostas, justamente para desfazer isso. A Fase 07, como estava escrita, protegeria qualquer aprovação, e um aluno com nota 40 continuaria aprovado.
+
+🤖 **Resolvida por mim (28/12/2026, reversível):** a proteção vale para quem foi aprovado **por nota** (sua decisão da dúvida 8). Se o "aprovado" veio só do pacote, a nota ainda decide, como hoje. Além disso, depois de aprovado, um aviso de "reprovado" ou "incompleto" do pacote não tira mais a conclusão nem as horas.
 
 [⬆️ Voltar ao índice](#indice)

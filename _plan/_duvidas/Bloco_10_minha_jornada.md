@@ -23,6 +23,7 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | [11](#d11) | 🤖 | Acertos da jornada antes de publicar |
 | [12](#d12) | 🤖 | Alcance da busca nova |
 | [13](#d13) | ✅ | Qual estilo dos comentários do professor no pop-up |
+| [14](#d14) | 🤖 | Acertos das fases antes de implementar |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -320,5 +321,27 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 📝 **Decisão final (28/12/2026):** o dono escolheu o **C2.1**. Vai para o site: balão no cantinho e título laranja com a seta do balão na frente, clicável para voltar.
 
 🔗 Movida do Bloco 20 (era a dúvida 12 de lá, 24/12/2026), porque o pop-up é implementado aqui. Entra na Fase 00. As regras de quem vê e escreve comentários (cargos) seguem no Bloco 20; a 11.2 de lá já está respondida (todas as listas).
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d14"></a>
+## 14 · 🤖 Acertos das fases antes de implementar
+
+**Contexto:** revisão das Fases 09 a 13 contra o código, antes de rodar.
+
+🤖 **Resolvida por mim (28/12/2026, reversível):**
+
+| Fase | O que faltava | Como ficou |
+|---|---|---|
+| 09 | A jornada não recebia os dados do par; reuso das horas não cabia no escopo | Campos do par e nome de exibição em todas as rotas de trilha; escopo ampliado |
+| 10 e 12 | Testes que quebrariam sem aviso | Citados na fase |
+| 11 | A tela não recebia o progresso; a janela tem largura fixa | Passa o progresso; opção de largura |
+| 11 | Par com uma versão restrita | "Acesso restrito" na lista só se as duas forem |
+| 13 | Comentários são por curso e o par tem dois | Junta os dois; "Curso todo" grava no primeiro |
+| 14 (nova) | Sua decisão de abrir o pop-up em todas as listas não tinha fase | Fase criada |
+
+⚠️ No par, o comentário "Curso todo" fica gravado numa das versões: quem só está matriculado na outra não o vê.
 
 [⬆️ Voltar ao índice](#indice)

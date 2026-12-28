@@ -118,3 +118,5 @@ A escolha fica na URL: `#<ordem em letras abc>-<P>-<L>-<F>-<K>-<interruptores p 
 - Se o progresso e a matrícula valem por versão (a prévia supõe que sim) e o que a "Minha jornada" mostra para um par.
 - Não testado: arrastar e soltar na ordem do menu; aparelho real.
 
+## Revisão de 28/12/2026
+Fases 09 a 13 conferidas contra o código (dúvida 14). Criada a [Fase 14](Fase_14.md): o clique no cartão abre o pop-up em todas as listas (depende das Fases 11 e 13).

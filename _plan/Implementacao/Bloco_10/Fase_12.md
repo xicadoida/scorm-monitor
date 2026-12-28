@@ -28,6 +28,7 @@ O aluno marca uma trilha como favorita para não perder que ela existe. Decisão
 
 ## Cobertura de testes
 - Backend (`unittest`): marcar e desmarcar duas vezes; um aluno não vê a marca do outro; trilha inexistente ou inativa dá 404; a jornada traz `favorite` e inclui favorita sem curso.
+- Testes existentes que quebram: `backend/tests/test_role_views.py:372` trata toda rota de escrita fora de `OWN_ACCOUNT_WRITES` (linhas 40-61) como de administrador e espera 403; incluir `PUT` e `DELETE /tracks/{code}/favorite` nessa lista. O campo `favorite` muda as comparações exatas de `test_track_detail.py:161` e `test_journey.py:222`.
 - Frontend (`node:test` e `*.browser.mjs` com API simulada): o botão alterna; falha volta ao estado anterior; favoritas primeiro.
 
 ## Checklist de verificação (critérios de aceite)

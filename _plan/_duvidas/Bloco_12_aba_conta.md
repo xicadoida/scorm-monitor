@@ -1,6 +1,6 @@
 # Dúvidas · Bloco 12 · Aba Conta
 
-Status geral (28/12/2026): estilo C6 escolhido (dúvida 1); planejado em 3 fases. O dono decidiu que o aluno escolhe **várias áreas** (dúvida 2); isso virou as Fases 03, 04 e 05.
+Status geral (28/12/2026): estilo C6 escolhido (dúvida 1); planejado em 5 fases. O dono decidiu que o aluno escolhe **várias áreas** (dúvida 2); isso virou as Fases 03, 04 e 05.
 
 <a id="indice"></a>
 ## Índice
@@ -9,6 +9,7 @@ Status geral (28/12/2026): estilo C6 escolhido (dúvida 1); planejado em 3 fases
 |---|---|---|
 | [1](#d1) | ✅ | Estilo da aba Conta e opções da prévia |
 | [2](#d2) | ✅ | Uma área ou várias áreas preferidas |
+| [3](#d3) | 🤖 | Acertos das fases antes de implementar |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -53,5 +54,25 @@ Status geral (28/12/2026): estilo C6 escolhido (dúvida 1); planejado em 3 fases
 🤖 **Resolvida por mim (regra do catálogo, reversível):** o catálogo abre mostrando os cursos de **qualquer** uma das áreas preferidas (e, se houver perfis escolhidos, de qualquer um desses perfis, desde que também combine com as áreas); o menu Área mostra "N áreas" e o Perfil "N perfis". Escolher uma opção nos menus durante a visita troca para escolha única, só naquela visita.
 
 🔗 Fases: 03 backend (várias áreas e perfis, com migração), 04 Conta, 05 catálogo. As Fases 01 e 02 seguem com uma área, e a 04 troca depois.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d3"></a>
+## 3 · 🤖 Acertos das fases antes de implementar
+
+**Contexto:** revisão das Fases 01 a 05 contra o código, antes de rodar. Nada estava implementado, mas algumas frases levariam a erro.
+
+🤖 **Resolvida por mim (28/12/2026, reversível):**
+
+| Fase | O que estava errado ou faltando | Como ficou na fase |
+|---|---|---|
+| 01 | Botões e campos usam estilo de cartão azul e sumiriam no cartão branco | Estilos próprios da Conta, sem mexer no tema compartilhado; largura até 860 px |
+| 01 | Cor do foco, título "Conta" no topo e resumo incompleto | Foco na cor do ambiente; título do topo sai, como no C6; resumo cobre só área, só perfil e carregando |
+| 02 | A carteira repetiria nome, e-mail e os três números da faixa | No acordeão ficam só legenda e módulos |
+| 03 | Um teste antigo quebraria; a ordem das listas não estava definida | Teste roda as duas migrações; ordem fixa; erro 422 |
+| 04 | A API atual apagaria a preferência ao receber só as listas, respondendo sucesso | Envia também os campos antigos; o catálogo continua lendo a primeira área e perfil até a Fase 05 |
+| 05 | Uma lista vazia contaria como filtro ligado; "escolha única" não estava definida | Escopo cobre todo uso do filtro; regra dos menus escrita |
 
 [⬆️ Voltar ao índice](#indice)

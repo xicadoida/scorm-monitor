@@ -44,4 +44,6 @@ Escolhido `modelos/conta_v2.html#daebc-C6-ia-pf2-pe1-ma`: estilo **C6** (faixa d
 | [04](Fase_04.md) | Conta: escolher várias áreas e perfis (menus de escolha múltipla) | Fases 01 e 03 | só frontend (exige a 03 no ar) |
 | [05](Fase_05.md) | Catálogo abre com as várias áreas e perfis preferidos | Fases 03 e 04 | só frontend |
 
+Fases revisadas contra o código em 28/12/2026 (dúvida 3).
+
 Decisões em `_plan/_duvidas/Bloco_12_aba_conta.md` (1 estilo C6; 2 várias áreas, escolhida pelo dono em 28/12/2026, que reverte a dúvida 6 do Bloco 17). Planejado em 5 fases.

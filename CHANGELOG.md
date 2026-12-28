@@ -5,10 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Prévia do Bloco 22 (painel de permissões) e ajustes nos protótipos dos Blocos 10 e 12
+## 2026-12-28 · Decisões dos Blocos 10 (C2.1) e 12 (Conta C6) registradas
 **Estado:** pendente
 
-Só protótipo e dúvidas. Bloco 22: prévia com 4 estilos (tabela, pessoa em detalhe, grupos por cargo, quadro), matriz de permissões e concessão de cargo de mentira. Bloco 10: variação C2.1 do comentário (título com a seta do balão para voltar) e decisões do dono registradas na dúvida 13 (pendência 13.1: C2 ou C2.1). Bloco 12: Conta centralizada nos estilos C3 e C4.
+Só dúvidas e protótipo. Bloco 10: variação C2.1 do comentário (título com a seta do balão para voltar), escolhida pelo dono e fechada na dúvida 13. Bloco 12: nova prévia conta_v2 com o estilo C6 (faixa de perfil e acordeão); decisão do dono em nova dúvida e no README.
+
+```
+git add CHANGELOG.md NEXT.md _plan/Implementacao/Bloco_12 _plan/_duvidas/Bloco_10_minha_jornada.md _plan/_duvidas/Bloco_12_aba_conta.md
+git commit -m "plan: decide C2.1 no bloco 10 e C6 na conta do bloco 12
+
+- bloco 10: duvida 13 fechada com o estilo C2.1
+- bloco 12: previa conta_v2 com C6 e decisao registrada em nova duvida
+- NEXT.md atualizado"
+git push
+```
+
+---
+
+## 2026-12-28 · Prévia do Bloco 22 (painel de permissões) e ajustes nos protótipos dos Blocos 10 e 12
+**Estado:** commitado (d4618b5)
+
+Só protótipo e dúvidas. Bloco 22: prévia com 4 estilos (tabela, pessoa em detalhe, grupos por cargo, quadro), matriz de permissões e concessão de cargo de mentira. Bloco 10: variação C2.1 do comentário. Bloco 12: Conta centralizada nos estilos C3 e C4.
 
 ```
 git add CHANGELOG.md _plan/Implementacao/Bloco_22 _plan/Implementacao/Bloco_10/modelos/curso_par.html _plan/Implementacao/Bloco_12/modelos/conta.html _plan/_duvidas/Bloco_10_minha_jornada.md

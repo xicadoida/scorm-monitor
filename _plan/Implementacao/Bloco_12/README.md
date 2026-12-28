@@ -30,3 +30,6 @@ Pedido do dono: o aluno do IAClube escolher, no Perfil, uma **área padrão** e 
 - O menu flutuante não vai para o site. Logo do evento, avatar de iniciais, resumos do acordeão e dados são sugestão.
 - C0 mantém a frequência na coluna da direita (a ordem só reordena os cartões azuis da esquerda e, se a frequência vier antes, no celular).
 - Cores do evento e botão "Sair": o site usa `--lms-navy`/`--lms-orange`; a prévia só simula.
+
+## Decisão do dono (28/12/2026)
+Escolhido `modelos/conta_v2.html#daebc-C6-ia-pf2-pe1-ma`: estilo **C6** (faixa de perfil + acordeão), versão IAClube, formato **F2** (menus Área e Perfis), várias áreas ligado, ordem Frequência, Perfil, Área e perfis, Senha, Excluir. Registro em `_plan/_duvidas/Bloco_12_aba_conta.md`. O `conta_v2.html` traz o C6 a mais que o `conta.html`. Ainda sem fases.

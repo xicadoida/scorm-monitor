@@ -15,7 +15,7 @@
 7. [Decisões] Bloco 10, dúvida 13: estilo dos comentários
 8. [Planejador] Bloco 10, Fase 00: reorganizar fases, depois de 6 e 7; aí o bloco roda completo
 9. [Decisões] Bloco 14, dúvidas 7 e 8
-10. [Decisões] Bloco 12: estilo da aba Conta
+10. [Planejador] Bloco 12: estilo C6 já escolhido; falta planejar as fases
 11. [Em duas vezes] Bloco 21: primeiro o estudo, depois sua escolha do caminho, depois o resto
 12. [Publicar] Blocos 16 e 17: backend do 17 com migração na VPS antes, depois upload do frontend no Hostinger
 13. [Espera] Bloco 11: aguarda ícones do design

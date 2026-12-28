@@ -108,6 +108,16 @@
 | 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | pendente | nada |
 | 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | bloqueada | Fase 01 |
 | 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | prévia pronta, aguarda escolha | nada |
+| 23 | [01](Bloco_23/Fase_01.md) | Base visual e barra do modo admin | pendente | nada |
+| 23 | [02](Bloco_23/Fase_02.md) | Início e busca | pendente | Fase 01 |
+| 23 | [03](Bloco_23/Fase_03.md) | Alunos: lista, ficha e novo aluno | pendente | Fases 01 e 02 |
+| 23 | [04](Bloco_23/Fase_04.md) | Alunos em lote pelo texto | pendente | Fase 03 |
+| 23 | [05](Bloco_23/Fase_05.md) | Cursos: cartões, janela do curso e novo curso | pendente | Fases 01 e 02 |
+| 23 | [06](Bloco_23/Fase_06.md) | Trilhas: ver, publicar e ocultar | pendente | Fases 01 e 02 |
+| 23 | [07](Bloco_23/Fase_07.md) | Eventos: cartões, ficha e formulário | pendente | Fases 01 e 02 |
+| 23 | [08](Bloco_23/Fase_08.md) | Frequência: eventos, calendário e lançamento | pendente | Fases 01 e 02 |
+| 23 | [09](Bloco_23/Fase_09.md) | Turmas e Acessos e perfis no visual novo | pendente | Fases 01 e 02 |
+| 23 | [10](Bloco_23/Fase_10.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -135,6 +145,8 @@ Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la. Concentra as pendências de VPS de todos os blocos: `Bloco_X/pendencias_vps.md`.
+
+Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin: barra em grupos, Início, e as abas em cartões, janelas e gavetas. Só frontend: o que a API não sustenta fica de fora até o dono responder `_plan/_duvidas/Bloco_23_painel_admin.md`. Fase 01 é a base; as outras dependem dela. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: não se aplica.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
 

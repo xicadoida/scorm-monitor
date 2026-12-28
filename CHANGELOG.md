@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Envio de curso só pelo mestre e ajustes do Bloco 20 (Fase 09)
+## 2026-12-28 · Protótipo e planejamento do Bloco 23 (modo admin com a marca)
 **Estado:** pendente
+
+Só planejamento e protótipo. O arquivo trazido pelo dono foi para modelos/ com a logo do site no lugar da provisória, e virou 10 fases de frontend. Duas dúvidas abertas, que não travam as fases. O Bloco 22 e o conta.html ficaram de fora.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_23 _plan/_duvidas/Bloco_23_painel_admin.md _plan/Implementacao/indice.md _plan/painel.csv _plan/fila.csv NEXT.md
+git commit -m "plan: prototipo e fases do modo admin com a marca (Bloco 23)
+
+- prototipo do painel admin com a logo do site
+- 10 fases de frontend: base visual, inicio e as abas
+- duvidas sobre funcoes novas e sobre as trilhas"
+git push
+```
+
+---
+
+## 2026-12-28 · Envio de curso só pelo mestre e ajustes do Bloco 20 (Fase 09)
+**Estado:** commitado (d432992)
 
 Implementada e verificada: APROVADO. Suíte do backend com 656 testes e do frontend com 433 (um arquivo por vez; em paralelo há falha intermitente do cache do Vite). Sem migração. O painel traz junto a linha do Bloco 22, anotada pela prototipação.
 
@@ -24,7 +41,7 @@ git push
 ---
 
 ## 2026-12-28 · Planejamento da Fase 09 do Bloco 20 e decisões 18 a 22
-**Estado:** pendente
+**Estado:** commitado (f4bb2a8)
 
 Só planejamento. O dono fechou o envio de curso (só o mestre por padrão), manteve o convite como está, mandou fazer os ajustes e levou o painel de permissões para o Bloco 22. Comitar antes da implementação.
 

@@ -1,0 +1,38 @@
+# Bloco 23 · Fase 03: Alunos: lista, ficha e novo aluno
+
+Status: pendente
+
+## Pedido
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Refazer a aba `Alunos` como no protótipo (`v=al`): lista, ficha em gaveta e janela `Novo aluno` com pré-visualização.
+
+## Premissas
+- 🤖 Uma tabela só (Código, Nome, Eventos em selos, e-mail e tipo quando `shows.personalData`), com filtro por evento em selos que mostram a contagem (hoje há um grupo por evento; a contagem não se perde).
+- Clicar na linha abre a gaveta: cursos matriculados e concluídos, matricular em curso, eventos vinculados, editar nome, redefinir senha e excluir (digitar `EXCLUIR`). Cada ação só aparece para quem pode (`shows.accountActions`, `readOnly`, `coversEvent`).
+- Vincular e desvincular evento usa as rotas de convite por e-mail que já existem. Onde a API não remove um vínculo confirmado, a ficha mostra o vínculo sem botão de remover.
+- Os formulários `Cadastrar aluno` e `Matricular aluno` viram a janela e a ficha. Participantes de evento só de consulta (`viewOnlyParticipants`) continuam só com código e nome.
+- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
+- Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
+- Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
+- A logo é `/logo-iaclube.png`, do repositório. Nunca a imagem embutida no protótipo.
+- Nenhuma API, banco ou regra de permissão muda. O que a API não sustenta não aparece: nada de botão sem efeito nem aviso `simulado`.
+- Nada do que o painel faz hoje some. Antes de entregar, confira a aba pelo glossário em `_plan/Implementacao/Bloco_X/glossario/` (IDs por aba) e pelo código atual, porque o glossário é anterior aos cargos e comentários.
+- `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.
+- CSS do admin escopado em `.adm-`: as telas do aluno não mudam. Cores de evento não mudam o painel.
+- Se 5173 e 8000 já estiverem no ar, use-os; não suba outra instância.
+
+## Depende de
+- Fases 01 e 02
+
+## Escopo
+- Pode mexer: `src/pages/AdminPage.jsx`, `src/pages/admin/AlunosTab.jsx` (novo), `src/components/admin/`, testes.
+- Não mexer: `backend/`, `public/scorm/`, telas do aluno (`Dashboard.jsx`, `Journey.jsx`, `TrackDetail.jsx`, `LoginPage.jsx` e componentes que só elas usam).
+
+## Checklist de verificação (critérios de aceite)
+
+> Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
+
+- [ ] 1. Cadastrar, matricular, editar nome, redefinir senha e excluir chamam as mesmas rotas de antes (teste ou conferência no navegador).
+- [ ] 2. Cargo sem dado pessoal não vê e-mail em lista, ficha nem busca (teste).
+- [ ] 3. Excluir só libera depois de digitar `EXCLUIR`.
+- [ ] 4. O filtro por evento mostra as contagens e inclui convites ainda sem acesso confirmado.
+- [ ] 5. Revisar testes defasados antes de entregar, inclusive os `*.browser.mjs` do painel (`adminRoles`, `adminAccess`, `courseCode`). `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.

@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Bloco 10 Fases 09 a 14: par como um só, pop-up P6, favoritar trilha e comentários
+## 2026-12-28 · Bloco 12: aba Conta no estilo C6 e várias áreas e perfis preferidos
 **Estado:** pendente
+
+Vereditos: Fases 01 a 05 APROVADO COM RESSALVAS (aceitas no comando da fila). Dúvida 4 do Bloco 12 aberta para o dono. Falta publicar: backend com a migração `migrate_student_preferences_many_areas.py` (VPS: ver Bloco X) e upload manual do frontend.
+
+```
+git add CHANGELOG.md backend/ src/ tests/frontend/ _plan/Retorno/Bloco_12/ _plan/Verificacao/Bloco_12/ _plan/_duvidas/Bloco_12_aba_conta.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: aba Conta em faixa e acordeao e varias areas e perfis preferidos (Bloco 12)
+
+- Conta do IAClube e do evento com faixa de perfil e acordeao
+- frequencia do evento dentro do acordeao, com os tres numeros na faixa
+- backend guarda varias areas e perfis por aluno, com migracao da chave
+- API antiga (area e profile) continua aceita e devolvida
+- Conta escolhe varias areas e perfis em menus de multipla escolha
+- catalogo abre filtrado pelas varias areas e perfis preferidos"
+```
+
+---
+
+## 2026-12-28 · Bloco 10 Fases 09 a 14: par como um só, pop-up P6, favoritar trilha e comentários
+**Estado:** commitado (875d578)
 
 Vereditos: Fases 11 e 12 APROVADO; 09, 10, 13 e 14 APROVADO COM RESSALVAS (aceitas no comando da fila). Dúvidas 15 e 16 do Bloco 10 abertas para o dono. Falta publicar: backend com a migração `migrate_add_track_favorites.py` (VPS: ver Bloco X) e upload manual do frontend.
 

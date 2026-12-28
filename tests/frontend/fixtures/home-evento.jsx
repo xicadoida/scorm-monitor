@@ -6,7 +6,8 @@ import '/src/styles/lmsFont.css'
 // Evento fictício com rodapé ativo; nenhuma requisição chega ao backend real.
 // Parâmetros: ?enrolled=N (módulos inscritos), ?others=N (sem inscrição), ?public=fail (lista pública
 // falha até o teste liberar), ?gate=1 (segura o progresso até window.releaseProgress()),
-// ?progress=0 (`show_progress` falso), ?attendance=none (sem frequência), ?item=Nome (item do evento),
+// ?progress=0 (`show_progress` falso), ?attendance=none (frequência falha), ?attendance=gate (segura a
+// frequência até window.releaseAttendance()), ?attendance=empty (sem chamada), ?item=Nome (item do evento),
 // ?courses=gate (segura os inscritos até window.releaseCourses()) ou ?courses=fail (os inscritos falham),
 // ?public=gate (segura a lista pública até window.releasePublic()) e ?secondary=RRGGBB (cor secundária).
 // `GET /courses/{code}/detail` devolve o detalhe do módulo, sempre `closed`, como há módulos gravados.
@@ -32,10 +33,27 @@ const progress = {
   M3: { completed: false, sessions_count: 0, score: null, last_access_at: '2026-03-01T10:00:00Z' },
 }
 
+// Uma parte de cada estado da carteira, mais um estado que a tela não conhece e um módulo sem percentual.
+const attendanceModules = [
+  { id: 1, name: 'M1', percent: 100, parts: [
+    { id: 11, label: 'Aula 1', status: 'presente', date: '2026-03-02' },
+    { id: 12, label: 'Aula 2', status: 'atividade_substitutiva', date: '2026-03-09' },
+  ] },
+  { id: 2, name: '', percent: 50, parts: [
+    { id: 21, label: 'Aula 3', status: 'justificada', date: '2026-03-16' },
+    { id: 22, label: 'Aula 4', status: 'falta', date: '2026-03-23' },
+  ] },
+  { id: 3, name: 'M3', percent: null, parts: [
+    { id: 31, label: 'Aula 5', status: 'a_realizar', date: null },
+    { id: 32, label: 'Aula 6', status: 'estado_novo', date: '2026-04-06' },
+  ] },
+]
+
 window.fixtureRequests = []
 window.failPublic = params.get('public') === 'fail'
 window.publicGate = params.get('public') === 'gate' ? new Promise(resolve => { window.releasePublic = resolve }) : null
 window.progressGate = params.get('gate') ? new Promise(resolve => { window.releaseProgress = resolve }) : null
+window.attendanceGate = params.get('attendance') === 'gate' ? new Promise(resolve => { window.releaseAttendance = resolve }) : null
 window.coursesGate = params.get('courses') === 'gate' ? new Promise(resolve => { window.releaseCourses = resolve }) : null
 
 localStorage.setItem('loggedStudent', JSON.stringify(student))
@@ -81,7 +99,11 @@ window.fetch = async (url, options = {}) => {
   }
   if (pathname === '/attendance/students/S1') {
     if (params.get('attendance') === 'none') return Response.json({ success: false, message: 'indisponível' })
-    return Response.json({ success: true, student, stats: { frequencia: 87, presencas: 7, a_realizar: 1 }, modules: [] })
+    await window.attendanceGate
+    if (params.get('attendance') === 'empty') {
+      return Response.json({ success: true, student, stats: { frequencia: null, presencas: 0, a_realizar: 0 }, modules: [] })
+    }
+    return Response.json({ success: true, student, stats: { frequencia: 87, presencas: 7, a_realizar: 1 }, modules: attendanceModules })
   }
   if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
   if (pathname === `/events/slug/${event.slug}`) return Response.json({ success: true, event })

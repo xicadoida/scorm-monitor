@@ -73,7 +73,7 @@
 72,14,03,✅,"Frontend, cartão Horas de estudo clicável",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
 73,14,04,✅,"Frontend, parar de contar após 10 minutos parado",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
 74,14,05,✅,Correção: retomada do curso e tempo escondido fora da conta,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
-75,14,commit,✅,Commit do Bloco 14,Feito: e457db9
+75,14,commit,✅,Commit do Bloco 14,"Feito: e457db9 (Fases 01 a 05), 63674e1 (Fase 06) e 5993f4d (Fase 07)"
 76,13,01,✅,Contrato de dados do catálogo (proposta em documento),Implementada e verificada: APROVADO COM RESSALVAS (perguntas em _duvidas/Bloco_13_contrato_de_dados.md). Commitada (89922cc)
 77,15,01,✅,"Backend, esquema do estado, do acesso e do evento da trilha",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
 78,15,02,✅,"Backend, regras de visibilidade e de entrada",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
@@ -107,12 +107,12 @@
 106,10,12,✅,Favoritar uma trilha (marcador F4 laranja; backend com migração e frontend),Implementada e verificada: APROVADO (dúvida 16: desfavoritar trilha que virou restrita). Backend com migração (VPS: ver Bloco X)
 107,10,13,✅,"Frontend, comentários do professor dentro do pop-up (C2.1)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (escolhas menores na dúvida 17)"
 108,10,14,✅,O clique no cartão abre o pop-up em todas as listas,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (escolhas menores na dúvida 17). Backend sem migração (VPS: ver Bloco X)"
-109,10,commit,⏳,Commit do Bloco 10,Fases 09 a 14; as Fases 02 a 08 entraram em 183978d e 7df3929
-110,12,01,⏳,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)",Pendente: depende da seção de preferências do Bloco 17 (já existe)
-111,12,02,⏳,"Frontend, Conta de evento no estilo C6 com a frequência",Pendente: depende da Fase 01
-112,12,03,⏳,"Backend, várias áreas e perfis preferidos (migração)",Pendente: troca a chave de student_area_preferences; exige migração (VPS adiada)
-113,12,04,⏳,"Frontend, Conta escolhe várias áreas e perfis",Pendente: depende das Fases 01 e 03
-114,12,05,⏳,"Frontend, catálogo abre com as várias áreas preferidas",Pendente: depende das Fases 03 e 04
+109,10,commit,✅,Commit do Bloco 10,Feito: 875d578 (Fases 09 a 14; as Fases 02 a 08 entraram em 183978d e 7df3929)
+110,12,01,✅,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (rótulo a mais nos campos de senha)"
+111,12,02,✅,"Frontend, Conta de evento no estilo C6 com a frequência","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (caixas da carteira mais largas; sem evento real com muitos módulos)"
+112,12,03,✅,"Backend, várias áreas e perfis preferidos (migração)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (perfil sem área junto de áreas: dúvida 4 de _duvidas/Bloco_12_aba_conta.md). Exige migração (VPS: ver Bloco X)"
+113,12,04,✅,"Frontend, Conta escolhe várias áreas e perfis","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (asserção defasada em accountEvent.test.mjs:100, dúvida 5)"
+114,12,05,✅,"Frontend, catálogo abre com as várias áreas preferidas","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (menu lista um perfil quando a área saiu do catálogo, dúvida 5)"
 115,12,commit,⏳,Commit do Bloco 12,
 116,23,00,⏳,A dock do aluno não muda (linha de base),Planejada em 28/12/2026
 117,23,01,⏳,Base visual e barra do modo admin,Planejada em 28/12/2026

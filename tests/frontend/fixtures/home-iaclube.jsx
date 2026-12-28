@@ -7,6 +7,7 @@ import '/src/styles/lmsFont.css'
 // Parâmetros: ?enrolled=N (cursos inscritos), ?public=fail (lista pública falha até o teste liberar),
 // ?public=gate (segura a lista pública até window.releasePublic()), ?areas=1 (uma área nos filtros),
 // ?areas=2 (duas áreas com perfis), ?prefs=fail (a preferência não carrega),
+// ?api=old (a preferência responde no formato antigo, só `area` e `profile`),
 // ?catalog=1 (área e perfil nos cursos e três trilhas com área; usar com ?areas=2),
 // ?gate=1 (segura o progresso até window.releaseProgress()), ?short=1 (títulos de uma linha),
 // ?others=N (cursos sem inscrição), ?courses=gate (segura os inscritos até window.releaseCourses())
@@ -50,9 +51,26 @@ const catalogTracks = [
   { id: 3, code: 'T3', name: 'Trilha três', courses_count: 2, area: 'Área fictícia', areas: ['Área fictícia'], profiles: [] },
 ]
 
+// Resposta de `/students/S1/preferences` a partir do que foi gravado (o corpo do último PUT, ou o que o
+// teste pôs no sessionStorage). Imita a API: `areas` e `profiles` em listas, mais `area` (a primeira) e
+// `profile` (o primeiro perfil dessa área). Gravação só com `area`/`profile` (posta pelo teste) vira listas
+// de um item e volta com os dois nomes como estão, para o teste poder montar pares que a API não gravaria.
+// Com ?api=old imita a API anterior: ignora as listas e devolve só `area` e `profile`.
+function preferencesResponse(stored) {
+  const single = { area: stored.area ?? null, profile: stored.profile ?? null }
+  if (params.get('api') === 'old') return single
+  if (!stored.areas) return { areas: [single.area].filter(Boolean), profiles: [single.profile].filter(Boolean), ...single }
+  const ownerOf = name => catalogFilters.profiles.find(profile => profile.name === name)?.area
+  const { areas, profiles } = stored
+  const area = areas[0] ?? null
+  return { areas, profiles, area, profile: (area ? profiles.find(name => ownerOf(name) === area) : profiles[0]) ?? null }
+}
+
 window.fixtureRequests = []
 // Corpos dos PUT da preferência; o teste liga `failPreferences` para simular queda de rede.
 window.preferenceBodies = []
+// Corpos dos POST de troca de senha e de exclusão da conta (aba "Conta"), com o caminho de cada um.
+window.accountBodies = []
 window.failPreferences = params.get('prefs') === 'fail'
 window.failPublic = params.get('public') === 'fail'
 window.publicGate = params.get('public') === 'gate' ? new Promise(resolve => { window.releasePublic = resolve }) : null
@@ -128,7 +146,11 @@ window.fetch = async (url, options = {}) => {
       window.preferenceBodies.push(JSON.parse(options.body))
       sessionStorage.setItem('preferences', options.body)
     }
-    return Response.json(JSON.parse(sessionStorage.getItem('preferences') ?? '{"area":null,"profile":null}'))
+    return Response.json(preferencesResponse(JSON.parse(sessionStorage.getItem('preferences') ?? '{}')))
+  }
+  if (pathname === '/auth/change-password' || pathname === '/students/S1/delete-account') {
+    window.accountBodies.push({ path: pathname, body: JSON.parse(options.body) })
+    return Response.json({ success: true })
   }
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
   return Response.json([])

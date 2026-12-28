@@ -164,15 +164,15 @@ test('cursos: busca, depois filtros, depois paginação (10 cursos, 9 na área, 
     profiles: i === 9 ? ['Analista'] : ['Gestor']
   }))
   const searched = searchItems(courses, 'gestao')
-  const filtered = applyCatalogFilters(searched, { area: 'Negócios', profile: '' })
+  const filtered = applyCatalogFilters(searched, { areas: ['Negócios'], profiles: [] })
   assert.equal(filtered.length, 9)
   assert.equal(paginate(filtered, 1).items.length, 8)
   assert.equal(paginate(filtered, 2).items.length, 1)
-  const counts = countByOption(searched, { area: 'Negócios', profile: '' })
+  const counts = countByOption(searched, { areas: ['Negócios'], profiles: [] })
   assert.equal(counts.allAreas, 10)
   assert.equal(counts.areas['Negócios'], 9)
   assert.equal(counts.profiles['Gestor'], 9)
-  assert.equal(applyCatalogFilters(searched, { area: 'Dados', profile: 'Gestor' }).length, 0)
+  assert.equal(applyCatalogFilters(searched, { areas: ['Dados'], profiles: ['Gestor'] }).length, 0)
   courses.forEach(card => assert.equal('tags' in card || 'label' in card, false))
 })
 

@@ -91,7 +91,7 @@ test('filtros de trilha: área única e perfil, com contagem', async () => {
     { area: 'IA', areas: ['IA', 'Dados'], profiles: ['Gestor'] },
     { area: 'Dados', areas: ['Dados'], profiles: ['Analista'] },
   ]
-  assert.equal(applyCatalogFilters(cards, { area: 'IA' }).length, 1)
-  assert.equal(applyCatalogFilters(cards, { area: 'IA', profile: 'Analista' }).length, 0)
+  assert.equal(applyCatalogFilters(cards, { areas: ['IA'] }).length, 1)
+  assert.equal(applyCatalogFilters(cards, { areas: ['IA'], profiles: ['Analista'] }).length, 0)
   assert.equal(countByOption(cards, {}).areas.IA, 1)
 })

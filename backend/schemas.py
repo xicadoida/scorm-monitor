@@ -67,10 +67,30 @@ class StudentUpdateRequest(BaseModel):
 
 
 class StudentPreferencesRequest(BaseModel):
-    """Corpo de ``PUT /students/{code}/preferences``: nomes, ou nulo para limpar."""
+    """Corpo de ``PUT /students/{code}/preferences``: listas de nomes.
 
+    ``areas`` e ``profiles`` são o formato atual. ``area`` e ``profile`` (um
+    nome ou nulo) continuam aceitos para o frontend que ainda os envia. Chave
+    ausente, nula ou lista vazia limpa aquela parte da escolha.
+    """
+
+    areas: Optional[list[str]] = None
+    profiles: Optional[list[str]] = None
     area: Optional[str] = None
     profile: Optional[str] = None
+
+    def names(self):
+        """Devolve ``(áreas, perfis)`` como listas de nomes.
+
+        Se o corpo trouxe ``areas`` ou ``profiles``, valem só as listas; senão,
+        ``area`` e ``profile`` viram listas de um item.
+        """
+        if self.model_fields_set & {"areas", "profiles"}:
+            return self.areas or [], self.profiles or []
+        return (
+            [] if self.area is None else [self.area],
+            [] if self.profile is None else [self.profile],
+        )
 
 
 class AdminResetPasswordRequest(BaseModel):

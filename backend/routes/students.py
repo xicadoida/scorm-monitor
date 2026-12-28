@@ -45,7 +45,12 @@ from auth_utils import (
     require_capability,
     require_self_or_admin,
 )
-from student_preferences import PreferenceError, read_preferences, save_preferences
+from student_preferences import (
+    EMPTY_PREFERENCES,
+    PreferenceError,
+    read_preferences,
+    save_preferences,
+)
 from course_pairs import count_units, pair_fields
 from journey import (
     STATUS_COMPLETED,
@@ -381,12 +386,14 @@ def get_student_preferences(
     student_code: str,
     current_user: CurrentUser = Depends(_require_self),
 ):
-    """Devolve ``{"area": nome|null, "profile": nome|null}`` do próprio aluno.
+    """Devolve as áreas e os perfis preferidos do próprio aluno.
 
-    Sessão de evento recebe os dois nulos: evento não tem Área nem Perfil.
+    Formato em ``student_preferences.read_preferences``: listas ``areas`` e
+    ``profiles`` mais ``area`` e ``profile`` com um nome só. Sessão de evento
+    recebe tudo vazio: evento não tem Área nem Perfil.
     """
     if current_user.active_event_id is not None:
-        return {"area": None, "profile": None}
+        return dict(EMPTY_PREFERENCES)
     db = SessionLocal()
     try:
         return read_preferences(db, _student_id(db, student_code))
@@ -400,11 +407,11 @@ def update_student_preferences(
     data: StudentPreferencesRequest,
     current_user: CurrentUser = Depends(_require_self),
 ):
-    """Grava a área e o perfil preferidos e devolve o que ficou gravado.
+    """Grava as áreas e os perfis preferidos e devolve o que ficou gravado.
 
-    Corpo e resposta usam os nomes de ``GET /catalog/filters``; nulo nos dois
-    limpa a escolha. Escolha inválida responde 422 e não grava; sessão de evento
-    responde 403.
+    Corpo e resposta usam os nomes de ``GET /catalog/filters``; listas vazias
+    limpam a escolha. Escolha inválida responde 422 e não grava; sessão de
+    evento responde 403.
     """
     if current_user.active_event_id is not None:
         raise HTTPException(status_code=403, detail="Área e perfil preferidos são só do IAClube.")
@@ -412,7 +419,7 @@ def update_student_preferences(
     try:
         student_id = _student_id(db, student_code)
         try:
-            save_preferences(db, student_id, data.area, data.profile)
+            save_preferences(db, student_id, *data.names())
         except PreferenceError as error:
             raise HTTPException(status_code=422, detail=str(error))
         db.commit()

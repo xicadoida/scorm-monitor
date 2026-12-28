@@ -1,0 +1,59 @@
+/*
+ * Menu de escolha múltipla (MultiSelectMenu.jsx). O gatilho, o painel e as opções são os de catalog.css
+ * (classes catalog-dd-*); aqui fica só o que a escolha múltipla acrescenta: lista, caixa de marcar e "Limpar".
+ */
+
+.catalog-multi-panel .catalog-dd-title {
+  margin: 0;
+}
+
+.catalog-multi-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-multi-empty {
+  margin: 0;
+  padding: 0 12px 10px;
+  font-size: 15px;
+  color: var(--lms-navy);
+}
+
+.catalog-multi-box {
+  display: grid;
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 2px solid var(--lms-navy);
+  border-radius: 6px;
+  background: #fff;
+  color: #fff;
+}
+
+.catalog-multi-box svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+
+.catalog-dd-option[aria-selected="true"] .catalog-multi-box {
+  background: var(--lms-navy);
+}
+
+.catalog-dd-option[aria-selected="true"] .catalog-multi-box svg {
+  opacity: 1;
+}
+
+/* O fundo cinza do foco some sobre a opção marcada: o contorno diz onde o teclado está. */
+.catalog-multi-list .catalog-dd-option:focus-visible {
+  outline: 3px solid var(--lms-navy);
+  outline-offset: -3px;
+}
+
+.catalog-multi-clear {
+  display: block;
+  margin: 6px 0 0 8px;
+}

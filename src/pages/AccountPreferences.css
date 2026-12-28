@@ -1,6 +1,7 @@
 /*
- * Seção "Área e perfil preferidos" da aba "Conta" (Dashboard.jsx). Os menus são os de catalog.css; aqui
- * só muda o que o cartão azul e estreito da Conta pede.
+ * Conteúdo da seção "Área e perfis preferidos" da aba "Conta" (Dashboard.jsx). Os menus são os de
+ * catalog.css e multiSelect.css, e o cartão branco é o de components/account/account.css; aqui só muda o
+ * que a seção pede.
  */
 
 .account-preferences {
@@ -33,14 +34,14 @@
   max-width: none;
 }
 
-/* A pílula escolhida é da cor do cartão: a borda branca a mantém visível. */
+/* A borda da pílula é a de catalog.css (cor do ambiente), que já aparece sobre o cartão branco. */
 .account-preferences .catalog-dd-trigger {
   max-width: 100%;
-  border-color: #fff;
 }
 
+/* Contorno na cor do ambiente: o amarelo do resto do site some sobre o cartão branco. */
 .account-preferences button:focus-visible {
-  outline: 3px solid #f6c149;
+  outline: 3px solid var(--lms-navy);
   outline-offset: 2px;
 }
 

@@ -294,14 +294,15 @@ class StudentLearningProfile(Base):
 
 
 class StudentAreaPreference(Base):
-    """Área preferida do aluno, no máximo uma por aluno.
+    """Área preferida do aluno; uma linha por área escolhida.
 
-    O perfil preferido fica em ``student_learning_profiles``. Criada por
-    ``migrate_add_student_preferences.py``.
+    Os perfis preferidos ficam em ``student_learning_profiles``. Criada por
+    ``migrate_add_student_preferences.py``; a chave com as duas colunas vem de
+    ``migrate_student_preferences_many_areas.py``.
     """
     __tablename__ = "student_area_preferences"
     student_id = Column(Integer, ForeignKey("students.id", ondelete="RESTRICT"), primary_key=True)
-    area_id = Column(Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"), nullable=False)
+    area_id = Column(Integer, ForeignKey("knowledge_areas.id", ondelete="RESTRICT"), primary_key=True)
 
 
 class CatalogState(Base):

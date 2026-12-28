@@ -15,6 +15,12 @@ import { CatalogSearch } from '../components/catalog/CatalogSearch'
 import { CatalogFilters } from '../components/catalog/CatalogFilters'
 import { CatalogFilterSummary } from '../components/catalog/CatalogFilterSummary'
 import { CatalogPagination } from '../components/catalog/CatalogPagination'
+import { AccountProfileStrip } from '../components/account/AccountProfileStrip'
+import { AccountAccordion, AccountSection } from '../components/account/AccountAccordion'
+import { AccountDeleteForm, AccountPasswordForm } from '../components/account/AccountForms'
+import { AccountAttendance } from '../components/account/AccountAttendance'
+import { AccountPreferenceMenus } from '../components/account/AccountPreferenceMenus'
+import { DELETE_ACCOUNT_SUMMARY, attendanceStats, attendanceSummary, preferenceSummary } from '../utils/accountSummary'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
 import { panelAccess } from '../utils/roles'
 import {
@@ -42,14 +48,15 @@ import { buildEventTabs, buildItemLabels, courseStatus, shouldShowFooter } from 
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, paginate } from '../utils/catalogCards'
 import { searchItems } from '../utils/search'
 import {
-  EMPTY_CATALOG_FILTERS,
   applyCatalogFilters,
   catalogFilterSummary,
   countByOption,
+  hasCatalogFilters,
   initialCatalogFilters,
   preferencesBody,
   readPreferences
 } from '../utils/catalogFilters'
+import { EMPTY_PREFERENCE_CHOICE } from '../utils/preferenceChoices'
 import './AccountPreferences.css'
 import {
   pageBackground,
@@ -66,11 +73,7 @@ import {
   progressPercentLabel,
   progressTrack,
   progressFill,
-  emptyStateText,
-  accountCard,
-  input,
-  errorMessage,
-  successMessage
+  emptyStateText
 } from '../styles/theme'
 
 // Página de evento: o rodapé fica fora do espaçamento (largura total) e desce até o fim da tela.
@@ -195,8 +198,8 @@ function Dashboard({
   // Curso com o pop-up de detalhes aberto, como o cartão clicado o conhece; null = fechado.
   const [detailCourse, setDetailCourse] = useState(null)
 
-  // Área e perfil preferidos (só IAClube). `preferences` é o que está gravado na conta, ou null enquanto
-  // não se sabe; `preferenceDraft` é o que foi mexido nos menus e ainda não foi salvo.
+  // Áreas e perfis preferidos (só IAClube). `preferences` é o que está gravado na conta, ou null enquanto
+  // não se sabe; `preferenceDraft` ({ areas, profiles }) é o que foi mexido nos menus e ainda não foi salvo.
   const [preferences, setPreferences] = useState(null)
   const [preferenceDraft, setPreferenceDraft] = useState(null)
   const [preferenceLoadError, setPreferenceLoadError] = useState(false)
@@ -219,7 +222,7 @@ function Dashboard({
   )
   const publicFilters = publicChoice ?? initialFilters
   const trackFilters = trackChoice ?? initialFilters
-  const hasPreference = isIAClubeHome && Boolean(preferences?.area || preferences?.profile)
+  const hasPreference = isIAClubeHome && Boolean(preferences?.areas.length || preferences?.profiles.length)
 
   // Dock do painel (relatório, painel e, para mestre e delegado, troca de ambiente).
   const showDock = panel.canOpen
@@ -1124,8 +1127,9 @@ function Dashboard({
       if (publicError) return <HomeNotice state="error" isEvent={!isIAClubeHome} onRetry={retryPublicCourses} />
     }
 
-    const filtersActive = Boolean(publicFilters.area || publicFilters.profile)
-    const emptyMessage = catalogEmptyMessage(visiblePublicCourses.length, publicSearch, itemSingularLower, filtersActive)
+    const emptyMessage = catalogEmptyMessage(
+      visiblePublicCourses.length, publicSearch, itemSingularLower, hasCatalogFilters(publicFilters)
+    )
     return emptyMessage ? <p className="catalog-empty">{emptyMessage}</p> : null
   }
 
@@ -1198,7 +1202,7 @@ function Dashboard({
     if (tracksStatus === "loading") emptyMessage = "Carregando trilhas..."
     else if (tracksStatus === "error") emptyMessage = "Não foi possível carregar as trilhas."
     else if (visibleTracks.length === 0) {
-      const searching = trackSearch.trim() || trackFilters.area || trackFilters.profile
+      const searching = trackSearch.trim() || hasCatalogFilters(trackFilters)
       emptyMessage = searching ? "Nenhuma trilha encontrada." : "Nenhuma trilha cadastrada ainda."
     }
 
@@ -1250,7 +1254,7 @@ function Dashboard({
   async function savePreference(choice) {
     // Sem a preferência lida não se grava: os menus vazios apagariam uma escolha que não apareceu.
     if (!preferences || savingPreference) return
-    const body = preferencesBody(choice)
+    const body = preferencesBody(choice, filterOptions.profiles)
     let failure = "Não foi possível salvar. Confira a conexão e tente de novo."
     setSavingPreference(true)
     setPreferenceMessage(null)
@@ -1272,7 +1276,7 @@ function Dashboard({
         setPreferences(saved)
         setPreferenceDraft(null)
         setPreferenceLoadError(false)
-        setPreferenceMessage({ ok: true, text: body.area || body.profile ? "Preferência salva." : "Preferência apagada." })
+        setPreferenceMessage({ ok: true, text: body.areas.length || body.profiles.length ? "Preferência salva." : "Preferência apagada." })
         failure = null
       } else if (response.status === 422 && typeof data.detail === "string") {
         // Recusa da API, já escrita para o aluno.
@@ -1286,15 +1290,15 @@ function Dashboard({
     setSavingPreference(false)
   }
 
-  // Seção "Área e perfil preferidos" da aba "Conta", com os mesmos menus do catálogo.
+  // Conteúdo da seção "Área e perfis preferidos" da aba "Conta": menus de escolha múltipla, Salvar e Limpar.
   function renderPreferences() {
-    const shown = preferenceDraft ?? preferences ?? EMPTY_CATALOG_FILTERS
+    const shown = preferenceDraft ?? preferences ?? EMPTY_PREFERENCE_CHOICE
     const unavailable = !preferences || savingPreference
+    const listed = (names, one, many) => names.length > 0 && `${names.length === 1 ? one : many}: ${names.join(", ")}`
     const savedParts = [
-      preferences?.area && `Área: ${preferences.area}`,
-      preferences?.profile && `Perfil: ${preferences.profile}`
+      listed(preferences?.areas ?? [], "Área", "Áreas"),
+      listed(preferences?.profiles ?? [], "Perfil", "Perfis")
     ].filter(Boolean)
-    const buttonStyle = { ...buttonOutline, fontSize: "15px", opacity: unavailable ? 0.6 : 1 }
 
     let summary = null
     if (savedParts.length > 0) summary = `Na sua conta · ${savedParts.join(" · ")}`
@@ -1302,203 +1306,138 @@ function Dashboard({
     else if (!preferenceLoadError) summary = "Carregando sua preferência..."
 
     return (
-      <section aria-labelledby="account-preferences-title">
-        <p id="account-preferences-title" style={sectionTitle}>Área e perfil preferidos</p>
+      <div className="account-preferences">
+        {summary && <p className="account-preferences-text" role="status">{summary}</p>}
+        {preferenceLoadError && (
+          <p className="account-preferences-text account-text-error" role="alert">
+            Não foi possível carregar sua preferência. Abra a Conta de novo para tentar outra vez.
+          </p>
+        )}
 
-        <div className="account-preferences" style={accountCard}>
-          {summary && <p className="account-preferences-text" role="status">{summary}</p>}
-          {preferenceLoadError && (
-            <p className="account-preferences-text" role="alert" style={{ color: errorMessage.color }}>
-              Não foi possível carregar sua preferência. Abra a Conta de novo para tentar outra vez.
-            </p>
-          )}
-
-          <div className="catalog-tools">
-            <CatalogFilters
-              options={filterOptions}
-              value={shown}
-              clearable={false}
-              onChange={next => { setPreferenceDraft(next); setPreferenceMessage(null) }}
-            />
-          </div>
-
-          {preferenceMessage && (
-            <p
-              className="account-preferences-text"
-              role={preferenceMessage.ok ? "status" : "alert"}
-              style={{ color: preferenceMessage.ok ? successMessage.color : errorMessage.color }}
-            >
-              {preferenceMessage.text}
-            </p>
-          )}
-
-          {/* `aria-disabled`, e não `disabled`: o foco do teclado fica no botão durante a gravação. */}
-          <div className="account-preferences-actions">
-            <button type="button" style={buttonStyle} aria-disabled={unavailable} onClick={() => savePreference(shown)}>
-              Salvar
-            </button>
-            <button type="button" style={buttonStyle} aria-disabled={unavailable} onClick={() => savePreference(EMPTY_CATALOG_FILTERS)}>
-              Limpar
-            </button>
-          </div>
+        <div className="catalog-tools">
+          <AccountPreferenceMenus
+            options={filterOptions}
+            value={shown}
+            onChange={next => { setPreferenceDraft(next); setPreferenceMessage(null) }}
+          />
         </div>
-      </section>
+
+        {preferenceMessage && (
+          <p
+            className={`account-preferences-text ${preferenceMessage.ok ? "account-text-success" : "account-text-error"}`}
+            role={preferenceMessage.ok ? "status" : "alert"}
+          >
+            {preferenceMessage.text}
+          </p>
+        )}
+
+        {/* `aria-disabled`, e não `disabled`: o foco do teclado fica no botão durante a gravação. */}
+        <div className="account-preferences-actions">
+          <button type="button" className="account-button" aria-disabled={unavailable} onClick={() => savePreference(shown)}>
+            Salvar
+          </button>
+          <button type="button" className="account-button" aria-disabled={unavailable} onClick={() => savePreference(EMPTY_PREFERENCE_CHOICE)}>
+            Limpar
+          </button>
+        </div>
+      </div>
     )
   }
 
-  function renderConta() {
-    const attendanceStatuses = {
-      presente: { symbol: "Presença aula", color: "#63bf7f", background: "#EAF7EE" },
-      atividade_substitutiva: { symbol: "Atividade", color: "#497c7e", background: "#E8F0F0" },
-      justificada: { symbol: "!", color: "#D88400", background: "#FFF5DF" },
-      falta: { symbol: "×", color: "#E34B4B", background: "#FDEBEB" },
-      a_realizar: { symbol: "Não aferida", color: "#9AA8BA", background: "#FFFFFF" }
-    }
-    const formatAttendanceDate = value => {
-      if (!value) return "—"
-      const [year, month, day] = value.split("-")
-      return year && month && day ? `${day}/${month}` : value
-    }
+  // Aba "Conta" do IAClube (estilo C6): faixa de perfil e, abaixo, as seções em acordeão.
+  function renderContaIAClube() {
+    return (
+      <>
+        <AccountProfileStrip name={selectedStudent?.name} email={selectedStudent?.email} />
+
+        <AccountAccordion>
+          <AccountSection
+            id="account-preferences"
+            title="Área e perfis preferidos"
+            // Com a leitura falhando, a preferência em mãos pode estar velha: o cabeçalho não a afirma.
+            summary={preferenceSummary(preferenceLoadError ? null : preferences)}
+            defaultOpen
+          >
+            {renderPreferences()}
+          </AccountSection>
+
+          <AccountSection id="account-password" title="Alterar senha">
+            <AccountPasswordForm
+              form={passwordForm}
+              onChange={setPasswordForm}
+              error={passwordError}
+              success={passwordSuccess}
+              onSubmit={handleChangePassword}
+            />
+          </AccountSection>
+
+          <AccountSection id="account-delete" title="Excluir conta" summary={DELETE_ACCOUNT_SUMMARY} danger>
+            <AccountDeleteForm
+              itemPluralLower={itemPluralLower}
+              password={deletePassword}
+              onPasswordChange={setDeletePassword}
+              error={deleteError}
+              deleting={deleting}
+              onSubmit={handleDeleteAccount}
+            />
+          </AccountSection>
+        </AccountAccordion>
+      </>
+    )
+  }
+
+  // Aba "Conta" de evento (estilo C6): a faixa de perfil leva os números da frequência, e a carteira abre o
+  // acordeão. Evento não tem Área nem Perfil, então essa seção não existe aqui.
+  function renderContaEvento() {
+    // Com a leitura falhando, a frequência em mãos pode estar velha: a faixa e o cabeçalho não a afirmam.
+    const knownAttendance = attendanceError ? null : attendance
 
     return (
       <>
-        <p style={sectionTitle}>Conta</p>
+        <AccountProfileStrip
+          name={selectedStudent?.name}
+          email={selectedStudent?.email}
+          stats={attendanceStats(knownAttendance)}
+        />
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "32px", alignItems: "start" }}>
-        <div>
-
-        <div style={accountCard}>
-          <p style={{ margin: 0, fontWeight: "bold", fontSize: "16px" }}>
-            {selectedStudent?.name}
-          </p>
-          <p style={{ margin: "4px 0 0 0", color: "rgba(255,255,255,0.9)", fontSize: "14px" }}>
-            {selectedStudent?.email}
-          </p>
-        </div>
-
-        {isIAClubeHome && renderPreferences()}
-
-        <p style={sectionTitle}>Alterar senha</p>
-
-        <form
-          onSubmit={handleChangePassword}
-          style={{ ...accountCard, display: "flex", flexDirection: "column" }}
-        >
-          <input
-            type="password"
-            placeholder="Senha atual"
-            value={passwordForm.currentPassword}
-            onChange={e =>
-              setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
-            }
-            style={input}
-          />
-
-          <input
-            type="password"
-            placeholder="Nova senha"
-            value={passwordForm.newPassword}
-            onChange={e =>
-              setPasswordForm({ ...passwordForm, newPassword: e.target.value })
-            }
-            style={input}
-          />
-
-          <input
-            type="password"
-            placeholder="Confirmar nova senha"
-            value={passwordForm.confirmPassword}
-            onChange={e =>
-              setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
-            }
-            style={{ ...input, marginBottom: "24px" }}
-          />
-
-          {(passwordError || passwordSuccess) && (
-            <div style={{ marginTop: "-12px", marginBottom: "16px" }}>
-              {passwordError && <p style={{ ...errorMessage, margin: 0 }}>{passwordError}</p>}
-              {passwordSuccess && <p style={{ ...successMessage, margin: 0 }}>{passwordSuccess}</p>}
-            </div>
-          )}
-
-          <button type="submit" style={{ ...buttonOutline, alignSelf: "flex-start" }}>
-            Trocar senha
-          </button>
-        </form>
-
-        <p style={{ ...sectionTitle, color: "#FF6B6B" }}>Excluir conta</p>
-
-        <form
-          onSubmit={handleDeleteAccount}
-          style={{
-            ...accountCard,
-            display: "flex",
-            flexDirection: "column",
-            border: "1px solid rgba(255,107,107,0.4)"
-          }}
-        >
-          <p style={{ margin: "0 0 12px 0", color: "rgba(255,255,255,0.9)", fontSize: "13px" }}>
-            Isso remove sua conta e seu acesso a todos os {itemPluralLower} de
-            forma permanente. Não tem como desfazer.
-          </p>
-
-          <input
-            type="password"
-            placeholder="Digite sua senha pra confirmar"
-            value={deletePassword}
-            onChange={e => setDeletePassword(e.target.value)}
-            style={{ ...input, marginBottom: "8px" }}
-          />
-
-          {deleteError && <p style={{ ...errorMessage, marginBottom: "8px" }}>{deleteError}</p>}
-
-          <button
-            type="submit"
-            disabled={deleting}
-            style={{
-              alignSelf: "flex-start",
-              padding: "12px 26px",
-              borderRadius: "999px",
-              border: "1.5px solid #FF6B6B",
-              background: "transparent",
-              color: "#FF6B6B",
-              fontWeight: "bold",
-              fontSize: "14px",
-              cursor: deleting ? "default" : "pointer",
-              opacity: deleting ? 0.6 : 1
-            }}
+        <AccountAccordion>
+          <AccountSection
+            id="account-attendance"
+            title="Frequência"
+            summary={attendanceSummary(knownAttendance)}
+            defaultOpen
           >
-            {deleting ? "Excluindo..." : "Excluir minha conta"}
-          </button>
-        </form>
-        </div>
+            <AccountAttendance attendance={attendance} error={attendanceError} />
+          </AccountSection>
 
-        {event && <section style={{ background: "#FFFFFF", border: "1px solid #D9DEE7", borderRadius: "16px", overflow: "hidden", color: "#16465A", minWidth: 0 }}>
-          <div style={{ padding: "22px 28px 18px", borderBottom: "1px solid #E8ECF1" }}>
-            <p style={{ margin: 0, fontSize: "12px", letterSpacing: "1.6px", color: "#22B95E", fontWeight: "bold" }}>CARTEIRA DE FREQUÊNCIA</p>
-            <h2 style={{ margin: "6px 0 4px", fontSize: "26px", lineHeight: 1.1 }}>{attendance?.student?.name || selectedStudent?.name}</h2>
-            <p style={{ margin: 0, color: "#718096", fontSize: "13px" }}>{attendance?.student?.email || selectedStudent?.email}</p>
-          </div>
+          <AccountSection id="account-password" title="Alterar senha">
+            <AccountPasswordForm
+              form={passwordForm}
+              onChange={setPasswordForm}
+              error={passwordError}
+              success={passwordSuccess}
+              onSubmit={handleChangePassword}
+            />
+          </AccountSection>
 
-          {attendanceError ? <p style={{ padding: "24px 28px", color: "#E34B4B", margin: 0 }}>{attendanceError}</p> : !attendance ? <p style={{ padding: "24px 28px", color: "#718096", margin: 0 }}>Carregando frequência...</p> : <>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(70px, 1fr))", gap: "14px", padding: "20px 28px", borderBottom: "1px solid #E8ECF1" }}>
-              {[[`${attendance.stats.frequencia ?? "—"}${attendance.stats.frequencia != null ? "%" : ""}`, "Frequência"], [attendance.stats.presencas, "Presenças"], [attendance.stats.a_realizar, "A realizar"]].map(([value, label]) => <div key={label}><strong style={{ fontSize: "25px" }}>{value}</strong><span style={{ display: "block", marginTop: "4px", color: "#718096", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px" }}>{label}</span></div>)}
-            </div>
-            <div style={{ padding: "14px 28px 22px" }}>
-              <div aria-label="Legenda da frequência" style={{ display: "flex", gap: "12px", flexWrap: "wrap", margin: "0 0 10px", fontSize: "11px", color: "#526579" }}>
-                {[['#63bf7f', 'Presença aula síncrona'], ['#497c7e', 'Atividade substitutiva'], ['#9aa8ba', 'Presença não aferida']].map(([color, label]) => <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}><i style={{ width: "9px", height: "9px", background: color, borderRadius: "50%", display: "inline-block" }} />{label}</span>)}
-              </div>
-              {attendance.modules.length === 0 ? <p style={{ color: "#718096", margin: "8px 0" }}>Nenhuma chamada disponível ainda.</p> : attendance.modules.map((module, index) => <div key={module.id} style={{ display: "grid", gridTemplateColumns: "92px minmax(0, 1fr) 48px", gap: "14px", alignItems: "center", padding: "12px 0" }}>
-                <div><strong style={{ fontSize: "14px" }}>{module.name || `M${index + 1}`}</strong></div>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>{module.parts.map(part => { const partStatus = attendanceStatuses[part.status] || attendanceStatuses.a_realizar; return <div key={part.id} title={part.label} style={{ width: "94px", minHeight: "46px", borderRadius: "8px", border: `1px solid ${partStatus.color}`, background: partStatus.background, color: partStatus.color, textAlign: "center", padding: "5px 3px 0", boxSizing: "border-box" }}><strong style={{ display: "block", lineHeight: 1, fontSize: "10px" }}>{partStatus.symbol}</strong><span style={{ fontSize: "10px" }}>{formatAttendanceDate(part.date)}</span></div> })}</div>
-                <strong style={{ color: module.percent == null ? "#718096" : module.percent >= 75 ? "#22B95E" : "#E34B4B", textAlign: "right", fontSize: "12px" }}>{module.percent == null ? "—" : `${module.percent}%`}</strong>
-              </div>)}
-            </div>
-          </>}
-        </section>}
-        </div>
+          <AccountSection id="account-delete" title="Excluir conta" summary={DELETE_ACCOUNT_SUMMARY} danger>
+            <AccountDeleteForm
+              itemPluralLower={itemPluralLower}
+              password={deletePassword}
+              onPasswordChange={setDeletePassword}
+              error={deleteError}
+              deleting={deleting}
+              onSubmit={handleDeleteAccount}
+            />
+          </AccountSection>
+        </AccountAccordion>
       </>
     )
+  }
+
+  // Aba "Conta": faixa de perfil e acordeão (estilo C6), com seções próprias do IAClube ou do evento.
+  function renderConta() {
+    return isIAClubeHome ? renderContaIAClube() : renderContaEvento()
   }
 
   return (

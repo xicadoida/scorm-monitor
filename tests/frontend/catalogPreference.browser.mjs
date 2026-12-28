@@ -132,10 +132,12 @@ try {
   await showCatalog('Trilhas')
   await choose(0, 'Todas as áreas')
   await tab('Conta')
-  // Na Conta o menu Perfil só lista os da área marcada: troca a área antes.
-  for (const [index, name] of [[0, 'Outra área'], [1, 'Perfil de outra']]) {
+  // Na Conta os menus são de escolha múltipla e o painel fica aberto (o Escape fecha): desmarcar a área
+  // gravada leva o perfil dela; depois marca a outra área e o perfil dela.
+  for (const [index, name] of [[0, 'Área fictícia'], [0, 'Outra área'], [1, 'Perfil de outra']]) {
     await page.locator('.account-preferences .catalog-dd-trigger').nth(index).click()
     await page.getByRole('option').filter({ has: page.getByText(name, { exact: true }) }).click()
+    await page.keyboard.press('Escape')
   }
   await page.getByRole('button', { name: 'Salvar' }).click()
   await page.getByText('Preferência salva.').waitFor()
@@ -146,6 +148,55 @@ try {
   assert.deepEqual(await labels(), ['Área', 'Perfil fictício'])
   assert.deepEqual(await texts(), ['Mostrando 1 de 3 trilhas.'])
   console.log('PASS: 3: preferência salva na Conta vale para a aba ainda não mexida')
+
+  // Várias áreas e perfis preferidos: as abas abrem com todos, e o gatilho conta quantos são.
+  const several = { areas: ['Área fictícia', 'Outra área'], profiles: ['Perfil fictício', 'Perfil de outra'] }
+  await open(several)
+  await settle()
+  await showCatalog('Cursos')
+  assert.deepEqual(await labels(), ['2 áreas', '2 perfis'])
+  assert.deepEqual(await texts(), [NOTE, 'Mostrando 5 de 8 cursos.'])
+  assert.deepEqual(await titles(), ['Ética e uso responsável de IA', 'Prompts para a sala de aula', 'Curso um', 'Curso três', 'Curso dois'])
+  assert.equal(await page.locator('.catalog-card').count(), 5)
+  assert.equal(await page.locator('.catalog-dd.on').count(), 2)
+  // As contagens do menu Área valem para a união dos perfis; o menu Perfil agrupa por área.
+  await trigger(0).click()
+  assert.deepEqual(await page.locator('.catalog-dd-count').allInnerTexts(), ['5', '3', '2'])
+  assert.equal(await page.locator('[role="option"][aria-selected="true"]').count(), 2)
+  await page.keyboard.press('Escape')
+  await trigger(1).click()
+  assert.deepEqual(await page.locator('.catalog-dd-group').allInnerTexts(), ['Área fictícia', 'Outra área'])
+  assert.equal(await page.locator('[role="option"][aria-selected="true"]').count(), 2)
+  await page.keyboard.press('Escape')
+  if (screenshots) await page.screenshot({ path: `${screenshots}/catalogo-preferencia-varias-cursos-1280.png`, fullPage: true })
+  await showCatalog('Trilhas')
+  assert.deepEqual(await labels(), ['2 áreas', '2 perfis'])
+  assert.deepEqual(await texts(), [NOTE, 'Mostrando 2 de 3 trilhas.'])
+  console.log('PASS: 1: com duas áreas e dois perfis, Cursos e Trilhas abrem com todos e os gatilhos mostram "2 áreas" e "2 perfis"')
+
+  // Escolher no menu troca aquele menu para escolha única, e a nota some; a outra aba fica como estava.
+  await showCatalog('Cursos')
+  await choose(0, 'Área fictícia')
+  assert.deepEqual(await labels(), ['Área fictícia', 'Perfil fictício'], 'ficam só os perfis da área escolhida')
+  assert.deepEqual(await texts(), ['Mostrando 3 de 8 cursos.'])
+  await showCatalog('Trilhas')
+  assert.deepEqual(await texts(), [NOTE, 'Mostrando 2 de 3 trilhas.'], 'Trilhas tem filtro próprio')
+  await choose(1, 'Perfil de outra')
+  assert.deepEqual(await labels(), ['2 áreas', 'Perfil de outra'], 'escolher um perfil não muda as áreas')
+  assert.deepEqual(await texts(), ['Mostrando 1 de 3 trilhas.'])
+  await choose(0, 'Área fictícia')
+  assert.deepEqual(await labels(), ['Área fictícia', 'Perfil'], 'sem perfil da área, volta para todos os perfis')
+  assert.deepEqual(await texts(), ['Mostrando 2 de 3 trilhas.'])
+  assert.equal((await requests()).filter(line => line.startsWith('PUT ')).length, 0, 'o catálogo não grava')
+  console.log('PASS: 2: escolher uma opção troca o menu para escolha única e a nota some')
+
+  // Área que saiu do catálogo é ignorada sozinha: a outra área e os dois perfis continuam marcados.
+  await open({ areas: ['Turismo', 'Outra área'], profiles: ['Perfil fictício', 'Perfil de outra'] })
+  await settle()
+  await showCatalog('Cursos')
+  assert.deepEqual(await labels(), ['Outra área', '2 perfis'])
+  assert.deepEqual(await texts(), [NOTE, 'Mostrando 2 de 8 cursos.'])
+  console.log('PASS: 4: área removida do catálogo não derruba os perfis válidos')
 
   // 4: sem preferência, ou com falha na leitura, as abas abrem como sempre.
   for (const [label, preference, query] of [['sem preferência', null, ''], ['falha na leitura', both, '&prefs=fail']]) {

@@ -10,7 +10,22 @@ Link escolhido: `modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`. De
 - Lista: E1 tabela de pessoas · quem olha: mestre · interruptores: confirmar antes de revogar, mestre fixo e KPIs ligados.
 - Conceder: G1 formulário no cartão · matriz: X2 um cartão por cargo · pop-up de conceder: U1 formulário em grade.
 
-Próximo passo: planejar as fases com essa escolha como premissa.
+## Fases (planejadas em 28/12/2026)
+Backend primeiro (01 a 05), tela depois (06 a 09). As telas dependem da Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo).
+
+| Fase | O que entrega |
+|---|---|
+| [01](Fase_01.md) | Prioridade dos cargos e trava nas rotas de cargos |
+| [02](Fase_02.md) | Mudar o cargo e o evento de uma concessão, e listar os mestres |
+| [03](Fase_03.md) | Poderes retirados de um cargo: modelo, migração e cálculo |
+| [04](Fase_04.md) | Rotas da matriz "o que cada cargo pode" |
+| [05](Fase_05.md) | Ligar as rotas de administrador aos poderes |
+| [06](Fase_06.md) | O que cada cargo pode, cartão por cargo (X2) |
+| [07](Fase_07.md) | Conceder um cargo, formulário no cartão (G1), com busca de cursos em balões |
+| [08](Fase_08.md) | Pessoas e cargos em tabela (E1) e pop-up da pessoa |
+| [09](Fase_09.md) | Montagem na ordem escolhida, remoção da seção provisória, celular e roteiro de teste |
+
+Fica de fora: o pop-up U1 de conceder cargo (só abre pelo botão do G5, não escolhido) e as formas não escolhidas (E2 a E4, G2 a G5, X1, X3, X4, U2 a U4).
 
 ## A prévia
 `modelos/painel_permissoes_admin.html` (abre com duplo clique; autônoma, dados fictícios, sem e-mail real). Menu "Protótipo ▸" no canto superior esquerdo, começa aberto.

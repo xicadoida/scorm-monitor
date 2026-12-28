@@ -2,7 +2,7 @@
 
 # Dúvidas do Bloco 22 · painel de permissões
 
-Quatro decisões do dono registradas (1 a 4), nenhuma aberta. Prévia: `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`. Ainda não há fases.
+Quatro decisões do dono registradas (1 a 4), nenhuma aberta. Prévia: `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`. Fases 01 a 09 planejadas em `_plan/Implementacao/Bloco_22/`.
 
 <a id="indice"></a>
 ## Índice

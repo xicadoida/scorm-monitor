@@ -116,7 +116,15 @@
 | 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | dispensada | n/a |
 | 21 | [03](Bloco_21/Fase_03.md) | Backend, baixar o pacote SCORM publicado (só o mestre) | pendente | nada |
 | 21 | [04](Bloco_21/Fase_04.md) | Painel, botão Baixar SCORM | pendente | Fase 03 |
-| 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | visual escolhido (`#cab-E1-m-cmk-g1-x2-u1`), aguarda planejamento | nada |
+| 22 | [01](Bloco_22/Fase_01.md) | Prioridade dos cargos e trava nas rotas de cargos (backend) | pendente | nada |
+| 22 | [02](Bloco_22/Fase_02.md) | Mudar o cargo e o evento de uma concessão, e listar os mestres (backend) | pendente | Fase 01 |
+| 22 | [03](Bloco_22/Fase_03.md) | Poderes retirados de um cargo: modelo, migração e cálculo (backend) | pendente | nada |
+| 22 | [04](Bloco_22/Fase_04.md) | Rotas da matriz "o que cada cargo pode" (backend) | pendente | Fases 01 e 03 |
+| 22 | [05](Bloco_22/Fase_05.md) | Ligar as rotas de administrador aos poderes (backend) | pendente | Fase 03 |
+| 22 | [06](Bloco_22/Fase_06.md) | O que cada cargo pode, cartão por cargo (frontend) | pendente | Fases 04 e 05, Bloco 23 Fase 09 |
+| 22 | [07](Bloco_22/Fase_07.md) | Conceder um cargo, formulário no cartão (frontend) | pendente | Fase 02, Bloco 23 Fase 09 |
+| 22 | [08](Bloco_22/Fase_08.md) | Pessoas e cargos, tabela e pop-up da pessoa (frontend) | pendente | Fases 02 e 07, Bloco 23 Fase 09 |
+| 22 | [09](Bloco_22/Fase_09.md) | Montagem da tela, remoção da seção provisória, celular e roteiro de teste (frontend) | pendente | Fases 06 a 08, Bloco 23 Fase 09 |
 | 23 | [00](Bloco_23/Fase_00.md) | A dock do aluno não muda (linha de base) | pendente | nada |
 | 23 | [01](Bloco_23/Fase_01.md) | Base visual e barra do modo admin | pendente | nada |
 | 23 | [02](Bloco_23/Fase_02.md) | Início e busca | pendente | Fase 01 |
@@ -166,6 +174,8 @@ Bloco 10: área "Minha jornada" do aluno (itens 6, 6.1 e 6.2 do Figma). Decisão
 Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organizados em `src/assets/icons/` (perfis em uma pasta por área) com um `index.json` gerado de `areas.json`, e usados onde o site cita área ou perfil: menus D4 Área e Perfil (no lugar da inicial), etiqueta de área do cartão de trilha e, depois do Bloco 08, os chips de público-alvo. Só frontend, nenhuma API muda (decisão do dono). Faltam os 7 ícones de Finanças e negócios (o site mostra a inicial até o designer entregar). Prioridade abaixo do Bloco 06. VPS: não é preocupação agora (ver Bloco X).
 
 Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la. Concentra as pendências de VPS de todos os blocos: `Bloco_X/pendencias_vps.md`.
+
+Bloco 22: painel de permissões (cargos) no visual escolhido pelo dono em 28/12/2026 (`Bloco_22/modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`: ordem Conceder, matriz, Pessoas; E1 tabela; G1 formulário no cartão; X2 cartão por cargo; mestre vê tudo, delegado só a matriz). Fases 01 a 05 são backend: prioridade dos cargos (mestre > delegado > administrador de evento > consulta > professor = empresa), trocar cargo e evento, poderes retirados até o teto de fábrica (tabela `role_permission_removals`, migração nova), rotas da matriz e rotas de administrador ligadas aos poderes. Fases 06 a 09 são frontend e dependem da Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo); a 09 remove a seção `Cargos` provisória do Bloco 20. O pop-up U1 de conceder não entra (só existe com o botão G5, não escolhido). Dúvidas em `_plan/_duvidas/Bloco_22_painel_de_permissoes.md` (todas fechadas). VPS: ver Bloco X.
 
 Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin, com tudo o que ele mostra funcionando, menos os `Pareadores`. Fase 00 protege a dock do aluno; Fases 01 a 09 são o visual novo (volta ao aluno no estilo E6); 12 a 18 o que falta no backend e nas telas; 19 fecha com celular e roteiro; 20 (tela do modelo de e-mail) espera o dono; 21 (retenção por capítulo) mede o que o pacote grava e não depende do Bloco 18. Fases 10 e 11 dispensadas. Dúvidas em `_plan/_duvidas/Bloco_23_painel_admin.md`. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: ver Bloco X.
 

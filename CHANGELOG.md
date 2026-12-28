@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Bloco 12: aba Conta no estilo C6 e várias áreas e perfis preferidos
+## 2026-12-28 · Prévia do painel de permissões só com a aba Acompanhamento
 **Estado:** pendente
+
+Prévia do Bloco 22 reduzida à aba Acompanhamento: menu, busca e atalhos de URL não abrem mais outras telas. Sem URL, a prévia abre com a combinação decidida (ordem cab, X2). Conferido no Edge: a página padrão é igual à do link decidido. As funções das outras telas ficam no arquivo, sem acesso; apagá-las é pedido à parte.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html
+git commit -m "docs: previa do painel de permissoes so com a aba Acompanhamento
+
+- remove menu, busca e atalhos de URL que abrem outras abas
+- padrao da previa e a combinacao decidida (ordem cab, X2)
+- funcoes das outras telas ficam no arquivo, sem acesso"
+git push
+```
+
+---
+
+## 2026-12-28 · Bloco 12: aba Conta no estilo C6 e várias áreas e perfis preferidos
+**Estado:** commitado (a7d0670)
 
 Vereditos: Fases 01 a 05 APROVADO COM RESSALVAS (aceitas no comando da fila). Dúvida 4 do Bloco 12 aberta para o dono. Falta publicar: backend com a migração `migrate_student_preferences_many_areas.py` (VPS: ver Bloco X) e upload manual do frontend.
 

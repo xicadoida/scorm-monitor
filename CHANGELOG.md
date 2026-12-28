@@ -8,40 +8,58 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 ## 2026-12-28 · Planejamento do Bloco 23: funções novas do painel admin e cantinho E6
 **Estado:** pendente
 
-Só planejamento, dúvidas e protótipos. Fases 12 a 21 novas (trilhas, janela do curso, lote por JSON, campos novos, e-mails, Início, roteiro; 20 e 21 bloqueadas), 10 e 11 dispensadas, E6 escolhido para a volta ao aluno, protótipo novo do modelo de e-mail e tela de pareadores retirada. Falta levar as fases novas ao painel e à fila.
+Só planejamento, dúvidas e protótipos. Fases 12 a 21 novas (trilhas, janela do curso, lote por JSON, campos novos, e-mails, Início, roteiro; 20 e 21 bloqueadas), 10 e 11 dispensadas, E6 escolhido para a volta ao aluno. Prévia nova do modelo de e-mail (11 estilos, aguarda escolha) e tela de pareadores retirada. Abertas as dúvidas 8 e 14; a 7 espera o estilo do e-mail. Falta levar as fases novas ao painel e à fila.
 
 ```
 git add _plan/Implementacao/Bloco_23 _plan/_duvidas/Bloco_23_painel_admin.md _plan/Implementacao/indice.md
 git commit -m "plan: funcoes novas do painel admin e cantinho E6 (Bloco 23)
 
 - fases 12 a 21 novas, 10 e 11 dispensadas, 01 a 09 ajustadas
-- duvidas respondidas: funcoes novas, trilhas, volta ao aluno e lote por JSON
-- prototipo novo do modelo de e-mail e ajustes nos prototipos do painel
+- volta ao aluno no E6, lote por JSON e o LMS manda nas trilhas
+- previa nova do modelo de e-mail e tela de pareadores retirada
+- abertas as duvidas 8 e 14 e a escolha do estilo do e-mail
 - indice com as fases novas"
 git push
 ```
 
 ---
 
-## 2026-12-28 · Prévia do painel de permissões (Bloco 22) e rodapé nos protótipos
+## 2026-12-28 · Segunda prévia do painel de permissões (Bloco 22)
 **Estado:** pendente
 
-Só protótipos e dúvidas. Segunda prévia do Bloco 22 dentro do painel do Bloco 23, com as três decisões do dono em arquivo próprio. Os protótipos dos Blocos 10 e 12 ganham o rodapé com o endereço do estado e botão de copiar.
+Só protótipos e dúvidas. Segunda prévia dentro do painel do Bloco 23, em três rodadas: pop-up da pessoa, 5 formas de conceder cargo, 4 de editar permissões e 4 versões do pop-up. Três decisões do dono em arquivo próprio, nenhuma aberta. A primeira prévia ganha o rodapé novo. Sem escolha do visual e sem fases.
 
 ```
-git add _plan/Implementacao/Bloco_22 _plan/_duvidas/Bloco_22_painel_de_permissoes.md _plan/Implementacao/Bloco_10/modelos _plan/Implementacao/Bloco_12/modelos
+git add _plan/Implementacao/Bloco_22 _plan/_duvidas/Bloco_22_painel_de_permissoes.md
 git commit -m "plan: segunda previa do painel de permissoes (Bloco 22)
 
-- previa dentro do painel do bloco 23, com pop-ups e edicao de permissoes
-- decisoes sobre prioridade e teto dos cargos
-- rodape com o endereco do estado nos prototipos dos blocos 10 e 12"
+- previa dentro do painel do bloco 23, com pop-up da pessoa e de conceder cargo
+- variantes para conceder cargo e para editar o que cada cargo pode
+- decisoes: prioridade entre cargos e edicao so ate o teto
+- rodape com o endereco do estado na primeira previa"
+git push
+```
+
+---
+
+## 2026-12-28 · Rodapé com o endereço do estado nos protótipos (Blocos 10 e 12)
+**Estado:** pendente
+
+Só protótipos. As quatro prévias ganham o rodapé padrão com o endereço do estado mostrado e botão de copiar.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_10/modelos _plan/Implementacao/Bloco_12/modelos
+git commit -m "plan: rodape com o endereco do estado nos prototipos 10 e 12
+
+- curso_par, jornada, conta e conta_v2 mostram o endereco do estado
+- botao para copiar o endereco"
 git push
 ```
 
 ---
 
 ## 2026-12-28 · Bloco 18 em espera até ser revisado
-**Estado:** pendente
+**Estado:** commitado (bb9e919)
 
 O plano do Bloco 18 é de 23/12 e pode estar desatualizado. O aviso de revisar antes de rodar entra no README do bloco, na fila, no painel e no NEXT.md.
 
@@ -57,7 +75,7 @@ git push
 ---
 
 ## 2026-12-28 · Logos novas em SVG e favicon em PNG
-**Estado:** pendente
+**Estado:** commitado (c1fbeb0)
 
 Os PNGs da logo e do ícone saem; entram os SVGs do dono (login e cadastro com slogan, barra e player sem slogan, ícone no seletor de ambiente) e o favicon.png gerado do ícone. 55 testes do frontend afetados passaram e o lint não deu erro. Sem conferência visual no navegador. Ao publicar, enviar os quatro arquivos novos para a raiz de public_html, além de assets e index.html.
 

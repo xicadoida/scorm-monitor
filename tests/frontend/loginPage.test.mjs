@@ -26,7 +26,7 @@ test('sem evento: faixa navy com a logo, campos, links e botões na ordem', () =
   const html = render()
   assert.match(html, /--login-band:#152A47/)
   assert.match(html, /--login-ink:#FFFFFF/)
-  const order = ['/logo-iaclube.png', 'aria-label="E-mail"', 'aria-label="Senha"', 'Esqueci a senha',
+  const order = ['/logo-iaclube.svg', 'aria-label="E-mail"', 'aria-label="Senha"', 'Esqueci a senha',
     'Não recebeu a confirmação de e-mail?', 'Criar conta', 'Entrar']
   let last = -1
   for (const piece of order) {

@@ -26,7 +26,7 @@ function Navbar({ activeTab, onTabChange, onLogout, logoUrl, tabLabels, tabs: cu
       {eventMode && !logoUrl ? (
         <div aria-hidden="true" />
       ) : (
-        <img className="lms-nav-logo" src={logoUrl || "/logo-iaclube.png"} alt="Logo" />
+        <img className="lms-nav-logo" src={logoUrl || "/logo-iaclube_menos.svg"} alt="Logo" />
       )}
 
       <div className="lms-nav-items">

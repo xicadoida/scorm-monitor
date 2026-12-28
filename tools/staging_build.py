@@ -71,7 +71,8 @@ def main():
     subprocess.run([*command, "--mode", "staging", "--outDir", str(output)], cwd=repo, env=env, check=True)
     # Whitelist only generic application branding, never published SCORM,
     # event logos, .htaccess or arbitrary files in public/.
-    for name in ("favicon.svg", "footer-ccom.png", "footer-nmi.png", "footer-unb.png", "icons.svg", "logo-iaclube.png"):
+    for name in ("favicon.png", "footer-ccom.png", "footer-nmi.png", "footer-unb.png", "icons.svg",
+                 "icon-iaclube.svg", "logo-iaclube.svg", "logo-iaclube_menos.svg"):
         source = repo / "public" / name
         if source.is_symlink() or not source.is_file():
             raise RuntimeError("Expected generic public asset missing or unsafe: " + name)

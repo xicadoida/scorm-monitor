@@ -255,7 +255,7 @@ function LoginPage({
           : handleLogin
 
   const bandColor = safeLoginColor(event?.color_primary)
-  const logoSrc = event ? event.logo_url : "/logo-iaclube.png"
+  const logoSrc = event ? event.logo_url : "/logo-iaclube.svg"
   // Evento sem logo, ou com a imagem quebrada, mostra a inicial e o nome na faixa.
   const showNameInBand = Boolean(event) && (!logoSrc || failedLogoSrc === logoSrc)
   const disc = discColors(bandColor)

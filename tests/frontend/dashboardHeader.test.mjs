@@ -39,7 +39,7 @@ test('todas_as_abas_tem_fundo_f2f2f2', () => {
 test('iaclube_usa_a_propria_logo_e_marca_a_aba_atual', () => {
   const html = render()
   assert.match(html, /<nav class="lms-nav">/)
-  assert.match(html, /src="\/logo-iaclube\.png"/)
+  assert.match(html, /src="\/logo-iaclube_menos\.svg"/)
   assert.match(html, /class="lms-nav-tab is-active" aria-current="page">Início</)
   assert.match(html, /aria-label="Sair"/)
 })

@@ -97,7 +97,7 @@ test('componente: bolinha acessível mostra o primeiro outro ambiente e a lista 
   assert.match(html, /Trocar de ambiente\. Agora em (<!-- -->)?Evento X(<!-- -->)?\./)
   assert.match(html, /<ul[^>]*role="menu"[^>]*hidden/)
   assert.match(html, /border-color:#152A47/)
-  assert.match(html, /src="\/icon-iaclube\.png"/)
+  assert.match(html, /src="\/icon-iaclube\.svg"/)
   assert.equal(html.match(/role="menuitem"/g).length, 2)
   assert.match(html, /<span class="env-label">Arctel<\/span>/)
 })

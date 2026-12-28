@@ -4,7 +4,7 @@
 import { pathForEvent } from './switchEvent.js'
 
 /** Ícone do IAClube, servido de public/. */
-export const PLATFORM_ICON_SRC = '/icon-iaclube.png'
+export const PLATFORM_ICON_SRC = '/icon-iaclube.svg'
 
 /** Espera máxima pela lista antes de seguir para o login, como se a API falhasse. */
 export const ENVIRONMENTS_TIMEOUT_MS = 8000

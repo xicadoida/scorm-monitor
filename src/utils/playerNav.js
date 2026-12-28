@@ -4,7 +4,7 @@ import { IACLUBE_TABS } from './homeCourses.js'
 import { buildEventTabs } from './homeEvent.js'
 
 /** Caminho da logo do IAClube, usada só quando não há evento. */
-export const IACLUBE_LOGO_SRC = "/logo-iaclube.png"
+export const IACLUBE_LOGO_SRC = "/logo-iaclube_menos.svg"
 
 /**
  * Itens (pílulas) do menu do cabeçalho do curso, sem o botão de sair.

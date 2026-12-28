@@ -78,7 +78,7 @@ function RegisterPage({ API_URL, onBackToLogin, event }) {
     <div style={{ ...pageWrapper, ...theme }}>
       <form onSubmit={handleRegister} style={{ ...card, width: "380px", background: "var(--lms-login-primary, #152A47)" }}>
         <img
-          src={event?.logo_url || "/logo-iaclube.png"}
+          src={event?.logo_url || "/logo-iaclube.svg"}
           alt={event ? event.name : "iaclube.help - IA para todos"}
           style={logo}
         />

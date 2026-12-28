@@ -42,7 +42,7 @@ test('buildPlayerNavItems em evento não tem Trilhas, só o IAClube', () => {
 
 test('playerLogoSrc usa a logo do IAClube só sem evento e deixa evento sem logo vazio', () => {
   assert.equal(playerLogoSrc(null), IACLUBE_LOGO_SRC)
-  assert.equal(IACLUBE_LOGO_SRC, '/logo-iaclube.png')
+  assert.equal(IACLUBE_LOGO_SRC, '/logo-iaclube_menos.svg')
   assert.equal(playerLogoSrc({ logo_url: 'https://x.test/logo.png' }), 'https://x.test/logo.png')
   assert.equal(playerLogoSrc({ logo_url: null }), null)
   assert.equal(playerLogoSrc({ logo_url: '' }), null)

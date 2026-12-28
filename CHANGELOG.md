@@ -5,8 +5,77 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Planejamento: Bloco 21 (baixar pacote SCORM) e ajustes no Bloco 23
+## 2026-12-28 · Planejamento do Bloco 23: funções novas do painel admin e cantinho E6
 **Estado:** pendente
+
+Só planejamento, dúvidas e protótipos. Fases 12 a 21 novas (trilhas, janela do curso, lote por JSON, campos novos, e-mails, Início, roteiro; 20 e 21 bloqueadas), 10 e 11 dispensadas, E6 escolhido para a volta ao aluno, protótipo novo do modelo de e-mail e tela de pareadores retirada. Falta levar as fases novas ao painel e à fila.
+
+```
+git add _plan/Implementacao/Bloco_23 _plan/_duvidas/Bloco_23_painel_admin.md _plan/Implementacao/indice.md
+git commit -m "plan: funcoes novas do painel admin e cantinho E6 (Bloco 23)
+
+- fases 12 a 21 novas, 10 e 11 dispensadas, 01 a 09 ajustadas
+- duvidas respondidas: funcoes novas, trilhas, volta ao aluno e lote por JSON
+- prototipo novo do modelo de e-mail e ajustes nos prototipos do painel
+- indice com as fases novas"
+git push
+```
+
+---
+
+## 2026-12-28 · Prévia do painel de permissões (Bloco 22) e rodapé nos protótipos
+**Estado:** pendente
+
+Só protótipos e dúvidas. Segunda prévia do Bloco 22 dentro do painel do Bloco 23, com as três decisões do dono em arquivo próprio. Os protótipos dos Blocos 10 e 12 ganham o rodapé com o endereço do estado e botão de copiar.
+
+```
+git add _plan/Implementacao/Bloco_22 _plan/_duvidas/Bloco_22_painel_de_permissoes.md _plan/Implementacao/Bloco_10/modelos _plan/Implementacao/Bloco_12/modelos
+git commit -m "plan: segunda previa do painel de permissoes (Bloco 22)
+
+- previa dentro do painel do bloco 23, com pop-ups e edicao de permissoes
+- decisoes sobre prioridade e teto dos cargos
+- rodape com o endereco do estado nos prototipos dos blocos 10 e 12"
+git push
+```
+
+---
+
+## 2026-12-28 · Bloco 18 em espera até ser revisado
+**Estado:** pendente
+
+O plano do Bloco 18 é de 23/12 e pode estar desatualizado. O aviso de revisar antes de rodar entra no README do bloco, na fila, no painel e no NEXT.md.
+
+```
+git add NEXT.md _plan/Implementacao/Bloco_18/README.md _plan/fila.csv _plan/painel.csv
+git commit -m "docs: marca o bloco 18 para revisao antes de rodar
+
+- anota o que conferir: botao de zerar, cargos, nota que so sobe e retomada
+- fila, painel e NEXT.md com o mesmo aviso"
+git push
+```
+
+---
+
+## 2026-12-28 · Logos novas em SVG e favicon em PNG
+**Estado:** pendente
+
+Os PNGs da logo e do ícone saem; entram os SVGs do dono (login e cadastro com slogan, barra e player sem slogan, ícone no seletor de ambiente) e o favicon.png gerado do ícone. 55 testes do frontend afetados passaram e o lint não deu erro. Sem conferência visual no navegador. Ao publicar, enviar os quatro arquivos novos para a raiz de public_html, além de assets e index.html.
+
+```
+git add CHANGELOG.md index.html public/favicon.png public/icon-iaclube.svg public/logo-iaclube.svg public/logo-iaclube_menos.svg public/icon-iaclube.png public/logo-iaclube.png src/components/Navbar.jsx src/pages/LoginPage.jsx src/pages/RegisterPage.jsx src/utils/environmentChooser.js src/utils/playerNav.js tests/frontend/dashboardHeader.test.mjs tests/frontend/environmentSwitcher.test.mjs tests/frontend/loginPage.test.mjs tests/frontend/playerNav.test.mjs tools/staging_build.py
+git commit -m "feat: troca as logos PNG pelas SVG e usa favicon em PNG
+
+- login e cadastro com a logo com slogan, barra e player sem slogan
+- icone SVG no seletor de ambiente
+- favicon.png gerado do icone
+- testes e staging_build apontam para os arquivos novos"
+git push
+```
+
+---
+
+## 2026-12-28 · Planejamento: Bloco 21 (baixar pacote SCORM) e ajustes no Bloco 23
+**Estado:** commitado (049767b)
 
 Só planejamento e dúvidas. Bloco 21 replanejado: Fases 01 e 02 dispensadas, Fase 03 (backend baixa o .zip remontado) e Fase 04 (painel), com dúvidas em arquivo próprio. Bloco 23: Fases 00 e 11 novas, protótipo voltar_aluno.html e fases 01 a 10 ajustadas. NEXT.md atualizado.
 

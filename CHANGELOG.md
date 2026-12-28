@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Planejamento: Fase 07 do Bloco 14 (nota só sobe) e reorganização do Bloco 10
+## 2026-12-28 · Planejamento: Bloco 21 (baixar pacote SCORM) e ajustes no Bloco 23
 **Estado:** pendente
+
+Só planejamento e dúvidas. Bloco 21 replanejado: Fases 01 e 02 dispensadas, Fase 03 (backend baixa o .zip remontado) e Fase 04 (painel), com dúvidas em arquivo próprio. Bloco 23: Fases 00 e 11 novas, protótipo voltar_aluno.html e fases 01 a 10 ajustadas. NEXT.md atualizado.
+
+```
+git add CHANGELOG.md NEXT.md _plan/Implementacao/Bloco_21 _plan/Implementacao/Bloco_23 _plan/_duvidas/Bloco_21_baixar_pacote_scorm.md _plan/_duvidas/Bloco_23_painel_admin.md
+git commit -m "plan: replaneja o bloco 21 (baixar pacote SCORM) e ajusta o bloco 23
+
+- bloco 21: fases 01 e 02 dispensadas, fases 03 (backend) e 04 (painel)
+- duvidas do bloco 21 em arquivo proprio
+- bloco 23: fases 00 e 11 novas, prototipo voltar_aluno e fases ajustadas
+- atualiza NEXT.md"
+git push
+```
+
+---
+
+## 2026-12-28 · Planejamento: Fase 07 do Bloco 14 (nota só sobe) e reorganização do Bloco 10
+**Estado:** commitado (d1b4d67)
 
 Só planejamento e dúvidas. Bloco 14: dúvidas 7 e 8 decididas e Fase 07 (a nota só sobe). Bloco 10: a Fase 00 reordenou as pendentes (09 backend do par e horas da jornada, 10 pontos do cartão, 11 tela e pop-up P6, 12 favoritar, 13 comentários C2.1). NEXT.md reescrito, fila reordenada (blocos prontos juntos, bloqueados no fim), painel resumido nos Blocos 08, 13, 15 e 20 e pendências da VPS atualizadas.
 

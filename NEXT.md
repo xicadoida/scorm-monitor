@@ -1,5 +1,6 @@
 # Próximos passos:
 ```
+/orquestrador fila [[14, all],[10, all],[12, all],[23, all]] commit=por_bloco
 /orquestrador 14 all
 /orquestrador 10 all
 /orquestrador 12 all

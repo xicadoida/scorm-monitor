@@ -1,6 +1,6 @@
 # Bloco 21 · Fase 02: Planejar a solução para baixar o pacote SCORM
 
-Status: bloqueada (depende da Fase 01)
+Status: dispensada (28/12/2026: o planejamento foi feito; as fases de código são a 03 e a 04)
 
 ## Pedido
 Fase **só de planejamento**, executada pelo **planejador** depois que a Fase 01 for verificada. Com o `Estudo.md` pronto e as decisões do dono sobre o caminho, escrever as fases de código que fazem o **administrador mestre** baixar e verificar o pacote SCORM de qualquer curso. Não escreve código.

@@ -1,6 +1,6 @@
 # Bloco 21 · Fase 01: Estudar como o administrador mestre baixa e confere o pacote SCORM
 
-Status: pendente
+Status: dispensada (28/12/2026: o planejador respondeu o estudo ao ler o código; ver Fases 03 e 04)
 
 ## Pedido
 Fase **só de estudo**, sem código. Hoje o administrador envia um pacote SCORM (arquivo `.zip`) ao LMS, mas **nunca mais o recupera**: vê que o curso existe e não consegue baixar o pacote de volta. O dono quer que **apenas o administrador mestre** (o "grão-mestre", conta de `ADMIN_EMAILS`) possa **baixar e verificar** o pacote que está no ar. Esta fase estuda como o envio, a troca e o acesso ao pacote funcionam hoje e **quais caminhos existem** para devolver o arquivo ao mestre. O resultado é um documento; a escolha do caminho vem depois, no planejamento (Fase 02).

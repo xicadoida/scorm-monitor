@@ -130,11 +130,11 @@
 129,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 130,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 131,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-132,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-133,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-134,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-135,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-136,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+132,18,01,⏸️,Medição do que o pacote Rise 360 grava,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+133,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+134,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+135,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
+136,18,05,⏸️,Telas com o percentual real e roteiro de teste,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
 137,23,11,⏸️,Cantinho na versão final do design,Bloqueada: espera o retorno do responsável pelo design (dúvida 5)
 138,23,commit,⏳,Commit do Bloco 23,Depois das fases
 139,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"

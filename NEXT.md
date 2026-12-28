@@ -1,6 +1,6 @@
 # Próximos passos:
 ```
-/orquestrador fila [[14, all],[10, all],[12, all],[23, all]] commit=por_bloco
+/orquestrador fila [[14, all],[10, all],[12, all], [23, all]] commit=por_bloco
 /orquestrador 14 all
 /orquestrador 10 all
 /orquestrador 12 all
@@ -31,6 +31,6 @@ Precisa de você:
 
 Em espera:
 13. [Espera] Bloco 11: aguarda ícones do design
-14. [Espera] Bloco 18: só depois das outras pendências (roda completo se você liberar)
+14. [Espera] Bloco 18: depois das outras pendências; revisar o plano antes de rodar
 15. [Espera] VPS: demais deploys e migrações adiados (`_plan/Implementacao/Bloco_X/pendencias_vps.md`)
 16. [Bloqueado] Triagem e limpeza, e Bloco X (glossário do modo administrador): só quando não houver mais problema conhecido

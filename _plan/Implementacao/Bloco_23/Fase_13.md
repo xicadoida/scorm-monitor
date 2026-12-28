@@ -8,8 +8,8 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 ## Premissas
 - Janela do protótipo (`Novo trilha` / `Editar trilha`): nome, área, perfis, relação entre os cursos, descrição, imagem e cursos em ordem.
 - `Apagar` pede para digitar `EXCLUIR` e arquiva (rota da Fase 12).
-- O campo `Arquivos` do desenho não entra nesta fase (dúvida aberta do dono).
-- 🤖 Imagem da trilha: mesmo envio de imagem que os eventos já usam (`event_images.py` como referência); SVG só o mestre.
+- O campo `Arquivos` do desenho **não entra** e a janela não mostra campo nem botão no lugar dele. Fica de fora até o dono decidir (dúvida 14, aberta; recomendação: fora até haver um caso de uso). Se ele escolher outra opção, vira fase nova.
+- 🤖 Imagem da trilha: mesmo envio de imagem que os eventos já usam (`event_images.py` como referência); SVG só o mestre. O endereço fica em `tracks.image_url` (coluna criada na Fase 12).
 - `+ Novo ▾` do Início passa a oferecer Trilha para quem pode.
 - O curso também se liga a trilha pela janela do curso (Fase 14).
 - Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.

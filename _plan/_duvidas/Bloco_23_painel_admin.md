@@ -2,7 +2,7 @@
 
 # Bloco 23 · Modo admin com a marca
 
-Falta você: a 14. A 7 (estilo do e-mail, E9) e a 8 (retenção) já estão fechadas; a Fase 20 e a Fase 21 estão liberadas.
+Falta você: a 14 e a 18. A 7 (estilo do e-mail, E9), a 8 (retenção) e a 17 (ordem dos blocos 22 e 23) já estão fechadas; a Fase 20 e a Fase 21 estão liberadas.
 
 <a id="indice"></a>
 ## Índice
@@ -26,6 +26,8 @@ Falta você: a 14. A 7 (estilo do e-mail, E9) e a 8 (retenção) já estão fech
 | [14](#d14) | 🔴 | Arquivos anexados à trilha |
 | [15](#d15) | ✅ | E-mail de evento: um texto ou um por evento |
 | [16](#d16) | 🤖 | De onde vêm as cores do e-mail |
+| [17](#d17) | ✅ | Bloco 23 antes do 22; acompanhamento fica no 22 |
+| [18](#d18) | 🔴 | A Fase 09 mexe na aba Acessos e perfis? |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -316,7 +318,7 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 
 📝 **Decisão:** B. Cada evento nasce com o texto padrão e pode ter o seu. Nas palavras do dono: "toda vez que você cria o evento, todas aquelas regras padrões, elas vêm com o texto base padrão. Mas se quiserem trocar, nada impede".
 
-🤖 Na prévia, o `Lembrete de acesso` aparece nas duas camadas, com liga/desliga e texto próprios, porque vale para os dois públicos. `Próximo curso da trilha` fica só no IAClube, que é onde há trilhas. No exemplo de 3 eventos, cada evento tem o seu texto e o seu liga/desliga. `Restaurar o padrão` volta ao texto base daquele evento. As Fases 17 e 20 ainda falam em três e-mails com um texto cada: acerto quando você escolher o estilo ([7](#d7)).
+🤖 Na prévia, o `Lembrete de acesso` aparece nas duas camadas, com liga/desliga e texto próprios, porque vale para os dois públicos. `Próximo curso da trilha` fica só no IAClube, que é onde há trilhas. No exemplo de 3 eventos, cada evento tem o seu texto e o seu liga/desliga. `Restaurar o padrão` volta ao texto base daquele evento. As Fases 17 e 20 foram acertadas em 28/12/2026: quatro regras em duas camadas, texto e liga/desliga por evento, evento novo com o texto padrão.
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -339,6 +341,40 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 - As cores do IAClube são as de `src/styles/theme.js`. O e-mail sai do servidor, que não lê esse arquivo, então a lista é copiada para um único lugar no servidor.
 - Para o texto continuar legível: o texto do botão e do topo vira claro ou escuro conforme o fundo; o título usa a cor do evento só se der contraste no branco, senão usa o azul do IAClube.
 
+📦 Entrou nas Fases 17 (cores, contraste e montagem do e-mail, no servidor) e 20 (prévia vinda do servidor, sem seletor de cor). Conferido: o azul e o laranja do IAClube são mesmo os de `src/styles/theme.js`, e as cores reserva do evento (`#152A47` e `#EF4923`) são as que o painel já usa.
+
 ⚠️ Na prévia, o azul é um pouco diferente (`#0B3B6E`, do painel) e o título ainda não confere o contraste. Hoje os e-mails reais (confirmar e-mail e redefinir senha) saem sem cor nenhuma.
+
+[⬆️ Voltar ao índice](#indice)
+
+
+---
+
+<a id="d17"></a>
+## 17 · ✅ Ordem dos blocos 22 e 23 e a página de acompanhamento
+
+**Contexto:** o painel de permissões (Bloco 22) fica na aba Acompanhamento, em Acessos e perfis. A página de acompanhamento está descrita em `Bloco_23/modelos/painel_admin_v2.html`, e sem uma ordem fixa ela podia ser implementada duas vezes.
+
+📝 **Decisão:** o Bloco 23 é feito antes do Bloco 22. No Bloco 23, a página de acompanhamento descrita no `painel_admin_v2.html` não é implementada: ela fica para o Bloco 22, que usa como referência o protótipo `Bloco_22/modelos/painel_permissoes_admin.html`, com a combinação decidida (`#cab-E1-m-cmk-g1-x2-u1`). Nas palavras do dono (28/12/2026): "tem que primeiro fazer o bloco 23, sem implementar a página de acompanhamento … E depois implementar o bloco 22."
+
+Sobre o que isso muda na aba Acessos e perfis, ver a [18](#d18).
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d18"></a>
+## 18 · 🔴 A Fase 09 do Bloco 23 mexe na aba Acessos e perfis?
+
+**Contexto:** a Fase 09 do Bloco 23 passa a aba Acessos e perfis para o visual novo, e o Bloco 22 pendura o painel de permissões nessa mesma aba (`src/pages/admin/AcessosTab.jsx`). Pela decisão [17](#d17), a página de acompanhamento não entra no Bloco 23. Não está claro se a aba Acessos e perfis é essa página.
+
+**Opções:**
+
+- **A** A Fase 09 do Bloco 23 segue como está: a aba Acessos e perfis vai para o visual novo, com o que ela mostra hoje (números, perfis, últimos acessos, filtros e auditoria). O painel de permissões fica para o Bloco 22. 👍 o Bloco 22 encontra a aba pronta. 👎 a aba aparece no Bloco 23, e a página de acompanhamento fica meio pronta antes do Bloco 22.
+- **B** A aba Acessos e perfis fica fora do Bloco 23 inteiro: a Fase 09 deixa de mexer nela, e o Bloco 22 cria a aba. ⭐ 👍 segue a decisão [17](#d17) ao pé da letra. 👎 o Bloco 22 passa a criar a aba, e a Fase 09 do Bloco 23 precisa ser replanejada.
+
+⭐ **Recomendação:** B, por ser a leitura literal da decisão 17.
+
+❓ **Pergunta:** A ou B? Se for B, a Fase 09 do Bloco 23 volta para replanejamento.
 
 [⬆️ Voltar ao índice](#indice)

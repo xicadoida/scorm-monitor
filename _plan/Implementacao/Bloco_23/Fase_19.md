@@ -9,6 +9,7 @@ Fechar o bloco: conferir todas as telas no celular, tirar o que sobrou do visual
 - Substitui a Fase 10, agora que as funções novas entraram.
 - Sai o bloco `<style>` antigo de `AdminPage.jsx` e o que mais não for usado. `AdminPage.jsx` fica com estado, carga de dados e escolha da tela.
 - O relatório do professor (`ReportPage`) e a dock do administrador na tela do aluno (`AdminDock`) não mudam.
+- As telas das Fases 20 (`Regras automáticas`) e 21 (retenção) entram no roteiro pelas próprias fases; se já existirem quando esta rodar, conferir que estão lá, e, se ainda não, o roteiro deixa uma linha dizendo que essas duas telas vêm depois.
 - Roteiro em `_plan/Implementacao/Bloco_23/roteiro_de_teste.md`: passos curtos por tela e por cargo, em linguagem simples, sem senha nem e-mail real. Inclui o que precisa rodar (migrações locais).
 - Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
 - Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.

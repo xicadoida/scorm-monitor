@@ -6,7 +6,7 @@ Status: pendente
 O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. Descrição e código do evento, e horas por aula.
 
 ## Premissas
-- Colunas novas: `Event.description`, `Event.code` (único; 🤖 com sugestão automática `ev_...`) e `AttendanceModulePart.hours`.
+- Colunas novas: `Event.description`, `Event.code` (único; 🤖 com sugestão automática `ev_...`) e `AttendanceModulePart.hours`. 🤖 `hours` é número com casas decimais (o desenho usa 1,5 hora), não inteiro. `Event.code` é **outro campo** que o `Event.slug` (o slug é o endereço do evento, `/arctel`, e não muda); o código é só identificação interna.
 - A janela de evento (Fase 07) ganha descrição e código; a aula (Fase 08) ganha horas, com total no evento.
 - Evento e aula já existentes ficam com os campos vazios.
 - Backend FastAPI em `backend/`, rotas em `backend/routes/`, modelos em `models.py`, pedidos em `schemas.py`. Testes com `unittest`: `python -m unittest discover -s tests -v` (de dentro de `backend/`).

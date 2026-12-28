@@ -8,7 +8,7 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 ## Premissas
 - Capítulos: adicionar, renomear, ordenar e remover (tabela `CourseChapter`, só título e posição). 🤖 Sem horas por capítulo: o dado não existe; fica a carga horária do curso.
 - Trilhas do curso: marcar e desmarcar (um curso pode estar em várias); 🤖 entra no fim da trilha.
-- Ferramenta de IA: escolhida na janela do curso (`CourseTool`). Não existem pareadores (decisão do dono).
+- Ferramenta de IA: escolhida na janela do curso (`CourseTool`). Não existem pareadores (decisão do dono). 🤖 O cartão do site e `GET /courses/public` ainda leem o texto antigo `Course.tool`: ao gravar a escolha, atualizar também `Course.tool` com o nome da ferramenta (sem ferramenta, vazio), para as duas fontes não divergirem.
 - 🤖 Inscritos e concluintes: números contados no backend, sem nome de aluno.
 - 🤖 Quem edita é quem já edita o curso hoje; arquivo SCORM continua só com o mestre.
 - Backend FastAPI em `backend/`, rotas em `backend/routes/`, modelos em `models.py`, pedidos em `schemas.py`. Testes com `unittest`: `python -m unittest discover -s tests -v` (de dentro de `backend/`).

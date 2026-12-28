@@ -3,31 +3,59 @@
 Status: pendente
 
 ## Pedido
-O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. Guardar o modelo de três e-mails e enviar o lembrete quando o administrador mandar.
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. Guardar os modelos de e-mail das regras automáticas (duas camadas, IAClube e Eventos, com texto próprio por evento), montar o e-mail com a marca certa e enviar o lembrete quando o administrador mandar.
 
 ## Premissas
-- Três modelos: lembrete de acesso (7 dias sem acesso), convite de evento (5 dias sem confirmação) e próximo curso da trilha. Campos: assunto, título, texto, texto do botão e rodapé. Variáveis: `{nome}`, `{curso}`, `{trilha}`, `{evento}`, `{dias}`.
-- Ordem das partes do e-mail: logo, título, texto, botão, rodapé, numa constante (a escolha do dono na prévia pode mudá-la na Fase 20). Logo em PNG, não SVG. Texto do usuário sempre escapado no HTML.
-- **Nada sai sozinho.** As três regras são gravadas como desligadas; o disparo automático depende de tarefa agendada no servidor (ver Bloco X).
-- Envio manual do lembrete: primeiro devolve a quantidade de pessoas; só envia com a confirmação. `Enviar teste para mim` envia só ao e-mail de quem pediu.
-- 🤖 O rodapé traz um link que funciona para não receber mais lembretes; quem saiu não entra nos envios.
-- 🤖 Só mestre e delegado editam modelos e enviam. Use `backend/email_service.py`; nos testes, o envio é trocado por um falso: nenhum e-mail real sai.
-- Backend FastAPI em `backend/`, rotas em `backend/routes/`, modelos em `models.py`, pedidos em `schemas.py`. Testes com `unittest`: `python -m unittest discover -s tests -v` (de dentro de `backend/`).
-- Coluna ou tabela nova entra com um script `backend/migrate_*.py` que pode rodar de novo sem estragar; rodar só em banco local. Publicação no servidor: ver Bloco X.
-- Permissão conferida na rota. Dado pessoal (e-mail e afins) só para administradores; empresa vê no máximo o nome.
+Decisões do dono (dúvidas 7, 15 e 16 do Bloco 23, 28/12/2026):
+- **Quatro regras, em duas camadas.** IAClube: `lembrete_acesso` (7 dias sem acesso) e `proximo_curso_trilha` (ao concluir um curso). Eventos: `convite_evento` (5 dias sem confirmação) e `lembrete_acesso_evento` (7 dias sem acesso).
+- **Cada evento tem o seu texto e o seu liga/desliga** nas duas regras da camada Eventos. Todo evento começa com o texto padrão e pode trocá-lo; `Restaurar o padrão` volta ao padrão. 🤖 O padrão é uma constante no código; texto trocado vira uma linha no banco, e sem linha vale o padrão. Assim evento novo não precisa de gravação nenhuma. As regras da camada IAClube têm um texto só, também com padrão e `Restaurar o padrão`.
+- **Nada sai sozinho.** Toda regra nasce desligada. O disparo automático depende de tarefa agendada no servidor (ver Bloco X): esta fase só guarda o liga/desliga e **não cria** agendador. `proximo_curso_trilha` e `convite_evento` ficam só com modelo, prévia e teste (sem envio manual): quem os dispara é o agendador futuro.
+- Cada modelo tem: assunto, título, texto, texto do botão e rodapé. Variáveis: `{nome}`, `{curso}`, `{trilha}`, `{evento}`, `{dias}`. A camada IAClube não aceita `{evento}`; a camada Eventos não aceita `{trilha}`. Salvar com variável fora da camada, ou qualquer `{palavra}` que não seja da lista, recusa com 422 dizendo qual. Na montagem, cada variável vira o dado da pessoa **escapado para HTML**; sem dado, `{curso}` vira `seus cursos`, `{nome}` vira `participante` e `{trilha}` vira `sua trilha`.
+- **Textos padrão** (a quebra de linha do texto vira parágrafo):
+
+| Regra | Assunto | Título | Texto | Botão | Rodapé |
+|---|---|---|---|---|---|
+| `lembrete_acesso` | `{nome}, seu curso está esperando` | `Vamos continuar, {nome}?` | `Faz {dias} dias que você não entra em {curso}.` / `O seu progresso está guardado.` | `Continuar o curso` | `Você recebe este e-mail porque tem conta no IAClube.` |
+| `proximo_curso_trilha` | `Próximo passo na trilha {trilha}` | `Curso concluído, {nome}!` | `Você terminou {curso}.` / `O próximo curso da trilha {trilha} já pode começar.` | `Ver o próximo curso` | `Você recebe este e-mail porque segue uma trilha no IAClube.` |
+| `convite_evento` | `Seu convite para {evento}` | `O convite continua valendo` | `Olá, {nome}.` / `Confirme sua participação para liberar os cursos: {evento}.` | `Confirmar participação` | `Você recebe este e-mail porque foi convidado para o evento.` |
+| `lembrete_acesso_evento` | `{evento}: {nome}, seus cursos esperam por você` | `Seus cursos continuam aqui` | `Faz {dias} dias que você não entra em {curso}.` / `O seu progresso está guardado.` | `Voltar ao evento` | `Você recebe este e-mail porque participa deste evento.` |
+
+  O texto padrão não põe "do" nem "da" antes do nome do evento. Cada regra também tem um nome e uma descrição para a tela, em texto honesto (sem prometer o que não existe: por exemplo, o convite **não** avisa o administrador).
+- **Montagem do e-mail** (partes sempre nesta ordem: topo, título, texto, botão, rodapé; topo, botão e rodapé sempre presentes, escolha do dono). HTML simples de e-mail: tabelas, estilo inline, 600 px, sem script, **sem SVG**, sem fonte externa, mais a versão em texto puro.
+  - **IAClube:** topo com a logo; título em azul `#0F3B6F`; botão laranja `#E63616` com texto branco.
+  - **Evento:** topo é uma faixa na cor principal do evento, com 6 px de borda embaixo na cor secundária, e o nome do evento (a logo do evento não entra: pode ser SVG); botão na cor secundária; título na cor principal **só se** ela tiver contraste de 4,5:1 ou mais sobre o branco, senão no azul do IAClube. Texto sobre fundo colorido (topo e botão): escuro `#0F3B6F` se a cor for clara (`(r*299 + g*587 + b*114)/1000 > 150`), senão branco.
+  - Cores numa **lista única no servidor**, módulo `backend/email_theme.py`: azul e laranja do IAClube (copiados de `src/styles/theme.js`, com um comentário dizendo de onde vêm), e as cores reserva de evento `#152A47` e `#EF4923` (as mesmas que o painel usa). A cor do evento sai de `Event.color_primary` e `Event.color_secondary`; só vale `#RRGGBB`, qualquer outra coisa usa a reserva. Não existe seletor de cor na janela do e-mail: mudou a cor no evento, o e-mail acompanha.
+  - **Logo em PNG** (leitor de e-mail não mostra SVG). O repositório só tem `public/logo-iaclube_menos.svg`: gerar `backend/assets/email/logo-iaclube.png` (uns 480 px de largura, fundo branco) a partir dele, com o Edge sem janela (`msedge --headless=new --screenshot`). Se não conseguir gerar, a fase para e registra no Retorno; não usar SVG. A imagem vai **embutida** no e-mail (`cid:`), sem depender de endereço público.
+  - `send_email` de `backend/email_service.py` ganha dois parâmetros opcionais, `inline_images` e `sender_name` (o remetente do evento aparece como `<nome do evento> via IACLUBE LMS`); as chamadas de hoje (confirmar e-mail e redefinir senha) não mudam.
+- **Rodapé sempre com a saída.** Depois do texto do rodapé, o sistema acrescenta o link fixo `Não quero mais receber estes e-mails` (não editável, para nunca faltar). `GET {PUBLIC_API_URL}/email/optout?token=...` mostra uma página simples com um botão; só o `POST` dessa página grava a saída (assim programa de leitura de e-mail que abre links não cancela sozinho). O token é assinado com HMAC-SHA256 sobre o e-mail normalizado (minúsculas, sem espaços), usando `AUTH_SECRET` com um prefixo próprio (`email-optout`), sem validade (links de e-mails antigos precisam funcionar). Token inválido: página de erro, nada gravado. A saída vale para as quatro regras; não afeta confirmar e-mail nem redefinir senha. Nova variável de ambiente `PUBLIC_API_URL` (padrão `https://api.iaclube.help`; local `http://127.0.0.1:8000`), acrescentada ao `backend/.env.example`.
+- **Quem recebe** (sempre só conta ativa, nunca quem saiu da lista, nunca quem recebeu a mesma regra, no mesmo evento, nos últimos 7 dias, conforme o registro de envios):
+  - `lembrete_acesso`, público `inactive`: alunos sem vínculo confirmado com nenhum evento, cujo último acesso foi há 7 dias ou mais. **Último acesso** = o mais recente entre o último `login` com sucesso em `access_events` (por `student_code`) e a última atualização de uma sessão em `course_sessions` (confira como a coluna `student_id` é preenchida). `{dias}` = dias desde esse acesso; `{curso}` = título do curso da última sessão.
+  - `lembrete_acesso`, público `never` (usado pelo Início, Fase 18): alunos sem vínculo com evento, sem nenhum `login` com sucesso e sem nenhuma sessão, **cadastrados há 7 dias ou mais**. `{dias}` = dias desde o cadastro (`students.created_at`).
+  - `lembrete_acesso_evento` (um evento por vez): participantes com vínculo `confirmed` àquele evento (`event_memberships`), com os mesmos critérios, medindo o acesso por `login` com `event_id` do evento ou sessão de curso do evento.
+  - `convite_evento` (modelo e teste, sem envio manual): convites ativos (`event_emails.active`) criados há 5 dias ou mais, sem vínculo `confirmed` para a conta que tem esse e-mail.
+- **Envio manual.** `POST /email-rules/{rule}/send` com `{audience?, event_id?, confirm}` só aceita `lembrete_acesso` e `lembrete_acesso_evento`. Sem `confirm: true`, devolve só `{"count": N}` e **não envia nada**; com ele, envia e devolve `{sent, failed, skipped}`. 🤖 No máximo 200 pessoas por pedido (constante `MAX_SEND_PER_REQUEST`; o provedor tem cota diária); o `count` já informa `will_send` e `remaining`. Cada envio fica em `email_send_log` (regra, evento, e-mail normalizado, quando, deu certo ou não).
+- `POST /email-rules/{rule}/test` (`Enviar teste para mim`): envia só ao e-mail de quem pediu, com dados de exemplo (nome `Joana`, curso `Claude Chat - Essentials`, trilha `T1 Fundamentos de IA`, evento o escolhido, `{dias}` = 7), assunto com o prefixo `[Teste] `. Não entra no registro de envios.
+- `POST /email-rules/{rule}/preview` com `{event_id?, fields?}`: devolve `{subject, html}` com o mesmo código da montagem real, **sem enviar**, aceitando textos ainda não salvos. A Fase 20 usa essa rota para mostrar o e-mail ao lado, para as cores e o contraste ficarem definidos em um lugar só.
+- `GET /email-rules`: devolve a camada IAClube (2 regras) e, para cada evento ativo, as 2 regras de evento, cada uma com `enabled`, `custom` (tem texto próprio), os campos efetivos, nome e descrição. `PUT /email-rules/{rule}` grava texto e liga/desliga (`event_id` quando for regra de evento); `DELETE` do texto próprio (`Restaurar o padrão`) mantém o liga/desliga.
+- 🤖 Quem pode: só o administrador mestre e o delegado (capacidade `admin_write` com alcance em todos os ambientes, `Scope.all_environments`); vale para ver, editar, testar e enviar. Cargo sem isso recebe 403. Administrador de evento e consulta não entram.
+- Armazenamento (migração `backend/migrate_add_email_rules.py`, que pode rodar de novo sem estragar; rodar só em banco local): `email_rule_settings` (`rule_key`, `event_id` nulo na camada IAClube, `enabled` falso por padrão, `subject`, `title`, `body`, `button`, `footer` nulos = padrão, `updated_at`, `updated_by`; único por `rule_key` + `event_id`), `email_optouts` (e-mail normalizado único, `created_at`) e `email_send_log`. Modelos em `models.py`; nada de FK, como o resto do módulo.
+- Backend FastAPI em `backend/`: rotas novas em `backend/routes/email_rules.py` (registrar em `main.py`), montagem e textos padrão em módulos próprios (`email_templates.py`, `email_theme.py`), pedidos em `schemas.py`. Testes com `unittest`: `python -m unittest discover -s tests -v` (de dentro de `backend/`). Nos testes o envio é trocado por um falso (chame `email_service.send_email` pelo módulo, para dar para trocar): nenhum e-mail real sai.
+- Publicação no servidor: ver Bloco X (migração e a variável `PUBLIC_API_URL`).
+- Permissão conferida na rota. Dado pessoal (e-mail e afins) só para administradores; empresa vê no máximo o nome. As respostas de `GET /email-rules` e da contagem não trazem nome nem e-mail de aluno, só números.
 
 ## Depende de
 - nada
 
 ## Escopo
-- Pode mexer: `backend/`.
-- Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
+- Pode mexer: `backend/` (`routes/email_rules.py` e `main.py`, `email_service.py`, `email_templates.py`, `email_theme.py`, `models.py`, `schemas.py`, `migrate_add_email_rules.py`, `assets/email/logo-iaclube.png`, `.env.example`, `tests/`).
+- Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`); os e-mails de confirmar e redefinir senha em `routes/auth.py` (só ganham os novos parâmetros do `send_email`, sem mudar texto).
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Salvar e restaurar o padrão de cada modelo funcionam (teste).
-- [ ] 2. O envio sem confirmação não envia nada; com confirmação envia só a quem está há 7 dias sem acesso e não saiu da lista (teste com envio falso).
-- [ ] 3. Cargo sem permissão recebe 403; o link de saída exige um código válido (teste).
-- [ ] 4. `python -m unittest discover -s tests -v` passa (rodado de dentro de `backend/`).
+- [ ] 1. Salvar e restaurar o padrão funcionam por camada e por evento: o texto de um evento não muda o de outro nem o padrão; sem linha gravada vale o padrão; variável fora da camada devolve 422 (teste).
+- [ ] 2. A montagem usa `#0F3B6F` e `#E63616` no IAClube, as cores do evento quando existem, `#152A47` e `#EF4923` sem cor ou com cor inválida, e o título cai no azul quando o contraste é menor que 4,5:1; texto com `<script>` sai escapado e o HTML não tem SVG; `logo-iaclube.png` existe (teste).
+- [ ] 3. O envio sem confirmação devolve só a contagem e não chama o envio; com confirmação envia só a conta ativa, com 7 dias sem acesso (público `inactive`) ou nunca acessou há 7 dias ou mais (público `never`), que não saiu da lista e não recebeu a regra nos últimos 7 dias (teste com envio falso).
+- [ ] 4. Cargo sem alcance total recebe 403 em todas as rotas novas; o `GET` do link de saída não grava nada, o `POST` grava, token inválido é recusado e quem saiu não entra nos envios (teste).
+- [ ] 5. A migração roda duas vezes sem erro e `python -m unittest discover -s tests -v` passa (rodado de dentro de `backend/`).

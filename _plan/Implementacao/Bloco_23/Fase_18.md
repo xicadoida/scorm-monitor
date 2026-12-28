@@ -6,7 +6,7 @@ Status: pendente
 O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. Fechar o cartão `Precisa de atenção hoje` do protótipo.
 
 ## Premissas
-- Linha `N cadastros nunca acessaram` com `Enviar lembrete`: mostra quantas pessoas vão receber e só envia com confirmação (rota da Fase 17, modelo de lembrete).
+- Linha `N cadastros nunca acessaram` com `Enviar lembrete`: mostra quantas pessoas vão receber e só envia com confirmação. Usa a rota da Fase 17 `POST /email-rules/lembrete_acesso/send` com o público `never` (sem confirmação devolve só a contagem; é essa contagem que alimenta a linha). Só mestre e delegado veem o botão (regra da Fase 17). Esta fase não cria rota de envio nem contagem nova no backend.
 - Linha `Curso X sem trilha` ganha `Vincular`, que abre a janela do curso na parte de trilhas (Fase 14).
 - Nenhum nome ou e-mail no cartão; quem não pode enviar vê a linha sem o botão.
 - Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
@@ -24,7 +24,7 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 - Fase 17
 
 ## Escopo
-- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `src/utils/adminHome.js`, `backend/` só para a contagem, testes.
+- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `src/utils/adminHome.js`, testes.
 - Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
 
 ## Checklist de verificação (critérios de aceite)

@@ -12,9 +12,9 @@ Nenhuma fase implementada.
 | 00 | a dock do aluno não muda (linha de base) |
 | 01 a 09 | o painel no visual novo: base e cantinho E6, Início, Alunos, lote por JSON, Cursos, Trilhas, Eventos, Frequência, Turmas e Acessos |
 | 10 e 11 | dispensadas (a 10 virou a 19; a 11 caiu com a escolha do E6) |
-| 12 a 18 | o que a plataforma ainda não faz: criar trilha, janela completa do curso, lote de curso e trilha, campos novos, envio de e-mail, Início completo |
+| 12 a 18 | o que a plataforma ainda não faz: criar trilha, janela completa do curso, lote de curso e trilha, campos novos, e-mails do sistema (quatro regras, cores da marca ou do evento, envio manual do lembrete), Início completo |
 | 19 | celular, limpeza e roteiro de teste |
-| 20 | tela de e-mails e regras, no estilo E9 da prévia (dúvida 7 decidida) |
+| 20 | tela `Regras automáticas` (grupo `Automação`), no estilo E9 da prévia: quatro regras em duas camadas, texto próprio por evento (dúvidas 7, 15 e 16 decididas) |
 | 21 | retenção por capítulo, sem depender do Bloco 18 (dúvida 8) |
 
 Estilo V4. Decisões em `_plan/_duvidas/Bloco_23_painel_admin.md`.

@@ -5,8 +5,46 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Prévia do painel de permissões só com a aba Acompanhamento
+## 2026-12-28 · Bloco 24: fases do tratamento de erros de servidor e mensagens
 **Estado:** pendente
+
+Planejamento do Bloco 24 (README e Fases 01 a 08): respostas de erro da API padronizadas, dicionário de códigos para texto, tela de erro e faixa sem conexão, mensagens nos fluxos de entrada, na área do aluno e no painel admin, páginas de erro da hospedagem e catálogo em `docs/`. Só planejamento, sem código. A linha do Bloco 24 no `indice.md` já vai no commit do Bloco 23, logo abaixo (o arquivo é um só).
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_24/
+git commit -m "plan: fases do tratamento de erros de servidor e mensagens (Bloco 24)
+
+- API: respostas de erro padronizadas, 500 sem vazar detalhe e com CORS
+- frontend: dicionario de codigos para texto e classificacao de falhas
+- tela de erro, rede de seguranca do app, faixa sem conexao e aviso de API fora
+- mensagens nos fluxos de entrada, na area do aluno e no painel admin
+- paginas de erro da hospedagem e catalogo de erros em docs"
+git push
+```
+
+---
+
+## 2026-12-28 · Bloco 23: fases revisadas com o código, e-mails em duas camadas e ícones próprios
+**Estado:** pendente
+
+Fases 17 e 20 reescritas com as dúvidas 7, 15 e 16: quatro regras em duas camadas, texto e liga/desliga por evento, cores da marca ou do evento, prévia vinda do servidor, grupo `Automação`. Fases 12, 13, 14, 16, 18 e 19 acertadas depois de conferir o código. Dúvida 14 segue aberta, sem bloquear. Prévia do painel com SVG próprio no lugar de emoji (lápis, fechar, chave, capelo) em `modelos/icones/`. Ficam fora deste comando: `painel_admin_v2.html` (sem commit, de outra execução) e a pasta `SVG/` (variantes enviadas pelo dono). `indice.md` leva junto a linha do Bloco 24.
+
+```
+git add CHANGELOG.md _plan/Implementacao/indice.md _plan/Implementacao/Bloco_23/README.md _plan/Implementacao/Bloco_23/Fase_12.md _plan/Implementacao/Bloco_23/Fase_13.md _plan/Implementacao/Bloco_23/Fase_14.md _plan/Implementacao/Bloco_23/Fase_16.md _plan/Implementacao/Bloco_23/Fase_17.md _plan/Implementacao/Bloco_23/Fase_18.md _plan/Implementacao/Bloco_23/Fase_19.md _plan/Implementacao/Bloco_23/Fase_20.md _plan/Implementacao/Bloco_23/modelos/painel_admin.html _plan/Implementacao/Bloco_23/modelos/icones/ _plan/_duvidas/Bloco_23_painel_admin.md
+git commit -m "plan: acerta fases 17 e 20 do painel admin e cria icones SVG (Bloco 23)
+
+- Fase 17: quatro regras de e-mail em duas camadas, texto e liga/desliga por evento, cores da marca ou do evento, previa e envio manual
+- Fase 20: grupo Automacao e tela Regras automaticas (E9), previa vinda do servidor
+- Fases 12, 13, 14, 16, 18 e 19 conferidas com o codigo: colunas novas da trilha, Course.tool, horas decimais, Event.code diferente de slug, contagem de nunca acessaram
+- duvidas 15 e 16 anotadas e indice atualizado, com as linhas do Bloco 24
+- previa do painel com SVG proprio no lugar de emoji: lapis, fechar, chave e capelo"
+git push
+```
+
+---
+
+## 2026-12-28 · Prévia do painel de permissões só com a aba Acompanhamento
+**Estado:** commitado (576b47b)
 
 Prévia do Bloco 22 reduzida à aba Acompanhamento: menu, busca e atalhos de URL não abrem mais outras telas. Sem URL, a prévia abre com a combinação decidida (ordem cab, X2). Conferido no Edge: a página padrão é igual à do link decidido. As funções das outras telas ficam no arquivo, sem acesso; apagá-las é pedido à parte.
 

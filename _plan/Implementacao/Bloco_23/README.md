@@ -5,34 +5,66 @@
 Origem: o dono trouxe o arquivo pronto ("IAClube LMS: painel administrativo (protótipo com a marca)") e pediu para ele virar o modo admin da aplicação.
 
 ## Fases
-`Fase_00.md` a `Fase_11.md`: a dock do aluno não muda · base, barra e cantinho · Início e busca · Alunos · Alunos em lote · Cursos · Trilhas · Eventos · Frequência · Turmas e Acessos · celular e roteiro · versão final do cantinho (bloqueada até o retorno do design). Só frontend. Estilo V4.
+Nenhuma fase implementada.
 
-As funções que a plataforma não sustenta (regras automáticas, lembretes, pareadores, criar trilha) ficam de fora até as respostas em `_plan/_duvidas/Bloco_23_painel_admin.md`.
+| Fases | O que entregam |
+|---|---|
+| 00 | a dock do aluno não muda (linha de base) |
+| 01 a 09 | o painel no visual novo: base e cantinho E6, Início, Alunos, lote por JSON, Cursos, Trilhas, Eventos, Frequência, Turmas e Acessos |
+| 10 e 11 | dispensadas (a 10 virou a 19; a 11 caiu com a escolha do E6) |
+| 12 a 18 | o que a plataforma ainda não faz: criar trilha, janela completa do curso, lote de curso e trilha, campos novos, envio de e-mail, Início completo |
+| 19 | celular, limpeza e roteiro de teste |
+| 20 e 21 | bloqueadas: tela do modelo de e-mail (dúvida 7) e retenção por capítulo (dúvida 8) |
+
+Estilo V4. Decisões em `_plan/_duvidas/Bloco_23_painel_admin.md`.
 
 ## Prévia da volta ao aluno
 `modelos/voltar_aluno.html` (duplo clique; autônoma, dados fictícios; fontes do Google). Versão enxuta do painel, com a tela do aluno simulada: clicar na volta vai para ela, e `Painel admin` na dock traz de volta. Menu `Protótipo` no canto superior esquerdo.
 
 | Controle | Opções |
 |---|---|
-| **Estilo** | E1 linha do título · E2 no cabeçalho · E3 barra no pé · E4 chave Admin / Aluno · E5 menu no selo · E6 cantinho · E7 cantinho com escudo (E6 e E7 são pedidos do dono; o arquivo abre no E7) |
+| **Estilo** | E1 linha do título · E2 no cabeçalho · E3 barra no pé · E4 chave Admin / Aluno · E5 menu no selo · E6 cantinho · E7 cantinho com escudo (E6 e E7 são pedidos do dono; **escolhido: E6**; o arquivo abre no E6) |
 | **Texto do botão** | Visão do aluno · Voltar à plataforma · Ver como aluno |
 | **Interruptores** | ícone no botão · selo de perfil |
 | **Ordem** | grupos, volta e sair no cabeçalho (só E2 e E4) |
 
-A escolha fica na URL, ex. `#gvs-E7-1-11-a`. E7 é a preferência provisória; a versão final espera o responsável pelo design (dúvida 5, Fase 11).
+A escolha fica na URL. **Escolhido o E6** (dúvida 5): `#gvs-E6-1-11-a`.
 
-**E7 (preferência provisória):** botão redondo meio transparente com o escudo do selo `Admin`, embaixo, com a borda esquerda exatamente onde começa a largura do cabeçalho. Um clique abre `Visão do aluno` à direita; o botão redondo não sai do lugar e vira `×`. Fecha no `×`, com um clique fora ou com `Esc`. Aberto, a moldura branca passa 7 px para a esquerda do cabeçalho.
+**E6 (escolhido):** botão redondo meio transparente com o olho, embaixo, com a borda direita exatamente onde termina a largura do cabeçalho. Um clique abre `Visão do aluno` à esquerda; o botão redondo não sai do lugar e vira `×`. Fecha no `×`, com um clique fora ou com `Esc`.
 
-**E6:** o primeiro cantinho (olho em vez do escudo, alinhado ao fim do cabeçalho), mantido para comparar.
+**E7:** o mesmo cantinho com o escudo do selo `Admin`, alinhado ao começo do cabeçalho. Mantido para comparar.
 
 **A dock do aluno não muda** (`Fase_00.md`): o cantinho é só do modo admin. Na prévia, a tela do aluno só representa a dock atual.
+
+## Prévia do modelo de e-mail
+`modelos/email.html` (duplo clique; autônoma, dados fictícios; fontes do Google). É o `painel_admin.html` inteiro com a edição de e-mail por cima. Menu `Protótipo` no canto superior esquerdo.
+
+**Onde fica:** menu `Automação` → `Regras automáticas` (tela que o protótipo do painel já tem). O novo é a edição do e-mail de cada regra.
+
+| Estilo | Como se edita |
+|---|---|
+| E0 fiel ao painel | botão `Editar e-mail` em cada regra; a janela padrão do painel (abre assim) |
+| E1 janela | janela menor, texto de um lado e e-mail do outro |
+| E2 página inteira | três colunas no lugar das regras |
+| E3 direto no e-mail | escreve em cima do e-mail |
+| E4 gaveta | gaveta à direita, como a ficha do aluno |
+| E5 abas | janela estreita: Escrever e Como chega |
+| E6 passo a passo | quando envia, o que diz, conferir |
+| E7 na própria linha | abre embaixo da regra |
+| E8 cartões | chave Regras / E-mails, cartões com miniatura |
+| E9 prévia ao lado | regras à esquerda, e-mail sempre à vista |
+| E10 item no menu | `E-mails` próprio em `Automação`, com tabela |
+
+Também no menu: ordem das partes do e-mail e logo, botão e rodapé. A escolha fica na URL, ex. `#ltxbr-E0-111-1` (`-a` abre a edição). Aguarda escolha (dúvida 7).
+
+Os três e-mails são os das três regras. Textos, variáveis (`{nome}`, `{curso}`...) e o rodapé "não quero receber" são sugestão. Ao implementar, a logo do e-mail precisa ser PNG: leitor de e-mail não mostra SVG. Se o `painel_admin.html` mudar, esta prévia não acompanha sozinha.
 
 ## A prévia
 `modelos/painel_admin.html` (abre com duplo clique; dados fictícios; nada é salvo). Botão **Protótipo** no canto inferior direito.
 
 | Controle | Opções |
 |---|---|
-| **Tela** | Início · Alunos · Eventos · Frequência · Cursos · Trilhas · Pareadores ("Acessos e perfis" e "Regras automáticas" ficam no menu do topo) |
+| **Tela** | Início · Alunos · Eventos · Frequência · Cursos · Trilhas ("Acessos e perfis" e "Regras automáticas" ficam no menu do topo) |
 | **Estilo** | V4 iaclube.help (abre assim) · V1 Manual de Marca · V2 Compacto · V3 Editorial Azul |
 | **Ordem** | os 3 blocos do Início (▲ ▼, Original, Inverter, Sortear) |
 | **Interruptores** | cores do manual · selo de perfil · busca por lupa · 3 KPIs no Início · barras de progresso · etiquetas nos cartões · cabeçalho compacto |
@@ -40,6 +72,7 @@ A escolha fica na URL, ex. `#gvs-E7-1-11-a`. E7 é a preferência provisória; a
 A escolha fica na URL: `#s=V4&o=012&t=1111110&v=home`.
 
 ## O que mudou no arquivo recebido
+- A tela `Pareadores` (ligação com o Git) e os botões `Parear` e `Ligar` saíram: não são desta aplicação (dúvida 6).
 - Largura igualada à da plataforma, que é a referência: cabeçalho e conteúdo com no máximo 1376 px e 32 px de respiro dos lados (antes, 1408 e 16). Vale também na prévia `voltar_aluno.html`.
 - Movido para `modelos/painel_admin.html`.
 - Logo provisória (texto `iaclube.com`) trocada por `public/logo-iaclube_menos.svg`, escolhida pelo dono. **Ao implementar, usar o arquivo do repositório.** Na publicação, ele vai para a raiz de `public_html/`, além de `assets/` e `index.html`.

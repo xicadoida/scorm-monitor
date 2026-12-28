@@ -7,7 +7,7 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Refazer a
 
 ## Premissas
 - `Aula` do desenho é a parte de módulo que já existe (`label`, `date`, `course_code`). Os módulos continuam, como agrupamento das aulas; criar, editar e excluir módulo e aula seguem disponíveis.
-- Sem horas por aula (não há o campo). Aulas sem data aparecem em uma lista à parte; aulas sem evento, em um cartão `Plataforma`.
+- Horas por aula entram na Fase 16. Aulas sem data aparecem em uma lista à parte; aulas sem evento, em um cartão `Plataforma`.
 - Janela de lançamento: por aluno, `Presente`, `Ausente`, `Justificado` (gravados como `presente`, `falta`, `justificada`), marcar todos, e `por e-mail` pela rota que já existe.
 - O relatório de presença com exportação CSV e a visão só de leitura da consulta (`AttendanceTable`) continuam.
 - Agrupamento por dia e por mês em `src/utils/attendanceCalendar.js`, com testes.
@@ -15,7 +15,7 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Refazer a
 - Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
 - Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
 - A logo do painel é `/logo-iaclube_menos.svg` (`public/`), pedida pelo dono. O arquivo tem margem vazia: em 64 px de altura com `margin:-8px 0 -8px -10px`, o desenho fica com uns 48 px e o cabeçalho não cresce. As telas do aluno continuam com a logo delas.
-- Nenhuma API, banco ou regra de permissão muda. O que a API não sustenta não aparece: nada de botão sem efeito nem aviso `simulado`.
+- Nesta fase nenhuma API, banco ou permissão muda. O que a API ainda não sustenta não aparece aqui (o que é novo entra nas Fases 12 em diante): nada de botão sem efeito nem aviso `simulado`.
 - Nada do que o painel faz hoje some. Antes de entregar, confira a aba pelo glossário em `_plan/Implementacao/Bloco_X/glossario/` (IDs por aba) e pelo código atual, porque o glossário é anterior aos cargos e comentários.
 - `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.
 - CSS do admin escopado em `.adm-`: as telas do aluno não mudam. Cores de evento não mudam o painel.

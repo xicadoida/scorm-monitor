@@ -120,14 +120,24 @@
 | 23 | [01](Bloco_23/Fase_01.md) | Base visual e barra do modo admin | pendente | nada |
 | 23 | [02](Bloco_23/Fase_02.md) | Início e busca | pendente | Fase 01 |
 | 23 | [03](Bloco_23/Fase_03.md) | Alunos: lista, ficha e novo aluno | pendente | Fases 01 e 02 |
-| 23 | [04](Bloco_23/Fase_04.md) | Alunos em lote pelo texto | pendente | Fase 03 |
+| 23 | [04](Bloco_23/Fase_04.md) | Alunos em lote por JSON | pendente | Fase 03 |
 | 23 | [05](Bloco_23/Fase_05.md) | Cursos: cartões, janela do curso e novo curso | pendente | Fases 01 e 02 |
 | 23 | [06](Bloco_23/Fase_06.md) | Trilhas: ver, publicar e ocultar | pendente | Fases 01 e 02 |
 | 23 | [07](Bloco_23/Fase_07.md) | Eventos: cartões, ficha e formulário | pendente | Fases 01 e 02 |
 | 23 | [08](Bloco_23/Fase_08.md) | Frequência: eventos, calendário e lançamento | pendente | Fases 01 e 02 |
 | 23 | [09](Bloco_23/Fase_09.md) | Turmas e Acessos e perfis no visual novo | pendente | Fases 01 e 02 |
-| 23 | [10](Bloco_23/Fase_10.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 |
-| 23 | [11](Bloco_23/Fase_11.md) | Cantinho na versão final do design | bloqueada | dúvida 5 (retorno do design) |
+| 23 | [10](Bloco_23/Fase_10.md) | Celular, limpeza e roteiro (substituída pela 19) | dispensada | n/a |
+| 23 | [11](Bloco_23/Fase_11.md) | Cantinho na versão final do design | dispensada | n/a |
+| 23 | [12](Bloco_23/Fase_12.md) | Backend: criar, editar e arquivar trilha | pendente | nada |
+| 23 | [13](Bloco_23/Fase_13.md) | Trilhas: criar, editar e apagar na tela | pendente | Fase 12, Fase 06 |
+| 23 | [14](Bloco_23/Fase_14.md) | Janela do curso completa | pendente | Fase 05, Fase 12 |
+| 23 | [15](Bloco_23/Fase_15.md) | Curso e trilha em lote por JSON | pendente | Fase 04, Fase 13, Fase 14 |
+| 23 | [16](Bloco_23/Fase_16.md) | Campos novos: evento e aula | pendente | Fase 07, Fase 08 |
+| 23 | [17](Bloco_23/Fase_17.md) | Backend: e-mails do sistema | pendente | nada |
+| 23 | [18](Bloco_23/Fase_18.md) | Início completo: lembrete e vincular | pendente | Fase 02, Fase 14, Fase 17 |
+| 23 | [19](Bloco_23/Fase_19.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 e 12 a 18 |
+| 23 | [20](Bloco_23/Fase_20.md) | Tela de e-mails e regras | bloqueada | Fase 17, Escolha do dono na prévia (dúvida 7) |
+| 23 | [21](Bloco_23/Fase_21.md) | Retenção por capítulo | bloqueada | Fase 14, Dúvida 8, Bloco 18 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -156,7 +166,7 @@ Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organiz
 
 Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la. Concentra as pendências de VPS de todos os blocos: `Bloco_X/pendencias_vps.md`.
 
-Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin: barra em grupos, Início, e as abas em cartões, janelas e gavetas. Só frontend: o que a API não sustenta fica de fora até o dono responder `_plan/_duvidas/Bloco_23_painel_admin.md`. Fase 01 é a base; as outras dependem dela. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: não se aplica.
+Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin, com tudo o que ele mostra funcionando, menos os `Pareadores`. Fase 00 protege a dock do aluno; Fases 01 a 09 são o visual novo (volta ao aluno no estilo E6); 12 a 18 o que falta no backend e nas telas; 19 fecha com celular e roteiro; 20 (tela do modelo de e-mail) e 21 (retenção por capítulo) esperam o dono. Fases 10 e 11 dispensadas. Dúvidas em `_plan/_duvidas/Bloco_23_painel_admin.md`. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: ver Bloco X.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
 

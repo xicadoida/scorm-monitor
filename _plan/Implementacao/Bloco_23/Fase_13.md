@@ -1,0 +1,39 @@
+# Bloco 23 · Fase 13: Trilhas: criar, editar e apagar na tela
+
+Status: pendente
+
+## Pedido
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. Na aba `Trilhas`, o botão `+ Nova trilha`, a janela de edição com pré-visualização e `Apagar`.
+
+## Premissas
+- Janela do protótipo (`Novo trilha` / `Editar trilha`): nome, área, perfis, relação entre os cursos, descrição, imagem e cursos em ordem.
+- `Apagar` pede para digitar `EXCLUIR` e arquiva (rota da Fase 12).
+- O campo `Arquivos` do desenho não entra nesta fase (dúvida aberta do dono).
+- 🤖 Imagem da trilha: mesmo envio de imagem que os eventos já usam (`event_images.py` como referência); SVG só o mestre.
+- `+ Novo ▾` do Início passa a oferecer Trilha para quem pode.
+- O curso também se liga a trilha pela janela do curso (Fase 14).
+- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
+- Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
+- Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
+- A logo do painel é `/logo-iaclube_menos.svg` (`public/`), pedida pelo dono. O arquivo tem margem vazia: em 64 px de altura com `margin:-8px 0 -8px -10px`, o desenho fica com uns 48 px e o cabeçalho não cresce. As telas do aluno continuam com a logo delas.
+- Nada do que o painel faz hoje some. Antes de entregar, confira a aba pelo glossário em `_plan/Implementacao/Bloco_X/glossario/` (IDs por aba) e pelo código atual, porque o glossário é anterior aos cargos e comentários.
+- `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.
+- CSS do admin escopado em `.adm-`: as telas do aluno não mudam. Cores de evento não mudam o painel.
+- Se 5173 e 8000 já estiverem no ar, use-os; não suba outra instância.
+
+## Depende de
+- Fase 12
+- Fase 06
+
+## Escopo
+- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `src/utils/`, `backend/` só para o envio da imagem, testes.
+- Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
+
+## Checklist de verificação (critérios de aceite)
+
+> Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
+
+- [ ] 1. Criar, editar, reordenar cursos e arquivar funcionam e persistem ao recarregar.
+- [ ] 2. Consulta e administrador de evento não veem `+ Nova trilha`, editar nem apagar (teste).
+- [ ] 3. `Apagar` só libera depois de digitar `EXCLUIR`.
+- [ ] 4. Revisar testes defasados antes de entregar. `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.

@@ -1,24 +1,36 @@
+<link rel="stylesheet" href="duvidas.css">
+
 # Bloco 23 · Modo admin com a marca
 
-Uma pergunta aberta (2), o replanejamento da 1 e a 5 à espera do design (trava só a Fase 11). **Nenhuma trava as Fases 00 a 10**: elas fazem o visual novo do que a plataforma já faz.
+Falta você: a 8, a 14 e escolher a janela de e-mail (7). As fases foram replanejadas; a 7 trava a Fase 20 e a 8 trava a Fase 21.
 
 <a id="indice"></a>
 ## Índice
 
 | Nº | Estado | Resumo |
 |---|---|---|
-| [1](#d1) | 🟡 | O que fazer com as funções novas |
-| [2](#d2) | 🔴 | Quem manda nas trilhas |
+| [1](#d1) | ✅ | O que fazer com as funções novas |
+| [2](#d2) | ✅ | Quem manda nas trilhas |
 | [3](#d3) | 🤖 | Qual dos quatro estilos usar |
 | [4](#d4) | 🤖 | O que o protótipo não mostra |
-| [5](#d5) | 🟡 | Como voltar do admin para o aluno |
+| [5](#d5) | ✅ | Como voltar do admin para o aluno |
+| [6](#d6) | ✅ | De onde vem a lista de pacotes SCORM |
+| ↳ [6.1](#d6) | 🤖 | Baixar o SCORM de volta |
+| [7](#d7) | 🟡 | O que o sistema envia por e-mail |
+| [8](#d8) | 🔴 | Retenção por capítulo, com o Bloco 18 parado |
+| [9](#d9) | ✅ | Adicionar em lote é por JSON |
+| [10](#d10) | 🤖 | Item do lote que já existe |
+| [11](#d11) | 🤖 | Curso em lote sem arquivo SCORM |
+| [12](#d12) | 🤖 | Lista de e-mails da frequência |
+| [13](#d13) | 🤖 | Campos que faltam no banco |
+| [14](#d14) | 🔴 | Arquivos anexados à trilha |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
 ---
 
 <a id="d1"></a>
-## 1 · 🟡 O que fazer com as funções novas
+## 1 · ✅ O que fazer com as funções novas
 
 **Contexto:** o protótipo mostra coisas que a plataforma ainda não faz. Exemplo: o botão "Enviar lembrete" parece funcionar, mas não existe nada que mande esse e-mail.
 
@@ -42,16 +54,16 @@ Uma pergunta aberta (2), o replanejamento da 1 e a 5 à espera do design (trava 
 
 USER: C; Se aparecem dúvidas, pergunte aqui e definimos melhor.
 
-📝 **Decisão:** **C**, construir tudo antes de entregar: "Se aparecem dúvidas, pergunte aqui e definimos melhor".
+📝 **Decisão:** **C**, construir tudo antes de entregar: "Se aparecem dúvidas, pergunte aqui e definimos melhor". Menos os `Pareadores`, que saíram ([6](#d6)).
 
-📢 **Pendências:** falta escrever as fases das funções novas; as dúvidas que surgirem nesse planejamento entram neste arquivo.
+As fases das funções novas estão escritas (12 a 21). Dúvidas que surgirem entram neste arquivo.
 
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
 <a id="d2"></a>
-## 2 · 🔴 Quem manda nas trilhas
+## 2 · ✅ Quem manda nas trilhas
 
 **Contexto:** hoje as trilhas vêm dos arquivos JSON importados para o banco. O protótipo deixa criar e editar trilha na tela. Exemplo: você muda o nome de uma trilha no painel, a próxima importação traz o nome antigo de volta.
 
@@ -63,7 +75,10 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 
 ⭐ **Recomendação:** A, por ora.
 
-❓ **Pergunta:** A, B ou C?
+📝 **Decisão:** **o LMS manda** (opção B): "quem manda nas trilhas, a priori, será o LMS que futuramente estará no ar. É ele que vai mandar. Ele vai ter como as referências e os usuários vão poder editar. Ponto final." Os arquivos JSON da raiz só alimentam a aplicação **temporariamente**, neste ambiente isolado.
+
+- O painel passa a criar, editar e apagar trilha. Isso pede rotas novas no backend.
+- ⚠️ Enquanto a carga por JSON for usada, rodar o importador de novo passa por cima do que foi editado na tela, nos itens que estão no arquivo. 🤖 Não mudo o importador: ele é temporário.
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -92,9 +107,9 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ---
 
 <a id="d5"></a>
-## 5 · 🟡 Como voltar do admin para o aluno
+## 5 · ✅ Como voltar do admin para o aluno
 
-**Contexto:** o protótipo do painel não tem como voltar para a tela do aluno sem sair da conta. A prévia `_plan/Implementacao/Bloco_23/modelos/voltar_aluno.html` mostra sete jeitos; o E6 e o E7 são ideias suas, e o arquivo abre no E7.
+**Contexto:** o protótipo do painel não tinha como voltar para a tela do aluno sem sair da conta. A prévia `_plan/Implementacao/Bloco_23/modelos/voltar_aluno.html` mostra sete jeitos.
 
 | Estilo | Como é |
 |---|---|
@@ -103,13 +118,180 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 | E3 | barra no pé, a mesma que o administrador já usa na tela do aluno |
 | E4 | chave Admin / Aluno no cabeçalho |
 | E5 | dentro de um menu no selo de perfil |
-| E6 | botão redondo e meio transparente embaixo, alinhado ao fim do cabeçalho; abre no mesmo lugar |
-| E7 ⭐ | como o E6, com o escudo do selo Admin no botão redondo, alinhado ao começo do cabeçalho |
+| E6 ⭐ | botão redondo com o olho, meio transparente, embaixo, alinhado ao fim do cabeçalho; abre no mesmo lugar |
+| E7 | como o E6, com o escudo do selo Admin, alinhado ao começo do cabeçalho |
 
-📝 **Preferência provisória (28/12/2026), não é a decisão:** **E7**, só no modo admin: "a gente está fazendo apenas uma doczinha só para o modo do admin". "O E7 é a minha preferência temporária, mas ainda não é a versão final": falta o retorno do responsável pelo design. A dock da tela do aluno, já implementada, **não muda** (Fase 00).
+📝 **Decisão:** **E6**, decisão tomada (substitui a preferência provisória pelo E7). Só no modo admin. Botão `Visão do aluno`. A dock da tela do aluno, já implementada, **não muda** (Fase 00). Entra na Fase 01; a Fase 11 foi dispensada.
 
-🔗 As Fases 00 a 10 seguem com o E7 provisório. A versão final entra na Fase 11, bloqueada até esse retorno.
+[⬆️ Voltar ao índice](#indice)
 
-❓ **Pergunta:** depois do retorno do design, qual estilo (E1 a E7) e qual texto do botão: `Visão do aluno`, `Voltar à plataforma` ou `Ver como aluno`?
+---
+
+<a id="d6"></a>
+## 6 · ✅ De onde vem a lista de pacotes SCORM
+
+**Contexto:** a tela `Pareadores` liga cada curso do LMS a um pacote SCORM guardado "no Git", e também a trilhas e a ferramentas de IA. Trilhas e ferramentas eu resolvo. A lista de pacotes o LMS não tem de onde tirar.
+
+- **A ⭐** Sem a ligação com o Git por ora: o curso ganha o arquivo quando você o envia, como hoje. `Pareadores` fica com trilhas e ferramentas. 👍 nada novo para manter. 👎 a aba `Parear cursos` do protótipo não entra.
+- **B** Você fornece um arquivo JSON com a lista de pacotes, como os da raiz. 👍 a tela fica como no protótipo. 👎 alguém precisa atualizar o arquivo.
+- **C** O LMS consulta o repositório no GitHub. 👍 sempre atualizado. 👎 precisa de uma chave de acesso e é bem mais trabalho.
+
+⭐ **Recomendação:** A.
+
+📝 **Decisão:** **sem pareadores.** "Pareador não entra aqui. Esse assunto de pareamento de curso com Git não entra aqui." Veio de outro repositório (o de edição de cursos). No futuro haverá uma lista de SCORMs dentro desta aplicação, vinda da branch principal; quando e como, outra pessoa vai ver.
+
+- A tela `Pareadores` saiu inteira do protótipo, com os botões `Parear` e `Ligar`.
+- 🤖 Curso em trilha se escolhe na janela do curso ou da trilha; a ferramenta de IA, na janela do curso.
+
+📢 **Pendências:**
+
+**6.1 · 🤖 Baixar o SCORM de volta** (anotação sua). O protótipo já mostra `Baixar o SCORM atual`; o site ainda não tem o botão. Já está planejado no **Bloco 21** (Fases 03 e 04, só o administrador mestre). No replanejamento, a janela do curso deste bloco mantém o botão.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d7"></a>
+## 7 · 🟡 O que o sistema envia por e-mail
+
+**Contexto:** o protótipo tem o botão `Enviar lembrete` e três regras: lembrete após 7 dias sem acesso, reenvio de convite de evento após 5 dias, e sugestão do próximo curso da trilha. E-mail enviado a aluno não volta.
+
+- **A ⭐** O botão manual envia, pedindo confirmação com a quantidade de pessoas. As três regras aparecem na tela e nascem **desligadas**. O disparo sozinho depende do servidor (ver Bloco X). 👍 nada sai sem você mandar. 👎 as regras ainda não agem sozinhas.
+- **B** Só o botão manual; a tela de regras fica para depois. 👍 menor. 👎 o painel fica diferente do protótipo.
+- **C** Regras ligadas e disparo automático já nesta entrega. 👍 completo. 👎 aluno recebe e-mail sem ninguém conferir antes.
+
+⭐ **Recomendação:** A. 🤖 Eu escrevo um rascunho do texto de cada e-mail para você aprovar.
+
+📝 **Decisão:** ter um **modelo básico de e-mail** e uma **janela para editar o que será enviado**: "a gente precisa planejar um protótipo para isso".
+
+🤖 Enquanto você não disser outra coisa, vale o **A** para o envio: nada sai sozinho.
+
+📢 **Pendências:** escolher o estilo (E0 a E10) na prévia `_plan/Implementacao/Bloco_23/modelos/email.html`. 🤖 A edição fica em `Automação` → `Regras automáticas`, onde as regras já estão no protótipo; o E10 mostra a outra saída, um item `E-mails` no menu. A tela fica na **Fase 20**, travada até a escolha; o envio manual é a Fase 17 e não espera.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d8"></a>
+## 8 · 🔴 Retenção por capítulo, com o Bloco 18 parado
+
+**Contexto:** a janela do curso mostra quantos alunos chegam a cada capítulo. Esse dado é o do Bloco 18, que você deixou em espera.
+
+- **A ⭐** A janela do curso sai sem o gráfico; ele entra quando o Bloco 18 voltar. 👍 respeita a espera. 👎 fica um pedaço do protótipo de fora.
+- **B** O Bloco 18 volta para a fila, antes da fase de cursos. 👍 gráfico de verdade. 👎 mais um bloco no caminho.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A ou B? Trava só a **Fase 21**.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d9"></a>
+## 9 · ✅ Adicionar em lote é por JSON
+
+**Contexto:** o protótipo lê texto do tipo `nome: Joana`, separado por `---`. O botão aparece em três janelas: aluno, curso e trilha. A Fase 04 foi escrita para esse formato e só para alunos.
+
+📝 **Decisão:** o texto colado é **JSON**, porque uma IA transforma qualquer conjunto de dados em JSON e o site lê fácil: "o padrão de texto dele é para ser um JSON". Vale para as três janelas.
+
+🤖 **Resolvida por mim, os detalhes:**
+
+- **Mesmas chaves dos arquivos da raiz** (`courses_merge.json` e `trails.json`, contrato em `docs/CONTRATO_DADOS_CATALOGO.md`). Um nome só para cada coisa.
+- Aluno não tem arquivo: `name`, `email`, `event` (opcional) e `code` (opcional; sem ele o sistema gera).
+- Aceita um objeto (preenche o formulário) ou uma lista (um item por página, para conferir antes de enviar).
+- Cada janela tem `Copiar modelo`, para entregar à IA junto com os dados.
+- Erro diz qual item e qual chave. Chave desconhecida vira aviso, sem travar.
+
+```json
+[
+  { "name": "Joana Silva", "email": "joana@exemplo.com", "event": "arctel" }
+]
+```
+
+```json
+[
+  {
+    "slug": "claude-chat-essentials",
+    "name": "Claude Chat - Essentials",
+    "description": "Primeiros passos com o Claude",
+    "duration_minutes": 180,
+    "chapters": [ { "number": 1, "name": "Introdução" } ],
+    "tools": [ { "name": "Claude" } ]
+  }
+]
+```
+
+```json
+[
+  {
+    "code": "C1",
+    "name": "Pesquisa com IA",
+    "summary": "Da pergunta à fonte confiável",
+    "courses": [ "claude-chat-essentials" ]
+  }
+]
+```
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d10"></a>
+## 10 · 🤖 Item do lote que já existe
+
+**Contexto:** o JSON colado pode trazer um e-mail, um `slug` ou um `code` que já está cadastrado.
+
+🤖 **Resolvida por mim:** **não sobrescreve.** O item fica na janela com "já existe" e os outros seguem. Mudar o que já existe é pela edição na tela, já que o LMS manda ([2](#d2)). É a regra que a Fase 04 já tinha para e-mail repetido.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d11"></a>
+## 11 · 🤖 Curso em lote sem arquivo SCORM
+
+**Contexto:** o JSON descreve o curso, mas não carrega o arquivo dele.
+
+🤖 **Resolvida por mim:** o curso é criado como **pendente**, sem aparecer para aluno, e recebe o arquivo depois na janela dele. É o que o importador de hoje já faz com curso novo. Enviar arquivo continua só com o administrador mestre.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d12"></a>
+## 12 · 🤖 Lista de e-mails da frequência
+
+**Contexto:** na frequência se cola a lista de e-mails exportada do Teams. Não é o `Adicionar em lote`.
+
+🤖 **Resolvida por mim:** **continua texto livre.** É o que o Teams entrega, e a tela só procura os e-mails dentro dele.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d13"></a>
+## 13 · 🤖 Campos que faltam no banco
+
+**Contexto:** o protótipo pede horas por aula, e descrição e código do evento, que o banco não guarda.
+
+🤖 **Resolvida por mim:** **criar os campos**, com script de migração. Decorre de construir tudo ([1](#d1)).
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d14"></a>
+## 14 · 🔴 Arquivos anexados à trilha
+
+**Contexto:** a janela da trilha no protótipo tem o campo `Arquivos` (vários arquivos). Hoje a trilha não guarda arquivo nenhum, e não sei o que vai ali nem quem baixa. Exemplo: um PDF de apoio que o aluno abre, ou um documento interno só da equipe.
+
+- **A ⭐** O campo fica de fora até você ter um caso de uso. 👍 nada de arquivo solto no servidor. 👎 a janela fica sem um campo do protótipo.
+- **B** Material de apoio que o aluno baixa na tela da trilha. 👍 vira recurso para o aluno. 👎 guardar arquivo, controlar quem baixa e mudar a tela do aluno.
+- **C** Documento interno, só o administrador vê. 👍 não mexe na tela do aluno. 👎 guardar arquivo para pouco uso.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
 
 [⬆️ Voltar ao índice](#indice)

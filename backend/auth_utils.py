@@ -6,15 +6,23 @@ import hmac
 import json
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy import and_, func, or_
 
-from access_control import Grant, Scope, capability_scopes
+from access_control import Grant, Scope, acts_as_admin, capability_scopes
 from database import SessionLocal
-from models import Event, EventEmail, EventMembership, RoleGrant, RoleGrantCourse, Student
+from models import (
+    Event,
+    EventEmail,
+    EventMembership,
+    RoleGrant,
+    RoleGrantCourse,
+    RolePermissionRemoval,
+    Student,
+)
 from event_utils import has_event_scope, student_has_active_event_membership
 
 
@@ -40,6 +48,9 @@ class CurrentUser:
     # que valem no momento da requisição (ver ``active_grants``).
     is_master: bool = False
     grants: tuple[Grant, ...] = ()
+    # Colunas retiradas de cada cargo no momento da requisição (ver
+    # ``active_removals``); cargo sem retirada não aparece.
+    removals: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -226,6 +237,18 @@ def active_grants(db, student_code: str) -> tuple[Grant, ...]:
     )
 
 
+def active_removals(db) -> dict[str, frozenset[str]]:
+    """Lê do banco as colunas retiradas de cada cargo.
+
+    Devolve o mapa cargo -> colunas no formato que ``capability_scopes`` espera;
+    cargo sem retirada não aparece.
+    """
+    removals: dict[str, set[str]] = {}
+    for role, column_key in db.query(RolePermissionRemoval.role, RolePermissionRemoval.column_key):
+        removals.setdefault(role, set()).add(column_key)
+    return {role: frozenset(columns) for role, columns in removals.items()}
+
+
 def has_event_role(grants: tuple[Grant, ...], event_id: int) -> bool:
     """Diz se há cargo neste evento, o que permite entrar nele sem convite.
 
@@ -256,11 +279,6 @@ def event_student_codes(db, event_ids) -> set[str]:
     return {code for (code,) in confirmed.union(invited)}
 
 
-def _acts_as_admin(is_master: bool, grants: tuple[Grant, ...]) -> bool:
-    """Mestre ou delegado: quem escreve como administrador em todos os ambientes."""
-    return capability_scopes(is_master, grants)["admin_write"].all_environments
-
-
 def is_admin_student(db, student: Student) -> bool:
     """Diz se a conta tem poder de administrador (mestre ou delegado).
 
@@ -268,7 +286,7 @@ def is_admin_student(db, student: Student) -> bool:
     gateway SCORM). Não confere a confirmação de e-mail: só o mestre a dispensa,
     e quem chama exige isso com ``is_admin_email``.
     """
-    return _acts_as_admin(is_admin_email(student.email), active_grants(db, student.student_code))
+    return acts_as_admin(is_admin_email(student.email), active_grants(db, student.student_code))
 
 
 def get_current_user(authorization: str | None = Header(default=None)) -> CurrentUser:
@@ -312,7 +330,8 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
             )
         active_event_id = payload.get("evt")
         grants = active_grants(db, student.student_code)
-        is_admin = _acts_as_admin(is_master, grants)
+        removals = active_removals(db)
+        is_admin = acts_as_admin(is_master, grants)
 
         # A lista EventEmail e apenas um convite. Para um token de evento, o
         # vinculo confirmado precisa continuar ativo e corresponder ao e-mail
@@ -346,6 +365,7 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
             expires_at=int(payload['exp']),
             is_master=is_master,
             grants=grants,
+            removals=removals,
         )
     finally:
         db.close()
@@ -360,7 +380,9 @@ def require_admin(current_user: CurrentUser = Depends(get_current_user)) -> Curr
 
 def user_scope(current_user: CurrentUser, capability: str) -> Scope:
     """Alcance de uma capacidade de ``access_control.CAPABILITIES`` para quem pede."""
-    return capability_scopes(current_user.is_master, current_user.grants)[capability]
+    return capability_scopes(
+        current_user.is_master, current_user.grants, current_user.removals,
+    )[capability]
 
 
 # O cache faz a mesma capacidade devolver a mesma função, para que

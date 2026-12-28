@@ -224,8 +224,16 @@ class RoleGrantCreateRequest(BaseModel):
 
 
 class RoleGrantUpdateRequest(BaseModel):
-    """Corpo de ``PATCH /roles/{id}``; campo ausente ou nulo não muda."""
+    """Corpo de ``PATCH /roles/{id}``; campo ausente não muda.
 
+    ``role`` ou ``event_id`` diferente do atual troca a concessão por outra. Aí
+    ``event_id`` nulo significa sem evento (cargo de plataforma), e
+    ``can_mark_attendance`` e ``course_codes`` ausentes valem falso e lista vazia.
+    Sem troca, os dois ausentes ou nulos ficam como estão.
+    """
+
+    role: Optional[Literal[ROLES]] = None
+    event_id: Optional[int] = None
     can_mark_attendance: Optional[bool] = None
     course_codes: Optional[list[str]] = None
 

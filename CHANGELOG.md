@@ -5,8 +5,67 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Aba Acessos e perfis passa para o Bloco 22 (planejamento dos Blocos 22 e 23)
+## 2026-12-28 · Bloco 23 Fase 01: base visual e barra do modo admin
+**Estado:** commitado (c4580ba)
+
+Fase 01 do painel admin implementada, no front-end: casca nova (`src/components/admin/`: botão, cartão, janela sobre o `Modal`, tabela, selo, número, cabeçalho com grupos de menu, cantinho `Visão do aluno`, `admin.css`), fonte Ubuntu servida pelo build (`@fontsource/ubuntu`) e `AdminPage.jsx` dentro da casca, com o conteúdo das abas como estava. Verificação: APROVADO COM RESSALVAS (a falha é uma frase errada do relatório sobre a tipografia, que passou de Segoe UI para Montserrat como a fase pede). Sem gaveta no código. Testes revistos e novos (`adminHeader.browser.mjs`, `adminShell.test.mjs`). Nada publicado: para subir, rodar `npm ci` (dependência nova), `npm run build` e enviar `dist/assets/` e `dist/index.html` à mão ao Hostinger; não há mudança de backend. Entram junto `NEXT.md`, `painel.csv` e `fila.csv`, que já refletem a fase.
+
+```
+git add _plan/Implementacao/Bloco_23/Fase_01.md _plan/Retorno/Bloco_23 _plan/Verificacao/Bloco_23 src/components/admin src/App.jsx src/pages/AdminPage.jsx package.json package-lock.json tests/frontend/adminAccess.browser.mjs tests/frontend/adminRoles.browser.mjs tests/frontend/appHistory.browser.mjs tests/frontend/courseCode.browser.mjs tests/frontend/fixtures/admin-roles.jsx tests/frontend/follow.browser.mjs tests/frontend/search.browser.mjs tests/frontend/switchEvent.browser.mjs tests/frontend/adminHeader.browser.mjs tests/frontend/adminShell.test.mjs NEXT.md _plan/painel.csv _plan/fila.csv
+git commit -m "feat: base visual e barra do modo admin (Bloco 23 fase 01)
+
+- casca nova em src/components/admin: cabecalho com grupos, janela, botao, cartao, tabela, selo
+- cantinho Visao do aluno no lugar do botao Voltar, sem gaveta
+- fonte Ubuntu servida pelo build, sem Google Fonts
+- AdminPage dentro da casca, conteudo das abas como estava
+- testes do cabecalho e da casca; testes antigos do painel revistos
+- verificacao: aprovado com ressalvas"
+git push
+```
+
+---
+
+## 2026-12-28 · Fases 02 a 21 do Bloco 23 revistas contra o painel_admin_v2 (estilo V4)
 **Estado:** pendente
+
+Planejamento, sem código. As Fases 02 a 21 passam a apontar para `modelos/painel_admin_v2.html`, estilo V4 (a Fase 01 não foi tocada: já estava em implementação). Acrescentado, fase a fase, o que o v2 tem de novo: campos obrigatórios com `*` e mensagem curta (Fases 03, 05, 13, 14 e 16), lote sem seletor de modo (Fases 04 e 15), sem selo `Com SCORM` (Fases 05 e 06), arquivar evento sem `Restaurar` e sem o bloco de header (Fase 07). Nova Fase 22 (última do bloco): varredura de sobras no front-end do painel, com remoção do que for provadamente sem uso. README do bloco e dúvida 19 acertados. Fora do v2, por decisão anterior: `Pareadores`, `Permissões admin`, pílula `Visão do aluno` solta.
+
+```
+git add _plan/Implementacao/Bloco_23/README.md _plan/Implementacao/Bloco_23/Fase_02.md _plan/Implementacao/Bloco_23/Fase_03.md _plan/Implementacao/Bloco_23/Fase_04.md _plan/Implementacao/Bloco_23/Fase_05.md _plan/Implementacao/Bloco_23/Fase_06.md _plan/Implementacao/Bloco_23/Fase_07.md _plan/Implementacao/Bloco_23/Fase_08.md _plan/Implementacao/Bloco_23/Fase_09.md _plan/Implementacao/Bloco_23/Fase_13.md _plan/Implementacao/Bloco_23/Fase_14.md _plan/Implementacao/Bloco_23/Fase_15.md _plan/Implementacao/Bloco_23/Fase_16.md _plan/Implementacao/Bloco_23/Fase_18.md _plan/Implementacao/Bloco_23/Fase_19.md _plan/Implementacao/Bloco_23/Fase_20.md _plan/Implementacao/Bloco_23/Fase_21.md _plan/Implementacao/Bloco_23/Fase_22.md _plan/Implementacao/indice.md _plan/Implementacao/Bloco_23/modelos/painel_admin_v2.html _plan/Implementacao/Bloco_23/modelos/icones/index.html _plan/_duvidas/Bloco_23_painel_admin.md
+git commit -m "plan: fases 02 a 21 do painel admin seguem o painel_admin_v2 estilo V4 (Bloco 23)
+
+- todas as fases apontam para o painel_admin_v2.html e sem gaveta
+- campos obrigatorios com asterisco, lote sem seletor de modo, sem selo Com SCORM
+- evento: arquivar sem restaurar, bloco de header fica para a duvida 20
+- adiciona o painel_admin_v2.html que as fases usam como referencia
+- nova Fase 22: varredura e remocao de sobras (gaveta e restos) no fim do bloco
+- README, indice e duvida 19 atualizados"
+git push
+```
+
+---
+
+## 2026-12-28 · Bloco 22 backend: prioridade, troca de concessão e poderes retirados
+**Estado:** pendente
+
+Backend do Bloco 22. Fases 01 e 02 com Retorno e Verificação APROVADO. Fase 03 com código, migração e testes, mas sem Retorno nem Verificação. Fase 04 não feita: `/roles/permissions` ainda não existe. Suíte completa do backend: 746 testes, OK. A migração `migrate_add_role_permission_removals.py` não foi rodada em nenhum banco.
+
+```
+git add CHANGELOG.md backend/access_control.py backend/auth_utils.py backend/migrate_c1_02.py backend/models.py backend/routes/roles.py backend/schemas.py backend/tests/test_access_control.py backend/tests/test_migration_c102.py backend/tests/test_roles.py backend/migrate_add_role_permission_removals.py backend/tests/test_migrate_role_permission_removals.py _plan/Retorno/Bloco_22 _plan/Verificacao/Bloco_22
+git commit -m "feat: cargos com prioridade, troca de concessao e poderes retirados
+
+- prioridade dos cargos no backend: quem tem menos nao altera quem tem mais (fase 01)
+- PATCH /roles/{id} troca cargo, evento, frequencia e cursos; GET /roles/masters (fase 02)
+- tabela role_permission_removals e calculo das retiradas, sem rota nova (fase 03)
+- suite do backend: 746 testes OK
+- migracao role_permission_removals ainda nao rodada: rodar antes da API nova"
+git push
+```
+
+---
+
+## 2026-12-28 · Aba Acessos e perfis passa para o Bloco 22 (planejamento dos Blocos 22 e 23)
+**Estado:** commitado (aafe121)
 
 Decisão do dono: o Bloco 23 não implementa nada da aba `Acompanhamento` → `Acessos e perfis` (dúvida 18 fechada como B); o Bloco 22 faz a aba inteira e roda depois. Bloco 23: Fase 09 só com `Turmas e matrículas`; Fases 01 e 19 e o README registram que a aba e a seção `Cargos` ficam como estão. Bloco 22: nova Fase 10 (aba no visual novo, roda antes da 06) e Fases 06 a 09 dependem dela. Também fecha a dúvida 14 (arquivos da trilha ficam fora) na Fase 13 do Bloco 23. Só planejamento, sem código. Ficam fora: `painel_admin_v2.html` (sem commit, de outra execução) e a pasta `SVG/`.
 

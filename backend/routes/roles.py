@@ -1,7 +1,16 @@
-"""Rotas de cargos: o mestre concede e revoga; cada pessoa vê os próprios.
+"""Rotas de cargos: o mestre concede, troca e revoga; cada pessoa vê os próprios.
 
 O que cada cargo pode fazer está em ``access_control``; nada aqui decide permissão
 de outras rotas.
+
+Conceder, alterar e revogar passam ainda pela trava de prioridade
+(``access_control.can_alter_role``): só se mexe em cargo de prioridade menor que a
+de quem age, na ordem mestre > administrador delegado > administrador de evento >
+consulta > professor = empresa. Recusa: 403.
+
+Trocar o cargo ou o evento de alguém não edita a linha: revoga a concessão antiga
+e cria outra, para o histórico de quem concedeu e revogou ficar inteiro. O mestre
+não é concessão gravada; ``GET /roles/masters`` o lista a partir de ``ADMIN_EMAILS``.
 """
 from datetime import datetime
 
@@ -10,7 +19,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from access_control import Grant
+from access_control import Grant, can_alter_role
 from auth_utils import (
     CurrentUser,
     get_current_user,
@@ -69,12 +78,83 @@ def _refuse(status_code: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content={"success": False, "message": message})
 
 
+def _refuse_priority(current_user: CurrentUser, role: str) -> JSONResponse | None:
+    """Recusa 403 se quem age não tem prioridade maior que a do cargo; senão ``None``."""
+    if can_alter_role(current_user.is_master, current_user.grants, role):
+        return None
+    return _refuse(403, "Você só altera cargos de prioridade menor que a sua.")
+
+
 def _courses_outside_event(db, course_codes: set[str], event_id: int) -> list[str]:
     """Códigos pedidos que não são de um curso deste evento, em ordem."""
     found = db.query(Course.course_code).filter(
         Course.course_code.in_(course_codes), Course.event_id == event_id,
     )
     return sorted(course_codes - {code for (code,) in found})
+
+
+def _refuse_combination(
+    role: str, event_id: int | None, can_mark_attendance: bool, course_codes: set[str],
+) -> JSONResponse | None:
+    """Recusa 422 se cargo, evento e opções não combinam; senão ``None``.
+
+    Cargo de evento exige evento, cargo de plataforma não aceita, e frequência e
+    cursos são só do professor.
+    """
+    needs_event = role in EVENT_ROLES
+    if needs_event and event_id is None:
+        return _refuse(422, "Este cargo exige um evento.")
+    if not needs_event and event_id is not None:
+        return _refuse(422, "Este cargo vale em tudo e não aceita evento.")
+    if role != "professor" and (can_mark_attendance or course_codes):
+        return _refuse(422, "Frequência e cursos são opções só do professor.")
+    return None
+
+
+def _refuse_event_or_courses(
+    db, event_id: int | None, course_codes: set[str],
+) -> JSONResponse | None:
+    """Recusa 404 o evento inexistente, inativo ou arquivado e 422 o curso de fora dele."""
+    if event_id is not None:
+        event = db.get(Event, event_id)
+        if not event or not event.active or event.archived_at is not None:
+            return _refuse(404, "Evento não encontrado ou arquivado.")
+    outside = _courses_outside_event(db, course_codes, event_id) if course_codes else []
+    if outside:
+        return _refuse(422, f"Curso fora deste evento: {', '.join(outside)}.")
+    return None
+
+
+def _has_active_grant(db, student_code: str, role: str, event_id: int | None) -> bool:
+    """Diz se a pessoa já tem este cargo, neste evento, sem revogação."""
+    return db.query(RoleGrant.id).filter(
+        RoleGrant.student_code == student_code,
+        RoleGrant.role == role,
+        RoleGrant.event_id == event_id,
+        RoleGrant.revoked_at.is_(None),
+    ).first() is not None
+
+
+def _add_grant(
+    db, student_code: str, role: str, event_id: int | None,
+    can_mark_attendance: bool, course_codes: set[str], created_by: str,
+) -> RoleGrant:
+    """Põe na sessão a concessão e os cursos dela, sem confirmar a transação."""
+    row = RoleGrant(
+        student_code=student_code,
+        role=role,
+        event_id=event_id,
+        can_mark_attendance=can_mark_attendance,
+        created_by=created_by,
+    )
+    db.add(row)
+    db.flush()
+    db.add_all(RoleGrantCourse(grant_id=row.id, course_code=code) for code in course_codes)
+    return row
+
+
+def _find_student(db, student_code: str) -> Student | None:
+    return db.query(Student).filter(Student.student_code == student_code).first()
 
 
 def _find_grant(db, grant_id: int) -> RoleGrant | None:
@@ -117,27 +197,54 @@ def list_roles(_: CurrentUser = Depends(require_master)):
         db.close()
 
 
+@router.get("/roles/masters")
+def list_masters(_: CurrentUser = Depends(require_master)):
+    """Lista as contas ativas cujo e-mail está em ``ADMIN_EMAILS``, por código.
+
+    Cada item traz ``student_code``, ``name`` e ``email``. E-mail configurado sem
+    conta no banco não aparece.
+    """
+    db = SessionLocal()
+    try:
+        students = (
+            db.query(Student)
+            .filter(Student.active.is_(True))
+            .order_by(Student.student_code)
+            .all()
+        )
+        return [
+            {"student_code": student.student_code, "name": student.name, "email": student.email}
+            for student in students
+            if student.email and is_admin_email(student.email)
+        ]
+    finally:
+        db.close()
+
+
 @router.post("/roles")
 def create_role(data: RoleGrantCreateRequest, current_user: CurrentUser = Depends(require_master)):
     """Concede um cargo a uma conta existente e ativa.
 
-    Recusas, sempre com ``{"success": false, "message"}``: 404 conta ou evento
-    (inexistente, inativo ou arquivado); 409 concessão repetida; 422 conta mestre,
-    combinação de cargo, evento e opções, ou curso de outro evento.
+    Recusas, sempre com ``{"success": false, "message"}``: 403 cargo de prioridade
+    igual ou maior que a de quem concede; 404 conta ou evento (inexistente, inativo
+    ou arquivado); 409 concessão repetida; 422 conta mestre, combinação de cargo,
+    evento e opções, ou curso de outro evento.
     """
+    refusal = _refuse_priority(current_user, data.role)
+    if refusal:
+        return refusal
+
     student_code = (data.student_code or "").strip()
     email = normalize_email(data.email)
     if bool(student_code) == bool(email):
         return _refuse(422, "Informe o código ou o e-mail da pessoa, só um deles.")
 
-    needs_event = data.role in EVENT_ROLES
-    if needs_event and data.event_id is None:
-        return _refuse(422, "Este cargo exige um evento.")
-    if not needs_event and data.event_id is not None:
-        return _refuse(422, "Este cargo vale em tudo e não aceita evento.")
     course_codes = set(data.course_codes)
-    if data.role != "professor" and (data.can_mark_attendance or course_codes):
-        return _refuse(422, "Frequência e cursos são opções só do professor.")
+    refusal = _refuse_combination(
+        data.role, data.event_id, data.can_mark_attendance, course_codes,
+    )
+    if refusal:
+        return refusal
 
     db = SessionLocal()
     try:
@@ -151,35 +258,16 @@ def create_role(data: RoleGrantCreateRequest, current_user: CurrentUser = Depend
         if is_admin_email(student.email):
             return _refuse(422, "O administrador mestre não recebe cargos.")
 
-        if data.event_id is not None:
-            event = db.get(Event, data.event_id)
-            if not event or not event.active or event.archived_at is not None:
-                return _refuse(404, "Evento não encontrado ou arquivado.")
-        outside = _courses_outside_event(db, course_codes, data.event_id) if course_codes else []
-        if outside:
-            return _refuse(422, f"Curso fora deste evento: {', '.join(outside)}.")
-
-        duplicate = db.query(RoleGrant.id).filter(
-            RoleGrant.student_code == student.student_code,
-            RoleGrant.role == data.role,
-            RoleGrant.event_id == data.event_id,
-            RoleGrant.revoked_at.is_(None),
-        ).first()
-        if duplicate:
+        refusal = _refuse_event_or_courses(db, data.event_id, course_codes)
+        if refusal:
+            return refusal
+        if _has_active_grant(db, student.student_code, data.role, data.event_id):
             return _refuse(409, "Esta pessoa já tem este cargo.")
 
-        row = RoleGrant(
-            student_code=student.student_code,
-            role=data.role,
-            event_id=data.event_id,
-            can_mark_attendance=data.can_mark_attendance,
-            created_by=current_user.student_code,
-        )
         try:
-            db.add(row)
-            db.flush()
-            db.add_all(
-                RoleGrantCourse(grant_id=row.id, course_code=code) for code in course_codes
+            row = _add_grant(
+                db, student.student_code, data.role, data.event_id,
+                data.can_mark_attendance, course_codes, current_user.student_code,
             )
             db.commit()
         except IntegrityError:
@@ -195,17 +283,66 @@ def create_role(data: RoleGrantCreateRequest, current_user: CurrentUser = Depend
 def update_role(
     grant_id: int,
     data: RoleGrantUpdateRequest,
-    _: CurrentUser = Depends(require_master),
+    current_user: CurrentUser = Depends(require_master),
 ):
-    """Muda a frequência e os cursos de um professor.
+    """Muda as opções de um professor ou troca o cargo e o evento da concessão.
 
-    ``course_codes`` substitui a lista inteira; vazia volta a todos os cursos.
+    Sem ``role`` nem ``event_id`` diferentes dos atuais, altera a mesma linha, e só
+    a de professor: ``course_codes`` substitui a lista inteira; vazia volta a todos
+    os cursos.
+
+    Com cargo ou evento novo, revoga esta concessão e cria outra na mesma transação;
+    ``grant`` na resposta é a nova, de ``id`` novo. Frequência e cursos da antiga não
+    passam: valem os do corpo, e só se o cargo novo for professor. ``event_id`` nulo
+    no corpo tira o evento (cargo de plataforma); ausente, mantém o atual.
+
+    Recusas, sempre com ``{"success": false, "message"}``: 403 cargo atual ou novo
+    de prioridade igual ou maior que a de quem altera; 404 concessão ou evento
+    (inexistente, inativo ou arquivado); 409 a pessoa já tem o cargo novo no evento
+    novo; 422 combinação de cargo, evento e opções, ou curso de outro evento.
     """
     db = SessionLocal()
     try:
         row = _find_grant(db, grant_id)
         if not row:
             return _refuse(404, "Cargo não encontrado.")
+        refusal = _refuse_priority(current_user, row.role)
+        if refusal:
+            return refusal
+
+        role = data.role or row.role
+        # ``event_id`` nulo é pedido de verdade (cargo de plataforma), não ausência.
+        event_id = data.event_id if "event_id" in data.model_fields_set else row.event_id
+        if (role, event_id) != (row.role, row.event_id):
+            course_codes = set(data.course_codes or ())
+            can_mark_attendance = bool(data.can_mark_attendance)
+            refusal = (
+                _refuse_priority(current_user, role)
+                or _refuse_combination(role, event_id, can_mark_attendance, course_codes)
+                or _refuse_event_or_courses(db, event_id, course_codes)
+            )
+            if refusal:
+                return refusal
+            if _has_active_grant(db, row.student_code, role, event_id):
+                return _refuse(409, "Esta pessoa já tem este cargo.")
+            try:
+                row.revoked_at = datetime.utcnow()
+                row.revoked_by = current_user.student_code
+                new_row = _add_grant(
+                    db, row.student_code, role, event_id,
+                    can_mark_attendance, course_codes, current_user.student_code,
+                )
+                db.commit()
+            except IntegrityError:
+                # Duas trocas iguais ao mesmo tempo: o índice único decide, e a
+                # revogação da antiga volta atrás junto.
+                db.rollback()
+                return _refuse(409, "Esta pessoa já tem este cargo.")
+            return {
+                "success": True,
+                "grant": _serialize_grant(db, new_row, _find_student(db, row.student_code)),
+            }
+
         if row.role != "professor":
             return _refuse(422, "Só o cargo de professor tem opções para alterar.")
 
@@ -223,21 +360,28 @@ def update_role(
         if data.can_mark_attendance is not None:
             row.can_mark_attendance = data.can_mark_attendance
         db.commit()
-        return {"success": True, "grant": _serialize_grant(db, row, db.query(Student).filter(
-            Student.student_code == row.student_code
-        ).first())}
+        return {
+            "success": True,
+            "grant": _serialize_grant(db, row, _find_student(db, row.student_code)),
+        }
     finally:
         db.close()
 
 
 @router.delete("/roles/{grant_id}")
 def revoke_role(grant_id: int, current_user: CurrentUser = Depends(require_master)):
-    """Revoga o cargo; a linha fica, com quando e por quem."""
+    """Revoga o cargo; a linha fica, com quando e por quem.
+
+    Recusa com 403 o cargo de prioridade igual ou maior que a de quem revoga.
+    """
     db = SessionLocal()
     try:
         row = _find_grant(db, grant_id)
         if not row:
             return _refuse(404, "Cargo não encontrado.")
+        refusal = _refuse_priority(current_user, row.role)
+        if refusal:
+            return refusal
         row.revoked_at = datetime.utcnow()
         row.revoked_by = current_user.student_code
         db.commit()

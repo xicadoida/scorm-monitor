@@ -637,6 +637,28 @@ class RoleGrantCourse(Base):
     course_code = Column(String(100), primary_key=True)
 
 
+class RolePermissionRemoval(Base):
+    """Poder retirado de um cargo pelo mestre; a linha existe enquanto durar a retirada.
+
+    Guarda só o que saiu do padrão de fábrica: devolver o poder é apagar a linha,
+    e nenhuma linha aqui dá poder a ninguém. Criada por
+    ``migrate_add_role_permission_removals.py``, que repete este esquema.
+    """
+    __tablename__ = "role_permission_removals"
+
+    role = Column(String(20), primary_key=True)
+    # Chave de ``access_control.PERMISSION_COLUMNS``; a que o cargo não tem de
+    # fábrica é ignorada no cálculo.
+    column_key = Column(String(20), primary_key=True)
+    removed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # ``student_code`` de quem retirou.
+    removed_by = Column(String(100), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(f"role IN {ROLES}", name="ck_role_permission_removals_role"),
+    )
+
+
 class CourseComment(Base):
     """Comentário de um professor sobre um curso.
 

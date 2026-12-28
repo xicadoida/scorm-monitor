@@ -1,4 +1,4 @@
-"""Testes das rotas ``/roles``, do administrador delegado e da proteção de contas."""
+"""Testes das rotas ``/roles``, da troca de cargo, do delegado e da proteção de contas."""
 import re
 import secrets
 import time
@@ -8,9 +8,11 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from access_control import capability_scopes
+from access_control import MASTER, ROLE_PRIORITY, capability_scopes
 from auth_utils import get_current_user, require_admin, require_capability, require_master
 from models import (
+    EVENT_ROLES,
+    ROLES,
     CourseSession,
     Event,
     RoleGrant,
@@ -109,6 +111,42 @@ class RoleRoutesTests(RolesHelpers):
         again = self._create(student_code="aluno_a", role="professor", event_id=self.event_ids["a"])
         self.assertEqual(again.status_code, 200, again.text)
 
+    def test_master_grants_changes_and_revokes_the_five_roles(self):
+        event_a = self.event_ids["a"]
+        for role in ROLES:
+            with self.subTest(role=role):
+                body = {"student_code": "aluno_b", "role": role}
+                if role in EVENT_ROLES:
+                    body["event_id"] = event_a
+                created = self._create(**body)
+                self.assertEqual(created.status_code, 200, created.text)
+                url = f"/roles/{created.json()['grant']['id']}"
+                changed = self.call("PATCH", url, "mestre", json={"can_mark_attendance": True})
+                # Só o professor tem opções; nos outros a recusa é a de sempre, não a trava.
+                self.assertEqual(
+                    changed.status_code, 200 if role == "professor" else 422, changed.text,
+                )
+                self.assertEqual(self.call("DELETE", url, "mestre").status_code, 200)
+
+    def test_role_at_the_actor_priority_is_refused(self):
+        refusal = {"success": False, "message": "Você só altera cargos de prioridade menor que a sua."}
+        calls = (
+            ("POST", "/roles", {"student_code": "aluno_a", "role": "professor",
+                                "event_id": self.event_ids["a"]}),
+            ("PATCH", f"/roles/{self.grant_ids['professor']}", {"can_mark_attendance": True}),
+            ("DELETE", f"/roles/{self.grant_ids['professor']}", None),
+        )
+        before = len(self.call("GET", "/roles", "mestre").json())
+        with patch.dict(ROLE_PRIORITY, {"professor": ROLE_PRIORITY[MASTER]}):
+            for method, url, body in calls:
+                with self.subTest(method=method):
+                    response = self.call(method, url, "mestre", json=body)
+                    self.assertEqual(response.status_code, 403, response.text)
+                    self.assertEqual(response.json(), refusal)
+        self.assertEqual(len(self.call("GET", "/roles", "mestre").json()), before)
+        row = self.grant_row(self.grant_ids["professor"])
+        self.assertEqual((row.can_mark_attendance, row.revoked_at), (False, None))
+
     def test_grant_refusals(self):
         event_a, event_b = self.event_ids["a"], self.event_ids["b"]
         with self.sessions() as db:
@@ -165,7 +203,9 @@ class RoleRoutesTests(RolesHelpers):
     def test_only_master_reaches_role_management(self):
         calls = (
             ("GET", "/roles", None),
+            ("GET", "/roles/masters", None),
             ("POST", "/roles", {"student_code": "aluno_a", "role": "consulta"}),
+            ("PATCH", f"/roles/{self.grant_ids['delegado']}", {"role": "consulta"}),
             ("PATCH", f"/roles/{self.grant_ids['professor']}", {"can_mark_attendance": True}),
             ("DELETE", f"/roles/{self.grant_ids['delegado']}", None),
         )
@@ -230,6 +270,181 @@ class RoleRoutesTests(RolesHelpers):
             self.assertEqual(
                 student["roles"], self.call("GET", "/roles/me", account).json()["roles"],
             )
+
+
+class RoleChangeTests(RolesHelpers):
+    """``PATCH /roles/{id}`` com cargo ou evento novo, e ``GET /roles/masters``."""
+
+    def _patch(self, account, **body):
+        return self.call("PATCH", f"/roles/{self.grant_ids[account]}", "mestre", json=body)
+
+    def _listed(self):
+        return self.call("GET", "/roles", "mestre").json()
+
+    def _assert_swapped(self, account, response, **expected):
+        """A concessão antiga ficou revogada e só a nova, com ``expected``, está ativa."""
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["success"])
+        grant = response.json()["grant"]
+        old_id = self.grant_ids[account]
+        self.assertNotEqual(grant["id"], old_id)
+        self.assertEqual(grant["student_code"], account)
+        self.assertEqual({key: grant[key] for key in expected}, expected)
+        old, new = self.grant_row(old_id), self.grant_row(grant["id"])
+        self.assertIsNotNone(old.revoked_at)
+        self.assertEqual(old.revoked_by, "mestre")
+        self.assertEqual((new.revoked_at, new.created_by), (None, "mestre"))
+        self.assertEqual(
+            [item for item in self._listed() if item["student_code"] == account], [grant],
+        )
+
+    def test_changing_the_role_swaps_the_grant(self):
+        self._assert_swapped(
+            "delegado", self._patch("delegado", role="consulta"),
+            role="consulta", event_id=None, event_slug=None,
+        )
+        # A troca vale na requisição seguinte da pessoa.
+        self.assertEqual(self.call("GET", "/students", "delegado").status_code, 403)
+
+    def test_changing_the_event_swaps_the_grant(self):
+        self._assert_swapped(
+            "admin_evento", self._patch("admin_evento", event_id=self.event_ids["b"]),
+            role="admin_evento", event_id=self.event_ids["b"], event_slug="evento-b",
+        )
+
+    def test_event_role_becomes_platform_role_with_null_event(self):
+        self._assert_swapped(
+            "empresa", self._patch("empresa", role="consulta", event_id=None),
+            role="consulta", event_id=None,
+        )
+
+    def test_teacher_options_do_not_follow_to_another_role(self):
+        marked = self._patch("professor", can_mark_attendance=True).json()["grant"]
+        self.assertEqual(
+            (marked["can_mark_attendance"], marked["course_codes"]), (True, ["curso-a"]),
+        )
+        self._assert_swapped(
+            "professor", self._patch("professor", role="empresa"),
+            role="empresa", event_id=self.event_ids["a"],
+            can_mark_attendance=False, course_codes=[],
+        )
+
+    def test_teacher_changes_event_with_the_options_of_the_request(self):
+        self._assert_swapped(
+            "professor",
+            self._patch("professor", event_id=self.event_ids["b"], can_mark_attendance=True,
+                        course_codes=["curso-b"]),
+            role="professor", event_id=self.event_ids["b"],
+            can_mark_attendance=True, course_codes=["curso-b"],
+        )
+
+    def test_teacher_changing_event_without_options_gets_none(self):
+        self._patch("professor", can_mark_attendance=True)
+        self._assert_swapped(
+            "professor", self._patch("professor", event_id=self.event_ids["b"]),
+            role="professor", event_id=self.event_ids["b"],
+            can_mark_attendance=False, course_codes=[],
+        )
+
+    def test_change_refusals_leave_everything_as_it_was(self):
+        event_a, event_b = self.event_ids["a"], self.event_ids["b"]
+        with self.sessions() as db:
+            db.add_all((
+                Event(id=90, name="Arquivado", slug="arquivado", active=False,
+                      archived_at=datetime.utcnow()),
+                Event(id=91, name="Inativo", slug="inativo", active=False),
+            ))
+            db.commit()
+        second = self.call("POST", "/roles", "mestre", json={
+            "student_code": "professor", "role": "empresa", "event_id": event_a,
+        })
+        self.assertEqual(second.status_code, 200, second.text)
+        before = self._listed()
+        cases = (
+            (409, "professor", {"role": "empresa"}),
+            (422, "delegado", {"role": "empresa"}),
+            (422, "delegado", {"event_id": event_a}),
+            (422, "empresa", {"role": "consulta"}),
+            (422, "empresa", {"event_id": None}),
+            (422, "professor", {"event_id": event_b, "course_codes": ["curso-a"]}),
+            (422, "empresa", {"role": "admin_evento", "can_mark_attendance": True}),
+            (422, "empresa", {"event_id": event_b, "course_codes": ["curso-b"]}),
+            (422, "empresa", {"role": "mestre"}),
+            (404, "empresa", {"event_id": 90}),
+            (404, "empresa", {"event_id": 91}),
+            (404, "empresa", {"event_id": 999}),
+        )
+        for status, account, body in cases:
+            with self.subTest(account=account, body=body):
+                response = self._patch(account, **body)
+                self.assertEqual(response.status_code, status, response.text)
+                self.assertFalse(response.json().get("success", False))
+        self.assertEqual(self._listed(), before)
+        self.assertIsNone(self.grant_row(self.grant_ids["professor"]).revoked_at)
+
+    def test_change_of_a_revoked_or_missing_grant_is_not_found(self):
+        self.assertEqual(
+            self.call("DELETE", f"/roles/{self.grant_ids['empresa']}", "mestre").status_code, 200,
+        )
+        before = self._listed()
+        self.assertEqual(self._patch("empresa", role="professor").status_code, 404)
+        missing = self.call("PATCH", "/roles/9999", "mestre", json={"role": "consulta"})
+        self.assertEqual(missing.status_code, 404, missing.text)
+        self.assertEqual(self._listed(), before)
+
+    def test_change_to_a_role_at_the_actor_priority_is_refused(self):
+        refusal = {"success": False, "message": "Você só altera cargos de prioridade menor que a sua."}
+        before = self._listed()
+        with patch.dict(ROLE_PRIORITY, {"consulta": ROLE_PRIORITY[MASTER]}):
+            response = self._patch("delegado", role="consulta")
+        self.assertEqual(response.status_code, 403, response.text)
+        self.assertEqual(response.json(), refusal)
+        # O cargo antigo também conta, mesmo que o novo seja menor.
+        with patch.dict(ROLE_PRIORITY, {"admin_delegado": ROLE_PRIORITY[MASTER]}):
+            response = self._patch("delegado", role="consulta")
+        self.assertEqual(response.status_code, 403, response.text)
+        self.assertEqual(self._listed(), before)
+
+    def test_options_alone_keep_the_same_row(self):
+        grant_id = self.grant_ids["professor"]
+        bodies = (
+            {"can_mark_attendance": True, "course_codes": []},
+            # Cargo e evento iguais aos atuais não são troca.
+            {"role": "professor", "event_id": self.event_ids["a"], "course_codes": ["curso-a"]},
+        )
+        for body in bodies:
+            with self.subTest(body=body):
+                response = self._patch("professor", **body)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.json()["grant"]["id"], grant_id)
+        grant = response.json()["grant"]
+        self.assertEqual(
+            (grant["can_mark_attendance"], grant["course_codes"]), (True, ["curso-a"]),
+        )
+        self.assertIsNone(self.grant_row(grant_id).revoked_at)
+        self.assertEqual(len(self._listed()), len(ROLE_ACCOUNTS))
+
+    def test_masters_lists_the_active_accounts_of_admin_emails(self):
+        master = {"student_code": "mestre", "name": "mestre", "email": email_of("mestre")}
+        # O outro e-mail de ``ADMIN_EMAILS`` não tem conta no banco.
+        self.assertEqual(self.call("GET", "/roles/masters", "mestre").json(), [master])
+        with self.sessions() as db:
+            db.add(Student(student_code="reserva", name="Reserva",
+                           email=RESERVED_MASTER_EMAIL.upper(), active=False))
+            db.commit()
+        self.assertEqual(self.call("GET", "/roles/masters", "mestre").json(), [master])
+        self.update(Student, self.student("reserva").id, active=True)
+        response = self.call("GET", "/roles/masters", "mestre")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), [master, {
+            "student_code": "reserva", "name": "Reserva", "email": RESERVED_MASTER_EMAIL.upper(),
+        }])
+
+    def test_masters_is_refused_to_everyone_else(self):
+        for account in NON_MASTERS:
+            with self.subTest(account=account):
+                self.assertEqual(self.call("GET", "/roles/masters", account).status_code, 403)
+        self.assertEqual(self.client.get("/roles/masters").status_code, 401)
 
 
 class DelegatedAdminTests(RolesHelpers):

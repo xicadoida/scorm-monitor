@@ -1,6 +1,8 @@
 # Bloco 20 · Fase 01: Descrever o problema dos cargos e do acesso delegado
 
-Status: pendente
+Status: dispensada
+
+> **Dispensada em 27/12/2026** (🤖, dúvida 17): as dúvidas já foram respondidas e o mapa de rotas e de dados pessoais está dentro das Fases 02 a 08. Não implementar nem verificar; o bloco começa pela [Fase 02](Fase_02.md).
 
 ## Pedido
 Fase **só de descrição**, sem código. Reunir em um documento claro o problema dos cargos: o que o administrador faz hoje, o que falta e o que o dono quer. O documento serve de base para as dúvidas do bloco e para as fases de código que virão depois.

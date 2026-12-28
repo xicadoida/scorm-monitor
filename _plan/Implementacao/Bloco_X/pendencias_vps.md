@@ -18,6 +18,7 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 13 | Backup; `migrate_add_contrato_catalogo.py` **antes** de publicar o código; publicar o backend (Fase 02). Depois, rodar o importador para marcar ordem do percurso e ferramentas sem `slug` |
 | 15 | Backup; `migrate_add_estado_acesso.py`; publicar o backend (Fases 02 e 05). O importador `import_catalog_json.py` só roda depois disso, com backup e `--apply` |
 | 17 | Backup; `migrate_add_student_preferences.py` (exige a C1-02); publicar o backend (Fase 01) antes do frontend das Fases 02 e 03 |
+| 20 | Backup; `migrate_add_role_grants.py` (cria `class_groups.event_id`) e `migrate_add_course_comments.py` **antes** de publicar o código; publicar o backend (Fases 02 a 06) antes do frontend das Fases 07 e 08 |
 
 Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py`, `migrate_add_estado_acesso.py`, `migrate_add_contrato_catalogo.py` e `migrate_add_student_preferences.py`, e só então reiniciar a API.
 

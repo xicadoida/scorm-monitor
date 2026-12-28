@@ -96,7 +96,14 @@
 | 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | em espera (dono) | Fase 02 |
 | 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
 | 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
-| 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | pendente | nada |
+| 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | dispensada | n/a |
+| 20 | [02](Bloco_20/Fase_02.md) | Modelo de cargos, migração e cálculo de permissões | pendente | nada |
+| 20 | [03](Bloco_20/Fase_03.md) | Conceder cargos e administrador delegado (backend) | pendente | Fase 02 |
+| 20 | [04](Bloco_20/Fase_04.md) | Administrador de evento (backend) | pendente | Fases 02 e 03 |
+| 20 | [05](Bloco_20/Fase_05.md) | Consulta, empresa e professor (backend) | pendente | Fases 02 e 03 |
+| 20 | [06](Bloco_20/Fase_06.md) | Comentários do professor (backend) | pendente | Fases 02 e 05 |
+| 20 | [07](Bloco_20/Fase_07.md) | Tela provisória de cargos e painel por cargo | pendente | Fases 03 a 05 |
+| 20 | [08](Bloco_20/Fase_08.md) | Tela provisória do professor e da empresa, e comentários | pendente | Fases 05 a 07 |
 | 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | pendente | nada |
 | 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | bloqueada | Fase 01 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |

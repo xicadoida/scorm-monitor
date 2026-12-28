@@ -43,36 +43,36 @@
 42,07,07,✅,"Frontend, trocar o bloco admin do Dashboard pelo dock",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Falta upload manual do frontend
 43,07,commit,✅,Commit do Bloco 07,Planos e relatórios: ed92c1f e 76c006b; código: comando no CHANGELOG.md
 44,08,01,✅,"Visão de Trilha e pop-up do curso, descrição e escolha pelo protótipo",Decidida: estilo V4 (decisao.md)
-45,08,02,✅,"Backend, dados da ficha da trilha e dos cursos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-46,08,03,✅,"Backend, rota de detalhe da trilha (GET /tracks/{code})",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-47,08,04,✅,"Frontend, página Trilhas de Aprendizagem (V4)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-48,08,05,✅,"Frontend, pop-up 7.1 do curso",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-49,08,06,✅,"Frontend, revisão do cabeçalho (Navbar) contra os protótipos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-50,08,07,✅,Correção do histórico ao sair e testes defasados,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+45,08,02,✅,"Backend, dados da ficha da trilha e dos cursos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
+46,08,03,✅,"Backend, rota de detalhe da trilha (GET /tracks/{code})",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
+47,08,04,✅,"Frontend, página Trilhas de Aprendizagem (V4)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
+48,08,05,✅,"Frontend, pop-up 7.1 do curso",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
+49,08,06,✅,"Frontend, revisão do cabeçalho (Navbar) contra os protótipos",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
+50,08,07,✅,Correção do histórico ao sair e testes defasados,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (f5ddee0)
 51,08,commit,✅,Commit do Bloco 08,Commitado (f5ddee0)
-52,09,01,✅,"Frontend, espaço acima do cabeçalho em 52 px",Implementada e verificada (detalhes em painel.csv). Não commitada
-53,09,02,✅,"Frontend, regras puras da home",Implementada e verificada (detalhes em painel.csv). Não commitada
-54,09,03,✅,"Frontend, componentes da home",Implementada e verificada (detalhes em painel.csv). Não commitada
-55,09,04,✅,"Frontend, home do IAClube no estilo H3",Implementada e verificada (detalhes em painel.csv). Não commitada
-56,09,05,✅,"Frontend, home do evento no estilo H3",Implementada e verificada (detalhes em painel.csv). Não commitada
-57,09,07,✅,"Frontend, acertos no catálogo (hover, carregando, erro)",Implementada e verificada (detalhes em painel.csv). Não commitada
+52,09,01,✅,"Frontend, espaço acima do cabeçalho em 52 px",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
+53,09,02,✅,"Frontend, regras puras da home",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
+54,09,03,✅,"Frontend, componentes da home",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
+55,09,04,✅,"Frontend, home do IAClube no estilo H3",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
+56,09,05,✅,"Frontend, home do evento no estilo H3",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
+57,09,07,✅,"Frontend, acertos no catálogo (hover, carregando, erro)",Implementada e verificada (detalhes em painel.csv). Commitada (74fdb21)
 58,09,commit,✅,Commit do Bloco 09,Commitado (74fdb21)
-59,09,06,✅,"Backend, registrar a visita à trilha e devolver a última",Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
-60,09,08,✅,"Frontend, última trilha no cartão pequeno de baixo",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-61,09,09,✅,"Frontend, cabeçalho atual do Figma (IAClube e evento)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+59,09,06,✅,"Backend, registrar a visita à trilha e devolver a última",Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (e86692f)
+60,09,08,✅,"Frontend, última trilha no cartão pequeno de baixo",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e86692f)
+61,09,09,✅,"Frontend, cabeçalho atual do Figma (IAClube e evento)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e86692f)
 62,10,01,✅,"Minha jornada, Meus Cursos e Minhas Trilhas, descrição e escolha pelo protótipo","Decidida: V2 N2, P3, T1, G2, D4, B5 (decisao.md)"
-63,10,02,✅,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-64,10,03,✅,"Frontend, regras da jornada (funções puras)",Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
-65,10,04,✅,"Frontend, componentes da jornada",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-66,10,05,✅,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas",Implementada e verificada: APROVADO COM RESSALVAS (acertos na dúvida 11 de _duvidas/Bloco_10_minha_jornada.md). Parada antes da Fase 06 a pedido do dono. Não commitada
-67,10,06,✅,Cartão da última trilha na home sem etiqueta e sem contagem,Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
-68,10,07,✅,Ficha da trilha mais cuidada (competência de saída em tópicos),Implementada e verificada: APROVADO (detalhes em painel.csv). Não commitada
-69,10,08,✅,Busca inteligente nas barras de pesquisa (T4 acha a trilha T4),Implementada e verificada: APROVADO COM RESSALVAS (ver dúvida 12 de _duvidas/Bloco_10_minha_jornada.md). Não commitada
-70,14,01,✅,"Backend, batimento e tempo de estudo",Implementada e verificada: APROVADO COM RESSALVAS (dúvida 5 de _duvidas/Bloco_14_tempo_de_estudo.md). Não commitada
-71,14,02,✅,"Frontend, o player envia o batimento",Implementada e verificada: APROVADO COM RESSALVAS (retomada corrigida na Fase 05). Não commitada
-72,14,03,✅,"Frontend, cartão Horas de estudo clicável",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-73,14,04,✅,"Frontend, parar de contar após 10 minutos parado",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-74,14,05,✅,Correção: retomada do curso e tempo escondido fora da conta,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
+63,10,02,✅,"Backend, rota da jornada do aluno (progresso por curso e trilha)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (183978d)
+64,10,03,✅,"Frontend, regras da jornada (funções puras)",Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (183978d)
+65,10,04,✅,"Frontend, componentes da jornada",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (183978d)
+66,10,05,✅,"Frontend, telas Minha jornada, Meus Cursos e Minhas Trilhas",Implementada e verificada: APROVADO COM RESSALVAS (acertos na dúvida 11 de _duvidas/Bloco_10_minha_jornada.md). Parada antes da Fase 06 a pedido do dono. Commitada (183978d)
+67,10,06,✅,Cartão da última trilha na home sem etiqueta e sem contagem,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (7df3929)
+68,10,07,✅,Ficha da trilha mais cuidada (competência de saída em tópicos),Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (7df3929)
+69,10,08,✅,Busca inteligente nas barras de pesquisa (T4 acha a trilha T4),Implementada e verificada: APROVADO COM RESSALVAS (ver dúvida 12 de _duvidas/Bloco_10_minha_jornada.md). Commitada (7df3929)
+70,14,01,✅,"Backend, batimento e tempo de estudo",Implementada e verificada: APROVADO COM RESSALVAS (dúvida 5 de _duvidas/Bloco_14_tempo_de_estudo.md). Commitada (e457db9)
+71,14,02,✅,"Frontend, o player envia o batimento",Implementada e verificada: APROVADO COM RESSALVAS (retomada corrigida na Fase 05). Commitada (e457db9)
+72,14,03,✅,"Frontend, cartão Horas de estudo clicável",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
+73,14,04,✅,"Frontend, parar de contar após 10 minutos parado",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
+74,14,05,✅,Correção: retomada do curso e tempo escondido fora da conta,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (e457db9)
 75,14,commit,✅,Commit do Bloco 14,Feito: e457db9
 76,13,01,✅,Contrato de dados do catálogo (proposta em documento),Implementada e verificada: APROVADO COM RESSALVAS (perguntas em _duvidas/Bloco_13_contrato_de_dados.md). Commitada (89922cc)
 77,15,01,✅,"Backend, esquema do estado, do acesso e do evento da trilha",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (6110371)
@@ -85,29 +85,36 @@
 84,16,01,✅,"Frontend, regra da janela de páginas (função pura)",Implementada e verificada: APROVADO. Commitada (dd51d3d)
 85,16,02,✅,"Frontend, componente CatalogPagination",Implementada e verificada: APROVADO. Commitada (dd51d3d)
 86,16,03,✅,"Frontend, trocar o passador nas abas Cursos e Trilhas",Implementada e verificada: APROVADO. Commitada (dd51d3d); falta upload do frontend
-87,13,02,✅,"Backend, rotas por item, rota de áreas e exportação do catálogo","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 14 a 16 de _duvidas/Bloco_13_contrato_de_dados.md). Não commitada"
+87,13,02,✅,"Backend, rotas por item, rota de áreas e exportação do catálogo","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 14 a 16 de _duvidas/Bloco_13_contrato_de_dados.md). Commitada (e50fa12)"
 88,15,06,✅,Tirar os cursos de evento do catálogo público,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (f033a18)
-89,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
-90,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-91,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-92,10,11,⏸️,"Backend e números, par Essentials e Hands On conta como um só",Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-93,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-94,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-95,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-96,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-97,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-98,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-99,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-100,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-101,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-102,17,01,✅,"Backend, guardar a área e o perfil preferidos do aluno",Implementada e verificada: APROVADO. Não commitada
-103,10,12,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão",Bloqueada: depende da Fase 11 e da escolha do dono no protótipo curso_par.html
-104,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-105,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
-106,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-107,17,02,✅,"Aba Conta, escolher a área e o perfil preferidos",Implementada e verificada: APROVADO. Não commitada
-108,17,03,✅,"Catálogo abre com os filtros marcados","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 8 e 9 de _duvidas/Bloco_17_prioridade_de_visualizacao.md). Não commitada; falta publicar"
-109,20,01,⏳,"Descrever o problema dos cargos e do acesso delegado","Liberada (24/12/2026): dúvidas respondidas, entra depois do Bloco 17 (já implementado); só documento"
-110,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par, os comentários e os cargos (Bloco 20)"
-111,21,01,⏳,"Estudar como o mestre baixa e confere o pacote SCORM","Planejada (24/12/2026): só documento; sem dependência"
-112,21,02,⏸️,"Planejar a solução para baixar o pacote SCORM (planejador)","Bloqueada: depende da Fase 01 verificada e da decisão do dono"
+89,17,01,✅,"Backend, guardar a área e o perfil preferidos do aluno","Implementada e verificada: APROVADO. Commitada (65e3b39, aa4218f)"
+90,17,02,✅,"Aba Conta, escolher a área e o perfil preferidos","Implementada e verificada: APROVADO. Commitada (65e3b39, aa4218f)"
+91,17,03,✅,"Catálogo abre com os filtros marcados","Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 8 e 9 de _duvidas/Bloco_17_prioridade_de_visualizacao.md). Commitada (65e3b39, aa4218f); falta publicar"
+92,20,01,⏸️,"Descrever o problema dos cargos e do acesso delegado","Dispensada (27/12/2026): coberta pelas Fases 02 a 08; não executar"
+93,20,02,✅,"Modelo de cargos, migração e cálculo de permissões","Implementada e verificada: APROVADO (27/12/2026). Não commitada"
+94,20,03,✅,"Conceder cargos e administrador delegado (backend)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+95,20,04,✅,"Administrador de evento (backend)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
+96,20,05,⏳,"Consulta, empresa e professor (backend)","Implementada (27/12/2026); aguarda verificação. Não commitada"
+97,20,06,⏳,"Comentários do professor (backend)","Planejada (27/12/2026); depende de: Fases 02 e 05"
+98,20,07,⏳,"Tela provisória de cargos e painel por cargo","Planejada (27/12/2026); depende de: Fases 03 a 05"
+99,20,08,⏳,"Tela provisória do professor e da empresa, e comentários","Planejada (27/12/2026); depende de: Fases 05 a 07"
+100,21,01,⏳,"Estudar como o mestre baixa e confere o pacote SCORM","Planejada (24/12/2026): só documento; sem dependência"
+101,21,02,⏸️,"Planejar a solução para baixar o pacote SCORM (planejador)","Bloqueada: depende da Fase 01 verificada e da decisão do dono"
+102,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par e o estilo dos comentários (dúvida 13); cargos já decididos (Bloco 20)"
+103,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+104,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+105,10,11,⏸️,"Backend e números, par Essentials e Hands On conta como um só",Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+106,10,12,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão",Bloqueada: depende da Fase 11 e da escolha do dono no protótipo curso_par.html
+107,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+108,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+109,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+110,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+111,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+112,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+113,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+114,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+115,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+116,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+117,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
+118,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+119,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"

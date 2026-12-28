@@ -5,8 +5,44 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-24 · Bloco 20 liberado: dúvidas respondidas e fila atualizada
+## 2026-12-27 · Cargos e acesso delegado (Bloco 20)
 **Estado:** pendente
+
+Fases 02 a 08 implementadas e verificadas (a 02 aprovada; 03 a 08 aprovadas com ressalvas). Suíte do backend com 648 testes e do frontend com 430. O banco local foi migrado, com cópia anterior. Faltam as dúvidas 18 a 20 do bloco antes de publicar; a VPS fica no Bloco X.
+
+```
+git add backend src tests/frontend _plan/Retorno/Bloco_20 _plan/Verificacao/Bloco_20 _plan/Implementacao/Bloco_20/roteiro_de_teste.md _plan/_duvidas/Bloco_20_cargos_e_acessos.md _plan/painel.csv NEXT.md
+git commit -m "feat: cargos e acesso delegado (Bloco 20)
+
+- sete cargos, por plataforma ou por evento, com o mestre ainda em ADMIN_EMAILS
+- dado pessoal so para administradores, com rotas proprias para os demais cargos
+- comentarios do professor nos cursos, com visibilidade e moderacao
+- telas provisorias de cargos, painel por cargo e acompanhamento
+- migracoes de cargos e de comentarios (rodar antes de publicar o backend)"
+git push
+```
+
+---
+
+## 2026-12-27 · Planejamento das fases de código do Bloco 20
+**Estado:** pendente
+
+Só planejamento. Sete fases de código (02 a 08) a partir das decisões do bloco; a Fase 01, só de descrição, fica dispensada. Comitar antes da implementação.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_20/Fase_01.md _plan/Implementacao/Bloco_20/Fase_02.md _plan/Implementacao/Bloco_20/Fase_03.md _plan/Implementacao/Bloco_20/Fase_04.md _plan/Implementacao/Bloco_20/Fase_05.md _plan/Implementacao/Bloco_20/Fase_06.md _plan/Implementacao/Bloco_20/Fase_07.md _plan/Implementacao/Bloco_20/Fase_08.md _plan/Implementacao/Bloco_20/README.md _plan/Implementacao/Bloco_10/Fase_00.md _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/Implementacao/indice.md _plan/fila.csv
+git commit -m "plan: fases de codigo do bloco 20 (cargos e acesso delegado)
+
+- fases 02 a 08, backend primeiro e telas provisorias depois
+- fase 01 dispensada
+- comentarios no pop-up do curso ficam com o bloco 10"
+git push
+```
+
+---
+
+## 2026-12-24 · Bloco 20 liberado: dúvidas respondidas e fila atualizada
+**Estado:** commitado (5d170c5)
 
 Só planejamento. As respostas do dono às dúvidas 4 e 4.1 entram como decisão (toda a lógica agora, logo depois do Bloco 17, com tela provisória). A Fase 01 do Bloco 20 passa de em espera para pendente na fila, e o painel e o README do bloco acompanham.
 

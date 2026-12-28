@@ -11,7 +11,7 @@ Link escolhido: `modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`. De
 - Conceder: G1 formulário no cartão · matriz: X2 um cartão por cargo · pop-up de conceder: U1 formulário em grade.
 
 ## Fases (planejadas em 28/12/2026)
-Backend primeiro (01 a 05), tela depois (06 a 09). As telas dependem da Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo).
+Backend primeiro (01 a 05), tela depois (06 a 09). A aba `Acessos e perfis` é **inteira deste bloco** (o Bloco 23 não a faz, decisão do dono de 28/12/2026, e roda antes): a Fase 10 a cria no visual novo e as Fases 06 a 09 penduram o painel de permissões nela. A Fase 10 roda **antes** da 06.
 
 | Fase | O que entrega |
 |---|---|
@@ -24,6 +24,7 @@ Backend primeiro (01 a 05), tela depois (06 a 09). As telas dependem da Fase 09 
 | [07](Fase_07.md) | Conceder um cargo, formulário no cartão (G1), com busca de cursos em balões |
 | [08](Fase_08.md) | Pessoas e cargos em tabela (E1) e pop-up da pessoa |
 | [09](Fase_09.md) | Montagem na ordem escolhida, remoção da seção provisória, celular e roteiro de teste |
+| [10](Fase_10.md) | A aba `Acessos e perfis` no visual novo (roda antes da 06) |
 
 Fica de fora: o pop-up U1 de conceder cargo (só abre pelo botão do G5, não escolhido) e as formas não escolhidas (E2 a E4, G2 a G5, X1, X3, X4, U2 a U4).
 

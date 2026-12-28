@@ -2,7 +2,7 @@
 
 # Bloco 23 · Modo admin com a marca
 
-Falta você: a 14 e a 18. A 7 (estilo do e-mail, E9), a 8 (retenção) e a 17 (ordem dos blocos 22 e 23) já estão fechadas; a Fase 20 e a Fase 21 estão liberadas.
+Nada falta de você. A 7 (estilo do e-mail, E9), a 8 (retenção), a 14 (arquivos da trilha) e a 17 (ordem dos blocos 22 e 23) já estão fechadas; a Fase 20 e a Fase 21 estão liberadas.
 
 <a id="indice"></a>
 ## Índice
@@ -23,11 +23,11 @@ Falta você: a 14 e a 18. A 7 (estilo do e-mail, E9), a 8 (retenção) e a 17 (o
 | [11](#d11) | 🤖 | Curso em lote sem arquivo SCORM |
 | [12](#d12) | 🤖 | Lista de e-mails da frequência |
 | [13](#d13) | 🤖 | Campos que faltam no banco |
-| [14](#d14) | 🔴 | Arquivos anexados à trilha |
+| [14](#d14) | ✅ | Arquivos anexados à trilha |
 | [15](#d15) | ✅ | E-mail de evento: um texto ou um por evento |
 | [16](#d16) | 🤖 | De onde vêm as cores do e-mail |
 | [17](#d17) | ✅ | Bloco 23 antes do 22; acompanhamento fica no 22 |
-| [18](#d18) | 🔴 | A Fase 09 mexe na aba Acessos e perfis? |
+| [18](#d18) | ✅ | A Fase 09 mexe na aba Acessos e perfis? |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -290,7 +290,7 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ---
 
 <a id="d14"></a>
-## 14 · 🔴 Arquivos anexados à trilha
+## 14 · ✅ Arquivos anexados à trilha
 
 **Contexto:** a janela da trilha no protótipo tem o campo `Arquivos` (vários arquivos). Hoje a trilha não guarda arquivo nenhum, e não sei o que vai ali nem quem baixa. Exemplo: um PDF de apoio que o aluno abre, ou um documento interno só da equipe.
 
@@ -301,6 +301,8 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ⭐ **Recomendação:** A.
 
 ❓ **Pergunta:** A, B ou C?
+
+📝 **Decisão (28/12/2026):** **A**, o campo fica de fora. O dono conferiu o protótipo novo (`painel_admin_v2.html`): a janela da trilha já não tem o campo `Arquivos`, só a imagem da trilha. Não há outro tipo de arquivo a anexar. A Fase 13 já está escrita assim.
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -364,7 +366,7 @@ Sobre o que isso muda na aba Acessos e perfis, ver a [18](#d18).
 ---
 
 <a id="d18"></a>
-## 18 · 🔴 A Fase 09 do Bloco 23 mexe na aba Acessos e perfis?
+## 18 · ✅ A Fase 09 do Bloco 23 mexe na aba Acessos e perfis?
 
 **Contexto:** a Fase 09 do Bloco 23 passa a aba Acessos e perfis para o visual novo, e o Bloco 22 pendura o painel de permissões nessa mesma aba (`src/pages/admin/AcessosTab.jsx`). Pela decisão [17](#d17), a página de acompanhamento não entra no Bloco 23. Não está claro se a aba Acessos e perfis é essa página.
 
@@ -376,5 +378,9 @@ Sobre o que isso muda na aba Acessos e perfis, ver a [18](#d18).
 ⭐ **Recomendação:** B, por ser a leitura literal da decisão 17.
 
 ❓ **Pergunta:** A ou B? Se for B, a Fase 09 do Bloco 23 volta para replanejamento.
+
+📝 **Decisão (28/12/2026):** **B**. Nas palavras do dono: "apesar de no protótipo a gente ter definido a aba de acompanhamento, eu não quero que implemente nada relacionado a essa aba do que está descrito no bloco 23. Nós vamos deixar o que a gente definiu no bloco 22 como o que será implementado nessa aba."
+
+🤖 **Como ficou nas fases:** a Fase 09 do Bloco 23 faz só `Turmas e matrículas`. Até o Bloco 22 rodar, o item `Acessos e perfis` continua no menu `Acompanhamento` e abre a aba como ela é hoje, com a seção `Cargos`, dentro da casca nova (Fase 01), sem refazer nada: assim nada do que o painel faz some entre um bloco e outro. O Bloco 22 ganhou a Fase 10, que cria `AcessosTab.jsx` no visual novo (parte de cima do protótipo `painel_permissoes_admin.html`), e as Fases 06 a 09 dele passaram a depender da 10. A Fase 19 do Bloco 23 deixa essa aba fora da limpeza e da conferência de celular.
 
 [⬆️ Voltar ao índice](#indice)

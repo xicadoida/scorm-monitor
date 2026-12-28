@@ -9,17 +9,17 @@ Fechar o painel de permissões na ordem que o dono escolheu, tirar a seção `Ca
 - Visual escolhido pelo dono (28/12/2026), prévia `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`:
   - **Ordem dos blocos, de cima para baixo:** 1º **Conceder um cargo** (Fase 07), 2º **O que cada cargo pode** (Fase 06), 3º **Pessoas e cargos** (Fase 08).
   - **Quem olha:** o mestre vê os três blocos. O **delegado** vê só a matriz em tabela (Fase 06); os blocos Conceder e Pessoas e cargos ficam escondidos.
-  - **Interruptor "manter KPIs, perfis e últimos acessos de hoje": ligado.** Ou seja: o que a aba **Acessos e perfis** já mostra (os números de cadastros, logins e pessoas que acessaram; "Perfis de cadastro"; "Últimos acessos"; filtros e auditoria, conforme a Fase 09 do Bloco 23) fica **por cima**, e os três blocos de permissões vêm **abaixo**.
+  - **Interruptor "manter KPIs, perfis e últimos acessos de hoje": ligado.** Ou seja: o que a aba **Acessos e perfis** já mostra (os números de cadastros, logins e pessoas que acessaram; "Perfis de cadastro"; "Últimos acessos"; filtros e auditoria, já no visual novo pela Fase 10 deste bloco) fica **por cima**, e os três blocos de permissões vêm **abaixo**.
   - Pedir confirmação antes de revogar e mostrar o mestre fixo: **ligados** (Fase 08).
   - Estilos não escolhidos (G2 a G5, X1, X3, X4, E2 a E4, U2 a U4, pop-up de conceder cargo) **não entram**.
 - Administrador de evento, consulta, professor e empresa não veem nenhum dos três blocos (a aba `Acessos e perfis` não aparece para consulta; para administrador de evento segue como `panelAccess` de `src/utils/roles.js` decide). Quem manda é `panelAccess`; a API já recusa o resto.
-- A seção `Cargos` provisória (tabela e formulário do Bloco 20, Fase 07, hoje em `AdminPage.jsx` ou, depois da Fase 09 do Bloco 23, em `src/pages/admin/AcessosTab.jsx`) é **substituída** pelos três blocos novos e removida, com o CSS e o código que só ela usava.
+- A seção `Cargos` provisória (tabela e formulário do Bloco 20, Fase 07, depois da Fase 10 deste bloco, em `src/pages/admin/AcessosTab.jsx`) é **substituída** pelos três blocos novos e removida, com o CSS e o código que só ela usava.
 - Nada do que o painel fazia some: conceder, alterar frequência e cursos, revogar e ver a lista continuam possíveis, agora pelos blocos novos.
 - O menu flutuante "Protótipo" **não** vai para o site.
 - Não publica nada: build e testes locais.
 
 ## Depende de
-- Fases 06, 07 e 08 deste bloco; Fase 09 do Bloco 23
+- Fases 06, 07, 08 e 10 deste bloco; Bloco 23 inteiro
 
 ## Escopo
 - Pode mexer: `src/pages/admin/AcessosTab.jsx`, `src/pages/AdminPage.jsx` (só para remover o que a seção provisória usava), `src/components/admin/` (ajustes de espaçamento ou escopo CSS dos componentes das Fases 06 a 08), `tests/frontend/`, `_plan/Implementacao/Bloco_22/roteiro_de_teste.md` (novo).

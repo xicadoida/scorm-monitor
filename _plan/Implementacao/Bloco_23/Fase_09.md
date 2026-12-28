@@ -1,13 +1,12 @@
-# Bloco 23 · Fase 09: Turmas e Acessos e perfis no visual novo
+# Bloco 23 · Fase 09: Turmas e matrículas no visual novo
 
 Status: pendente
 
 ## Pedido
-O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Passar as abas `Turmas e matrículas` e `Acessos e perfis` para o visual novo, sem mudar o que fazem.
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Passar a aba `Turmas e matrículas` para o visual novo, sem mudar o que ela faz. A aba `Acessos e perfis` **não** entra mais nesta fase (ver a primeira premissa).
 
 ## Premissas
-- O protótipo diz que `Acessos e perfis` continua como hoje: mesmos filtros, números, listas, auditoria e origens, com os cartões novos.
-- A seção `Cargos` continua só para o mestre, no visual novo. O painel de permissões é outro bloco (22).
+- **Fica de fora, por decisão do dono (28/12/2026): a aba `Acompanhamento` → `Acessos e perfis` e a seção `Cargos`.** Nada do que o `painel_admin.html` ou o `painel_admin_v2.html` descrevem sobre essa aba é implementado no Bloco 23: quem faz a aba inteira é o Bloco 22, com o desenho de `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`, e o Bloco 22 roda **depois** do Bloco 23. Até lá a aba continua como está hoje: mesmo código, mesmo estilo e mesmo comportamento, dentro da casca da Fase 01 (o item `Acessos e perfis` segue no menu `Acompanhamento` e abre a tela atual). **Não criar** `src/pages/admin/AcessosTab.jsx` (é do Bloco 22), não refazer cartões, filtros, auditoria nem a seção `Cargos`.
 - Turmas usa cartões e janelas no mesmo padrão das outras abas.
 - Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
 - Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
@@ -23,14 +22,14 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Passar as
 - Fases 01 e 02
 
 ## Escopo
-- Pode mexer: `src/pages/AdminPage.jsx`, `src/pages/admin/TurmasTab.jsx` e `AcessosTab.jsx` (novos), `src/components/admin/`, testes.
-- Não mexer: `backend/`, `public/scorm/`, telas do aluno (`Dashboard.jsx`, `Journey.jsx`, `TrackDetail.jsx`, `LoginPage.jsx` e componentes que só elas usam); a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`), já definida pelo dono.
+- Pode mexer: `src/pages/AdminPage.jsx` (só o necessário para a aba Turmas), `src/pages/admin/TurmasTab.jsx` (novo), `src/components/admin/`, testes.
+- Não mexer: `backend/`, `public/scorm/`, telas do aluno (`Dashboard.jsx`, `Journey.jsx`, `TrackDetail.jsx`, `LoginPage.jsx` e componentes que só elas usam); a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`), já definida pelo dono; a aba `Acessos e perfis` e a seção `Cargos` (código e estilo ficam como estão); `src/pages/admin/AcessosTab.jsx` (não existe ainda: é do Bloco 22).
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
 - [ ] 1. Criar turma, adicionar alunos e matricular a turma chamam as mesmas rotas de antes.
-- [ ] 2. Filtros, listas e auditoria de `Acessos e perfis` mostram os mesmos dados de antes.
-- [ ] 3. `Cargos` só aparece para o mestre e conceder, alterar e revogar funcionam (`adminRoles.browser.mjs` atualizado).
+- [ ] 2. O trecho da aba `Acessos e perfis` e da seção `Cargos` em `AdminPage.jsx` não mudou nesta fase (conferido no `git diff`), e `src/pages/admin/AcessosTab.jsx` não existe.
+- [ ] 3. `adminRoles.browser.mjs` e `adminAccess.browser.mjs` continuam passando: `Cargos` só aparece para o mestre e conceder, alterar e revogar funcionam como antes.
 - [ ] 4. Revisar testes defasados antes de entregar, inclusive os `*.browser.mjs` do painel (`adminRoles`, `adminAccess`, `courseCode`). `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.

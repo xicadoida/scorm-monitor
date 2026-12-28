@@ -24,7 +24,7 @@ Na aba **Acessos e perfis**, o cartão "Pessoas e cargos" em tabela (estilo E1),
 - A seção `Cargos` provisória continua existindo até a Fase 09.
 
 ## Depende de
-- Fases 02 e 07 deste bloco; Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo)
+- Fases 02, 07 e 10 deste bloco (a Fase 10 cria a aba `Acessos e perfis` no visual novo); Bloco 23 inteiro
 
 ## Escopo
 - Pode mexer: `src/components/admin/PeopleRoles.jsx` e `src/components/admin/PersonRolesModal.jsx` (novos, com CSS escopado em `.adm-`), `src/utils/roleGroups.js` (novo, puro) ou o utilitário que a Fase 07 já criou, `src/pages/admin/AcessosTab.jsx` (só para incluir o cartão), `tests/frontend/`.

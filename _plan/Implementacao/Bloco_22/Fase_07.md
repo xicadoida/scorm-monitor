@@ -19,7 +19,7 @@ Na aba **Acessos e perfis**, o cartão "Conceder um cargo" (formulário no próp
 - A seção `Cargos` provisória do Bloco 20 **continua existindo** até a Fase 09, que a remove.
 
 ## Depende de
-- Fase 02 deste bloco; Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo)
+- Fases 02 e 10 deste bloco (a Fase 10 cria a aba `Acessos e perfis` no visual novo); Bloco 23 inteiro
 
 ## Escopo
 - Pode mexer: `src/components/admin/GrantRoleForm.jsx` e `src/components/admin/CourseChips.jsx` (novos, com CSS escopado em `.adm-`), `src/utils/permissions.js` (se a Fase 06 já o criou, só acrescentar; senão criar) ou `src/utils/grantForm.js` (novo, puro), `src/pages/admin/AcessosTab.jsx` (só para incluir o cartão), `tests/frontend/`.

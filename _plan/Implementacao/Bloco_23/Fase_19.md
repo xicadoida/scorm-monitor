@@ -7,6 +7,7 @@ Fechar o bloco: conferir todas as telas no celular, tirar o que sobrou do visual
 
 ## Premissas
 - Substitui a Fase 10, agora que as funções novas entraram.
+- **A aba `Acessos e perfis` e a seção `Cargos` ficam como estão** (são do Bloco 22, decisão do dono, 28/12/2026): continuam em `AdminPage.jsx` com o estilo antigo que usam. Esta fase só remove do `<style>` e do código o que **nenhuma** outra tela usa, e essa aba está fora da conferência de celular e da limpeza de classes `admin-`.
 - Sai o bloco `<style>` antigo de `AdminPage.jsx` e o que mais não for usado. `AdminPage.jsx` fica com estado, carga de dados e escolha da tela.
 - O relatório do professor (`ReportPage`) e a dock do administrador na tela do aluno (`AdminDock`) não mudam.
 - As telas das Fases 20 (`Regras automáticas`) e 21 (retenção) entram no roteiro pelas próprias fases; se já existirem quando esta rodar, conferir que estão lá, e, se ainda não, o roteiro deixa uma linha dizendo que essas duas telas vêm depois.
@@ -31,8 +32,8 @@ Fechar o bloco: conferir todas as telas no celular, tirar o que sobrou do visual
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. Nenhuma tela do painel tem rolagem horizontal da página em 500 e 1024 px.
-- [ ] 2. Não sobra bloco `<style>` nem classe `admin-` antiga sem uso em `AdminPage.jsx`.
-- [ ] 3. O roteiro cobre todas as abas e os quatro cargos com acesso.
+- [ ] 1. Nenhuma tela do painel refeita neste bloco tem rolagem horizontal da página em 500 e 1024 px (a aba `Acessos e perfis` fica de fora).
+- [ ] 2. Não sobra bloco `<style>` nem classe `admin-` antiga sem uso em `AdminPage.jsx`; o que a aba `Acessos e perfis` ainda usa fica.
+- [ ] 3. O roteiro cobre todas as abas refeitas e os quatro cargos com acesso, e diz que `Acessos e perfis` continua como antes até o Bloco 22.
 - [ ] 4. `python -m unittest discover -s tests -v` passa (rodado de dentro de `backend/`).
 - [ ] 5. Revisar testes defasados antes de entregar. `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.

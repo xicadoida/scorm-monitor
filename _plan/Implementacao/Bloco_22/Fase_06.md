@@ -31,10 +31,10 @@ Na aba **Acessos e perfis**, mostrar a matriz "O que cada cargo pode": o mestre 
   - Subtítulo da tabela do delegado: "Poderes de fábrica de cada cargo (o teto). A coluna amarela é o dado pessoal: só administradores veem e-mail, convites e acessos. Todo cargo também tem o que o aluno tem."
 - 🤖 O delegado vê a **tabela** (uma linha por cargo, com o mestre na primeira, sem interruptores nem botão). Onde o poder estiver retirado, a célula mostra "Desligado".
 - Tela escopada: **só a Fase 09 muda a ordem e remove a seção `Cargos` provisória**. Esta fase entrega o componente e o pendura na aba, abaixo do que já existe, sem remover nada.
-- Pede o bloco 23 pronto: a aba existe em `src/pages/admin/AcessosTab.jsx` (Fase 09 do Bloco 23). Se o arquivo ainda não existir, não comece.
+- Pede a Fase 10 deste bloco pronta: a aba existe em `src/pages/admin/AcessosTab.jsx`, no visual novo. Se o arquivo ainda não existir, não comece. (O Bloco 23 não faz essa aba: decisão do dono, 28/12/2026.)
 
 ## Depende de
-- Fases 04 e 05 deste bloco; Fase 09 do Bloco 23 (aba `Acessos e perfis` no visual novo)
+- Fases 04, 05 e 10 deste bloco (a Fase 10 cria a aba `Acessos e perfis` no visual novo); Bloco 23 inteiro
 
 ## Escopo
 - Pode mexer: `src/utils/permissions.js` (novo, puro), `src/components/admin/RolePermissions.jsx` (novo, e CSS escopado em `.adm-`), `src/pages/admin/AcessosTab.jsx` (só para incluir o componente), `tests/frontend/`.

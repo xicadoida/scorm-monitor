@@ -10,7 +10,7 @@ Nenhuma fase implementada.
 | Fases | O que entregam |
 |---|---|
 | 00 | a dock do aluno não muda (linha de base) |
-| 01 a 09 | o painel no visual novo: base e cantinho E6, Início, Alunos, lote por JSON, Cursos, Trilhas, Eventos, Frequência, Turmas e Acessos |
+| 01 a 09 | o painel no visual novo: base e cantinho E6, Início, Alunos, lote por JSON, Cursos, Trilhas, Eventos, Frequência e Turmas. **Fora: a aba `Acessos e perfis` (grupo `Acompanhamento`) e a seção `Cargos`**: são do Bloco 22, que roda depois deste |
 | 10 e 11 | dispensadas (a 10 virou a 19; a 11 caiu com a escolha do E6) |
 | 12 a 18 | o que a plataforma ainda não faz: criar trilha, janela completa do curso, lote de curso e trilha, campos novos, e-mails do sistema (quatro regras, cores da marca ou do evento, envio manual do lembrete), Início completo |
 | 19 | celular, limpeza e roteiro de teste |

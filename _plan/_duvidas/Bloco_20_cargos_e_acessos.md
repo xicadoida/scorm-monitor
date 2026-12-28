@@ -2,7 +2,7 @@
 
 # Dúvidas · Bloco 20 · Cargos e delegação de acesso
 
-Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco está liberado para começar (Fase 01), logo depois do Bloco 17. Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1, 11.3 e, no planejamento de 27/12, 14 a 17. Fases de código 02 a 08 escritas. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
+Status geral (28/12/2026): **bloco implementado**; falta a Fase 09 (ajustes, dúvida 20). **Nenhuma aberta.** Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1, 11.3 e, no planejamento de 27/12, 14 a 17. Fases de código 02 a 08 escritas. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
 
 <a id="indice"></a>
 ## Índice
@@ -32,9 +32,14 @@ Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco 
 | [15](#d15) | 🤖 | Limites para ninguém tomar conta alheia |
 | [16](#d16) | 🤖 | Detalhes do professor, empresa e consulta |
 | [17](#d17) | 🤖 | Fase 01 dispensada |
-| [18](#d18) | 🚨🔴 | Pacote SCORM pode alcançar a sessão do mestre |
-| [19](#d19) | 🔴 | Convite do administrador de evento tira o acesso ao IAClube |
-| [20](#d20) | 🔴 | Fazer agora os ajustes achados na verificação |
+| [18](#d18) | ✅ | Curso enviado por outro pode roubar seu login |
+| [19](#d19) | ✅ | Convite do administrador de evento tira o acesso ao IAClube |
+| [20](#d20) | ✅ | Fazer agora os ajustes achados na verificação |
+| [21](#d21) | ✅ | Painel para ligar e desligar permissões |
+| ↳ [21.1](#d21) | ✅ | Vira o Bloco 22, com protótipo |
+| ↳ [21.2](#d21) | ✅ | O painel só tira e devolve |
+| ↳ [21.3](#d21) | ✅ | Enviar curso: só o mestre por padrão |
+| [22](#d22) | 🤖 | Logo em SVG também só pelo mestre |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -301,23 +306,40 @@ Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco 
 ---
 
 <a id="d18"></a>
-## 18 · 🚨🔴 Pacote SCORM pode alcançar a sessão do mestre
+## 18 · ✅ Curso enviado por outra pessoa pode roubar o seu login
 
-**Contexto:** delegado e administrador de evento enviam pacotes SCORM, que têm código. Sem o gateway isolado (`SCORM_CONTENT_ENABLED=0`, o padrão), um pacote servido na mesma origem da plataforma consegue ler a sessão de quem abrir o curso, inclusive a sua. A situação em produção não foi conferida.
+**Em uma frase:** um curso SCORM não é um documento, é um **programa** que roda dentro da plataforma. Quem pode enviar curso pode, se quiser, esconder nele um programa que copia o login de quem abrir. **Sim, é uma vulnerabilidade.**
 
-- **A. Ligar o gateway isolado antes de dar esses dois cargos a alguém** ⭐. 👍 Fecha o caminho. 👎 Depende da VPS (Bloco X).
-- **B. Só o mestre envia pacote.** 👍 Fecha sem VPS. 👎 Delegado e administrador de evento perdem o envio de curso.
-- **C. Aceitar o risco**, dando os cargos só a pessoas de total confiança. 👍 Nada muda. 👎 Um delegado poderia virar mestre.
+**Como funciona:**
 
-⭐ **Recomendação:** A; até lá, não conceda delegado nem administrador de evento em produção.
-❓ **Pergunta:** A, B ou C?
+1. Quando você entra, a plataforma guarda no navegador um **crachá** (a prova de que você já digitou a senha). Vale até 8 horas.
+2. Os cursos são servidos no **mesmo endereço** da plataforma (`lms.iaclube.help`). O navegador trata tudo daquele endereço como de confiança, então o curso consegue **ler o crachá**.
+3. João, delegado, envia um curso com um trecho escondido.
+4. Você, mestre, abre o curso para conferir.
+5. O trecho copia o seu crachá e manda para João.
+6. Por algumas horas, João **é você**: concede cargos, troca senhas de outros, apaga coisas.
+
+**Quem consegue fazer isso:** só quem envia curso. Hoje é só você. Com o Bloco 20, também o delegado e o administrador de evento. Aluno e gente de fora **não** conseguem. O risco também existe sem má-fé: um pacote comprado de terceiro que já venha com o trecho. Vale o mesmo para o crachá de qualquer aluno que abrir o curso.
+
+**O que não foi conferido:** o site publicado. Pelo código e pela configuração de produção do repositório, os cursos abrem no mesmo endereço, sem isolamento.
+
+- **A. Servir os cursos de outro endereço** (ex.: `cursos.iaclube.help`). O curso deixa de enxergar o crachá. 👍 Resolve de verdade, para todos. O código já está preparado. 👎 Precisa configurar o servidor (Bloco X).
+- **B. Só você envia e troca arquivo de curso**, e libera pessoa por pessoa no painel da [dúvida 21](#d21) ⭐. 👍 Não depende do servidor. 👎 Não protege contra pacote de terceiro.
+- **C. Aceitar o risco** e só dar esses cargos a quem você confia como em você mesmo.
+
+⭐ **Recomendação:** B agora, A quando for publicar.
+❓ **Pergunta:** A, B, C, ou B agora e A depois?
+
+📝 **Decisão:** C; mas precisamos mudar o tratamento dessa permissão. Apenas o adminstrador-mestre tem essa permissão por default e administradores-delegados ("globais" ou "evento") passam a poder receber essa permissão, mas com POP-UP de aviso de vulnerabilidade.
+
+🤖 **Como aplico:** o risco fica aceito. Enviar e trocar arquivo de curso passa a ser **só do mestre** já na Fase 09 do Bloco 20, para não publicar com o delegado podendo enviar. No Bloco 22 o mestre ganha a caixa para liberar um delegado ou administrador de evento, **com pop-up de aviso** antes de confirmar.
 
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
 <a id="d19"></a>
-## 19 · 🔴 Convite do administrador de evento tira o acesso ao IAClube
+## 19 · ✅ Convite do administrador de evento tira o acesso ao IAClube
 
 **Contexto:** convidar um e-mail prende a conta ao evento (regra que já existia). Agora o administrador de evento pode convidar **qualquer** conta da plataforma: ele passa a ver o cadastro dela, e ela deixa de entrar no IAClube.
 
@@ -328,12 +350,14 @@ Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco 
 ⭐ **Recomendação:** B.
 ❓ **Pergunta:** A, B ou C?
 
+📝 **Decisão:** A;
+
 [⬆️ Voltar ao índice](#indice)
 
 ---
 
 <a id="d20"></a>
-## 20 · 🔴 Fazer agora os ajustes achados na verificação
+## 20 · ✅ Fazer agora os ajustes achados na verificação
 
 **Contexto:** as 7 fases passaram, com defeitos pequenos anotados:
 
@@ -351,6 +375,66 @@ Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco 
 ⭐ **Recomendação:** A.
 ❓ **Pergunta:** A ou B?
 
+📝 **Decisão:** A;
+
+🤖 A Fase 09 leva também a trava de envio de curso decidida na [dúvida 18](#d18).
+
 🤖 O restante das ressalvas eu aceitei como está (são o comportamento pedido ou mudança sem ganho): o delegado revoga cargo ao desativar uma conta; professor também convidado conta como aluno; a consulta vê datas e notas das sessões; comentário oculto não se edita; só o professor tem "Editar" cargo; cargo novo aparece no login seguinte; a frequência em "Acompanhamento" conta partes arquivadas, como o relatório.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d21"></a>
+## 21 · ✅ Painel para ligar e desligar permissões
+
+**Pedido do dono (28/12/2026):** além do padrão de cada cargo, poder ajustar as permissões de uma pessoa. Exemplo: um administrador de evento que faz tudo, **menos mexer em cursos**.
+
+**A ideia:** ao dar um cargo, as permissões dele já vêm ligadas. O mestre desliga o que aquela pessoa não deve ter. Como isso aparece na tela será escolhido no **protótipo**.
+
+**O que dá para ligar e desligar:**
+
+- **Cursos:** ver · editar · publicar ou esconder · enviar e trocar o arquivo (baixar entra com o Bloco 21)
+- **Trilhas:** editar
+- **Eventos:** editar aparência e ajustes · convidar pessoas
+- **Alunos:** ver · mexer na conta (senha, nome, excluir)
+- **Turmas:** criar e matricular
+- **Frequência:** lançar presença · criar e editar módulos
+- **Acessos e relatórios:** ver
+- **Comentários:** ocultar
+
+---
+
+### 21.1 · ✅ Onde entra
+
+📝 **Decisão (28/12/2026):** o Bloco 20 já está grande; o painel vira o **Bloco 22**, começando pelo protótipo.
+
+### 21.2 · ✅ O painel só tira permissões, ou também dá a mais?
+
+Cada cargo tem um limite. A empresa, por exemplo, vê nome, frequência e progresso, e **nunca** vê e-mail.
+
+- **A. Só tirar** ⭐. Você pode esconder o progresso de uma empresa. Não existe caixa para mostrar e-mail a ela. 👍 Impossível vazar dado por um clique errado. 👎 Para alguém poder mais, você troca o cargo ou soma outro.
+- **B. Tirar e dar a mais.** Você pode marcar "ver e-mail" para uma empresa, ou "editar cursos" para um professor. 👍 Liberdade total. 👎 Um clique errado entrega dado pessoal.
+
+💡 Liberar o envio de curso a um delegado vale nos dois casos: o cargo dele permite, só vem desligado.
+
+❓ **Pergunta:** A ou B?
+
+📝 **Decisão:** A princípio cada cargo tem um conjunto de permissão, então pode haver a necessidade de reduzi-las ou voltar ao normal, então "A" deve ser o suficiente.
+
+### 21.3 · ✅ Enviar e trocar arquivo de curso
+
+📝 **Decisão (28/12/2026, pela resposta da [18](#d18)):** só o mestre tem por padrão. Delegado e administrador de evento **podem receber**, com pop-up avisando que um curso enviado pode roubar o login de quem abrir.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d22"></a>
+## 22 · 🤖 Logo em SVG também só pelo mestre
+
+**Contexto:** achado ao planejar a Fase 09. Uma imagem SVG pode conter um programa, e as logos de evento ficam no mesmo endereço da plataforma. É o mesmo risco da [dúvida 18](#d18), por outro caminho (vale se alguém abrir o endereço da imagem).
+
+🤖 **Resolvida por mim (28/12/2026):** enviar arquivo SVG passa a ser só do mestre. PNG, JPG, WEBP e ICO continuam como hoje. Fácil de desfazer.
 
 [⬆️ Voltar ao índice](#indice)

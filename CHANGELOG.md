@@ -5,8 +5,42 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-27 · Cargos e acesso delegado (Bloco 20)
+## 2026-12-28 · Envio de curso só pelo mestre e ajustes do Bloco 20 (Fase 09)
 **Estado:** pendente
+
+Implementada e verificada: APROVADO. Suíte do backend com 656 testes e do frontend com 433 (um arquivo por vez; em paralelo há falha intermitente do cache do Vite). Sem migração. O painel traz junto a linha do Bloco 22, anotada pela prototipação.
+
+```
+git add backend src tests/frontend _plan/Retorno/Bloco_20/Fase_09.md _plan/Verificacao/Bloco_20/Fase_09.md _plan/Implementacao/Bloco_20/roteiro_de_teste.md _plan/painel.csv _plan/fila.csv NEXT.md
+git commit -m "feat: so o mestre envia curso e corrige defeitos do bloco 20
+
+- envio e troca de pacote SCORM e logo em SVG passam a ser so do mestre
+- consulta ve a frequencia por aluno, somente leitura
+- contagem de inscricoes por evento deixa de sair zerada
+- corrige erros 500 em turma repetida e comentario, e o menu Filtrar"
+git push
+```
+
+---
+
+## 2026-12-28 · Planejamento da Fase 09 do Bloco 20 e decisões 18 a 22
+**Estado:** pendente
+
+Só planejamento. O dono fechou o envio de curso (só o mestre por padrão), manteve o convite como está, mandou fazer os ajustes e levou o painel de permissões para o Bloco 22. Comitar antes da implementação.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_20/Fase_09.md _plan/Implementacao/Bloco_20/README.md _plan/Implementacao/indice.md _plan/_duvidas/Bloco_20_cargos_e_acessos.md
+git commit -m "plan: fase 09 do bloco 20 e decisoes sobre permissoes
+
+- duvidas 18 a 22 respondidas
+- painel de permissoes vira o bloco 22"
+git push
+```
+
+---
+
+## 2026-12-27 · Cargos e acesso delegado (Bloco 20)
+**Estado:** commitado (9204dc8)
 
 Fases 02 a 08 implementadas e verificadas (a 02 aprovada; 03 a 08 aprovadas com ressalvas). Suíte do backend com 648 testes e do frontend com 430. O banco local foi migrado, com cópia anterior. Faltam as dúvidas 18 a 20 do bloco antes de publicar; a VPS fica no Bloco X.
 
@@ -25,7 +59,7 @@ git push
 ---
 
 ## 2026-12-27 · Planejamento das fases de código do Bloco 20
-**Estado:** pendente
+**Estado:** commitado (92667a5)
 
 Só planejamento. Sete fases de código (02 a 08) a partir das decisões do bloco; a Fase 01, só de descrição, fica dispensada. Comitar antes da implementação.
 

@@ -1,6 +1,6 @@
 # Bloco 20 · Cargos e delegação de acesso (administrador, professor, empresa, aluno)
 
-**Estado:** planejado em 27/12/2026, pronto para rodar completo (`/orquestrador 20 all`). Decisões em `_plan/_duvidas/Bloco_20_cargos_e_acessos.md`; nenhuma aberta.
+**Estado:** Fases 02 a 08 implementadas e verificadas; falta a [Fase 09](Fase_09.md) (`/orquestrador 20 all`). Decisões em `_plan/_duvidas/Bloco_20_cargos_e_acessos.md`; nenhuma aberta. O painel de permissões é o Bloco 22.
 
 Origem: pedido do dono em 24/12/2026. Hoje só existe um "grão-mestre" (a conta do administrador). O dono quer poder **criar outros administradores e delegar acesso**, e ter cargos claros para **professor**, **empresa** e **aluno**.
 
@@ -20,6 +20,7 @@ Origem: pedido do dono em 24/12/2026. Hoje só existe um "grão-mestre" (a conta
 | [06](Fase_06.md) | Comentários do professor (backend) |
 | [07](Fase_07.md) | Tela provisória de cargos e painel por cargo |
 | [08](Fase_08.md) | Tela provisória do professor e da empresa, e comentários |
+| [09](Fase_09.md) | Envio de curso só pelo mestre e ajustes da verificação |
 
 Ordem: a numérica. Backend primeiro (02 a 06), telas provisórias depois (07 e 08).
 

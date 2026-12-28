@@ -104,8 +104,10 @@
 | 20 | [06](Bloco_20/Fase_06.md) | Comentários do professor (backend) | pendente | Fases 02 e 05 |
 | 20 | [07](Bloco_20/Fase_07.md) | Tela provisória de cargos e painel por cargo | pendente | Fases 03 a 05 |
 | 20 | [08](Bloco_20/Fase_08.md) | Tela provisória do professor e da empresa, e comentários | pendente | Fases 05 a 07 |
+| 20 | [09](Bloco_20/Fase_09.md) | Envio de curso só pelo mestre e ajustes da verificação | pendente | Fases 02 a 08 |
 | 21 | [01](Bloco_21/Fase_01.md) | Estudar como o administrador mestre baixa e confere o pacote SCORM (só documento) | pendente | nada |
 | 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | bloqueada | Fase 01 |
+| 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | prévia pronta, aguarda escolha | nada |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |

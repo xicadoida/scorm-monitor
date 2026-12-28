@@ -17,13 +17,15 @@ Falta você: a 8, a 14 e escolher a janela de e-mail (7). As fases foram replane
 | [6](#d6) | ✅ | De onde vem a lista de pacotes SCORM |
 | ↳ [6.1](#d6) | 🤖 | Baixar o SCORM de volta |
 | [7](#d7) | 🟡 | O que o sistema envia por e-mail |
-| [8](#d8) | 🔴 | Retenção por capítulo, com o Bloco 18 parado |
+| [8](#d8) | ✅ | Retenção por capítulo, com o Bloco 18 parado |
 | [9](#d9) | ✅ | Adicionar em lote é por JSON |
 | [10](#d10) | 🤖 | Item do lote que já existe |
 | [11](#d11) | 🤖 | Curso em lote sem arquivo SCORM |
 | [12](#d12) | 🤖 | Lista de e-mails da frequência |
 | [13](#d13) | 🤖 | Campos que faltam no banco |
 | [14](#d14) | 🔴 | Arquivos anexados à trilha |
+| [15](#d15) | ✅ | E-mail de evento: um texto ou um por evento |
+| [16](#d16) | 🤖 | De onde vêm as cores do e-mail |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -173,7 +175,7 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ---
 
 <a id="d8"></a>
-## 8 · 🔴 Retenção por capítulo, com o Bloco 18 parado
+## 8 · ✅ Retenção por capítulo, com o Bloco 18 parado
 
 **Contexto:** a janela do curso mostra quantos alunos chegam a cada capítulo. Esse dado é o do Bloco 18, que você deixou em espera.
 
@@ -182,7 +184,9 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 
 ⭐ **Recomendação:** A.
 
-❓ **Pergunta:** A ou B? Trava só a **Fase 21**.
+📝 **Decisão:** nem A nem B: a Fase 21 faz o gráfico dentro do Bloco 23, sem esperar o Bloco 18. Nas palavras do dono: "eu queria ignorar a fase 18 e implementar conforme a gente tem aqui declarado no bloco 23. E depois a gente vê o que o bloco 18 fazia".
+
+📦 A Fase 21 passa a ter a própria medição do que o pacote grava, que estava no Bloco 18. O Bloco 18 continua como está; quando ele voltar, é preciso rever o que já ficou pronto.
 
 [⬆️ Voltar ao índice](#indice)
 
@@ -293,5 +297,46 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ⭐ **Recomendação:** A.
 
 ❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d15"></a>
+## 15 · ✅ E-mail de evento: um texto ou um por evento
+
+**Contexto:** você pediu as regras separadas em duas camadas, IAClube e Eventos. A prévia `_plan/Implementacao/Bloco_23/modelos/email.html` já mostra assim. Nos eventos, o e-mail pega sozinho o nome e as cores do evento. Exemplo: o lembrete do Arctel sai com `Arctel` no topo.
+
+- **A ⭐** Um texto só para todos os eventos; muda a marca. 👍 um lugar para editar. 👎 um evento não pode falar de um jeito próprio.
+- **B** Texto padrão, e cada evento pode ter o seu. 👍 cada evento com a sua voz. 👎 mais telas, mais o que conferir.
+
+⭐ **Recomendação:** A.
+
+📝 **Decisão:** B. Cada evento nasce com o texto padrão e pode ter o seu. Nas palavras do dono: "toda vez que você cria o evento, todas aquelas regras padrões, elas vêm com o texto base padrão. Mas se quiserem trocar, nada impede".
+
+🤖 Na prévia, o `Lembrete de acesso` aparece nas duas camadas, com liga/desliga e texto próprios, porque vale para os dois públicos. `Próximo curso da trilha` fica só no IAClube, que é onde há trilhas. No exemplo de 3 eventos, cada evento tem o seu texto e o seu liga/desliga. `Restaurar o padrão` volta ao texto base daquele evento. As Fases 17 e 20 ainda falam em três e-mails com um texto cada: acerto quando você escolher o estilo ([7](#d7)).
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d16"></a>
+## 16 · 🤖 De onde vêm as cores do e-mail
+
+**Contexto:** você perguntou onde a lógica define a cor dos cartões e das partes do e-mail.
+
+| E-mail | Cor principal (topo e título) | Cor secundária (faixa e botão) | Onde se define |
+|---|---|---|---|
+| Evento | a do evento | a do evento | `Eventos` → editar evento → `Cor principal` e `Cor secundária` (já existe no sistema) |
+| IAClube | azul `#0F3B6F` | laranja `#E63616` | cores fixas da marca, numa lista única no servidor (ainda não existe) |
+
+🤖 **Resolvida por mim:**
+
+- A janela do e-mail não tem seletor de cor: mudou a cor no evento, o e-mail acompanha. Segue a prévia.
+- Evento sem cor cadastrada usa as mesmas cores reserva do painel: `#152A47` e `#EF4923`.
+- As cores do IAClube são as de `src/styles/theme.js`. O e-mail sai do servidor, que não lê esse arquivo, então a lista é copiada para um único lugar no servidor.
+- Para o texto continuar legível: o texto do botão e do topo vira claro ou escuro conforme o fundo; o título usa a cor do evento só se der contraste no branco, senão usa o azul do IAClube.
+
+⚠️ Na prévia, o azul é um pouco diferente (`#0B3B6E`, do painel) e o título ainda não confere o contraste. Hoje os e-mails reais (confirmar e-mail e redefinir senha) saem sem cor nenhuma.
 
 [⬆️ Voltar ao índice](#indice)

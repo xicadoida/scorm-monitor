@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Planejamento do Bloco 23: funções novas do painel admin e cantinho E6
+## 2026-12-28 · Dúvida 8 decidida e e-mail em duas camadas (Bloco 23)
 **Estado:** pendente
+
+Só planejamento. Dúvida 8 decidida: a Fase 21 (retenção por capítulo) faz o gráfico dentro do Bloco 23, sem esperar o Bloco 18, que segue em espera. Dúvida 15: cada evento pode ter o próprio texto de e-mail, que nasce com o padrão. Dúvida 16 (cores do e-mail) resolvida pelo planejador. Prévia do e-mail em duas camadas (IAClube e eventos). Fase 21 de bloqueada a pendente.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_23/Fase_21.md _plan/Implementacao/Bloco_23/README.md _plan/Implementacao/Bloco_23/modelos/email.html _plan/Implementacao/indice.md _plan/_duvidas/Bloco_23_painel_admin.md
+git commit -m "plan: duvida 8 decidida e e-mail em duas camadas (Bloco 23)
+
+- fase 21 (retencao por capitulo) sem esperar o bloco 18
+- duvida 15: cada evento pode ter o seu texto de e-mail
+- duvida 16: cores do e-mail resolvidas
+- previa do e-mail com regras do IAClube e dos eventos
+- indice e fase 21 atualizados"
+git push
+```
+
+---
+
+## 2026-12-28 · Planejamento do Bloco 23: funções novas do painel admin e cantinho E6
+**Estado:** commitado (7457d95)
 
 Só planejamento, dúvidas e protótipos. Fases 12 a 21 novas (trilhas, janela do curso, lote por JSON, campos novos, e-mails, Início, roteiro; 20 e 21 bloqueadas), 10 e 11 dispensadas, E6 escolhido para a volta ao aluno. Prévia nova do modelo de e-mail (11 estilos, aguarda escolha) e tela de pareadores retirada. Abertas as dúvidas 8 e 14; a 7 espera o estilo do e-mail. Falta levar as fases novas ao painel e à fila.
 
@@ -25,7 +44,7 @@ git push
 ---
 
 ## 2026-12-28 · Segunda prévia do painel de permissões (Bloco 22)
-**Estado:** pendente
+**Estado:** commitado (68afd2d)
 
 Só protótipos e dúvidas. Segunda prévia dentro do painel do Bloco 23, em três rodadas: pop-up da pessoa, 5 formas de conceder cargo, 4 de editar permissões e 4 versões do pop-up. Três decisões do dono em arquivo próprio, nenhuma aberta. A primeira prévia ganha o rodapé novo. Sem escolha do visual e sem fases.
 
@@ -43,7 +62,7 @@ git push
 ---
 
 ## 2026-12-28 · Rodapé com o endereço do estado nos protótipos (Blocos 10 e 12)
-**Estado:** pendente
+**Estado:** commitado (d90e1e3)
 
 Só protótipos. As quatro prévias ganham o rodapé padrão com o endereço do estado mostrado e botão de copiar.
 

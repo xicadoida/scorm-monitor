@@ -14,7 +14,8 @@ Nenhuma fase implementada.
 | 10 e 11 | dispensadas (a 10 virou a 19; a 11 caiu com a escolha do E6) |
 | 12 a 18 | o que a plataforma ainda não faz: criar trilha, janela completa do curso, lote de curso e trilha, campos novos, envio de e-mail, Início completo |
 | 19 | celular, limpeza e roteiro de teste |
-| 20 e 21 | bloqueadas: tela do modelo de e-mail (dúvida 7) e retenção por capítulo (dúvida 8) |
+| 20 | bloqueada: tela do modelo de e-mail (dúvida 7) |
+| 21 | retenção por capítulo, sem depender do Bloco 18 (dúvida 8) |
 
 Estilo V4. Decisões em `_plan/_duvidas/Bloco_23_painel_admin.md`.
 
@@ -39,7 +40,12 @@ A escolha fica na URL. **Escolhido o E6** (dúvida 5): `#gvs-E6-1-11-a`.
 ## Prévia do modelo de e-mail
 `modelos/email.html` (duplo clique; autônoma, dados fictícios; fontes do Google). É o `painel_admin.html` inteiro com a edição de e-mail por cima. Menu `Protótipo` no canto superior esquerdo.
 
-**Onde fica:** menu `Automação` → `Regras automáticas` (tela que o protótipo do painel já tem). O novo é a edição do e-mail de cada regra.
+**Onde fica:** menu `Automação` → `Regras automáticas` (tela que o protótipo do painel já tem). O novo: as regras em duas camadas e a edição do e-mail de cada uma.
+
+| Camada | Regras e e-mails | No e-mail |
+|---|---|---|
+| IAClube | Lembrete de acesso · Próximo curso da trilha | logo e cores do IAClube; `{trilha}` |
+| Eventos | Convite de evento · Lembrete de acesso no evento | nome e cores do evento; `{evento}` |
 
 | Estilo | Como se edita |
 |---|---|
@@ -57,7 +63,7 @@ A escolha fica na URL. **Escolhido o E6** (dúvida 5): `#gvs-E6-1-11-a`.
 
 Também no menu: ordem das partes do e-mail e logo, botão e rodapé. A escolha fica na URL, ex. `#ltxbr-E0-111-1` (`-a` abre a edição). Aguarda escolha (dúvida 7).
 
-Os três e-mails são os das três regras. Textos, variáveis (`{nome}`, `{curso}`...) e o rodapé "não quero receber" são sugestão. Ao implementar, a logo do e-mail precisa ser PNG: leitor de e-mail não mostra SVG. Se o `painel_admin.html` mudar, esta prévia não acompanha sozinha.
+No menu, `Mostrar 3 eventos` mostra um bloco por evento, cada um com seu liga/desliga e seu texto. Todo evento nasce com o texto padrão e pode trocar o dele (dúvida 15). O texto padrão não pede "do" nem "da" antes do nome do evento. São quatro e-mails, um por regra. Textos, variáveis (`{nome}`, `{curso}`...) e o rodapé "não quero receber" são sugestão. Ao implementar, a logo do e-mail precisa ser PNG: leitor de e-mail não mostra SVG. Se o `painel_admin.html` mudar, esta prévia não acompanha sozinha.
 
 ## A prévia
 `modelos/painel_admin.html` (abre com duplo clique; dados fictícios; nada é salvo). Botão **Protótipo** no canto inferior direito.

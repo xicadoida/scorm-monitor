@@ -1144,14 +1144,29 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 .em-pick.on{border-color:#0B3B6E;background:#0B3B6E;color:#fff}
 .em-abre{padding:4px 0 18px}
 /* E8: os três cartões dividem a largura da tela */
-.em-cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.em-camadas{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.em-camadas>section{display:flex;flex-direction:column}
+.em-camada{margin:0 0 10px;font-size:18px}
+.em-cartoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;flex:1}
+.em-selo{display:inline-block;border-radius:999px;padding:3px 12px;font:700 12px Ubuntu,Arial,sans-serif;background:#0B3B6E;color:#fff;vertical-align:middle;margin-left:4px}
+.em-selo.ev{background:#F6C149;color:#0B3B6E}
+.em-marca{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mut)}
+.em-grupo{margin:14px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.em-mail .em-ev{display:block;font:700 22px Ubuntu,Arial,sans-serif;padding:12px 6px}
 .em-cartoes>.card{display:flex;flex-direction:column}
 .em-mini{zoom:.65;pointer-events:none;margin-bottom:auto;padding-bottom:26px}
 .em-mini .em-mail{max-width:none}
 .em-linha{cursor:pointer}.em-linha.on{background:#E8EFF8;border-radius:12px;box-shadow:0 0 0 8px #E8EFF8}
 .dr.em .btn{margin-top:0}
-@media(max-width:960px){.em-tres,.em-dois,.em-cartoes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.em-tres,.em-dois{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.em-camadas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.em-cartoes{grid-template-columns:minmax(0,1fr)}}
 /* menu do protótipo */
+.pt button.em-sw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 8px}
+.pt .em-sw .trilho{position:relative;width:34px;height:18px;border-radius:9px;background:#555;flex:none}
+.pt .em-sw .trilho::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.pt .em-sw[aria-checked="true"] .trilho{background:#F2B134}
+.pt .em-sw[aria-checked="true"] .trilho::after{transform:translateX(16px);background:#111}
 .pt{position:fixed;top:10px;left:10px;z-index:9999;max-width:calc(100vw - 20px);background:#111;color:#fff;border-radius:14px;font:12px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .pt .hd{display:flex;align-items:center;gap:12px;padding:7px 10px}.pt .hd b{font:700 12px system-ui,sans-serif}
 .pt button{border:1px solid #555;background:#222;color:#fff;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
@@ -1188,59 +1203,81 @@ const EM_IT={l:'Logo',t:'Título',x:'Texto',b:'Botão',r:'Rodapé'},EM_ORIG='ltx
 const EM_VARS=['{nome}','{curso}','{trilha}','{evento}','{dias}'];
 const EM_EX={'{nome}':'Joana','{curso}':'Claude Chat - Essentials','{trilha}':'T1 Fundamentos de IA','{evento}':'Arctel','{dias}':'7'};
 const EM_BASE=[
- {n:'Lembrete de acesso',when:'7 dias sem acesso',s:'{nome}, seu curso está esperando',t:'Vamos continuar, {nome}?',x:'Faz {dias} dias que você não entra em {curso}.\nO seu progresso está guardado.',b:'Continuar o curso',r:'Você recebe este e-mail porque tem conta no IAClube. Não quero mais receber lembretes.'},
- {n:'Convite de evento',when:'5 dias sem confirmação',s:'Seu convite para {evento}',t:'O convite continua valendo',x:'Olá, {nome}.\nConfirme sua participação em {evento} para liberar os cursos.',b:'Confirmar participação',r:'Você recebe este e-mail porque foi convidado para o evento. Não quero mais receber.'},
- {n:'Próximo curso da trilha',when:'ao concluir um curso',s:'Próximo passo na trilha {trilha}',t:'Curso concluído, {nome}!',x:'Você terminou {curso}.\nO próximo curso da trilha {trilha} já pode começar.',b:'Ver o próximo curso',r:'Você recebe este e-mail porque segue uma trilha no IAClube. Não quero mais receber.'}];
-const EM_R=[['Lembrete após 7 dias sem acesso','Quando uma sessão fica parada, o sistema envia um aviso ao aluno.'],['Convite de evento sem confirmação em 5 dias','O convite é reenviado e o admin é avisado.'],['Próximo curso da trilha ao concluir','Ao terminar um curso, o aluno recebe a sugestão do próximo.']];
+ {n:'Lembrete de acesso',cam:'ic',when:'7 dias sem acesso',s:'{nome}, seu curso está esperando',t:'Vamos continuar, {nome}?',x:'Faz {dias} dias que você não entra em {curso}.\nO seu progresso está guardado.',b:'Continuar o curso',r:'Você recebe este e-mail porque tem conta no IAClube. Não quero mais receber lembretes.'},
+ {n:'Convite de evento',cam:'ev',when:'5 dias sem confirmação',s:'Seu convite para {evento}',t:'O convite continua valendo',x:'Olá, {nome}.\nConfirme sua participação para liberar os cursos: {evento}.',b:'Confirmar participação',r:'Você recebe este e-mail porque foi convidado para o evento. Não quero mais receber.'},
+ {n:'Próximo curso da trilha',cam:'ic',when:'ao concluir um curso',s:'Próximo passo na trilha {trilha}',t:'Curso concluído, {nome}!',x:'Você terminou {curso}.\nO próximo curso da trilha {trilha} já pode começar.',b:'Ver o próximo curso',r:'Você recebe este e-mail porque segue uma trilha no IAClube. Não quero mais receber.'},
+ {n:'Lembrete de acesso no evento',cam:'ev',when:'7 dias sem acesso',s:'{evento}: {nome}, seus cursos esperam por você',t:'Seus cursos continuam aqui',x:'Faz {dias} dias que você não entra em {curso}.\nO seu progresso está guardado.',b:'Voltar ao evento',r:'Você recebe este e-mail porque participa deste evento. Não quero mais receber lembretes.'}];
+const EM_R=[['Lembrete após 7 dias sem acesso','Quando uma sessão fica parada, o sistema envia um aviso ao aluno.'],['Convite de evento sem confirmação em 5 dias','O convite é reenviado e o admin é avisado.'],['Próximo curso da trilha ao concluir','Ao terminar um curso, o aluno recebe a sugestão do próximo.'],['Lembrete no evento após 7 dias sem acesso','Quando um participante para de acessar os cursos do evento, o sistema avisa, com a marca do evento.']];
+/* as duas camadas: a plataforma (IAClube) e os eventos */
+const EM_CAM=[['ic','Regras do IAClube','A plataforma principal: vale para quem estuda no IAClube.',[0,2]],['ev','Regras dos eventos','Valem para os participantes de cada evento, com a marca dele.',[1,3]]];
+S.rl=[1,1,0,0];
 let EMT=EM_BASE.map(o=>({...o}));
-const EM={e:'E0',ord:EM_ORIG,sw:[1,1,1],tpl:0,open:true,win:false,p:0,aba:1,last:'x',dias:['7','5','0']};
+/* e-mail de evento: cada evento tem o seu texto, que nasce igual ao padrão */
+const EMP={},emD=(i=EM.tpl,k=EM.ev)=>EM_BASE[i].cam==='ev'?EMP[k+'_'+i]||(EMP[k+'_'+i]={...EM_BASE[i]}):EMT[i];
+const EM={e:'E0',ord:EM_ORIG,sw:[1,1,1],tpl:0,open:true,win:false,p:0,aba:1,last:'x',dias:['7','5','0','7'],ev:0,multi:false,rlEv:{'0_1':1,'0_3':1,'1_1':1,'1_3':0,'2_1':0,'2_3':0}};
+const EM_EVS=[EVD[1],EVD[2],{n:'Semana da Saúde',c1:'#1F5C4A',c2:'#5FBF8F'}];
+/* com o interruptor ligado, a camada de eventos vira um bloco por evento */
+const emCams=()=>EM.multi?[EM_CAM[0],...EM_EVS.map((e,k)=>['ev',e.n,'Evento: vale para os participantes dele.',[1,3],k])]:EM_CAM;
+const emDe=k=>k==null?'':`data-ev="${k}"`,emEste=k=>k==null||k===EM.ev,emBorda=c=>c[4]==null?'':` style="border-top:6px solid ${EM_EVS[c[4]].c2}"`;
+const emTitEv=t=>`<p class="em-grupo">${t}</p>`;
+const emEv=()=>EM_EVS[EM.ev]||EM_EVS[0],emNoEv=()=>EMT[EM.tpl].cam==='ev';
+const emSelo=()=>`<span class="em-selo ${EMT[EM.tpl].cam}">${emNoEv()?(EM.multi?emEsc(emEv().n):'Eventos'):'IAClube'}</span>`;
+const emMarca=()=>emNoEv()?`<label class="em-marca">Evento <select class="sel" data-emev>${EM_EVS.map((e,i)=>`<option value="${i}" ${i===EM.ev?'selected':''}>${emEsc(e.n)}</option>`).join('')}</select></label>`:'';
 const emEsc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const emFill=v=>EM_VARS.reduce((a,k)=>a.split(k).join(EM_EX[k]),v);
-function emMail(edit){const d=EMT[EM.tpl],on={l:EM.sw[0],b:EM.sw[1],r:EM.sw[2],t:1,x:1};
+const emFill=v=>EM_VARS.reduce((a,k)=>a.split(k).join(k==='{evento}'?emEv().n:EM_EX[k]),v);
+const emDaCamada=()=>EM_VARS.filter(k=>k!==(emNoEv()?'{trilha}':'{evento}'));
+function emMail(edit){const d=emD(),on={l:EM.sw[0],b:EM.sw[1],r:EM.sw[2],t:1,x:1};
  const ed=k=>edit?` contenteditable="true" spellcheck="false" data-ed="${k}"`:'',v=k=>emEsc(edit?d[k]:emFill(d[k]));
- const part={l:`<div class="m-l"><img src="${EM_LOGO}" alt="iaclube"></div>`,t:`<p class="m-t"${ed('t')}>${v('t')}</p>`,x:`<p class="m-x"${ed('x')}>${v('x')}</p>`,b:`<p class="m-b"><span${ed('b')}>${v('b')}</span></p>`,r:`<p class="m-r"${ed('r')}>${v('r')}</p>`};
+ const ev=d.cam==='ev'?emEv():null,titCor=ev?` style="color:${ev.c1}"`:'',btCor=ev?` style="background:${ev.c2};color:${fgOn(ev.c2)}"`:'';
+ const part={l:ev?`<div class="m-l" style="background:${ev.c1};border-bottom:6px solid ${ev.c2}"><b class="em-ev" style="color:${fgOn(ev.c1)}">${emEsc(ev.n)}</b></div>`:`<div class="m-l"><img src="${EM_LOGO}" alt="iaclube"></div>`,t:`<p class="m-t"${titCor}${ed('t')}>${v('t')}</p>`,x:`<p class="m-x"${ed('x')}>${v('x')}</p>`,b:`<p class="m-b"><span${btCor}${ed('b')}>${v('b')}</span></p>`,r:`<p class="m-r"${ed('r')}>${v('r')}</p>`};
  return `<div class="em-mail">${[...EM.ord].filter(k=>on[k]).map(k=>part[k]).join('')}</div>`}
-const emInbox=()=>`<div class="em-inbox"><p class="em-subj" id="em-subj">${emEsc(emFill(EMT[EM.tpl].s))}</p><p class="em-from">De: IACLUBE LMS · Para: joana@exemplo.com (fictício)</p><div id="em-pv">${emMail(false)}</div></div>`;
-const emVars=()=>`<div class="em-vars">${EM_VARS.map(k=>`<button type="button" class="em-var" data-em="var" data-v="${k}">${k}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0;font-size:12px">Clique para inserir onde está o cursor. No envio, vira o dado da pessoa.</p>`;
-function emForm(){const d=EMT[EM.tpl],I=(k,l)=>`<label for="em_${k}">${l}</label><input class="inp" id="em_${k}" data-f="${k}" value="${emEsc(d[k])}">`;
- return `<div class="em-f">${I('s','Assunto')}${I('t','Título')}<label for="em_x">Texto</label><textarea class="inp" id="em_x" data-f="x">${emEsc(d.x)}</textarea>${EM.sw[1]?I('b','Texto do botão'):''}${EM.sw[2]?I('r','Rodapé'):''}${emVars()}</div>`}
+const emInbox=()=>`${emMarca()}<div class="em-inbox"><p class="em-subj" id="em-subj">${emEsc(emFill(emD().s))}</p><p class="em-from">De: ${emNoEv()?emEsc(emEv().n)+' · ':''}IACLUBE LMS · Para: joana@exemplo.com (fictício)</p><div id="em-pv">${emMail(false)}</div></div>`;
+const emVars=()=>`<div class="em-vars">${emDaCamada().map(k=>`<button type="button" class="em-var" data-em="var" data-v="${k}">${k}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0;font-size:12px">Clique para inserir onde está o cursor. No envio, vira o dado da pessoa.</p>`;
+function emForm(){const d=emD(),I=(k,l)=>`<label for="em_${k}">${l}</label><input class="inp" id="em_${k}" data-f="${k}" value="${emEsc(d[k])}">`;
+ return `<div class="em-f">${I('s','Assunto')}${I('t','Título')}<label for="em_x">Texto</label><textarea class="inp" id="em_x" data-f="x">${emEsc(d.x)}</textarea>${EM.sw[1]?I('b','Texto do botão'):''}${EM.sw[2]?I('r','Rodapé'):''}${emVars()}${emNoEv()?`<p class="mut em-so" style="font-size:12px">Este texto é só do evento <b>${emEsc(emEv().n)}</b>. Todo evento novo começa com o texto padrão, e "Restaurar o padrão" volta a ele.</p>`:''}</div>`}
 const emBt=(ac,t,cls,extra)=>`<button type="button" class="btn ${cls||'alt'}" data-em="${ac}" ${extra||''}>${t}</button>`;
 const emAcoes=()=>`<div class="em-acoes">${emBt('restaurar','Restaurar o padrão')}<span class="sp"></span>${emBt('teste','Enviar teste para mim')}${emBt('salvar','Salvar','acc')}</div>`;
 const emX=()=>emBt('fechar','✕','alt','aria-label="Fechar"');
 const emNota=()=>`<div class="note" style="margin:0"><b>O que são regras automáticas?</b> São ações que o sistema executa sozinho quando algo acontece. Cada regra tem um gatilho (o que aconteceu) e uma ação (o que o sistema faz). Você liga ou desliga cada uma.</div>`.replace('style="margin:0"','');
-const emTg=i=>`<button class="tg" aria-pressed="${!!S.rl[i]}" aria-label="Ativar" data-em="regra" data-i="${i}"></button>`;
-function emLinhas(extra){return EM_R.map((r,i)=>{const a=extra&&extra.aberta===i;return `<div class="row ${extra&&extra.sel===i?'em-linha on':extra&&extra.sel!=null?'em-linha':''}" ${extra&&extra.sel!=null?`data-em="escolher" data-i="${i}"`:''}><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small></div>${extra&&extra.sel!=null?'':emBt(a?'fechar':'abrir',a?'Recolher':'Editar e-mail','alt',`data-i="${i}"`)}${emTg(i)}</div>${a?`<div class="em-abre"><div class="em-dois">${emForm()}<div>${emInbox()}</div></div>${emAcoes()}</div>`:''}`}).join('')}
+const emLigado=(i,k)=>k==null?!!S.rl[i]:!!EM.rlEv[k+'_'+i];
+const emTg=(i,k)=>`<button class="tg" aria-pressed="${emLigado(i,k)}" aria-label="Ativar" data-em="regra" data-i="${i}" ${emDe(k)}></button>`;
+function emLinhas(ids,extra,k){return ids.map(i=>{const r=EM_R[i],a=extra&&extra.aberta===i&&emEste(k);return `<div class="row ${extra&&extra.sel===i&&emEste(k)?'em-linha on':extra&&extra.sel!=null?'em-linha':''}" ${extra&&extra.sel!=null?`data-em="escolher" data-i="${i}" ${emDe(k)}`:''}><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small></div>${extra&&extra.sel!=null?'':emBt(a?'fechar':'abrir',a?'Recolher':'Editar e-mail','alt',`data-i="${i}" ${emDe(k)}`)}${emTg(i,k)}</div>${a?`<div class="em-abre"><div class="em-dois">${emForm()}<div>${emInbox()}</div></div>${emAcoes()}</div>`:''}`}).join('')}
+const emTit=c=>`<h2>${c[1]}</h2><p class="mut">${c[2]}</p>`;
+const emGrupos=extra=>emCams().map(c=>`<div class="card"${emBorda(c)}>${emTit(c)}${emLinhas(c[3],extra,c[4])}</div>`).join('');
+const emSo=()=>emCams().map(c=>`<div class="card"${emBorda(c)}>${emTit(c)}${c[3].map(i=>`<div class="row"><div><b>${EM_R[i][0]}</b><br><small class="mut">${EM_R[i][1]}</small></div>${emTg(i,c[4])}</div>`).join('')}</div>`).join('');
 const emVolta=()=>`<div class="chips">${emBt('fechar','← Voltar às regras')}</div>`;
 /* a tela de Regras automáticas: fechada é a original com o botão a mais */
 function ru(){const w=EM.win;
- if(EM.e==='E2'&&w)return `${emVolta()}<div class="em-tres"><div class="card"><h2>O que o sistema envia</h2>${EMT.map((d,i)=>`<button type="button" class="em-pick ${i===EM.tpl?'on':''}" data-em="abrir" data-i="${i}">${d.n}<br><small>${d.when}</small></button>`).join('')}</div><div class="card"><h2>${EMT[EM.tpl].n}</h2>${emForm()}${emAcoes()}</div><div class="card">${emInbox()}</div></div>`;
- if(EM.e==='E3'&&w)return `${emVolta()}<div style="max-width:760px;margin:0 auto"><div class="card"><div class="chips">${EMT.map((o,i)=>`<button type="button" class="chip ${i===EM.tpl?'on':''}" data-em="abrir" data-i="${i}">${o.n}</button>`).join('')}</div><div class="em-f"><label for="em_s">Assunto</label><input class="inp" id="em_s" data-f="s" value="${emEsc(EMT[EM.tpl].s)}">${emVars()}</div></div><div class="em-inbox">${emMail(true)}</div>${emAcoes()}</div>`;
+ if(EM.e==='E2'&&w)return `${emVolta()}<div class="em-tres"><div class="card"><h2>O que o sistema envia</h2>${emCams().map(c=>emTitEv(c[1])+c[3].map(i=>`<button type="button" class="em-pick ${i===EM.tpl&&emEste(c[4])?'on':''}" data-em="abrir" data-i="${i}" ${emDe(c[4])}>${EMT[i].n}<br><small>${EMT[i].when}</small></button>`).join('')).join('')}</div><div class="card"><h2>${EMT[EM.tpl].n} ${emSelo()}</h2>${emForm()}${emAcoes()}</div><div class="card">${emInbox()}</div></div>`;
+ if(EM.e==='E3'&&w)return `${emVolta()}<div style="max-width:760px;margin:0 auto"><div class="card">${emCams().map(c=>`${emTitEv(c[1])}<div class="chips">${c[3].map(i=>`<button type="button" class="chip ${i===EM.tpl&&emEste(c[4])?'on':''}" data-em="abrir" data-i="${i}" ${emDe(c[4])}>${EMT[i].n}</button>`).join('')}</div>`).join('')}<div class="em-f"><label for="em_s">Assunto</label><input class="inp" id="em_s" data-f="s" value="${emEsc(EMT[EM.tpl].s)}">${emVars()}</div></div>${emMarca()}<div class="em-inbox">${emMail(true)}</div>${emAcoes()}</div>`;
  if(EM.e==='E8'){const seg=`<div class="chips"><div class="seg"><button type="button" class="${EM.aba?'':'on'}" data-em="aba" data-v="0">Regras</button><button type="button" class="${EM.aba?'on':''}" data-em="aba" data-v="1">E-mails</button></div></div>`;
-  if(!EM.aba)return seg+emNota()+`<div class="card">${EM_R.map((r,i)=>`<div class="row"><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small></div>${emTg(i)}</div>`).join('')}</div>`;
-  const era=EM.tpl;const cards=EMT.map((d,i)=>{EM.tpl=i;return `<div class="card"><div class="em-mini">${emMail(false)}</div><div><b>${d.n}</b><br><small class="mut">Quando: ${d.when}</small></div><div class="em-acoes">${emBt('abrir','Editar e-mail','alt',`data-i="${i}"`)}<span class="sp"></span>${emTg(i)}</div></div>`}).join('');EM.tpl=era;return seg+`<div class="em-cartoes">${cards}</div>`}
- if(EM.e==='E9')return emNota()+`<div class="em-dois"><div class="card">${emLinhas({sel:EM.tpl})}</div><div class="card"><h2>${EMT[EM.tpl].n}</h2>${w?emForm()+'<div style="height:14px"></div>'+emInbox()+emAcoes():emInbox()+`<div class="em-acoes"><span class="sp"></span>${emBt('abrir','Editar texto','acc',`data-i="${EM.tpl}"`)}</div>`}</div></div>`;
- if(EM.e==='E10')return emNota()+`<div class="card">${EM_R.map((r,i)=>`<div class="row"><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small></div>${emTg(i)}</div>`).join('')}</div>`;
- return emNota()+`<div class="card">${emLinhas(EM.e==='E7'&&w?{aberta:EM.tpl}:null)}</div>`}
+  if(!EM.aba)return seg+emNota()+emSo();
+  const era=EM.tpl,eraEv=EM.ev,card=(i,k)=>{EM.tpl=i;if(k!=null)EM.ev=k;const d=EMT[i];return `<div class="card"><div class="em-mini">${emMail(false)}</div><div><b>${d.n}</b><br><small class="mut">Quando: ${d.when}</small></div><div class="em-acoes">${emBt('abrir','Editar e-mail','alt',`data-i="${i}" ${emDe(k)}`)}<span class="sp"></span>${emTg(i,k)}</div></div>`};
+  const html=emCams().map(c=>`<section><h2 class="em-camada">${c[1]}</h2><div class="em-cartoes">${c[3].map(i=>card(i,c[4])).join('')}</div></section>`).join('');EM.tpl=era;EM.ev=eraEv;return seg+`<div class="em-camadas">${html}</div>`}
+ if(EM.e==='E9')return emNota()+`<div class="em-dois"><div>${emGrupos({sel:EM.tpl})}</div><div class="card"><h2>${EMT[EM.tpl].n} ${emSelo()}</h2>${w?emForm()+'<div style="height:14px"></div>'+emInbox()+emAcoes():emInbox()+`<div class="em-acoes"><span class="sp"></span>${emBt('abrir','Editar texto','acc',`data-i="${EM.tpl}"`)}</div>`}</div></div>`;
+ if(EM.e==='E10')return emNota()+emSo();
+ return emNota()+emGrupos(EM.e==='E7'&&w?{aberta:EM.tpl}:null)}
 /* E10: tela própria no menu Automação */
-function em(){return `<div class="card tw"><table><tr><th>E-mail</th><th>Quando é enviado</th><th>Regra</th><th></th></tr>${EMT.map((d,i)=>`<tr><td><b>${d.n}</b><br><small class="mut">${emEsc(d.s)}</small></td><td>${d.when}</td><td>${emTg(i)}</td><td style="text-align:right">${emBt('abrir','Editar','alt',`data-i="${i}"`)}</td></tr>`).join('')}</table></div>`}
+function em(){return emCams().map(c=>`<div class="card tw"${emBorda(c)}>${emTit(c)}<table><tr><th>E-mail</th><th>Quando é enviado</th><th>Regra</th><th></th></tr>${c[3].map(i=>{const d=emD(i,c[4]??EM.ev);return `<tr><td><b>${d.n}</b><br><small class="mut">${emEsc(d.s)}</small></td><td>${d.when}</td><td>${emTg(i,c[4])}</td><td style="text-align:right">${emBt('abrir','Editar','alt',`data-i="${i}" ${emDe(c[4])}`)}</td></tr>`}).join('')}</table></div>`).join('')}
 /* janelas do próprio painel */
-function emCaixa(cls,corpo,pe,extra){return `<div class="box ${cls}" role="dialog" aria-modal="true" aria-label="Editar e-mail"><div class="mh"><h2>${EMT[EM.tpl].n}</h2><span style="flex:1"></span>${extra||''}${emX()}</div><div class="mtop"></div><div class="mbd">${corpo}</div>${pe?`<div class="mf">${pe}</div>`:''}</div>`}
+function emCaixa(cls,corpo,pe,extra){return `<div class="box ${cls}" role="dialog" aria-modal="true" aria-label="Editar e-mail"><div class="mh"><h2>${EMT[EM.tpl].n}</h2>${emSelo()}<span style="flex:1"></span>${extra||''}${emX()}</div><div class="mtop"></div><div class="mbd">${corpo}</div>${pe?`<div class="mf">${pe}</div>`:''}</div>`}
 const emPe=()=>`${emBt('restaurar','Restaurar o padrão')}<span style="flex:1"></span>${emBt('salvar','Salvar','acc')}`;
 function emJanela(){const e=EM.e,passos=n=>`<div class="chips"><div class="seg">${n.map((t,i)=>`<button type="button" class="${EM.p===i?'on':''}" data-em="passo" data-v="${i}">${t}</button>`).join('')}</div></div>`;
  if(e==='E0'||e==='E8')return emCaixa('',`<div class="fm2"><div>${emForm()}</div><div class="pvp"><b>Pré-visualização</b>${emInbox()}</div></div>`,emPe(),emBt('teste','Enviar teste para mim'));
  if(e==='E1')return emCaixa('media',`<div class="em-dois">${emForm()}<div><p class="mut" style="margin:12px 0 6px;font-size:12px">Como a pessoa recebe</p>${emInbox()}</div></div>${emAcoes()}`);
  if(e==='E5')return emCaixa('estreita',passos(['Escrever','Como chega'])+(EM.p===1?emInbox():emForm()),`${emPe()}${emBt('teste','Enviar teste')}`);
- if(e==='E6'){const c=EM.p===0?`<div class="em-f"><label for="em_dias">${EM.tpl===2?'Dias depois de concluir o curso':'Depois de quantos dias'}</label><input class="inp" id="em_dias" type="number" min="0" data-dias value="${EM.dias[EM.tpl]}" style="max-width:160px"><p class="mut">Quando: ${EMT[EM.tpl].when}.</p><div style="display:flex;gap:10px;align-items:center">${emTg(EM.tpl)}<span>${S.rl[EM.tpl]?'Regra ligada':'Regra desligada'}</span></div></div>`:EM.p===1?`<div class="em-dois">${emForm()}<div>${emInbox()}</div></div>`:emInbox()+'<p class="mut">Envie um teste para você antes de salvar.</p>';
+ if(e==='E6'){const c=EM.p===0?`<div class="em-f"><label for="em_dias">${EM.tpl===2?'Dias depois de concluir o curso':'Depois de quantos dias'}</label><input class="inp" id="em_dias" type="number" min="0" data-dias value="${EM.dias[EM.tpl]}" style="max-width:160px"><p class="mut">Quando: ${EMT[EM.tpl].when}.</p><div style="display:flex;gap:10px;align-items:center">${emTg(EM.tpl,EM.multi&&emNoEv()?EM.ev:null)}<span>${emLigado(EM.tpl,EM.multi&&emNoEv()?EM.ev:null)?'Regra ligada':'Regra desligada'}</span></div></div>`:EM.p===1?`<div class="em-dois">${emForm()}<div>${emInbox()}</div></div>`:emInbox()+'<p class="mut">Envie um teste para você antes de salvar.</p>';
   return emCaixa(EM.p===1?'media':'estreita',passos(['1 Quando envia','2 O que diz','3 Conferir'])+c,`${EM.p?emBt('passo','Voltar','alt',`data-v="${EM.p-1}"`):''}<span style="flex:1"></span>${EM.p<2?emBt('passo','Próximo','acc',`data-v="${EM.p+1}"`):emBt('teste','Enviar teste para mim')+emBt('salvar','Salvar','acc')}`)}
  return ''}
-const emGaveta=()=>`<div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;flex:1">${EMT[EM.tpl].n}</h2>${emX()}</div>${emForm()}<div style="height:14px"></div>${emInbox()}${emAcoes()}`;
+const emGaveta=()=>`<div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;flex:1">${EMT[EM.tpl].n}</h2>${emSelo()}${emX()}</div>${emForm()}<div style="height:14px"></div>${emInbox()}${emAcoes()}`;
 /* menu do protótipo e estado na URL */
-function emHash(){return '#'+EM.ord+'-'+EM.e+'-'+EM.sw.join('')+'-'+(EM.tpl+1)+(EM.p?'-p'+EM.p:'')+(EM.win?'-a':'')+(EM.open?'':'-f')}
+function emHash(){return '#'+EM.ord+'-'+EM.e+'-'+EM.sw.join('')+'-'+(EM.tpl+1)+(EM.p?'-p'+EM.p:'')+(EM.multi?'-v'+(EM.ev+1):'')+(EM.win?'-a':'')+(EM.open?'':'-f')}
 const emSec=(t,ex,c)=>`<div class="sc"><p class="rot">${t}</p><p class="ex">${ex}</p>${c}</div>`;
 function emMenu(){let b=$('#pt');if(!b){b=$d.body.appendChild(Object.assign($d.createElement('div'),{id:'pt'}))}
  const bd=b.querySelector('.bd'),y=bd?bd.scrollTop:0;b.className='pt'+(EM.open?'':' closed');
  b.innerHTML=`<div class="hd"><button type="button" data-em="menu" aria-expanded="${EM.open}">Protótipo ${EM.open?'▾':'▸'}</button><b>E-mails no painel</b></div><div class="bd">`
- +emSec('Onde fica no painel',EM.e==='E10'?'Menu Automação ▾ → E-mails (item novo).':'Menu Automação ▾ → Regras automáticas, tela que o protótipo do painel já tem. O que é novo aqui é só a edição do e-mail de cada regra.','')
+ +emSec('Onde fica no painel',EM.e==='E10'?'Menu Automação ▾ → E-mails (item novo).':'Menu Automação ▾ → Regras automáticas, tela que o protótipo do painel já tem. O que é novo: as regras em duas camadas, IAClube e Eventos, e a edição do e-mail de cada uma.','')
+ +emSec('Vários eventos','Ligue para ver a tela quando há 3 eventos (exemplo).',`<button type="button" class="em-sw" role="switch" aria-checked="${EM.multi}" data-em="multi"><span class="trilho"></span>Mostrar 3 eventos</button>`)
  +emSec('Estilo','E0 é o painel como está. Os outros mudam como se edita.',`<div class="ln">${Object.entries(EM_ST).map(([k,[n]])=>`<button type="button" data-em="estilo" data-v="${k}" aria-pressed="${EM.e===k}">${k} ${n}</button>`).join('')}</div><p class="ex" style="margin:8px 0 0">${EM_ST[EM.e][1]}</p>`)
  +emSec('Ordem das partes do e-mail','De cima para baixo, como no e-mail. Arraste ou use as setas.',`<ol>${[...EM.ord].map((k,i)=>`<li draggable="true" data-pos="${i}"><b>${i+1}</b><span>${EM_IT[k]}</span><button type="button" data-em="mv" data-i="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Subir">▲</button><button type="button" data-em="mv" data-i="${i}" data-d="1" ${i<4?'':'disabled'} aria-label="Descer">▼</button></li>`).join('')}</ol><div class="ln">${['Original','Inverter','Sortear'].map(a=>`<button type="button" data-em="ord" data-v="${a}">${a}</button>`).join('')}</div>`)
  +emSec('Partes do e-mail','Ligue ou desligue.',`<div class="ln">${['Logo','Botão','Rodapé'].map((n,i)=>`<button type="button" data-em="parte" data-i="${i}" aria-pressed="${!!EM.sw[i]}">${n}</button>`).join('')}</div>`)
@@ -1258,14 +1295,15 @@ const emDraw=draw;draw=function(){NAV_GRPS[4].items=EM.e==='E10'?[['ru','Regras 
 const emMc=mc;mc=function(){const meu=$('#mo').classList.contains('em');emMc();if(meu&&EM.win){EM.win=false;draw()}};
 function emMover(i,j){if(j<0||j>4||i===j)return;const a=[...EM.ord],[x]=a.splice(i,1);a.splice(j,0,x);EM.ord=a.join('');draw()}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-em]');if(!b)return;const d=b.dataset,a=d.em;
- if(a==='var'){const el=document.getElementById('em_'+EM.last)||$(`[data-ed="${EM.last}"]`);if(!el)return;if(el.dataset.ed){EMT[EM.tpl][EM.last]+=' '+d.v;return draw()}const i=el.selectionStart,z=el.selectionEnd;el.value=el.value.slice(0,i)+d.v+el.value.slice(z);el.focus();el.selectionStart=el.selectionEnd=i+d.v.length;el.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(a==='var'){const el=document.getElementById('em_'+EM.last)||$(`[data-ed="${EM.last}"]`);if(!el)return;if(el.dataset.ed){emD()[EM.last]+=' '+d.v;return draw()}const i=el.selectionStart,z=el.selectionEnd;el.value=el.value.slice(0,i)+d.v+el.value.slice(z);el.focus();el.selectionStart=el.selectionEnd=i+d.v.length;el.dispatchEvent(new Event('input',{bubbles:true}));return}
  if(a==='teste')return toast('Teste enviado para você (simulado)');
  if(a==='salvar'){if(EM.e!=='E2'&&EM.e!=='E3'){EM.win=false;draw()}return toast('Modelo salvo (simulado)')}
- if(a==='restaurar')EMT[EM.tpl]={...EM_BASE[EM.tpl]};
- else if(a==='abrir'){EM.tpl=+d.i;EM.win=true;EM.p=0}
- else if(a==='escolher'){if(ev.target.closest('.tg'))return;EM.tpl=+d.i;EM.win=false}
+ if(a==='restaurar')Object.assign(emD(),EM_BASE[EM.tpl]);
+ else if(a==='abrir'){if(d.ev!==undefined)EM.ev=+d.ev;EM.tpl=+d.i;EM.win=true;EM.p=0}
+ else if(a==='escolher'){if(ev.target.closest('.tg'))return;if(d.ev!==undefined)EM.ev=+d.ev;EM.tpl=+d.i;EM.win=false}
  else if(a==='fechar')EM.win=false;
- else if(a==='regra')S.rl[+d.i]=S.rl[+d.i]?0:1;
+ else if(a==='regra'){if(d.ev===undefined)S.rl[+d.i]=S.rl[+d.i]?0:1;else{const k=d.ev+'_'+d.i;EM.rlEv[k]=EM.rlEv[k]?0:1}}
+ else if(a==='multi'){EM.multi=!EM.multi;EM.ev=0}
  else if(a==='passo')EM.p=+d.v;
  else if(a==='aba'){EM.aba=+d.v;EM.win=false}
  else if(a==='menu')EM.open=!EM.open;
@@ -1276,18 +1314,19 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  draw()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&EM.win){EM.win=false;draw()}});
 document.addEventListener('focusin',ev=>{const d=ev.target.dataset||{};if(d.f||d.ed)EM.last=d.f||d.ed});
+document.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.emev!==undefined){EM.ev=+ev.target.value;draw()}});
 document.addEventListener('input',ev=>{const d=ev.target.dataset||{};
  if(d.dias!==undefined){EM.dias[EM.tpl]=ev.target.value;return}
- if(d.ed){EMT[EM.tpl][d.ed]=ev.target.innerText;return}
- if(!d.f)return;EMT[EM.tpl][d.f]=ev.target.value;const pv=$('#em-pv');if(pv){pv.innerHTML=emMail(false);$('#em-subj').textContent=emFill(EMT[EM.tpl].s)}});
+ if(d.ed){emD()[d.ed]=ev.target.innerText;return}
+ if(!d.f)return;emD()[d.f]=ev.target.value;const pv=$('#em-pv');if(pv){pv.innerHTML=emMail(false);$('#em-subj').textContent=emFill(emD().s)}});
 let emFrom=null;
 document.addEventListener('dragstart',ev=>{const li=ev.target.closest&&ev.target.closest('.pt li');if(li){emFrom=+li.dataset.pos;ev.dataTransfer.setData('text/plain',String(emFrom))}});
 document.addEventListener('dragover',ev=>{if(emFrom!==null&&ev.target.closest&&ev.target.closest('.pt li'))ev.preventDefault()});
 document.addEventListener('drop',ev=>{const li=ev.target.closest&&ev.target.closest('.pt li');if(li&&emFrom!==null){ev.preventDefault();const f=emFrom;emFrom=null;emMover(f,+li.dataset.pos)}});
 /* começo: aplica o estilo V4 do painel sem escrever o endereço dele */
 T.em='E-mails';protoSyncUrl=function(){};
-(function(){const m=location.hash.match(/^#([ltxbr]{5})-(E(?:10|[0-9]))-([01]{3})-([123])(?:-p([12]))?(-a)?(-f)?$/);
- if(m&&new Set(m[1]).size===5){EM.ord=m[1];EM.e=m[2];EM.sw=[...m[3]].map(Number);EM.tpl=m[4]-1;EM.p=+(m[5]||0);EM.win=!!m[6];EM.open=!m[7]}else if(innerWidth<700)EM.open=false;
+(function(){const m=location.hash.match(/^#([ltxbr]{5})-(E(?:10|[0-9]))-([01]{3})-([1-4])(?:-p([12]))?(?:-v([123]))?(-a)?(-f)?$/);
+ if(m&&new Set(m[1]).size===5){EM.ord=m[1];EM.e=m[2];EM.sw=[...m[3]].map(Number);EM.tpl=m[4]-1;EM.p=+(m[5]||0);EM.multi=!!m[6];EM.ev=m[6]?m[6]-1:0;EM.win=!!m[7];EM.open=!m[8]}else if(innerWidth<700)EM.open=false;
  S.v=EM.e==='E10'?'em':'ru';protoApply();draw()})();
 </script>
 </body></html>

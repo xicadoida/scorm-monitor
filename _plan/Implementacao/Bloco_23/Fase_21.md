@@ -1,13 +1,18 @@
 # Bloco 23 · Fase 21: Retenção por capítulo
 
-Status: bloqueada
+Status: pendente
 
 ## Pedido
 O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. O gráfico de retenção na janela do curso e a linha `perde N pontos no capítulo` do Início.
 
 ## Premissas
-- **Falta o dono decidir** (dúvida 8): o dado vem do Bloco 18, que ele deixou em espera.
-- Quem desbloqueia escreve aqui de onde vem o dado.
+- Decisão do dono (28/12/2026): o gráfico é feito aqui, como o Bloco 23 declara, sem esperar nem executar o Bloco 18. O que aquele bloco faz além disso (percentual do curso, zerar progresso) fica fora.
+- O dado sai do que o pacote já grava em `course_sessions` (`suspend_data`, `lesson_location`); os capítulos do curso estão em `course_chapters`. O `suspend_data` do Rise 360 costuma vir compactado: é hipótese a conferir.
+- **Primeiro medir, depois contar.** Abrir um pacote Rise 360 com quiz e mais de um capítulo (de `public/scorm/` ou `public/scorm/_local/`, só leitura) num navegador sem janela (playwright-core com Edge, como nos `tests/frontend/*.browser.mjs`), com uma API SCORM falsa que registra cada gravação: abrir e fechar, concluir capítulo por capítulo. Sem usar o banco do dono. Anotar em `docs/RISE360_PROGRESSO.md` como saber quais capítulos foram concluídos e guardar as amostras, sem dado pessoal, em `backend/tests/fixtures/rise360/`.
+- 🤖 Se o pacote não permitir saber os capítulos concluídos, a fase para e registra o bloqueio. Nunca estimar nem inventar número.
+- 🤖 Barra do capítulo N = parte dos alunos que abriram o curso e concluíram o capítulo N. Vale o registro não vazio mais recente de cada aluno (cada abertura cria uma sessão sem nada gravado). Curso sem dado legível mostra "sem dado".
+- 🤖 Queda destacada e linha no Início a partir de 15 pontos entre um capítulo e o seguinte, como na prévia.
+- A leitura do `suspend_data` fica numa função pura no `backend/`, testada com as amostras. Sem migração.
 - Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
 - Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
 - Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
@@ -19,18 +24,17 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 
 ## Depende de
 - Fase 14
-- Dúvida 8
-- Bloco 18
 
 ## Escopo
-- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `backend/` para a contagem, testes.
+- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `backend/` para a contagem, `docs/RISE360_PROGRESSO.md`, testes.
 - Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
 
 ## Checklist de verificação (critérios de aceite)
 
 > Base para seguir em frente: a próxima fase só começa depois que todos estes itens forem confirmados em `Verificacao`. O planejador só escreve a lista; quem confere é o verificador.
 
-- [ ] 1. O gráfico bate com um cenário de teste, sem nome de aluno.
-- [ ] 2. A linha do Início aparece só quando a queda existe.
-- [ ] 3. `python -m unittest discover -s tests -v` passa (rodado de dentro de `backend/`).
-- [ ] 4. Revisar testes defasados antes de entregar. `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.
+- [ ] 1. `docs/RISE360_PROGRESSO.md` mostra, com amostra capturada, como saber os capítulos concluídos (ou a fase parou registrando que não dá).
+- [ ] 2. O gráfico bate com um cenário de teste, sem nome de aluno.
+- [ ] 3. A linha do Início aparece só quando a queda existe.
+- [ ] 4. `python -m unittest discover -s tests -v` passa (rodado de dentro de `backend/`).
+- [ ] 5. Revisar testes defasados antes de entregar. `node --test tests/frontend/*.test.mjs` (arquivo a arquivo se o cache do Vite der EBUSY), `npm run lint` e `npm run build` passam.

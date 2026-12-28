@@ -101,7 +101,7 @@
 | 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | em espera (dono) | nada |
 | 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | em espera (dono) | Fase 02 |
 | 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
-| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
+| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
 | 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | dispensada | n/a |
 | 20 | [02](Bloco_20/Fase_02.md) | Modelo de cargos, migração e cálculo de permissões | pendente | nada |
 | 20 | [03](Bloco_20/Fase_03.md) | Conceder cargos e administrador delegado (backend) | pendente | Fase 02 |
@@ -137,7 +137,7 @@
 | 23 | [18](Bloco_23/Fase_18.md) | Início completo: lembrete e vincular | pendente | Fase 02, Fase 14, Fase 17 |
 | 23 | [19](Bloco_23/Fase_19.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 e 12 a 18 |
 | 23 | [20](Bloco_23/Fase_20.md) | Tela de e-mails e regras | bloqueada | Fase 17, Escolha do dono na prévia (dúvida 7) |
-| 23 | [21](Bloco_23/Fase_21.md) | Retenção por capítulo | bloqueada | Fase 14, Dúvida 8, Bloco 18 |
+| 23 | [21](Bloco_23/Fase_21.md) | Retenção por capítulo | pendente | Fase 14 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
@@ -166,7 +166,7 @@ Bloco 11: ícones SVG das 8 áreas e dos perfis (hoje em `IAClube-Git`), organiz
 
 Bloco X (antes 19): bloco de planejamento, sem código. Glossário em `Bloco_X/glossario/` (`_sumario.md` e cinco arquivos de detalhe) com todas as funcionalidades do modo administrador atual, cada uma com ID estável, para comparar com a nova versão do administrador antes de implementá-la. Concentra as pendências de VPS de todos os blocos: `Bloco_X/pendencias_vps.md`.
 
-Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin, com tudo o que ele mostra funcionando, menos os `Pareadores`. Fase 00 protege a dock do aluno; Fases 01 a 09 são o visual novo (volta ao aluno no estilo E6); 12 a 18 o que falta no backend e nas telas; 19 fecha com celular e roteiro; 20 (tela do modelo de e-mail) e 21 (retenção por capítulo) esperam o dono. Fases 10 e 11 dispensadas. Dúvidas em `_plan/_duvidas/Bloco_23_painel_admin.md`. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: ver Bloco X.
+Bloco 23: modo administrador com a marca. O protótipo `Bloco_23/modelos/painel_admin.html` (estilo V4) vira o painel admin, com tudo o que ele mostra funcionando, menos os `Pareadores`. Fase 00 protege a dock do aluno; Fases 01 a 09 são o visual novo (volta ao aluno no estilo E6); 12 a 18 o que falta no backend e nas telas; 19 fecha com celular e roteiro; 20 (tela do modelo de e-mail) espera o dono; 21 (retenção por capítulo) mede o que o pacote grava e não depende do Bloco 18. Fases 10 e 11 dispensadas. Dúvidas em `_plan/_duvidas/Bloco_23_painel_admin.md`. Depois deste bloco, planos que mexem em `AdminPage.jsx` (Blocos 11, 18 e 22) passam a mirar `src/pages/admin/`. VPS: ver Bloco X.
 
 Publicação (vale para todos os blocos): nenhuma fase faz deploy. Fases de backend com migração exigem backup, execução manual da migração e reinício da API na VPS. Fases de frontend exigem gerar o build e subir `dist/assets/` e `dist/index.html` à mão.
 

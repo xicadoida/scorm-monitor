@@ -19,16 +19,17 @@ const ALL_TABS = ['alunos', 'cursos', 'turmas', 'frequencia', 'eventos', 'acesso
 // eventLifecycle: criar e arquivar evento. platformContent: conteúdo sem evento (curso público,
 // módulo global, relatório de todos os alunos). environments: trocar de ambiente.
 // personalData: e-mail, tipo de pessoa, convites e o que a API só entrega a quem administra.
+// courseFiles: cadastrar curso e trocar o arquivo SCORM (o pacote pode ler o login de quem o abre).
 const NOTHING = {
   roles: false, accountActions: false, eventLifecycle: false,
-  platformContent: false, environments: false, personalData: false,
+  platformContent: false, environments: false, personalData: false, courseFiles: false,
 }
 const DELEGATE = {
   roles: false, accountActions: true, eventLifecycle: true,
-  platformContent: true, environments: true, personalData: true,
+  platformContent: true, environments: true, personalData: true, courseFiles: false,
 }
 const PROFILE_SHOWS = {
-  master: { ...DELEGATE, roles: true },
+  master: { ...DELEGATE, roles: true, courseFiles: true },
   delegate: DELEGATE,
   eventAdmin: { ...NOTHING, personalData: true },
   viewer: { ...DELEGATE, environments: false, personalData: false },
@@ -58,8 +59,12 @@ function panelProfile(account) {
  *   shows: typeof NOTHING,
  *   coversEvent: (eventId: number|string) => boolean,
  *   studentsPath: string,
- *   sessionsPath: string
- * }} `coversEvent` diz se o evento está no alcance de escrita (sempre, fora do administrador de evento)
+ *   sessionsPath: string,
+ *   participantsPath: string|null,
+ *   attendanceByEvent: boolean
+ * }} `coversEvent` diz se o evento está no alcance de escrita (sempre, fora do administrador de evento);
+ *   `participantsPath` é a lista dos outros eventos de quem administra um evento e também consulta;
+ *   `attendanceByEvent` liga a frequência por evento, só leitura
  */
 export function panelAccess(account) {
   const profile = panelProfile(account)
@@ -67,6 +72,7 @@ export function panelAccess(account) {
   const managed = profile === 'eventAdmin'
     ? account.roles.filter(item => item.role === 'admin_evento').map(item => String(item.event_id))
     : null
+  const alsoViews = managed !== null && account.roles.some(item => item.role === 'consulta')
 
   return {
     profile,
@@ -77,7 +83,26 @@ export function panelAccess(account) {
     coversEvent: eventId => managed === null || managed.includes(String(eventId)),
     studentsPath: shows.personalData ? '/students' : '/views/students',
     sessionsPath: shows.personalData ? '/sessions' : '/views/sessions',
+    participantsPath: alsoViews ? '/views/students' : null,
+    attendanceByEvent: profile === 'viewer',
   }
+}
+
+/**
+ * Participantes de um evento que a conta só consulta, na aba Alunos.
+ *
+ * @param {ReturnType<typeof panelAccess>} access
+ * @param {number|string} eventId
+ * @param {Array<{student_code: string, name: string, events: Array<{event_id: number}>}>} participants
+ *   resposta de `access.participantsPath`
+ * @returns {Array<{id: string, student_code: string, name: string}> | null} null quando o evento
+ *   segue a lista administrativa (a conta o administra ou não acumula a consulta)
+ */
+export function viewOnlyParticipants(access, eventId, participants) {
+  if (!access.participantsPath || access.coversEvent(eventId)) return null
+  return participants
+    .filter(person => person.events.some(event => String(event.event_id) === String(eventId)))
+    .map(({ student_code, name }) => ({ id: student_code, student_code, name }))
 }
 
 /** Cargos que abrem a página Acompanhamento. */

@@ -34,7 +34,13 @@ from schemas import (
     EventUpdateRequest,
     EventAddEmailsRequest
 )
-from auth_utils import CurrentUser, require_admin, require_capability, require_in_scope
+from auth_utils import (
+    CurrentUser,
+    get_current_user,
+    require_admin,
+    require_capability,
+    require_in_scope,
+)
 
 router = APIRouter()
 
@@ -59,6 +65,7 @@ _LOCAL_IMAGE_NAME = re.compile(r"evento-\d+-(logo|icone|apoio)-[0-9a-f]{12}\.(pn
 SHOW_IN_CHOOSER_NEEDS_SLUG = (
     "Defina o endereço (slug) do evento antes de mostrá-lo na escolha de ambiente."
 )
+SVG_ONLY_MASTER = "Só o administrador mestre envia imagem SVG. Use PNG, JPG, WEBP ou ICO."
 
 
 def _normalize_slug(value):
@@ -135,13 +142,17 @@ def _get_open_event(db, event_id):
     return event
 
 
-async def _host_upload(event_id, kind, label, file):
+async def _host_upload(event_id, kind, label, file, current_user):
     """Valida o arquivo enviado, hospeda e devolve a URL pública.
 
     ``label`` é o nome da imagem na mensagem de erro (ex.: ``"o ícone"``).
-    Levanta ``ImageValidationError`` para tipo, tamanho ou falha do FTP.
+    Levanta ``ImageValidationError`` para tipo, tamanho, falha do FTP ou SVG
+    enviado por quem não é o mestre.
     """
     extension = validate_image_type(file.content_type)
+    # SVG pode conter programa, e a imagem fica no mesmo endereço da plataforma.
+    if extension == ".svg" and not current_user.is_master:
+        raise ImageValidationError(SVG_ONLY_MASTER)
     # Lê um byte a mais que o limite: basta para saber que estourou sem
     # carregar um arquivo gigante inteiro na memória.
     data = await file.read(MAX_IMAGE_BYTES + 1)
@@ -303,6 +314,7 @@ async def upload_event_logo(
     event_id: int,
     file: UploadFile = File(...),
     scope: Scope = Depends(require_capability("admin_write")),
+    current_user: CurrentUser = Depends(get_current_user),
 ):
     """Envia a logo de um evento do alcance de quem pede."""
     require_in_scope(scope, event_id)
@@ -313,7 +325,7 @@ async def upload_event_logo(
         return {"success": False, "message": "Evento não encontrado."}
 
     try:
-        logo_url = await _host_upload(event_id, "logo", "a logo", file)
+        logo_url = await _host_upload(event_id, "logo", "a logo", file, current_user)
     except ImageValidationError as error:
         db.close()
         return {"success": False, "message": str(error)}
@@ -330,6 +342,7 @@ async def upload_event_icon(
     event_id: int,
     file: UploadFile = File(...),
     scope: Scope = Depends(require_capability("admin_write")),
+    current_user: CurrentUser = Depends(get_current_user),
 ):
     """Envia o ícone de um evento do alcance de quem pede."""
     require_in_scope(scope, event_id)
@@ -340,7 +353,7 @@ async def upload_event_icon(
         return {"success": False, "message": "Evento não encontrado."}
 
     try:
-        icon_url = await _host_upload(event_id, "icone", "o ícone", file)
+        icon_url = await _host_upload(event_id, "icone", "o ícone", file, current_user)
     except ImageValidationError as error:
         db.close()
         return {"success": False, "message": str(error)}
@@ -358,6 +371,7 @@ async def add_event_footer_logo(
     file: UploadFile | None = File(None),
     url: str | None = Form(None),
     scope: Scope = Depends(require_capability("admin_write")),
+    current_user: CurrentUser = Depends(get_current_user),
 ):
     """Adiciona uma logo de apoio ao fim da lista, por arquivo ou por link (um dos dois)."""
     require_in_scope(scope, event_id)
@@ -375,7 +389,9 @@ async def add_event_footer_logo(
 
     try:
         if file is not None:
-            logo_url = await _host_upload(event_id, "apoio", "a logo de apoio", file)
+            logo_url = await _host_upload(
+                event_id, "apoio", "a logo de apoio", file, current_user,
+            )
         else:
             logo_url = _clean_image_link(link, "Logo de apoio")
     except ImageValidationError as error:

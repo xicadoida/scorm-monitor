@@ -407,6 +407,22 @@ class ModerationTests(CommentsTestCase):
                     self.assertEqual(self.status("admin_evento", "POST", url), 403)
             self.assertIsNone(self.row(comment_id).hidden_at)
 
+    def test_comment_id_beyond_the_database_integer_is_422_on_every_route(self):
+        body = {"body": "x", "about": "course", "visibility": "public"}
+        routes = (
+            ("PUT", "", {"json": body}), ("DELETE", "", {}),
+            ("POST", "/hide", {}), ("POST", "/unhide", {}),
+        )
+        for comment_id in (2**31, 10**30, -(10**30)):
+            for method, suffix, kwargs in routes:
+                for who in ("mestre", "professor", "admin_evento"):
+                    with self.subTest(comment_id=comment_id, method=method, suffix=suffix, who=who):
+                        response = self.call(method, f"/comments/{comment_id}{suffix}", who, **kwargs)
+                        # Quem não modera recebe 403 antes de o id ser validado.
+                        expected = (403, 422) if suffix else (422,)
+                        self.assertIn(response.status_code, expected, response.text)
+        self.assertEqual(self.status("mestre", "POST", f"/comments/{2**31 - 1}/hide"), 404)
+
     def test_unknown_comment_is_404_only_to_who_reaches_everything(self):
         self.assertEqual(self.status("mestre", "POST", "/comments/999/hide"), 404)
         self.assertEqual(self.status("admin_evento", "POST", "/comments/999/hide"), 403)

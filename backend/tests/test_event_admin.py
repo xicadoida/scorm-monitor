@@ -184,41 +184,24 @@ class EventRouteTests(EventAdminTestCase):
 
 
 class CourseAndTrackRouteTests(EventAdminTestCase):
-    def _new_course(self, code, event_id):
-        return {"title": code, "course_code": code, "scorm_path": f"/scorm/{code}/i.html",
-                "event_id": event_id}
-
     def test_lists_only_courses_of_the_own_event(self):
         self.assertEqual([c["course_code"] for c in self.ok("GET", "/courses")], ["curso-a"])
         self.assertEqual(len(self.call("GET", "/courses", "mestre").json()), 4)
 
-    def test_creates_courses_only_in_the_own_event(self):
-        self.ok("POST", "/courses", json=self._new_course("novo-a", self.a))
-        for number, event_id in enumerate((self.b, None, 0)):
-            self.refused("POST", "/courses", json=self._new_course(f"novo-{number}", event_id))
-        self.assertEqual(self.rows(Course, Course.course_code.like("novo-%")), 1)
-
-    def test_upload_and_replacement_follow_the_scope(self):
+    def test_does_not_register_upload_or_replace_a_course_even_in_the_own_event(self):
         package = {"file": ("c.zip", b"zip", "application/zip")}
-
-        async def prepared(file, directory):
-            return directory
-
-        published = {"recovery_pending": False}
-        with patch("routes.courses.prepare_package", prepared), \
-                patch("routes.courses.publish_course", return_value=published) as publish:
-            form = {"title": "T", "course_code": "pacote", "event_id": str(self.a)}
-            self.ok("POST", "/courses/upload", data=form, files=package)
-            self.ok("POST", "/courses/curso-a/replace-file", files=package)
-            self.assertEqual(publish.call_count, 2)
-            for event_id in (str(self.b), "0", None):
-                data = {"title": "T", "course_code": "pacote"}
-                if event_id is not None:
-                    data["event_id"] = event_id
-                self.refused("POST", "/courses/upload", data=data, files=package)
-            for code in ("curso-b", "curso-plataforma", "nao-existe"):
-                self.refused("POST", f"/courses/{code}/replace-file", files=package)
-            self.assertEqual(publish.call_count, 2)
+        before = self.rows(Course)
+        with patch("routes.courses.publish_course") as publish:
+            self.refused("POST", "/courses", json={
+                "title": "novo", "course_code": "novo", "scorm_path": "/scorm/novo/i.html",
+                "event_id": self.a,
+            })
+            self.refused("POST", "/courses/upload", files=package, data={
+                "title": "T", "course_code": "pacote", "event_id": str(self.a),
+            })
+            self.refused("POST", "/courses/curso-a/replace-file", files=package)
+        publish.assert_not_called()
+        self.assertEqual(self.rows(Course), before)
 
     def test_changes_only_courses_of_the_own_event(self):
         self.ok("PUT", "/courses/curso-a", json={"title": "curso-a"})
@@ -336,6 +319,20 @@ class ClassRouteTests(EventAdminTestCase):
         refused = self.call("POST", "/classes", "mestre", json={"name": "X", "event_id": 999})
         self.assertEqual(refused.json()["success"], False, refused.text)
         self.assertEqual(len(self.call("GET", "/classes", "mestre").json()), 6)
+
+    def test_repeated_class_name_is_refused_without_server_error(self):
+        before = self.rows(ClassGroup)
+        for who in ("mestre", "delegado", "admin_evento"):
+            with self.subTest(who=who):
+                response = self.call(
+                    "POST", "/classes", who, json={"name": "Turma a", "event_id": self.a},
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(
+                    response.json(),
+                    {"success": False, "message": "Já existe uma turma com esse nome."},
+                )
+        self.assertEqual(self.rows(ClassGroup), before)
 
     def test_reads_only_own_students_of_own_classes(self):
         with self.sessions() as db:
@@ -490,6 +487,66 @@ class InsightRouteTests(EventAdminTestCase):
         self.refused("GET", f"/admin/insights/access-log?event_id={self.b}")
         everything = self.call("GET", "/admin/insights/access-log", "mestre").json()["entries"]
         self.assertEqual(len(everything), 7)
+
+
+class InsightRegistrationTests(EventAdminTestCase):
+    """O cadastro grava o perfil sem evento: a conta vem do vínculo ou do convite."""
+
+    def _register(self, email):
+        with patch("routes.auth.send_email", return_value=(True, None)):
+            response = self.client.post("/auth/register", json={
+                "name": "Pessoa nova", "email": email, "password": "senha-sintetica",
+                "person_type": "pj", "accepted_terms": True, "event_slug": "evento-a",
+            })
+        self.assertTrue(response.json()["success"], response.text)
+
+    def _counts(self, who, query=""):
+        summary = self.call("GET", f"/admin/insights/summary{query}", who).json()["summary"]
+        stats = self.call("GET", f"/admin/insights/profile-stats{query}", who).json()
+        return summary["total_registrations"], stats["total"], stats
+
+    def test_normal_registration_is_counted_for_the_event(self):
+        before = self.call("GET", "/admin/insights/profile-stats", "mestre").json()
+        self.ok("POST", f"/events/{self.a}/emails", json={"emails": [email_of("novata")]})
+        self._register(email_of("novata"))
+        self.assertEqual(self.rows(
+            RegistrationProfile, RegistrationProfile.person_type == "pj",
+            RegistrationProfile.event_id.is_(None),
+        ), 1)
+        for who, query in (
+            ("admin_evento", ""), ("admin_evento", f"?event_id={self.a}"),
+            ("mestre", f"?event_id={self.a}"), ("delegado", f"?event_id={self.a}"),
+        ):
+            with self.subTest(who=who, query=query):
+                total, by_profile, stats = self._counts(who, query)
+                self.assertEqual((total, by_profile), (3, 3))
+                self.assertEqual(stats["by_person_type"]["pj"], 1)
+                self.assertEqual(stats["by_event"], [{"event": "Evento A", "count": 3}])
+        # Sem filtro, mestre e delegado seguem contando por perfil, com o evento gravado nele.
+        for who in ("mestre", "delegado"):
+            total, by_profile, stats = self._counts(who)
+            self.assertEqual((total, by_profile), (6, 6))
+            previous = {item["event"]: item["count"] for item in before["by_event"]}
+            current = {item["event"]: item["count"] for item in stats["by_event"]}
+            previous["Plataforma padrão / legado"] += 1
+            self.assertEqual(current, previous)
+
+    def test_breakdown_shows_only_the_events_of_the_cut(self):
+        with self.sessions() as db:
+            db.add(RoleGrant(student_code="admin_evento", role="admin_evento", event_id=self.b,
+                             created_by="mestre"))
+            db.commit()
+        # aluno_ab está nos dois eventos: conta nos dois e uma vez no total.
+        stats = self.call("GET", "/admin/insights/profile-stats", "admin_evento").json()
+        self.assertEqual(stats["total"], 3)
+        self.assertEqual(
+            {item["event"]: item["count"] for item in stats["by_event"]},
+            {"Evento A": 2, "Evento B": 2},
+        )
+        filtered = self.call(
+            "GET", f"/admin/insights/profile-stats?event_id={self.b}", "mestre",
+        ).json()
+        self.assertEqual(filtered["by_event"], [{"event": "Evento B", "count": 2}])
 
 
 class ScopeSourceTests(EventAdminTestCase):

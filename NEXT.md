@@ -1,6 +1,13 @@
+# Próximos passos:
+```
+/planejador Bloco 22: fases do painel de permissões (depois de escolher o visual)
+```
+
+# Lista
+
 1. [Testar] Bloco 20 no computador, um cargo de cada vez (`_plan/Implementacao/Bloco_20/roteiro_de_teste.md`)
-2. [Decisões] Bloco 20, dúvidas 18 (urgente), 19 e 20
-3. [Publicar] Bloco 20: só depois da dúvida 18; migrações e backend na VPS (ver Bloco X), depois o frontend no Hostinger
+2. [Publicar] Bloco 20: migrações e backend na VPS (ver Bloco X), depois o frontend no Hostinger
+3. [Decisões] Bloco 22: escolher o visual no protótipo (`_plan/Implementacao/Bloco_22/modelos/painel_permissoes.html`)
 4. [Decisões] Bloco 10: escolher o par (P, L, F, K)
 5. [Decisões] Bloco 10, dúvida 13: estilo dos comentários
 6. [Planejador] Bloco 10, Fase 00: reorganizar fases, depois de 4 e 5; aí o bloco roda completo

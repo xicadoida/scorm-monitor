@@ -63,15 +63,38 @@ def _cut_accesses(query, cut):
     return query.filter(AccessEvent.event_id.in_(event_ids), AccessEvent.student_code.in_(codes))
 
 
-def _cut_profiles(profiles, cut):
-    """Deixa só as inscrições nos eventos do recorte feitas por alunos deles."""
-    if cut is None:
-        return profiles
-    event_ids, codes = cut
-    return [
-        profile for profile in profiles
-        if profile.event_id in event_ids and profile.student_code in codes
-    ]
+def _registrations(db, profiles, cut, event_id):
+    """Inscrições do recorte: as das pessoas com vínculo ou convite nos eventos dele.
+
+    Sem recorte (alcance total e sem ``event_id``), todas. ``RegistrationProfile.event_id``
+    não serve para recortar: o cadastro grava o perfil sem evento, porque o vínculo só
+    nasce depois da confirmação.
+    """
+    if cut is None and event_id is None:
+        return list(profiles.values())
+    codes = cut[1] if cut else event_student_codes(db, {event_id})
+    return [profile for code, profile in profiles.items() if code in codes]
+
+
+def _count_by_event(db, rows, events, cut, event_id):
+    """Quantas das inscrições ``rows`` há em cada evento, por nome do evento.
+
+    Sem recorte, vale o evento gravado no perfil. Com recorte, só os eventos dele, e a
+    pessoa de dois eventos conta nos dois.
+    """
+    counts = {}
+    if cut is None and event_id is None:
+        for profile in rows:
+            label = events[profile.event_id].name if profile.event_id in events else "Plataforma padrão / legado"
+            counts[label] = counts.get(label, 0) + 1
+        return counts
+    for current in sorted(cut[0] if cut else {event_id}):
+        codes = event_student_codes(db, {current})
+        total = sum(profile.student_code in codes for profile in rows)
+        if total:
+            label = events[current].name
+            counts[label] = counts.get(label, 0) + total
+    return counts
 
 
 def _profile_maps(db):
@@ -94,9 +117,7 @@ def get_summary(
     try:
         cut = _event_cut(db, scope, event_id)
         profiles, students, events = _profile_maps(db)
-        filtered_profiles = _cut_profiles(list(profiles.values()), cut)
-        if event_id is not None:
-            filtered_profiles = [profile for profile in filtered_profiles if profile.event_id == event_id]
+        filtered_profiles = _registrations(db, profiles, cut, event_id)
         if person_type:
             filtered_profiles = [profile for profile in filtered_profiles if profile.person_type == person_type]
 
@@ -148,16 +169,12 @@ def get_profile_stats(
     try:
         cut = _event_cut(db, scope, event_id)
         profiles, _, events = _profile_maps(db)
-        rows = _cut_profiles(list(profiles.values()), cut)
-        if event_id is not None:
-            rows = [profile for profile in rows if profile.event_id == event_id]
+        rows = _registrations(db, profiles, cut, event_id)
 
         by_person_type = {"pf": 0, "pj": 0, "not_informed": 0}
-        by_event = {}
         for profile in rows:
             by_person_type[profile.person_type] = by_person_type.get(profile.person_type, 0) + 1
-            label = events.get(profile.event_id).name if profile.event_id in events else "Plataforma padrão / legado"
-            by_event[label] = by_event.get(label, 0) + 1
+        by_event = _count_by_event(db, rows, events, cut, event_id)
 
         return {
             "success": True,

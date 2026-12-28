@@ -5,7 +5,7 @@ Este roteiro vale onde o backend do Bloco 20 já estiver rodando (no computador 
 ## Antes de começar
 
 1. **Um evento de teste**, ativo e com endereço público (ex.: `teste`). Nas instruções abaixo, o endereço dele é `lms.iaclube.help/teste`.
-2. **Ao menos um curso** desse evento, ativo e publicado.
+2. **Ao menos um curso** desse evento, ativo e publicado. Só você (mestre) envia o arquivo SCORM: nenhum cargo faz isso.
 3. **Um módulo de frequência** do evento, com uma ou mais partes (aba Frequência do painel).
 4. **Um ou dois alunos participantes**: na aba Eventos, **Editar evento**, coloque o e-mail em "E-mails convidados" e **Adicionar convidados**. Depois a pessoa se cadastra em `lms.iaclube.help/teste` e confirma o e-mail.
 5. **Uma conta para cada cargo**, já cadastrada e com e-mail confirmado. Cargo só pode ser dado a conta que já existe.
@@ -65,21 +65,24 @@ Para mudar a frequência ou os cursos do professor, use **Editar** na lista. Par
 
 - **Entra por:** `lms.iaclube.help/teste`.
 - **Abre:** **Painel admin**, pela barra no pé da tela.
-- **Deve ver:** as abas do painel, só com o que é do evento dele. No detalhe de um curso (aba Cursos), os comentários, com **Filtrar**, **Ocultar** e **Reexibir**.
+- **Deve ver:** as abas do painel, só com o que é do evento dele. No detalhe de um curso (aba Cursos), os comentários, com **Filtrar**, **Ocultar** e **Reexibir**. Ele continua editando, publicando, ocultando e arquivando cursos do evento.
+- **Na aba Cursos, no lugar do formulário "Cadastrar curso" e do botão "Trocar SCORM":** o texto "Só o administrador mestre envia ou troca arquivo de curso."
+- **Teste nas imagens do evento** (aba Eventos, **Editar evento**): um arquivo SVG é recusado com "Só o administrador mestre envia imagem SVG"; PNG, JPG, WEBP e ICO são aceitos.
+- **Teste na aba Acessos e perfis:** quem se cadastrou pelo endereço do evento entra na contagem de inscrições.
 - **Não deve ver:** outros eventos, troca de ambiente, cadastro, renomeação, senha ou exclusão de contas, criação ou arquivamento de evento, curso público, módulo "Disponível para todos" e a seção Cargos.
 
 ## Administrador delegado
 
 - **Entra por:** `lms.iaclube.help` ou pelo endereço de um evento.
-- **Deve ver:** o mesmo que você, inclusive a troca de ambiente e a moderação de comentários.
+- **Deve ver:** o mesmo que você, inclusive a troca de ambiente e a moderação de comentários, **menos o envio de arquivo**: na aba Cursos aparece "Só o administrador mestre envia ou troca arquivo de curso." no lugar do formulário "Cadastrar curso" e do botão "Trocar SCORM". Imagem SVG de evento também é recusada.
 - **Não deve ver:** a seção **Cargos**. A sua conta de mestre é protegida contra ele.
 
 ## Consulta
 
 - **Entra por:** `lms.iaclube.help`.
 - **Abre:** **Painel admin**.
-- **Deve ver:** o painel só para leitura (o que grava aparece desligado).
-- **Não deve ver:** a aba Acessos e perfis, e-mails, o relatório de presença, a presença dos alunos, troca de ambiente e comentários.
+- **Deve ver:** o painel só para leitura (o que grava aparece desligado). Na aba **Frequência**, em **Presença por aluno**, escolha um evento: aparece a presença de cada participante, sem nada para alterar. Na aba Cursos, o texto "Só o administrador mestre envia ou troca arquivo de curso."
+- **Não deve ver:** a aba Acessos e perfis, e-mails, o relatório de presença, troca de ambiente e comentários.
 
 ## Moderação de comentários (mestre)
 
@@ -93,3 +96,4 @@ Para mudar a frequência ou os cursos do professor, use **Editar** na lista. Par
 
 - Professor ou empresa que também é administrador ou consulta vê **as duas** entradas: a barra e o botão. No Acompanhamento aparecem só os eventos em que a pessoa é professora ou empresa.
 - Com mais de um evento, aparece a lista **Evento** no alto do Acompanhamento.
+- Administrador de evento que também é consulta: na aba **Alunos**, os eventos que ele não administra mostram os participantes só com código e nome, sem botões.

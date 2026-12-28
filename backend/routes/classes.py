@@ -1,5 +1,6 @@
 from datetime import datetime
 from fastapi import APIRouter, Depends
+from sqlalchemy.exc import IntegrityError
 
 from access_control import Scope
 from database import SessionLocal
@@ -57,7 +58,13 @@ def create_class(data: ClassCreateRequest, scope: Scope = Depends(require_capabi
     )
 
     db.add(class_group)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # O nome é único em toda a plataforma.
+        db.rollback()
+        db.close()
+        return {"success": False, "message": "Já existe uma turma com esse nome."}
     db.refresh(class_group)
     db.close()
 

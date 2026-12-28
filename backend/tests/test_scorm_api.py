@@ -9,8 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 
-from access_control import Scope
-from auth_utils import require_capability
+from auth_utils import require_master
 from migrate_add_scorm_publications import migrate
 from models import Course
 from publication_fixtures import PublicationFixture
@@ -24,7 +23,7 @@ class ApiTests(PublicationFixture, unittest.TestCase):
         with patch.dict(os.environ, {'AUTO_CREATE_SCHEMA': 'false'}):
             from main import app
         self.app = app
-        app.dependency_overrides[require_capability('admin_write')] = lambda: Scope(all_environments=True)
+        app.dependency_overrides[require_master] = lambda: None
         self.addCleanup(app.dependency_overrides.clear)
         publisher = patch('routes.courses.publish_course', partial(publish_course, session_factory=self.sessions, remote_factory=self.remote_factory))
         publisher.start()

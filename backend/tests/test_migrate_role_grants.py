@@ -10,6 +10,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 
 import migrate_add_role_grants as migration
+import models  # noqa: F401 - registra as tabelas em Base, inclusive quando roda sozinho
 from database import Base
 
 

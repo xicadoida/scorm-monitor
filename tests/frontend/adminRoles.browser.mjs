@@ -40,6 +40,17 @@ try {
     return (await requests()).filter(item => item.method === method && item.path === path).at(-1)
   }
   const ALL = ['Alunos', 'Cursos', 'Turmas e matrículas', 'Frequência', 'Eventos', 'Acessos e perfis']
+  const DENIED = 'Só o administrador mestre envia ou troca arquivo de curso.'
+  // Na aba Cursos: nem formulário de cadastro nem troca de arquivo. Deixa o detalhe do curso aberto.
+  const noCourseFiles = async () => {
+    await page.getByText(DENIED).waitFor()
+    assert.equal(await heading('Cadastrar curso').count(), 0)
+    assert.equal(await button('Criar curso').count(), 0)
+    await page.locator('.admin-course-card').click()
+    await button('Salvar alterações').waitFor()
+    assert.equal(await page.getByText(DENIED).count(), 2)
+    assert.equal(await page.locator('.admin-page input[type=file]').count(), 0)
+  }
 
   // ── Mestre: tudo como antes, mais a seção Cargos ────────────────────
   await open('role=master')
@@ -57,6 +68,11 @@ try {
   assert.deepEqual((await sent('POST', '/classes')).body, { name: 'Turma nova' })
   await tab('Cursos')
   await page.locator('option', { hasText: 'Curso público (visível pra todo mundo)' }).waitFor({ state: 'attached' })
+  await heading('Cadastrar curso').waitFor()
+  await page.locator('.admin-course-card').click()
+  assert.equal(await page.locator('.admin-file-action input[type=file]').count(), 1)
+  assert.equal(await page.getByText(DENIED).count(), 0)
+  await button('✕').click()
   await tab('Eventos')
   await button('Criar evento').waitFor()
   assert.equal(await button('Visualizar ambiente').count(), 2)
@@ -120,6 +136,9 @@ try {
   await page.waitForFunction(() => window.fixtureRequests.some(item => item.method === 'PUT' && item.path === '/students/MST'))
   await page.waitForTimeout(200)
   assert.equal(dialogs.at(-1), 'Esta conta é protegida.')
+  await tab('Cursos')
+  await noCourseFiles()
+  await button('✕').click()
   await tab('Acessos e perfis')
   await heading('Acessos e perfis').waitFor()
   assert.equal(await heading('Cargos').count(), 0)
@@ -141,7 +160,27 @@ try {
   assert.equal(await button('Excluir').count(), 0)
   assert.equal(await page.locator('summary', { hasText: 'Plataforma padrão' }).count(), 0)
   await tab('Cursos')
+  await noCourseFiles()
   assert.equal(await page.locator('option', { hasText: 'Curso público' }).count(), 0)
+
+  // Menu "Filtrar" no detalhe do curso em 1280×720: tudo alcançável sem sair da janela.
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await button('Filtrar').click()
+  const menu = page.getByRole('group', { name: 'Filtrar comentários' })
+  await menu.waitFor()
+  const hidden = await menu.evaluate(node => [...node.querySelectorAll('select, button')].filter(control => {
+    const box = control.getBoundingClientRect()
+    return box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth
+      || !control.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+  }).map(control => control.textContent))
+  assert.deepEqual(hidden, [])
+  assert.equal(await menu.locator('select, button').count(), 4)
+  await menu.getByLabel('Autor').selectOption('Prof. Um')
+  await menu.getByRole('button', { name: 'Limpar filtros' }).click()
+  await menu.waitFor({ state: 'detached' })
+  console.log('PASS: menu Filtrar inteiro dentro da janela de 1280×720')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await button('✕').click()
   await tab('Turmas e matrículas')
   await page.getByPlaceholder('Nome da turma').fill('Turma do evento')
   await button('Criar turma').click()
@@ -192,7 +231,7 @@ try {
   const expected = {
     'Cursos': ['Pesquisar por título, código, evento ou ferramenta', 'INPUT'],
     'Turmas e matrículas': ['Selecione uma turmaTurma A'],
-    'Frequência': [],
+    'Frequência': ['Selecione o eventoEvento UmEvento Dois'],
     'Eventos': [],
   }
   for (const [name, readers] of Object.entries(expected)) {
@@ -200,14 +239,23 @@ try {
     assert.deepEqual(await enabledControls(), readers, name)
     await noPersonalData()
   }
+  await tab('Frequência')
+  await page.getByLabel('Evento da presença').selectOption('7')
+  const presence = page.locator('.admin-page .admin-table-wrap').filter({ hasText: 'Módulo fictício' })
+  await presence.getByRole('cell', { name: 'Ana Teste' }).waitFor()
+  await presence.getByRole('cell', { name: 'Presente' }).waitFor()
+  await presence.getByRole('cell', { name: '100%' }).waitFor()
+  assert.equal(await presence.locator('select, input, button').count(), 0)
+  await noPersonalData()
+  console.log('PASS: consulta vê a frequência por aluno do evento, sem controle nem e-mail')
+
   await tab('Turmas e matrículas')
   await page.getByRole('combobox').nth(0).selectOption('3')
   await page.getByText('✓ Já está na turma').waitFor()
   await noPersonalData()
   await tab('Cursos')
-  await page.locator('.admin-course-card').click()
+  await noCourseFiles()
   for (const name of ['Salvar alterações', 'Desativar', 'Arquivar']) assert.equal(await button(name).isDisabled(), true, name)
-  assert.equal(await page.locator('.admin-file-action input').isDisabled(), true)
   assert.equal(await button('✕').isDisabled(), false)
   await button('✕').click()
   await button('← Voltar ao painel').click()
@@ -218,6 +266,20 @@ try {
   assert.deepEqual(await forbidden(), [])
   assert.equal((await requests()).some(item => item.method !== 'GET'), false)
   console.log('PASS: consulta sem escrita ligada, sem e-mail, tipo ou convite e sem nenhum 403')
+
+  // ── Administrador de evento que também consulta ─────────────────────
+  await openPanel('role=mixed')
+  const other = page.locator('details', { has: page.locator('summary', { hasText: 'Evento Dois' }) })
+  await other.locator('summary', { hasText: '1 participantes' }).click()
+  await other.getByRole('cell', { name: 'Bruno Dois' }).waitFor()
+  await other.getByRole('cell', { name: 'ALU2' }).waitFor()
+  assert.deepEqual(await other.getByRole('columnheader').allTextContents(), ['Código', 'Nome'])
+  assert.equal(await other.locator('button').count(), 0)
+  await page.locator('summary', { hasText: 'Evento Um (1 cadastrados' }).waitFor()
+  await tab('Cursos')
+  await noCourseFiles()
+  assert.deepEqual(await forbidden(), [])
+  console.log('PASS: quem administra um evento e consulta vê os participantes do outro, sem ações')
 
   // ── Recusas e quem não entra ────────────────────────────────────────
   await openPanel('role=master&fail=classes')

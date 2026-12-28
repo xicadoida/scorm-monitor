@@ -9,7 +9,8 @@ import {
   imageFieldForMessage,
   validateImageLink
 } from '../utils/eventImages'
-import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, panelAccess } from '../utils/roles'
+import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, panelAccess, viewOnlyParticipants } from '../utils/roles'
+import AttendanceTable from '../components/AttendanceTable'
 import EventImageField, { ImageThumb } from '../components/EventImageField'
 import CourseComments from '../components/CourseComments'
 import InfoHint from '../components/InfoHint'
@@ -181,6 +182,8 @@ function fromViewStudent(student) {
 function WriteGuard({ locked, children }) {
   return locked ? <fieldset disabled style={{ display: "contents" }}>{children}</fieldset> : children
 }
+
+const COURSE_FILES_DENIED = "Só o administrador mestre envia ou troca arquivo de curso."
 
 const EMPTY_GRANT_FORM = {
   person: "",
@@ -357,6 +360,59 @@ function RolesSection({ API_URL, events, courses }) {
 }
 
 /**
+ * Presença por aluno de um evento escolhido, só leitura (consulta).
+ * @param {object} props
+ * @param {string} props.API_URL base da API
+ * @param {Array<object>} props.events resposta de GET /events
+ */
+function EventAttendance({ API_URL, events }) {
+  const [eventId, setEventId] = useState("")
+  const [result, setResult] = useState({ eventId: "", data: null, error: "" })
+
+  useEffect(() => {
+    if (!eventId) return undefined
+    let cancelled = false
+    async function load() {
+      const failure = "Não foi possível carregar a frequência."
+      let next
+      try {
+        const response = await fetch(`${API_URL}/views/events/${eventId}/attendance`)
+        const data = await response.json().catch(() => null)
+        next = response.ok && data
+          ? { eventId, data, error: "" }
+          : { eventId, data: null, error: apiMessage(data, failure) }
+      } catch {
+        next = { eventId, data: null, error: failure }
+      }
+      if (!cancelled) setResult(next)
+    }
+    load()
+    return () => { cancelled = true }
+  }, [API_URL, eventId])
+
+  const current = result.eventId === eventId ? result : null
+
+  return (
+    <div style={containerStyle}>
+      <h3 style={subsectionTitle}>Presença por aluno</h3>
+      {/* A API responde 404 para evento inativo ou arquivado. */}
+      <select aria-label="Evento da presença" value={eventId} onChange={e => setEventId(e.target.value)} style={inputStyle}>
+        <option value="">Selecione o evento</option>
+        {events.filter(event => event.active && !event.archived_at).map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
+      </select>
+      {eventId && !current && <p style={{ color: "#64748b" }}>Carregando...</p>}
+      {current?.error && <p role="alert" style={{ color: "#b91c1c" }}>{current.error}</p>}
+      {current?.data && <AttendanceTable
+        attendance={current.data}
+        className="admin-table-wrap"
+        eventId={Number(eventId)}
+        styles={{ table: tableStyle, th, td }}
+      />}
+    </div>
+  )
+}
+
+/**
  * Painel do administrador (alunos, cursos, turmas, frequência, eventos, acessos).
  * @param {object} props
  * @param {string} props.API_URL base da API
@@ -377,6 +433,8 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
   const [selectedEnrollmentClass, setSelectedEnrollmentClass] = useState("")
   const [selectedEnrollmentCourse, setSelectedEnrollmentCourse] = useState("")
   const [students, setStudents] = useState([])
+  // Participantes dos eventos que a conta só consulta (ver `viewOnlyParticipants`).
+  const [participants, setParticipants] = useState([])
   const [passwordResetTarget, setPasswordResetTarget] = useState(null)
   const [newStudentPassword, setNewStudentPassword] = useState("")
   const [confirmStudentPassword, setConfirmStudentPassword] = useState("")
@@ -510,16 +568,19 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
     const classesData = await fetchList("/classes")
     const eventsData = await fetchList("/events")
     const attendanceData = await fetchList("/attendance/modules")
+    const participantsData = access.participantsPath ? await fetchList(access.participantsPath) : []
 
     if (classesData) setClasses(classesData)
     if (studentsData) setStudents(access.shows.personalData ? studentsData : studentsData.map(fromViewStudent))
     if (coursesData) setCourses(coursesData)
     if (eventsData) setEvents(eventsData)
     if (attendanceData) setAttendanceModules(attendanceData)
+    if (participantsData) setParticipants(participantsData)
 
     const failed = [
       [studentsData, "alunos"], [coursesData, "cursos"], [classesData, "turmas"],
-      [eventsData, "eventos"], [attendanceData, "frequência"]
+      [eventsData, "eventos"], [attendanceData, "frequência"],
+      [participantsData, "participantes"]
     ].filter(([data]) => !data).map(([, label]) => label)
     setLoadError(failed.length ? `Não foi possível carregar: ${failed.join(", ")}.` : "")
   }
@@ -707,10 +768,6 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
   async function createCourse(e) {
     e.preventDefault()
 
-    if (!access.shows.platformContent && !courseForm.event_id) {
-      alert("Selecione o evento do curso.")
-      return
-    }
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(courseForm.course_code)) {
       alert("Informe um código sem espaços, com até 100 letras, números, _ ou -. Você pode usar Gerar novo código.")
       return
@@ -1605,9 +1662,10 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
     })
     .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"))
 
-  function renderStudentTable(studentList) {
+  // `shows` diz que colunas a lista leva; a dos eventos só consultados não leva nenhuma extra.
+  function renderStudentTable(studentList, shows = access.shows) {
     if (studentList.length === 0) return <p style={{ color: "#64748b" }}>Nenhum aluno nesta lista.</p>
-    const { personalData, accountActions } = access.shows
+    const { personalData, accountActions } = shows
     return <div className="admin-table-wrap"><table style={tableStyle}><thead><tr><th style={th}>Código</th><th style={th}>Nome</th>{personalData && <><th style={th}>E-mail</th><th style={th}>Tipo</th></>}{accountActions && <th style={th}>Ações</th>}</tr></thead><tbody>{studentList.map(student => <tr key={student.id}><td style={td}>{student.student_code}</td><td style={td}>{student.name}</td>{personalData && <><td style={td}>{student.email}</td><td style={td}>{student.person_type === "pf" ? "Pessoa física" : student.person_type === "pj" ? "Pessoa jurídica" : "Não informado"}</td></>}{accountActions && <td style={td}><WriteGuard locked={access.readOnly}><button onClick={() => editStudentName(student)}>Editar nome</button><button onClick={() => setPasswordResetTarget(student)} style={{ marginLeft: "8px" }}>Redefinir senha</button><button className="danger-action" onClick={() => deleteStudent(student)} style={{ marginLeft: "8px" }}>Excluir</button></WriteGuard></td>}</tr>)}</tbody></table></div>
   }
 
@@ -1729,6 +1787,11 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
             {renderStudentTable(standardStudents)}
           </details>}
           {events.map(event => {
+            const viewOnly = viewOnlyParticipants(access, event.id, participants)
+            if (viewOnly) return <details key={event.id} className="admin-collapse" style={{ marginTop: "10px" }}>
+              <summary>{event.name} ({viewOnly.length} participantes)</summary>
+              {renderStudentTable(viewOnly, {})}
+            </details>
             const eventStudents = students.filter(student => studentEventAssociations(student).some(item => String(item.id) === String(event.id)))
             const confirmedCount = eventStudents.filter(student => hasConfirmedEvent(student, event.id)).length
             return <details key={event.id} className="admin-collapse" style={{ marginTop: "10px" }}>
@@ -1788,8 +1851,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
   function renderCursosTab() {
     return (
       <>
-      <WriteGuard locked={access.readOnly}>
-      <div style={containerStyle}>
+      {access.shows.courseFiles ? <div style={containerStyle}>
         <h2>Cadastrar curso</h2>
 
         <form onSubmit={createCourse}>
@@ -1841,7 +1903,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
             }
             style={inputStyle}
           >
-            <option value="">{access.shows.platformContent ? "Curso público (visível pra todo mundo)" : "Selecione o evento"}</option>
+            <option value="">Curso público (visível pra todo mundo)</option>
 
             {scopedEvents.map(ev => (
               <option key={ev.id} value={ev.id}>
@@ -1899,8 +1961,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
             Criar curso
           </button>
         </form>
-      </div>
-      </WriteGuard>
+      </div> : <p style={{ ...containerStyle, color: "#64748b" }}>{COURSE_FILES_DENIED}</p>}
 
         <div style={containerStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
@@ -2018,7 +2079,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
                 </form>
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
-                  <label className="admin-file-action">
+                  {access.shows.courseFiles ? <label className="admin-file-action">
                     Trocar SCORM
                     <input
                       type="file"
@@ -2030,7 +2091,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
                         e.target.value = ""
                       }}
                     />
-                  </label>
+                  </label> : <p style={{ flexBasis: "100%", margin: 0, color: "#64748b", fontSize: "13px" }}>{COURSE_FILES_DENIED}</p>}
 
                   <button type="button" onClick={() => toggleCourseActive(course)}>
                     {course.active ? "Desativar" : "Ativar"}
@@ -2249,6 +2310,8 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
           Crie os módulos e as partes que aparecerão na carteira de frequência dos alunos.
         </p>
       </div>
+
+      {access.attendanceByEvent && <EventAttendance API_URL={API_URL} events={events} />}
 
       <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>

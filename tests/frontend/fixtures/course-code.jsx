@@ -61,7 +61,7 @@ window.fetch = async (resource, options = {}) => {
 }
 
 createRoot(document.getElementById('root')).render(mode === 'admin'
-  ? <AdminPage API_URL="/fixture-api" onBack={noop} account={{ is_admin: true }} />
+  ? <AdminPage API_URL="/fixture-api" onBack={noop} account={{ is_admin: true, is_master: true }} />
   : <Dashboard API_URL="/fixture-api" selectedStudent={student}
     courses={mode === 'progress' ? courses.filter(course => course.active) : noCourses}
     onOpenCourse={noop} onOpenReport={noop} onOpenAdmin={noop}

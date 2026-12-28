@@ -2,7 +2,7 @@
 // combinação de cargos, conta sem cargo, leitura de GET /roles/me e corpo de POST /roles.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, followAccess, panelAccess } from '../../src/utils/roles.js'
+import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, followAccess, panelAccess, viewOnlyParticipants } from '../../src/utils/roles.js'
 
 const TODAS = ['alunos', 'cursos', 'turmas', 'frequencia', 'eventos', 'acessos']
 const grant = (role, eventId = null) => ({ role, event_id: eventId })
@@ -25,7 +25,7 @@ test('delegado: igual ao mestre, sem a seção Cargos', () => {
   assert.equal(access.readOnly, false)
   assert.deepEqual(access.shows, {
     roles: false, accountActions: true, eventLifecycle: true,
-    platformContent: true, environments: true, personalData: true,
+    platformContent: true, environments: true, personalData: true, courseFiles: false,
   })
 })
 
@@ -40,7 +40,7 @@ test('administrador de evento: todas as abas, só os eventos dele, sem contas ne
   assert.equal(access.readOnly, false)
   assert.deepEqual(access.shows, {
     roles: false, accountActions: false, eventLifecycle: false,
-    platformContent: false, environments: false, personalData: true,
+    platformContent: false, environments: false, personalData: true, courseFiles: false,
   })
   assert.equal(access.coversEvent(7), true)
   assert.equal(access.coversEvent('7'), true)
@@ -143,4 +143,39 @@ test('Acompanhamento: comentários só nos cursos do professor', () => {
   const all = followAccess({ roles: [{ ...grant('professor', 7), course_codes: [] }] })
   assert.deepEqual(all.taughtCourses(7, courses), courses)
   assert.deepEqual(followAccess({ roles: [grant('empresa', 7)] }).taughtCourses(7, courses), [])
+})
+
+test('enviar ou trocar arquivo de curso é só do mestre', () => {
+  assert.equal(panelAccess({ is_admin: true, is_master: true, roles: [] }).shows.courseFiles, true)
+  for (const roles of [[grant('admin_delegado')], [grant('admin_evento', 7)], [grant('consulta')]]) {
+    assert.equal(panelAccess({ roles }).shows.courseFiles, false, roles[0].role)
+  }
+})
+
+test('só a consulta vê a frequência por evento', () => {
+  assert.equal(panelAccess({ roles: [grant('consulta')] }).attendanceByEvent, true)
+  for (const account of [{ is_master: true, roles: [] }, { roles: [grant('admin_delegado')] }, { roles: [grant('admin_evento', 7)] }]) {
+    assert.equal(panelAccess(account).attendanceByEvent, false)
+  }
+})
+
+test('administrador de evento que também consulta vê os participantes dos outros eventos', () => {
+  const participants = [
+    { student_code: 'A1', name: 'Ana', events: [{ event_id: 7 }, { event_id: 8 }] },
+    { student_code: 'B1', name: 'Bia', events: [{ event_id: 8 }] },
+    { student_code: 'C1', name: 'Caio', events: [] },
+  ]
+  const access = panelAccess({ roles: [grant('admin_evento', 7), grant('consulta')] })
+  assert.equal(access.participantsPath, '/views/students')
+  assert.equal(viewOnlyParticipants(access, 7, participants), null)
+  assert.deepEqual(viewOnlyParticipants(access, '8', participants), [
+    { id: 'A1', student_code: 'A1', name: 'Ana' },
+    { id: 'B1', student_code: 'B1', name: 'Bia' },
+  ])
+  assert.deepEqual(viewOnlyParticipants(access, 9, participants), [])
+  for (const roles of [[grant('admin_evento', 7)], [grant('consulta')], [grant('admin_delegado'), grant('consulta')]]) {
+    const other = panelAccess({ roles })
+    assert.equal(other.participantsPath, null)
+    assert.equal(viewOnlyParticipants(other, 8, participants), null)
+  }
 })

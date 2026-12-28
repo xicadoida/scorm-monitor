@@ -23,6 +23,7 @@ from auth_utils import (
     get_current_user,
     require_capability,
     require_in_scope,
+    require_master,
 )
 from event_utils import get_event_for_student, serialize_event, student_can_access_course
 from routes.tracks import published_filters, visible_scorm_path
@@ -107,10 +108,11 @@ async def upload_course(
     thumbnail_url: Optional[str] = Form(None),
     short_description: Optional[str] = Form(None),
     catalog_status: Optional[str] = Form("active"),
-    scope: Scope = Depends(require_capability("admin_write")),
+    # O pacote roda no mesmo endereço da plataforma e pode ler o login de quem
+    # o abre; por isso enviar, trocar ou apontar um pacote é só do mestre.
+    _: CurrentUser = Depends(require_master),
 ):
-    """Publica o pacote SCORM de um curso novo num ambiente do alcance de quem pede."""
-    require_in_scope(scope, event_id)
+    """Publica o pacote SCORM de um curso novo. Só o mestre."""
     if catalog_status not in CATALOG_STATUSES:
         return {"success": False, "message": "Status de catálogo inválido."}
     db = SessionLocal()
@@ -145,12 +147,11 @@ async def upload_course(
 async def replace_course_file(
     course_code: str,
     file: UploadFile = File(...),
-    scope: Scope = Depends(require_capability("admin_write")),
+    _: CurrentUser = Depends(require_master),
 ):
-    """Valida e publica com staging/journal, preservando os vínculos do curso."""
+    """Valida e publica com staging/journal, preservando os vínculos do curso. Só o mestre."""
     db = SessionLocal()
     try:
-        _require_course_in_scope(db, scope, course_code)
         course = db.query(Course).filter(
             Course.course_code == course_code,
             Course.active.is_(True),
@@ -177,9 +178,8 @@ async def replace_course_file(
 
 
 @router.post("/courses")
-def create_course(data: CourseCreateRequest, scope: Scope = Depends(require_capability("admin_write"))):
-    """Cadastra um curso num ambiente do alcance de quem pede."""
-    require_in_scope(scope, data.event_id)
+def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_master)):
+    """Cadastra um curso que aponta para um pacote já publicado. Só o mestre."""
     if data.catalog_status not in CATALOG_STATUSES:
         return {"success": False, "message": "Status de catálogo inválido."}
 

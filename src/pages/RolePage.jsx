@@ -1,6 +1,7 @@
 // Página "Acompanhamento", do professor e da empresa (tela provisória): participantes, frequência,
 // progresso e, para o professor, os comentários dos cursos dele. Mostra nomes, nunca e-mail nem código.
 import { useEffect, useState } from 'react'
+import AttendanceTable from '../components/AttendanceTable'
 import CourseComments from '../components/CourseComments'
 import { apiErrorMessage } from '../utils/comments'
 import { fetchPanelAccount, followAccess } from '../utils/roles'
@@ -12,15 +13,6 @@ const TAB_LABELS = {
   progresso: 'Progresso',
   cursos: 'Cursos'
 }
-
-// Situações que a API aceita no lançamento; "atividade_substitutiva" é calculada por ela.
-const MARK_LABELS = {
-  presente: 'Presente',
-  falta: 'Falta',
-  justificada: 'Falta justificada',
-  a_realizar: 'A realizar'
-}
-const STATUS_LABELS = { ...MARK_LABELS, atividade_substitutiva: 'Atividade substitutiva' }
 
 const PROGRESS_LABELS = {
   not_started: 'Não iniciado',
@@ -88,10 +80,7 @@ function StudentsTab({ API_URL, eventId }) {
   )
 }
 
-/**
- * Frequência do evento. Com `canMark`, cada parte ativa de módulo do próprio evento vira uma lista
- * de situações; módulo global e parte arquivada a API não deixa o professor alterar.
- */
+/** Frequência do evento; com `canMark`, lança a presença. */
 function AttendanceTab({ API_URL, eventId, canMark }) {
   const attendance = useApiData(API_URL, `/views/events/${eventId}/attendance`)
   const [saving, setSaving] = useState(false)
@@ -119,60 +108,18 @@ function AttendanceTab({ API_URL, eventId, canMark }) {
   }
 
   return (
-    <Loaded resources={[attendance]}>{() => {
-      const modules = attendance.data.modules.filter(module => module.parts.length > 0)
-      const students = attendance.data.students
-      const parts = modules.flatMap(module => module.parts.map(part => ({
-        ...part,
-        moduleName: module.name,
-        editable: canMark && part.active && module.event_id === eventId
-      })))
-
-      return <>
-        <h2>Frequência</h2>
-        <p className="role-muted">{canMark ? 'Escolha a situação para lançar a presença.' : 'Somente consulta.'}</p>
-        {saveError && <p role="alert" className="role-error">{saveError}</p>}
-        {parts.length === 0 ? <p>Nenhuma aula de frequência neste evento.</p> : students.length === 0 ? <p>Nenhum participante confirmado ainda.</p> : (
-          <div className="role-table-wrap"><table>
-            <thead>
-              <tr>
-                <th rowSpan={2}>Nome</th>
-                {modules.map(module => <th key={module.module_id} colSpan={module.parts.length}>{module.name}</th>)}
-                <th rowSpan={2}>Frequência</th>
-              </tr>
-              <tr>{parts.map(part => <th key={part.part_id}>{part.label}{!part.active && ' (arquivada)'}</th>)}</tr>
-            </thead>
-            <tbody>{students.map(student => {
-              const statuses = new Map(student.parts.map(item => [item.part_id, item.status]))
-              return (
-                <tr key={student.student_code}>
-                  <td>{student.name}</td>
-                  {parts.map(part => {
-                    const status = statuses.get(part.part_id) || 'a_realizar'
-                    return (
-                      <td key={part.part_id}>
-                        {part.editable ? (
-                          <select
-                            aria-label={`${student.name}: ${part.moduleName}, ${part.label}`}
-                            value={status}
-                            disabled={saving}
-                            onChange={event => mark(student.student_code, part.part_id, event.target.value)}
-                          >
-                            {!MARK_LABELS[status] && <option value={status} disabled>{STATUS_LABELS[status] || status}</option>}
-                            {Object.entries(MARK_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                          </select>
-                        ) : STATUS_LABELS[status] || status}
-                      </td>
-                    )
-                  })}
-                  <td>{student.percent === null ? '—' : `${student.percent}%`}</td>
-                </tr>
-              )
-            })}</tbody>
-          </table></div>
-        )}
-      </>
-    }}</Loaded>
+    <Loaded resources={[attendance]}>{() => <>
+      <h2>Frequência</h2>
+      <p className="role-muted">{canMark ? 'Escolha a situação para lançar a presença.' : 'Somente consulta.'}</p>
+      {saveError && <p role="alert" className="role-error">{saveError}</p>}
+      <AttendanceTable
+        attendance={attendance.data}
+        className="role-table-wrap"
+        eventId={eventId}
+        onMark={canMark ? mark : undefined}
+        saving={saving}
+      />
+    </>}</Loaded>
   )
 }
 

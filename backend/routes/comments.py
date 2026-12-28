@@ -5,8 +5,9 @@ reexibe; o aluno matriculado lê os públicos. Não há resposta do aluno, e o
 backend não filtra por ``about`` ou autor: isso é da tela.
 """
 from datetime import datetime
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 
 from access_control import Scope, teacher_courses
 from auth_utils import (
@@ -28,6 +29,8 @@ COMMENTS_DENIED = "Você não tem acesso aos comentários deste curso."
 ONLY_TEACHER = "Só o professor do curso pode comentar."
 ONLY_AUTHOR = "Só o autor pode alterar este comentário."
 COMMENT_NOT_FOUND = "Comentário não encontrado."
+# Acima do inteiro da coluna o banco levanta erro em vez de não achar; o pedido dá 422.
+CommentId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 
 def _find_course(db, course_code: str) -> Course | None:
@@ -62,7 +65,7 @@ def _require_teacher(
 
 
 def _require_author(
-    comment_id: int, current_user: CurrentUser = Depends(get_current_user),
+    comment_id: CommentId, current_user: CurrentUser = Depends(get_current_user),
 ) -> CurrentUser:
     """403 para quem não é o autor ainda professor do curso.
 
@@ -189,7 +192,7 @@ def create_comment(
 
 @router.put("/comments/{comment_id}")
 def update_comment(
-    comment_id: int,
+    comment_id: CommentId,
     data: CourseCommentUpdateRequest,
     current_user: CurrentUser = Depends(_require_author),
 ):
@@ -205,7 +208,7 @@ def update_comment(
 
 
 @router.delete("/comments/{comment_id}")
-def delete_comment(comment_id: int, current_user: CurrentUser = Depends(_require_author)):
+def delete_comment(comment_id: CommentId, current_user: CurrentUser = Depends(_require_author)):
     """Apaga um comentário próprio para todos; a linha fica, com ``deleted_at``."""
     with SessionLocal() as db:
         db.get(CourseComment, comment_id).deleted_at = datetime.utcnow()
@@ -236,7 +239,7 @@ def _set_hidden(comment_id: int, current_user: CurrentUser, scope: Scope, hidden
 
 @router.post("/comments/{comment_id}/hide")
 def hide_comment(
-    comment_id: int,
+    comment_id: CommentId,
     current_user: CurrentUser = Depends(get_current_user),
     scope: Scope = Depends(require_capability("comment_moderate")),
 ):
@@ -246,7 +249,7 @@ def hide_comment(
 
 @router.post("/comments/{comment_id}/unhide")
 def unhide_comment(
-    comment_id: int,
+    comment_id: CommentId,
     current_user: CurrentUser = Depends(get_current_user),
     scope: Scope = Depends(require_capability("comment_moderate")),
 ):

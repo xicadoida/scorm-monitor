@@ -1,6 +1,6 @@
 // Comentários de um curso: lista, menu Filtrar, escrita do professor e moderação do administrador.
 // O que aparece segue `can_write` e `can_moderate` da API; sem os dois, é só a lista.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ABOUT_LABELS,
   COMMENT_MAX_LENGTH,
@@ -65,6 +65,11 @@ function CommentForm({ value, onChange, onSubmit, onCancel, busy, submitLabel, b
 /** Botão "Filtrar" com o painel dos três critérios e "Limpar filtros". */
 function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
   const [open, setOpen] = useState(false)
+  const panel = useRef(null)
+  // Dentro de uma janela com rolagem (detalhe do curso), o painel abre abaixo da borda visível.
+  useEffect(() => {
+    if (open) panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [open])
   const active = Object.values(filters).filter(Boolean).length
   const set = field => event => onChange({ ...filters, [field]: event.target.value })
 
@@ -75,6 +80,7 @@ function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
       </button>
       {open && (
         <div
+          ref={panel}
           role="group"
           aria-label="Filtrar comentários"
           onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}

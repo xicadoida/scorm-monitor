@@ -94,27 +94,28 @@
 93,20,02,✅,"Modelo de cargos, migração e cálculo de permissões","Implementada e verificada: APROVADO (27/12/2026). Não commitada"
 94,20,03,✅,"Conceder cargos e administrador delegado (backend)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
 95,20,04,✅,"Administrador de evento (backend)","Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada"
-96,20,05,⏳,"Consulta, empresa e professor (backend)","Implementada (27/12/2026); aguarda verificação. Não commitada"
-97,20,06,⏳,"Comentários do professor (backend)","Planejada (27/12/2026); depende de: Fases 02 e 05"
-98,20,07,⏳,"Tela provisória de cargos e painel por cargo","Planejada (27/12/2026); depende de: Fases 03 a 05"
-99,20,08,⏳,"Tela provisória do professor e da empresa, e comentários","Planejada (27/12/2026); depende de: Fases 05 a 07"
-100,21,01,⏳,"Estudar como o mestre baixa e confere o pacote SCORM","Planejada (24/12/2026): só documento; sem dependência"
-101,21,02,⏸️,"Planejar a solução para baixar o pacote SCORM (planejador)","Bloqueada: depende da Fase 01 verificada e da decisão do dono"
-102,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par e o estilo dos comentários (dúvida 13); cargos já decididos (Bloco 20)"
-103,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-104,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-105,10,11,⏸️,"Backend e números, par Essentials e Hands On conta como um só",Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
-106,10,12,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão",Bloqueada: depende da Fase 11 e da escolha do dono no protótipo curso_par.html
-107,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-108,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-109,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-110,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-111,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
-112,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-113,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-114,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-115,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-116,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
-117,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-118,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-119,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+96,20,05,✅,"Consulta, empresa e professor (backend)","Implementada (27/12/2026); aguarda verificação. Não commitada"
+97,20,06,✅,"Comentários do professor (backend)","Planejada (27/12/2026); depende de: Fases 02 e 05"
+98,20,07,✅,"Tela provisória de cargos e painel por cargo","Planejada (27/12/2026); depende de: Fases 03 a 05"
+99,20,08,✅,"Tela provisória do professor e da empresa, e comentários","Planejada (27/12/2026); depende de: Fases 05 a 07"
+100,20,09,✅,"Envio de curso só pelo mestre e ajustes da verificação","Planejada (28/12/2026); depende de: Fases 02 a 08"
+101,21,01,⏳,"Estudar como o mestre baixa e confere o pacote SCORM","Planejada (24/12/2026): só documento; sem dependência"
+102,21,02,⏸️,"Planejar a solução para baixar o pacote SCORM (planejador)","Bloqueada: depende da Fase 01 verificada e da decisão do dono"
+103,10,00,⏸️,"Reavaliar e reorganizar as fases pendentes com as decisões (planejador)","Bloqueada: roda antes das Fases 09 a 12, depois de o dono decidir o par e o estilo dos comentários (dúvida 13); cargos já decididos (Bloco 20)"
+104,10,09,⏸️,Cartão de trilha da jornada com no máximo 10 pontos no caminho,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+105,10,10,⏸️,Favoritar uma trilha,Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+106,10,11,⏸️,"Backend e números, par Essentials e Hands On conta como um só",Em espera por decisão do dono (24/12/2026): aguardar todas as decisões do Bloco 10
+107,10,12,⏸️,"Frontend, tela da trilha mostra o par como um só e o pop-up escolhe a versão",Bloqueada: depende da Fase 11 e da escolha do dono no protótipo curso_par.html
+108,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+109,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+110,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+111,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
+112,12,—,💡,Aba Conta: prévia com 6 estilos e ordem livre,Aguardando a escolha do dono (sem fase ainda)
+113,18,01,⏸️,Medição do que o pacote Rise 360 grava,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+114,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+115,18,03,⏸️,"Painel admin, botão de zerar",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+116,18,04,⏸️,"Backend, percentual real do curso",Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+117,18,05,⏸️,Telas com o percentual real e roteiro de teste,Em espera por decisão do dono (23/12/2026): só depois das outras pendências
+118,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
+119,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+120,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"

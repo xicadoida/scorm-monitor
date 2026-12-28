@@ -2,7 +2,7 @@
 
 # Bloco 23 · Modo admin com a marca
 
-Falta você: a 8, a 14 e escolher a janela de e-mail (7). As fases foram replanejadas; a 7 trava a Fase 20 e a 8 trava a Fase 21.
+Falta você: a 14. A 7 (estilo do e-mail, E9) e a 8 (retenção) já estão fechadas; a Fase 20 e a Fase 21 estão liberadas.
 
 <a id="indice"></a>
 ## Índice
@@ -16,7 +16,7 @@ Falta você: a 8, a 14 e escolher a janela de e-mail (7). As fases foram replane
 | [5](#d5) | ✅ | Como voltar do admin para o aluno |
 | [6](#d6) | ✅ | De onde vem a lista de pacotes SCORM |
 | ↳ [6.1](#d6) | 🤖 | Baixar o SCORM de volta |
-| [7](#d7) | 🟡 | O que o sistema envia por e-mail |
+| [7](#d7) | ✅ | O que o sistema envia por e-mail |
 | [8](#d8) | ✅ | Retenção por capítulo, com o Bloco 18 parado |
 | [9](#d9) | ✅ | Adicionar em lote é por JSON |
 | [10](#d10) | 🤖 | Item do lote que já existe |
@@ -154,7 +154,7 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 ---
 
 <a id="d7"></a>
-## 7 · 🟡 O que o sistema envia por e-mail
+## 7 · ✅ O que o sistema envia por e-mail
 
 **Contexto:** o protótipo tem o botão `Enviar lembrete` e três regras: lembrete após 7 dias sem acesso, reenvio de convite de evento após 5 dias, e sugestão do próximo curso da trilha. E-mail enviado a aluno não volta.
 
@@ -168,7 +168,9 @@ Por enquanto o painel vai deixar **ver, publicar e ocultar** trilhas, que já fu
 
 🤖 Enquanto você não disser outra coisa, vale o **A** para o envio: nada sai sozinho.
 
-📢 **Pendências:** escolher o estilo (E0 a E10) na prévia `_plan/Implementacao/Bloco_23/modelos/email.html`. 🤖 A edição fica em `Automação` → `Regras automáticas`, onde as regras já estão no protótipo; o E10 mostra a outra saída, um item `E-mails` no menu. A tela fica na **Fase 20**, travada até a escolha; o envio manual é a Fase 17 e não espera.
+📝 **Escolha do estilo (28/12/2026):** **E9, prévia ao lado**, pelo link `_plan/Implementacao/Bloco_23/modelos/email.html#ltxbr-E9-111-1`. As regras ficam à esquerda e, à direita, o e-mail da regra aberta, sempre à vista. A edição fica em `Automação` → `Regras automáticas`, sem item novo no menu (isso seria o E10). Partes na ordem original (logo, título, texto, botão, rodapé), com logo, botão e rodapé ligados.
+
+📢 **Pendências:** nenhuma. A **Fase 20** foi liberada com essa escolha. O envio manual é a Fase 17 e não espera.
 
 [⬆️ Voltar ao índice](#indice)
 

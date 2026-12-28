@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · Dúvida 8 decidida e e-mail em duas camadas (Bloco 23)
+## 2026-12-28 · Decisões do Bloco 22 (visual) e do Bloco 23 (e-mail E9)
 **Estado:** pendente
+
+Só planejamento. Bloco 22: visual escolhido pelo link `#cab-E1-m-cmk-g1-x2-u1` (dúvida 4 nova). Bloco 23: estilo do e-mail E9 pelo link `#ltxbr-E9-111-1`, com a dúvida 7 fechada e a Fase 20 liberada. Índice e READMEs atualizados.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_22/README.md _plan/_duvidas/Bloco_22_painel_de_permissoes.md _plan/Implementacao/Bloco_23/Fase_20.md _plan/Implementacao/Bloco_23/README.md _plan/_duvidas/Bloco_23_painel_admin.md _plan/Implementacao/indice.md
+git commit -m "plan: escolhe o visual do bloco 22 e o e-mail E9 do bloco 23
+
+- bloco 22: visual escolhido pelo link cab-E1-m-cmk-g1-x2-u1 (duvida 4)
+- bloco 23: estilo E9 do e-mail, duvida 7 fechada e fase 20 liberada
+- indice e READMEs atualizados"
+git push
+```
+
+---
+
+## 2026-12-28 · Dúvida 8 decidida e e-mail em duas camadas (Bloco 23)
+**Estado:** commitado (a6ae2b3)
 
 Só planejamento. Dúvida 8 decidida: a Fase 21 (retenção por capítulo) faz o gráfico dentro do Bloco 23, sem esperar o Bloco 18, que segue em espera. Dúvida 15: cada evento pode ter o próprio texto de e-mail, que nasce com o padrão. Dúvida 16 (cores do e-mail) resolvida pelo planejador. Prévia do e-mail em duas camadas (IAClube e eventos). Fase 21 de bloqueada a pendente.
 

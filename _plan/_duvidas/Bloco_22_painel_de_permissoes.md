@@ -2,7 +2,7 @@
 
 # Dúvidas do Bloco 22 · painel de permissões
 
-Três decisões do dono registradas (1, 2 e 3), nenhuma aberta. Prévia: `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`. Ainda não há fases.
+Quatro decisões do dono registradas (1 a 4), nenhuma aberta. Prévia: `_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`. Ainda não há fases.
 
 <a id="indice"></a>
 ## Índice
@@ -12,6 +12,7 @@ Três decisões do dono registradas (1, 2 e 3), nenhuma aberta. Prévia: `_plan/
 | [1](#d1) | ✅ | Prioridade maior só altera prioridade menor |
 | [2](#d2) | ✅ | Editar poderes de um cargo só até o teto |
 | [3](#d3) | ✅ | Qual a ordem de prioridade dos cargos |
+| [4](#d4) | ✅ | Visual escolhido para o painel de permissões |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -59,5 +60,26 @@ Três decisões do dono registradas (1, 2 e 3), nenhuma aberta. Prévia: `_plan/
 ❓ **Pergunta:** A, B ou C?
 
 📝 **Decisão:** A (28/12/2026). Ordem de prioridade: Mestre > Delegado > Administrador de evento > Consulta > Professor = Empresa. Professor e empresa ficam no mesmo nível e nenhum altera o outro.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d4"></a>
+## 4 · ✅ Visual escolhido para o painel de permissões
+
+**Contexto:** a prévia `painel_permissoes_admin.html` tem 4 estilos da lista, 5 formas de conceder cargo, 4 de editar o que cada cargo pode, 4 pop-ups de conceder e 3 blocos que se reordenam. Faltava escolher uma combinação para planejar.
+
+📝 **Decisão:** a combinação do link `#cab-E1-m-cmk-g1-x2-u1` (28/12/2026):
+
+- **Ordem dos blocos:** 1º Conceder um cargo, 2º O que cada cargo pode (matriz), 3º Pessoas e cargos.
+- **Lista de pessoas:** E1 tabela de pessoas.
+- **Quem olha:** administrador mestre.
+- **Interruptores ligados:** pedir confirmação antes de revogar · mostrar o mestre fixo · manter KPIs, perfis e últimos acessos de hoje.
+- **Conceder cargo:** G1 formulário no cartão.
+- **O que cada cargo pode:** X2 um cartão por cargo.
+- **Pop-up de conceder cargo:** U1 formulário em grade.
+
+Próximo passo: planejar as fases com essa combinação como premissa.
 
 [⬆️ Voltar ao índice](#indice)

@@ -1,13 +1,13 @@
 # Bloco 23 · Fase 20: Tela de e-mails e regras
 
-Status: bloqueada
+Status: pendente
 
 ## Pedido
 O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo o que ele mostra funcionando. A aba `E-mails`: editar o que o sistema envia e ver as regras.
 
 ## Premissas
-- **Falta o dono escolher** o estilo da prévia `modelos/email.html` (de E0 a E10), a ordem das partes do e-mail e quais partes aparecem. Quem desbloqueia escreve a escolha aqui.
-- A prévia é o próprio painel do protótipo com a edição de e-mail por cima. No E0 nada muda além do botão `Editar e-mail` em cada linha de `Automação → Regras automáticas`, abrindo a janela padrão do painel. Só o E10 cria o item `E-mails` no menu.
+- **Escolha do dono (dúvida 7): estilo E9, prévia ao lado** (`modelos/email.html#ltxbr-E9-111-1`). Em `Automação → Regras automáticas`, as regras ficam à esquerda e o e-mail da regra aberta à direita, sempre à vista. Sem item novo no menu.
+- **Partes do e-mail:** ordem original (logo, título, texto, botão, rodapé). Logo, botão e rodapé ligados; título e texto sempre aparecem. A escolha não liga `Mostrar 3 eventos`.
 - A tela avisa que o disparo automático ainda não está ativo (ver Bloco X); as regras nascem desligadas, mesmo que a prévia mostre duas ligadas.
 - Variáveis clicáveis, prévia do e-mail, `Restaurar o padrão`, `Enviar teste para mim` e `Salvar` (rotas da Fase 17).
 - Ao terminar, acrescentar a tela ao roteiro de teste.
@@ -22,7 +22,6 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 
 ## Depende de
 - Fase 17
-- Escolha do dono na prévia (dúvida 7)
 
 ## Escopo
 - Pode mexer: `src/pages/admin/`, `src/components/admin/`, `src/utils/roles.js`, a constante de ordem no backend, testes, o roteiro.

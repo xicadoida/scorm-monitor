@@ -4,6 +4,14 @@
 
 Origem: pedido "Bloco 22: painel de permissões". Referência: aba "Acessos e perfis" de `src/pages/AdminPage.jsx` e Fases 02, 07 e 08 do Bloco 20.
 
+## Escolha do visual (28/12/2026)
+Link escolhido: `modelos/painel_permissoes_admin.html#cab-E1-m-cmk-g1-x2-u1`. Decisão completa em `_plan/_duvidas/Bloco_22_painel_de_permissoes.md` (dúvida 4).
+- Ordem: Conceder um cargo, O que cada cargo pode (matriz), Pessoas e cargos.
+- Lista: E1 tabela de pessoas · quem olha: mestre · interruptores: confirmar antes de revogar, mestre fixo e KPIs ligados.
+- Conceder: G1 formulário no cartão · matriz: X2 um cartão por cargo · pop-up de conceder: U1 formulário em grade.
+
+Próximo passo: planejar as fases com essa escolha como premissa.
+
 ## A prévia
 `modelos/painel_permissoes_admin.html` (abre com duplo clique; autônoma, dados fictícios, sem e-mail real). Menu "Protótipo ▸" no canto superior esquerdo, começa aberto.
 

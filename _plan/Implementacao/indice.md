@@ -115,7 +115,7 @@
 | 21 | [02](Bloco_21/Fase_02.md) | Planejar a solução para baixar o pacote SCORM (planejador) | dispensada | n/a |
 | 21 | [03](Bloco_21/Fase_03.md) | Backend, baixar o pacote SCORM publicado (só o mestre) | pendente | nada |
 | 21 | [04](Bloco_21/Fase_04.md) | Painel, botão Baixar SCORM | pendente | Fase 03 |
-| 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | prévia pronta, aguarda escolha | nada |
+| 22 | (sem fase ainda) | Painel de permissões (cargos): visual definitivo, 4 estilos | visual escolhido (`#cab-E1-m-cmk-g1-x2-u1`), aguarda planejamento | nada |
 | 23 | [00](Bloco_23/Fase_00.md) | A dock do aluno não muda (linha de base) | pendente | nada |
 | 23 | [01](Bloco_23/Fase_01.md) | Base visual e barra do modo admin | pendente | nada |
 | 23 | [02](Bloco_23/Fase_02.md) | Início e busca | pendente | Fase 01 |
@@ -136,7 +136,7 @@
 | 23 | [17](Bloco_23/Fase_17.md) | Backend: e-mails do sistema | pendente | nada |
 | 23 | [18](Bloco_23/Fase_18.md) | Início completo: lembrete e vincular | pendente | Fase 02, Fase 14, Fase 17 |
 | 23 | [19](Bloco_23/Fase_19.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 e 12 a 18 |
-| 23 | [20](Bloco_23/Fase_20.md) | Tela de e-mails e regras | bloqueada | Fase 17, Escolha do dono na prévia (dúvida 7) |
+| 23 | [20](Bloco_23/Fase_20.md) | Tela de e-mails e regras | pendente | Fase 17 |
 | 23 | [21](Bloco_23/Fase_21.md) | Retenção por capítulo | pendente | Fase 14 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |

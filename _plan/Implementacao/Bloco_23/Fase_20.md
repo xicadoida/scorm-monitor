@@ -19,8 +19,8 @@ Decisões do dono (dúvidas 7, 15 e 16 do Bloco 23, 28/12/2026):
 - No celular (até 1100 px) as duas colunas viram uma: as regras em cima e o e-mail embaixo. O texto mínimo é de 15 px.
 - A prévia `modelos/email.html` é o desenho; o `Protótipo` do arquivo e os estilos E0 a E8 e E10 não são copiados.
 - Ao terminar, acrescentar a tela ao roteiro de teste (`_plan/Implementacao/Bloco_23/roteiro_de_teste.md`); se o arquivo ainda não existir (a Fase 19 o cria), criar com a seção `Regras automáticas` e deixar o resto para a Fase 19.
-- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/email.html` (e o `painel_admin.html`, estilo V4, para a casca). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
-- Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem).
+- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/email.html` (e o `painel_admin_v2.html`, estilo V4, para a casca). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
+- Vale o desenho: disposição, cartões, janelas, botões e selos. Não há gaveta (painel lateral): o que o desenho antigo abre de lado abre em janela (pop-up). Cores de `src/styles/theme.js`, sem modo escuro (o site não tem).
 - Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
 - Nada do que o painel faz hoje some. Antes de entregar, confira pelo glossário em `_plan/Implementacao/Bloco_X/glossario/` e pelo código atual.
 - `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.

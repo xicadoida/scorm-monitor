@@ -3,15 +3,18 @@
 Status: pendente
 
 ## Pedido
-O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Refazer a aba `Eventos` como no protótipo (`v=ev`): cartões com faixa nas cores do evento, ficha em gaveta e janela `Criar` / `Editar evento` com pré-visualização.
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Refazer a aba `Eventos` como no protótipo (`v=ev`): cartões com faixa nas cores do evento, ficha em janela (pop-up) e janela `Criar` / `Editar evento` com pré-visualização.
 
 ## Premissas
 - Todos os campos de hoje continuam (nome, logo, ícone, endereço, cores, nome do item, progresso, rodapé e logos de apoio, aparecer na escolha de ambiente), no desenho da janela do protótipo.
 - Descrição e código do evento entram na Fase 16. Sem calendário dentro do formulário (as aulas ficam na Fase 08).
 - Ficha: números, convites e e-mails, participantes confirmados, atividades substitutivas, `Visualizar ambiente` e arquivar (digitar `EXCLUIR`; o botão diz `Arquivar evento`).
 - Criar e arquivar só com `shows.eventLifecycle`; administrador de evento edita só os dele.
-- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
-- Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
+- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin_v2.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API. É o desenho novo do dono e substitui o `painel_admin.html`; o que ele tiver a mais e esta fase não descreve fica de fora (tela `Pareadores` e botões `Parear`, `Permissões admin`, pílula `← Visão do aluno` solta e o bloco `Ícone e Header da plataforma do evento`).
+- Vale o desenho: disposição, cartões, janelas, botões e selos. Não há gaveta (painel lateral): o que o desenho antigo abre de lado abre em janela (pop-up). Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
+- Desenho novo, em relação ao antigo: a ficha abre em janela; o cartão e a ficha ganham o selo `Arquivado` quando o evento está arquivado. 🤖 O desenho também mostra `Restaurar evento`, mas a API só arquiva (revoga os vínculos e não tem rota de restauração): não há `Restaurar`, e `Arquivar evento` continua pedindo para digitar `EXCLUIR`, porque é difícil de desfazer.
+- Campos com `*` na janela `Criar` / `Editar evento`: `Nome`, `Cor principal` e `Cor de destaque` (e `Código` e `Descrição`, que entram na Fase 16). Sem nome, o botão avisa (`Informe o nome do evento`) e não envia.
+- O bloco `Ícone e Header da plataforma do evento` e a pré-visualização da header do desenho novo **não entram nesta fase**: dependem da dúvida 20 (aberta). Nenhum botão ou campo no lugar deles.
 - Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
 - A logo do painel é `/logo-iaclube_menos.svg` (`public/`), pedida pelo dono. O arquivo tem margem vazia: em 64 px de altura com `margin:-8px 0 -8px -10px`, o desenho fica com uns 48 px e o cabeçalho não cresce. As telas do aluno continuam com a logo delas.
 - Nesta fase nenhuma API, banco ou permissão muda. O que a API ainda não sustenta não aparece aqui (o que é novo entra nas Fases 12 em diante): nada de botão sem efeito nem aviso `simulado`.

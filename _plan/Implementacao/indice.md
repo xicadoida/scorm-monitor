@@ -148,6 +148,7 @@
 | 23 | [19](Bloco_23/Fase_19.md) | Celular, limpeza e roteiro de teste | pendente | Fases 01 a 09 e 12 a 18 |
 | 23 | [20](Bloco_23/Fase_20.md) | Tela de e-mails e regras (grupo Automação) | pendente | Fases 01 e 17 |
 | 23 | [21](Bloco_23/Fase_21.md) | Retenção por capítulo | pendente | Fase 14 |
+| 23 | [22](Bloco_23/Fase_22.md) | Varredura de sobras e remoção (gaveta e outros restos) | pendente | Fases 01 a 09 e 12 a 21 |
 | 24 | [01](Bloco_24/Fase_01.md) | API: respostas de erro padronizadas (500 com CORS, 404, 405, 422) | pendente | nada |
 | 24 | [02](Bloco_24/Fase_02.md) | Frontend: dicionário e classificação de falhas (utilitário puro) | pendente | nada |
 | 24 | [03](Bloco_24/Fase_03.md) | Frontend: tela de erro, rede de segurança do app, faixa sem conexão e API fora no início | pendente | Fase 02 |

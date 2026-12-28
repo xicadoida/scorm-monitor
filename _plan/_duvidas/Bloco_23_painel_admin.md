@@ -28,6 +28,9 @@ Nada falta de você. A 7 (estilo do e-mail, E9), a 8 (retenção), a 14 (arquivo
 | [16](#d16) | 🤖 | De onde vêm as cores do e-mail |
 | [17](#d17) | ✅ | Bloco 23 antes do 22; acompanhamento fica no 22 |
 | [18](#d18) | ✅ | A Fase 09 mexe na aba Acessos e perfis? |
+| [19](#d19) | 🤖 | Sem gaveta: ficha em pop-up |
+| [20](#d20) | 🔴 | Ícone e cabeçalho da plataforma do evento |
+| [21](#d21) | 🤖 | Ressalvas da Fase 01: selo, foco e celular |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -382,5 +385,45 @@ Sobre o que isso muda na aba Acessos e perfis, ver a [18](#d18).
 📝 **Decisão (28/12/2026):** **B**. Nas palavras do dono: "apesar de no protótipo a gente ter definido a aba de acompanhamento, eu não quero que implemente nada relacionado a essa aba do que está descrito no bloco 23. Nós vamos deixar o que a gente definiu no bloco 22 como o que será implementado nessa aba."
 
 🤖 **Como ficou nas fases:** a Fase 09 do Bloco 23 faz só `Turmas e matrículas`. Até o Bloco 22 rodar, o item `Acessos e perfis` continua no menu `Acompanhamento` e abre a aba como ela é hoje, com a seção `Cargos`, dentro da casca nova (Fase 01), sem refazer nada: assim nada do que o painel faz some entre um bloco e outro. O Bloco 22 ganhou a Fase 10, que cria `AcessosTab.jsx` no visual novo (parte de cima do protótipo `painel_permissoes_admin.html`), e as Fases 06 a 09 dele passaram a depender da 10. A Fase 19 do Bloco 23 deixa essa aba fora da limpeza e da conferência de celular.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d19"></a>
+## 19 · 🤖 Sem gaveta: a ficha abre em janela (pop-up)
+
+**Contexto:** As fases foram escritas sobre o `painel_admin.html`, em que a ficha do aluno e a do evento abrem numa gaveta lateral. No protótipo novo, `painel_admin_v2.html`, as duas abrem em pop-up.
+
+🤖 **Resolvida por mim:** nenhuma tela usa gaveta, pela sua fala em 28/12/2026 ("A gente não usa gaveta em lugar nenhum") e pelo protótipo novo. Fases 01, 03 e 07 acertadas; as Fases 01 a 03 passam a apontar para o `painel_admin_v2.html`. Ainda em 28/12/2026, a pedido do dono ("considerando a V4 do painel"), as Fases 02 a 21 foram revistas contra o `painel_admin_v2.html`, estilo V4, e passaram a apontar para ele; a Fase 01 não foi tocada porque já estava em implementação. Do v2 entram: campos obrigatórios com `*`, lote sem seletor de modo, sem selo `Com SCORM`. Não entram: `Pareadores`, `Permissões admin`, a pílula `← Visão do aluno` solta, `Restaurar evento` (a API só arquiva) e o bloco de header do evento (dúvida 20, aberta).
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d20"></a>
+## 20 · 🔴 Ícone e cabeçalho da plataforma de cada evento
+
+**Contexto:** O `painel_admin_v2.html` traz uma função que nenhuma fase descreve: escolher o ícone e os itens do cabeçalho da plataforma de cada evento, com pré-visualização "como aluno".
+
+- **A ⭐ Entrar no Bloco 23, como fase nova no fim.** 👍 o painel fica igual ao protótipo. 👎 bloco maior, com backend novo.
+- **B Ficar para depois, em bloco próprio.** 👍 o Bloco 23 não cresce. 👎 o painel sai sem essa parte do protótipo.
+
+⭐ **Recomendação:** A, porque o pedido do bloco é ter funcionando tudo o que o protótipo mostra.
+
+❓ **Pergunta:** A ou B?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d21"></a>
+## 21 · 🤖 Ressalvas da Fase 01: selo, foco e celular
+
+**Contexto:** A Fase 01 saiu APROVADO COM RESSALVAS. São três pontos pequenos.
+
+🤖 **Resolvida por mim:**
+
+| Ponto | Como fica |
+|---|---|
+| Selo `Perfil:` abaixo do título, que o desenho novo não tem | Sai na Fase 02 |
+| Cantinho aberto: clicar num campo deixa o foco no campo, e a fase dizia que voltava ao botão redondo | Fica como está: o foco vai para onde você clicou |
+| Em 375 px, blocos de `Frequência` passam um pouco da tela | Fica para a fase de celular (19) |
+
+Aceitar a Fase 01 com essas ressalvas continua sendo seu; mandar seguir para a Fase 02 vale como aceite.
 
 [⬆️ Voltar ao índice](#indice)

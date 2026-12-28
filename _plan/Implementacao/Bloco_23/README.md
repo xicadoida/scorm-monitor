@@ -16,8 +16,11 @@ Nenhuma fase implementada.
 | 19 | celular, limpeza e roteiro de teste |
 | 20 | tela `Regras automáticas` (grupo `Automação`), no estilo E9 da prévia: quatro regras em duas camadas, texto próprio por evento (dúvidas 7, 15 e 16 decididas) |
 | 21 | retenção por capítulo, sem depender do Bloco 18 (dúvida 8) |
+| 22 | varredura de sobras no front-end do painel (gaveta, pareadores, código sem uso) e remoção do que for provadamente sem uso; roda por último |
 
 Estilo V4. Decisões em `_plan/_duvidas/Bloco_23_painel_admin.md`.
+
+**Desenho de referência das fases 01 a 21:** `modelos/painel_admin_v2.html`, estilo V4 (cópia nova do dono; o `painel_admin.html` fica só como histórico). Do v2 não entram: tela `Pareadores` e botões `Parear` (dúvida 6), `Permissões admin` e `Acessos e perfis` (Bloco 22), a pílula `← Visão do aluno` solta (vale o cantinho E6 da Fase 01) e o bloco `Ícone e Header da plataforma do evento` (dúvida 20, aberta). Sem gaveta: a ficha do aluno e a do evento abrem em janela (dúvida 19). Entram do v2: campos obrigatórios com `*` e mensagem curta, lote sem seletor de modo, sem selo `Com SCORM` nos cartões e nas linhas da trilha.
 
 ## Prévia da volta ao aluno
 `modelos/voltar_aluno.html` (duplo clique; autônoma, dados fictícios; fontes do Google). Versão enxuta do painel, com a tela do aluno simulada: clicar na volta vai para ela, e `Painel admin` na dock traz de volta. Menu `Protótipo` no canto superior esquerdo.
@@ -66,7 +69,7 @@ Também no menu: ordem das partes do e-mail e logo, botão e rodapé. A escolha 
 No menu, `Mostrar 3 eventos` mostra um bloco por evento, cada um com seu liga/desliga e seu texto. Todo evento nasce com o texto padrão e pode trocar o dele (dúvida 15). O texto padrão não pede "do" nem "da" antes do nome do evento. São quatro e-mails, um por regra. Textos, variáveis (`{nome}`, `{curso}`...) e o rodapé "não quero receber" são sugestão. Ao implementar, a logo do e-mail precisa ser PNG: leitor de e-mail não mostra SVG. Se o `painel_admin.html` mudar, esta prévia não acompanha sozinha.
 
 ## A prévia
-`modelos/painel_admin.html` (abre com duplo clique; dados fictícios; nada é salvo). Botão **Protótipo** no canto inferior direito.
+`modelos/painel_admin_v2.html` (desenho de referência; abre com duplo clique; dados fictícios; nada é salvo; o `painel_admin.html` é a versão anterior). Botão **Protótipo** no canto inferior direito.
 
 | Controle | Opções |
 |---|---|

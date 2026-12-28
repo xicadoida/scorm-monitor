@@ -24,6 +24,9 @@ Status geral (23/12/2026): o dono respondeu a 1 e a 2; 5 foram resolvidas pelo C
 | [12](#d12) | 🤖 | Alcance da busca nova |
 | [13](#d13) | ✅ | Qual estilo dos comentários do professor no pop-up |
 | [14](#d14) | 🤖 | Acertos das fases antes de implementar |
+| [15](#d15) | 🔴 | Trilha com 10 pontos quebra em duas linhas |
+| [16](#d16) | 🔴 | Desfavoritar trilha que virou restrita |
+| [17](#d17) | 🤖 | Escolhas menores das Fases 09 a 14 |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -343,5 +346,58 @@ User: A; se estiver buscando em trilhas aparecem apenas trilhas... agora se for 
 | 14 (nova) | Sua decisão de abrir o pop-up em todas as listas não tinha fase | Fase criada |
 
 ⚠️ No par, o comentário "Curso todo" fica gravado numa das versões: quem só está matriculado na outra não o vê.
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d15"></a>
+## 15 · 🔴 Trilha com 10 pontos quebra em duas linhas
+
+**Contexto:** A Fase 10 limitou o caminho do cartão de trilha a 10 pontos, supondo que 10 cabem em uma linha. Na prática, com a janela em 1100 px e em 561 px a capa fica estreita e os 10 pontos quebram em 8 + 2. Com até 9 pontos nunca quebra.
+
+- **A ⭐ Encolher o espaço entre os pontos** só quando forem 10. 👍 mantém o limite de 10 que você pediu. 👎 pontos um pouco mais juntos nessas larguras.
+- **B Baixar o limite para 9.** 👍 nenhuma mudança de desenho. 👎 contraria o "no máximo 10".
+- **C Aceitar a quebra.** 👍 nada a fazer. 👎 duas linhas em duas larguras.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d16"></a>
+## 16 · 🔴 Desfavoritar trilha que virou de acesso restrito
+
+**Contexto:** A Fase 12 fez o favoritar seguir as mesmas recusas da visita. Efeito colateral: se o aluno favorita uma trilha e depois ela vira restrita para ele, ela continua na jornada dele como favorita, mas o pedido de desmarcar é recusado (403).
+
+- **A ⭐ Desmarcar é sempre permitido** para quem tem a marca. 👍 ninguém fica preso a uma favorita. 👎 pequena mudança no backend.
+- **B A marca some sozinha** da jornada quando a trilha vira restrita. 👍 jornada limpa. 👎 a marca volta se o acesso voltar, o que pode confundir.
+- **C Deixar como está.** 👎 favorita que não sai.
+
+⭐ **Recomendação:** A.
+
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+<a id="d17"></a>
+## 17 · 🤖 Escolhas menores feitas na implementação das Fases 09 a 14
+
+🤖 **Resolvida por mim:** decisões pequenas tomadas pelo implementador, fiéis ao protótipo em geral; todas reversíveis.
+
+| Fase | Escolha |
+|---|---|
+| 09 | A jornada ganhou o campo `completed_courses` por trilha, para a contagem sair pronta do backend |
+| 11 | No curso sem par, descrição e capítulos do pop-up passaram de 18 para 17 px, como nas colunas do par |
+| 12 | No cartão da jornada, a estrela laranja fica ao lado do código da trilha (o canto direito já tem "N cursos"); a confirmar com o design |
+| 12 | Trilha sem ficha: o marcador de favorito fica ao lado do nome |
+| 13 | Professor e administrador veem o balão mesmo com zero comentários, como no protótipo |
+| 13 | Rótulos de moderação "Ocultar" e "Reexibir", os mesmos do Bloco 20 |
+| 13 | No par, o pé da tela de comentários mostra os dois botões "Ir para…"; editar muda o texto e "Quem vê", não o "Sobre" |
+| 13 | Em tela estreita o balão ocupa uma linha própria no fim do cartão |
+| 13 | O pop-up pede os comentários sempre e a API decide quem lê (quem não lê gera uma recusa silenciosa) |
+| 14 | O Voltar do navegador com o pop-up aberto sai da tela (o pop-up não cria entrada no histórico) |
+| 14 | Para o administrador, curso de outro ambiente mostra aviso de falha no pop-up; o botão de entrar segue valendo |
+
+⚠️ Nada foi testado contra a API publicada; só com a API de teste. VPS: ver Bloco X.
 
 [⬆️ Voltar ao índice](#indice)

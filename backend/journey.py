@@ -1,9 +1,11 @@
-"""Regras puras da tela "Minha jornada": percentual, status, horas e último acesso.
+"""Regras da tela "Minha jornada": percentual, status, horas e último acesso.
 
-Não consulta o banco nem monta a resposta; isso fica na rota
-``GET /students/{student_code}/journey`` (``routes/students.py``). "Sessões" são
-quaisquer objetos com ``status``, ``updated_at`` e ``started_at``.
+Não monta a resposta; isso fica na rota ``GET /students/{student_code}/journey``
+(``routes/students.py``). Só ``completed_course_hours`` consulta o banco, por
+ser a conta de horas que a jornada e o Início dividem. "Sessões" são quaisquer
+objetos com ``status``, ``updated_at`` e ``started_at``.
 """
+from models import Course
 
 STATUS_NOT_STARTED = "not_started"
 STATUS_IN_PROGRESS = "in_progress"
@@ -27,10 +29,12 @@ def course_progress(sessions):
 
 
 def track_progress(completed_courses, total_courses):
-    """Calcula o percentual (0 a 100) de cursos concluídos de uma trilha.
+    """Calcula o percentual (0 a 100) de unidades concluídas de uma trilha.
 
-    Arredonda a metade para cima, como o ``Math.round`` do cartão de trilha da
-    home; o ``round`` do Python daria outro número (ex.: 1 de 8). Sem cursos, 0.
+    Os dois números vêm de ``course_pairs.count_units`` (o par Essentials e
+    Hands On vale 1). Arredonda a metade para cima, como o ``Math.round`` do
+    cartão de trilha da home; o ``round`` do Python daria outro número (ex.: 1
+    de 8). Sem cursos, 0.
     """
     if total_courses <= 0:
         return 0
@@ -52,6 +56,27 @@ def hours_converted(durations):
     Recebe as cargas dos cursos concluídos; curso sem carga (``None``) vale 0.
     """
     return int(sum(duration or 0 for duration in durations) + 0.5)
+
+
+def completed_course_hours(db, sessions_by_course, current_user):
+    """Devolve as horas convertidas do aluno: a carga atual dos cursos concluídos.
+
+    ``sessions_by_course`` são as sessões do aluno por ``course_code``. Cada
+    curso conta uma vez e continua contando depois de desativado, ocultado ou
+    com a matrícula revogada; apagado do banco, vale 0. Para o aluno entram só
+    os cursos do ambiente da sessão (IAClube ou o evento); o administrador
+    recebe os de todos os ambientes.
+    """
+    # A conclusão é do histórico do aluno: por isso a consulta não filtra
+    # matrícula, ``active`` nem ``publication``.
+    query = db.query(Course.duration_hours).filter(
+        Course.course_code.in_([
+            code for code, items in sessions_by_course.items() if is_course_completed(items)
+        ])
+    )
+    if not current_user.is_admin:
+        query = query.filter(Course.event_id == current_user.active_event_id)
+    return hours_converted(duration for duration, in query.all())
 
 
 def last_access(sessions, visited_at=None):

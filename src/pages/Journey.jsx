@@ -12,6 +12,7 @@ import { paginate } from "../utils/catalogCards"
 import {
   buildSummary,
   countByStatus,
+  favoritesFirst,
   filterJourney,
   journeyEmptyMessage,
   sortByLastAccess,
@@ -107,6 +108,8 @@ function Carousel({ label, children }) {
  * @param {"tudo" | "trilhas" | "cursos"} [props.tab] aba aberta
  * @param {(tab: "tudo" | "trilhas" | "cursos") => void} props.onTabChange
  * @param {(courseCode: string) => void} props.onOpenCourse
+ * @param {(course: object) => void} [props.onOpenCourseDetail] clique no cartão de um curso, fora do
+ *   botão: abre o pop-up de detalhes (item de `courses` da jornada)
  * @param {(trackCode: string) => void} props.onOpenTrack
  * @param {() => void} [props.onRetry] nova tentativa depois de um erro
  * @param {(page: number, totalPages: number, onChange: (page: number) => void) =>
@@ -119,6 +122,7 @@ export function JourneyView({
   tab = "tudo",
   onTabChange,
   onOpenCourse,
+  onOpenCourseDetail,
   onOpenTrack,
   onRetry,
   renderPagination,
@@ -142,6 +146,7 @@ export function JourneyView({
         course={course}
         canEnter={isAdmin}
         onAction={() => onOpenCourse(course.course_code)}
+        onOpenDetail={onOpenCourseDetail}
       />
     )
   }
@@ -163,7 +168,8 @@ export function JourneyView({
 
   function renderContent() {
     const courses = sortByLastAccess(data.courses)
-    const tracks = sortByLastAccess(data.tracks)
+    // Favoritas na frente; dentro de cada grupo, do acesso mais recente ao mais antigo.
+    const tracks = favoritesFirst(sortByLastAccess(data.tracks))
     const filters = { status: situation, query }
     // Só na aba Tudo o código de uma trilha traz os cursos dela; a aba Cursos responde só pelo curso.
     const ownCourses = filterJourney(courses, filters)

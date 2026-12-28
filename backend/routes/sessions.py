@@ -22,7 +22,7 @@ from auth_utils import (
     require_self_or_admin,
 )
 from event_utils import student_can_access_course
-from journey import hours_converted, is_course_completed
+from journey import completed_course_hours
 from routes.students import _journey_courses
 from routes.tracks import PUBLISHED, is_entry_restricted
 
@@ -469,23 +469,12 @@ def get_study_time(
             .all()
         ):
             sessions_by_course.setdefault(session.course_id, []).append(session)
-        # A conclusão é do histórico do aluno: por isso a consulta não filtra
-        # matrícula, ``active`` nem ``publication``, ao contrário de ``courses``.
-        completed_query = db.query(Course.duration_hours).filter(
-            Course.course_code.in_([
-                code for code, items in sessions_by_course.items() if is_course_completed(items)
-            ])
-        )
-        if not current_user.is_admin:
-            completed_query = completed_query.filter(
-                Course.event_id == current_user.active_event_id
-            )
-        completed_hours = [duration for duration, in completed_query.all()]
+        converted_hours = completed_course_hours(db, sessions_by_course, current_user)
     finally:
         db.close()
 
     return {
-        "converted_hours": hours_converted(completed_hours),
+        "converted_hours": converted_hours,
         "platform_seconds": sum(
             session.active_seconds
             for course in courses

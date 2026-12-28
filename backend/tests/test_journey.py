@@ -32,6 +32,9 @@ from models import (
 from routes import students as students_routes
 
 
+NO_PAIR = {"pair_key": None, "pair_role": None, "pair_name": None}
+
+
 def _session(status="incomplete", updated_at=None, started_at=None):
     return SimpleNamespace(status=status, updated_at=updated_at, started_at=started_at)
 
@@ -219,11 +222,12 @@ class JourneyRouteTests(unittest.TestCase):
                 },
             ],
             "tracks": [{
-                "code": "t", "name": "Trilha t", "access": "open", "courses_count": 2, "duration_hours": 10,
-                "progress": 50, "status": "in_progress", "last_access_at": last_c2,
+                "code": "t", "name": "Trilha t", "access": "open", "courses_count": 2,
+                "completed_courses": 1, "duration_hours": 10, "progress": 50, "status": "in_progress", "last_access_at": last_c2,
+                "favorite": False,
                 "courses": [
-                    {"course_code": "c1", "progress": 100},
-                    {"course_code": "c2", "progress": 50},
+                    {"course_code": "c1", "progress": 100, **NO_PAIR},
+                    {"course_code": "c2", "progress": 50, **NO_PAIR},
                 ],
             }],
             "summary": {"in_progress": 1, "completed": 1, "hours_converted": 4},
@@ -283,8 +287,9 @@ class JourneyRouteTests(unittest.TestCase):
             ("mista", 1, 2, 100),
         )
         self.assertEqual(track["status"], "completed")
+        # As horas contam também o concluído que saiu do ar ("inativo", 50 h).
         self.assertEqual(
-            data["summary"], {"in_progress": 0, "completed": 1, "hours_converted": 2}
+            data["summary"], {"in_progress": 0, "completed": 1, "hours_converted": 52}
         )
 
     def test_student_with_nothing_gets_empty_lists_and_zeroed_summary(self):

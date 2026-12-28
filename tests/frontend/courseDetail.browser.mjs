@@ -83,7 +83,7 @@ try {
   assert.equal(await bodyOverflow(), '')
   console.log('PASS: clique no fundo fecha; arrastar de dentro para fora não fecha')
 
-  // Larguras pedidas: chips na mesma linha, antes do nome; cartão dentro da tela; sem rolagem lateral.
+  // Larguras pedidas: nome no alto, chips na mesma linha logo abaixo; cartão dentro da tela; sem rolagem lateral.
   for (const width of [1280, 1024, 500]) {
     await page.setViewportSize({ width, height: 700 })
     for (const name of ['Curso matriculado', 'Curso novo', 'Curso sem dados']) {
@@ -109,7 +109,7 @@ try {
       } else {
         assert.equal(metrics.chips.length, 2)
         assert.equal(metrics.chips[0].top, metrics.chips[1].top)
-        assert.ok(metrics.chips[0].right < metrics.chips[1].left && metrics.chips[0].bottom <= metrics.title.top)
+        assert.ok(metrics.chips[0].right < metrics.chips[1].left && metrics.title.bottom <= metrics.chips[0].top)
       }
       // Trinta capítulos passam da altura: rola dentro do pop-up e o botão continua alcançável.
       assert.equal(metrics.innerScroll, name === 'Curso novo', `${width} ${name}`)
@@ -118,7 +118,7 @@ try {
       await page.keyboard.press('Escape')
       await isClosed()
     }
-    console.log(`PASS: layout em ${width}px (chips lado a lado acima do nome, dados ausentes, rolagem interna)`)
+    console.log(`PASS: layout em ${width}px (nome no alto, chips lado a lado abaixo, dados ausentes, rolagem interna)`)
   }
   await page.setViewportSize({ width: 1280, height: 800 })
 

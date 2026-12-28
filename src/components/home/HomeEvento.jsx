@@ -41,6 +41,8 @@ function summaryItems({ inProgress, completed, frequencia }, loading, { singular
  * @param {string | null} [props.itemName] `item_name` do evento (ex.: "Módulo")
  * @param {string | null} props.enrollingCode módulo com inscrição em andamento
  * @param {(course: object) => void} props.onOpenCourse abre o módulo
+ * @param {(course: object) => void} [props.onOpenCourseDetail] clique no cartão, fora do botão: abre o pop-up
+ *   de detalhes
  * @param {(course: object) => void} props.onEnroll inscreve a pessoa no módulo
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAll abre a aba "Todos os {itens}"
@@ -57,6 +59,7 @@ function HomeEvento({
   itemName,
   enrollingCode,
   onOpenCourse,
+  onOpenCourseDetail,
   onEnroll,
   onRetryOthers,
   onSeeAll
@@ -74,7 +77,8 @@ function HomeEvento({
       status: showProgress ? courseStatus(progress) : null,
       score: showProgress ? formatScore(progress) : null,
       isEvent: true,
-      onAction: () => onOpenCourse(course)
+      onAction: () => onOpenCourse(course),
+      onOpenDetail: onOpenCourseDetail && (() => onOpenCourseDetail(course))
     }
   }
 
@@ -122,6 +126,7 @@ function HomeEvento({
               actionLabel={isEnrolling ? "Inscrevendo..." : "Inscrever"}
               disabled={isEnrolling}
               onAction={() => onEnroll(course)}
+              onOpenDetail={onOpenCourseDetail && (() => onOpenCourseDetail(course))}
             />
           )
         })}

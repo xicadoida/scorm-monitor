@@ -180,7 +180,11 @@ class TrackDetailRouteTests(unittest.TestCase):
                 "duration_hours": 8,
                 "thumbnail_url": "/thumbs/c1.png",
                 "chapters": [{"position": 1, "title": "Abertura"}],
+                "pair_key": None,
+                "pair_role": None,
+                "pair_name": None,
             }],
+            "favorite": False,
         })
 
     def test_courses_follow_position_and_change_with_it(self):

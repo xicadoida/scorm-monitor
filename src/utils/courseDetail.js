@@ -1,6 +1,40 @@
 // Rótulos do pop-up de um curso. Sem React nem DOM, para testar com Node. Não busca dados.
+import { estimateProgress } from "./homeCourses.js"
 
 const COURSE_TYPE_LABELS = { theoretical: "Teórico", workshop: "Prático" }
+// Valores de `pair_role` da API (`backend/course_pairs.py`).
+const PAIR_ROLE_LABELS = { essentials: "Essentials", hands_on: "Hands On" }
+
+/**
+ * Traduz o `pair_role` da API para o nome da versão do curso.
+ * @param {string | null | undefined} role "essentials" ou "hands_on"
+ * @returns {string | null} `null` se o curso não é versão de um par
+ */
+export function pairRoleLabel(role) {
+  return Object.hasOwn(PAIR_ROLE_LABELS, role) ? PAIR_ROLE_LABELS[role] : null
+}
+
+/**
+ * Título do pop-up: o nome-base (`pair_name`) quando o curso é uma versão Essentials ou Hands On;
+ * senão, o título do próprio curso.
+ * @param {{title?: string, pair_role?: string | null, pair_name?: string | null}} course
+ * @returns {string}
+ */
+export function courseDetailTitle(course) {
+  return (pairRoleLabel(course?.pair_role) && course.pair_name) || course?.title || ""
+}
+
+/**
+ * Diz o progresso de uma versão, pela mesma estimativa do resto do site (`estimateProgress`).
+ * @param {{completed?: boolean, sessions_count?: number} | null | undefined} progress item de
+ *   `progressData`; ausente quando o aluno não está matriculado
+ * @returns {string} "Concluído", "Em andamento · 50%" ou "Não iniciado"
+ */
+export function versionProgressLabel(progress) {
+  const percent = estimateProgress(progress)
+  if (percent >= 100) return "Concluído"
+  return percent > 0 ? `Em andamento · ${percent}%` : "Não iniciado"
+}
 
 /**
  * Traduz o `course_type` da API para o rótulo da tela.

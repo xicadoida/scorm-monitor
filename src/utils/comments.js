@@ -73,10 +73,80 @@ export function commentAuthors(comments) {
  * @returns {string} ex.: "27/12/2026, 09:30"; vazio se a data for inválida
  */
 export function formatCommentDate(value) {
-  const text = String(value || '')
-  const date = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(text) ? text : `${text}Z`)
+  const date = commentDate(value)
   if (Number.isNaN(date.getTime())) return ''
   return date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+}
+
+// A API manda a data em UTC e sem fuso no texto.
+function commentDate(value) {
+  const text = String(value || '')
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(text) ? text : `${text}Z`)
+}
+
+/**
+ * Conta quantos comentários uma opção do menu Filtrar traria, mantidos os outros dois critérios.
+ * @param {Array<object>} comments lista sem filtro
+ * @param {{audience: string, about: string, author: string}} filters filtro atual
+ * @param {'audience'|'about'|'author'} field critério da opção
+ * @param {string} value valor da opção; vazio é "todos"
+ * @returns {number}
+ */
+export function countFilterOption(comments, filters, field, value) {
+  return filterComments(comments, { ...filters, [field]: value }).length
+}
+
+/**
+ * Junta os comentários das versões mostradas no pop-up do curso (uma, ou as duas do par), do mais
+ * novo ao mais antigo. Versão sem resposta (403 ou falha de rede) fica de fora.
+ * @param {Array<{course_code: string, data: object | null}>} responses uma entrada por curso, com o
+ *   corpo de `GET /courses/{código}/comments` ou `null`
+ * @returns {{loaded: boolean, comments: Array<object>, writableCodes: string[], moderatedCodes: string[]}}
+ *   `loaded`: alguma versão respondeu. `comments`: cada item ganha o `course_code` de onde veio.
+ *   `writableCodes` e `moderatedCodes`: cursos com `can_write` e com `can_moderate`.
+ */
+export function mergeCourseComments(responses) {
+  const loaded = responses.filter(response => response.data)
+  const codes = field => loaded.filter(response => response.data[field]).map(response => response.course_code)
+  return {
+    loaded: loaded.length > 0,
+    comments: loaded
+      .flatMap(({ course_code, data }) => data.comments.map(comment => ({ ...comment, course_code })))
+      .sort((a, b) => commentDate(b.created_at) - commentDate(a.created_at) || b.id - a.id),
+    writableCodes: codes('can_write'),
+    moderatedCodes: codes('can_moderate'),
+  }
+}
+
+/**
+ * Diz se o pop-up mostra o balão de comentários: quem só lê precisa ter o que ler; quem escreve ou
+ * modera vê o balão mesmo com a lista vazia.
+ * @param {ReturnType<typeof mergeCourseComments> | null} merged `null` enquanto carrega
+ * @returns {boolean}
+ */
+export function showsCommentBubble(merged) {
+  return Boolean(merged?.loaded)
+    && (merged.comments.length > 0 || merged.writableCodes.length > 0 || merged.moderatedCodes.length > 0)
+}
+
+/**
+ * Lista os assuntos que o professor pode escolher ao escrever no pop-up, cada um com o curso que
+ * recebe o comentário: "Curso todo" vai para a primeira versão em que ele escreve; "Essentials" e
+ * "Hands On", para a própria versão, se ele escreve nela.
+ * @param {Array<{course_code: string, pair_role?: string | null}>} courses cursos do pop-up, na ordem da tela
+ * @param {string[]} writableCodes ver `mergeCourseComments`
+ * @returns {Array<{about: keyof typeof ABOUT_LABELS, course_code: string}>} vazio se ele não escreve
+ */
+export function writeAboutOptions(courses, writableCodes) {
+  const writable = courses.filter(course => writableCodes.includes(course.course_code))
+  if (writable.length === 0) return []
+  return [
+    { about: 'curso', course_code: writable[0].course_code },
+    ...writable
+      // O `pair_role` da versão tem os mesmos valores do assunto: "essentials" e "hands_on".
+      .filter(course => ['essentials', 'hands_on'].includes(course.pair_role))
+      .map(course => ({ about: course.pair_role, course_code: course.course_code })),
+  ]
 }
 
 /**

@@ -2,8 +2,10 @@
 
 As trilhas vêm do catálogo C1 (``tracks``, ``track_courses``,
 ``track_profiles``, ``track_competencies`` e ``course_chapters``). Grava só a
-data de visita (``track_visits``) e o estado de publicação da trilha.
-``GET /tracks`` e ``GET /tracks/{code}`` não devolvem progresso por aluno.
+data de visita (``track_visits``), a marca de favorita (``track_favorites``) e
+o estado de publicação da trilha. ``GET /tracks`` e ``GET /tracks/{code}`` não
+devolvem progresso por aluno.
+A contagem de cursos de uma trilha é por unidade (``course_pairs``).
 Os filtros de publicação e a regra de acesso restrito daqui valem também para
 as rotas de curso, matrícula, jornada e sessão.
 """
@@ -20,6 +22,7 @@ from auth_utils import (
     require_in_scope,
     require_self_or_admin,
 )
+from course_pairs import count_units, pair_fields
 from database import SessionLocal
 from schemas import PublicationUpdateRequest
 from models import (
@@ -32,6 +35,7 @@ from models import (
     Track,
     TrackCompetency,
     TrackCourse,
+    TrackFavorite,
     TrackProfile,
     TrackVisit,
 )
@@ -107,7 +111,8 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
     - Trilhas só existem no IAClube: em sessão de evento (aluno ou
       administrador) a resposta é ``{"tracks": []}`` com status 200.
     - ``courses_count`` conta só cursos ativos, sem ``archived_at``, sem
-      evento e visíveis; trilha com contagem 0 não aparece.
+      evento e visíveis; trilha com contagem 0 não aparece. O par Essentials
+      e Hands On da mesma trilha vale 1 (``course_pairs.count_units``).
     - ``area`` é o nome da área única da trilha (``tracks.area_id``) ou ``null``
       se ela não tem área ou a área está inativa.
     - ``areas`` são as áreas ativas dos cursos contados (a trilha não tem áreas
@@ -131,7 +136,7 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
         track_ids = [track.id for track in tracks]
 
         course_rows = (
-            db.query(TrackCourse.track_id, TrackCourse.course_id)
+            db.query(TrackCourse.track_id, TrackCourse.course_id, Course.title)
             .join(Course, Course.id == TrackCourse.course_id)
             .filter(
                 TrackCourse.track_id.in_(track_ids),
@@ -140,8 +145,8 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
             .all()
         )
         courses_by_track = {}
-        for track_id, course_id in course_rows:
-            courses_by_track.setdefault(track_id, set()).add(course_id)
+        for track_id, course_id, title in course_rows:
+            courses_by_track.setdefault(track_id, {})[course_id] = title
 
         track_by_course = {}
         for track_id, course_ids in courses_by_track.items():
@@ -189,7 +194,8 @@ def list_tracks(current_user: CurrentUser = Depends(get_current_user)):
 
     result = []
     for track in sorted(tracks, key=lambda item: item.name.casefold()):
-        courses_count = len(courses_by_track.get(track.id, ()))
+        pairs = pair_fields(courses_by_track.get(track.id, {}).values())
+        courses_count, _ = count_units(pair["pair_key"] for pair in pairs)
         if courses_count == 0:
             continue
         result.append({
@@ -246,7 +252,8 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
     [{"name", "area"}], "prerequisite", "exit_competencies": [texto], "courses":
     [{"course_code", "title", "access", "short_description", "description",
     "course_type", "duration_hours", "thumbnail_url", "chapters": [{"position",
-    "title"}]}]}``. Campo sem dado vem ``null`` ou lista vazia.
+    "title"}], "pair_key", "pair_role", "pair_name"}], "favorite"}``. Campo sem
+    dado vem ``null`` ou lista vazia.
 
     - 404 e 403 seguem ``_open_track``; sessão de evento também recebe 404
       (trilhas só existem no IAClube).
@@ -258,6 +265,11 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
       e só traz os cursos que ``GET /tracks`` conta: ativos, não arquivados,
       sem evento e visíveis. Trilha sem nenhum deles responde 404 ao aluno e
       200 com lista vazia ao administrador.
+    - ``pair_key``, ``pair_role`` e ``pair_name`` são os de
+      ``course_pairs.pair_fields``: dois cursos com o mesmo ``pair_key`` são o
+      par Essentials e Hands On; ``pair_key`` nulo é curso comum.
+    - ``favorite`` diz se o usuário logado marcou a trilha como favorita
+      (``PUT``/``DELETE /tracks/{code}/favorite``).
 
     O número de consultas não cresce com o número de cursos.
     """
@@ -309,9 +321,12 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
                 chapters_by_course.setdefault(course_id, []).append(
                     {"position": position, "title": title}
                 )
+
+        favorite = db.get(TrackFavorite, (current_user.student_code, track.id)) is not None
     finally:
         db.close()
 
+    pairs = pair_fields(course.title for course in courses)
     return {
         "id": track.id,
         "code": track.code,
@@ -336,9 +351,11 @@ def get_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
                 "duration_hours": course.duration_hours,
                 "thumbnail_url": course.thumbnail_url or None,
                 "chapters": chapters_by_course.get(course.id, []),
+                **pair,
             }
-            for course in courses
+            for course, pair in zip(courses, pairs)
         ],
+        "favorite": favorite,
     }
 
 
@@ -375,16 +392,78 @@ def visit_track(code: str, current_user: CurrentUser = Depends(get_current_user)
     return {"message": "Visita registrada."}
 
 
+@router.put("/tracks/{code}/favorite")
+def favorite_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
+    """Marca a trilha como favorita do usuário logado.
+
+    Resposta: ``{"favorite": true}``. Repetir não muda nada nem a data da marca.
+    O administrador marca no código dele. 404 e 403 como em
+    ``POST /tracks/{code}/visit``.
+    """
+    if current_user.active_event_id is not None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+    db = SessionLocal()
+    try:
+        track = _open_track(db, code, current_user)
+        # Num comando só, pelo mesmo motivo da visita: dois cliques seguidos
+        # não podem estourar a chave primária.
+        db.execute(
+            sqlite_insert(TrackFavorite)
+            .values(
+                student_code=current_user.student_code, track_id=track.id,
+                created_at=datetime.utcnow(),
+            )
+            .on_conflict_do_nothing(
+                index_elements=[TrackFavorite.student_code, TrackFavorite.track_id]
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    return {"favorite": True}
+
+
+@router.delete("/tracks/{code}/favorite")
+def unfavorite_track(code: str, current_user: CurrentUser = Depends(get_current_user)):
+    """Tira a marca de favorita que o usuário logado deu à trilha.
+
+    Resposta: ``{"favorite": false}``, também quando a trilha não estava
+    marcada. 404 e 403 como em ``POST /tracks/{code}/visit``.
+    """
+    if current_user.active_event_id is not None:
+        raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
+
+    db = SessionLocal()
+    try:
+        track = _open_track(db, code, current_user)
+        db.query(TrackFavorite).filter(
+            TrackFavorite.student_code == current_user.student_code,
+            TrackFavorite.track_id == track.id,
+        ).delete()
+        db.commit()
+    finally:
+        db.close()
+
+    return {"favorite": False}
+
+
 @router.get("/students/{student_code}/last-track")
 def get_last_track(student_code: str, current_user: CurrentUser = Depends(require_self_or_admin)):
     """Devolve a última trilha por onde o aluno passou e o andamento nela.
 
     Resposta: ``{"track": null}`` ou ``{"track": {"code", "name", "access",
     "courses_count", "completed_courses", "last_access_at", "courses":
-    [{"title", "completed"}]}}``. ``last_access_at`` é ISO 8601 UTC com "Z";
-    ``courses`` segue a ordem da trilha e só traz os cursos de
-    ``countable_course_filters``; ``completed`` exige alguma sessão ``passed``.
+    [{"title", "completed", "pair_key", "pair_role", "pair_name"}]}}``.
+    ``last_access_at`` é ISO 8601 UTC com "Z"; ``courses`` segue a ordem da
+    trilha e só traz os cursos de ``countable_course_filters``; ``completed``
+    exige alguma sessão ``passed``.
 
+    - ``courses_count`` e ``completed_courses`` são por unidade
+      (``course_pairs.count_units``): o par Essentials e Hands On vale 1 e só
+      conta como concluído com os dois concluídos. ``courses`` continua com um
+      item por curso, com os campos de ``course_pairs.pair_fields``.
     - Trilha e curso não publicados só contam para o administrador.
     - A data de cada trilha ativa é a mais recente entre a visita à tela e o
       ``updated_at`` das sessões dos cursos dela.
@@ -463,17 +542,21 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
         return {"track": None}
 
     last_access, _, track = max(candidates, key=lambda item: item[:2])
+    pairs = pair_fields(title for _, title in track["courses"])
     courses = [
-        {"title": title, "completed": course_code in passed}
-        for course_code, title in track["courses"]
+        {"title": title, "completed": course_code in passed, **pair}
+        for (course_code, title), pair in zip(track["courses"], pairs)
     ]
+    courses_count, completed_courses = count_units(
+        (pair["pair_key"] for pair in pairs), (course["completed"] for course in courses)
+    )
     return {
         "track": {
             "code": track["code"],
             "name": track["name"],
             "access": track["access"],
-            "courses_count": len(courses),
-            "completed_courses": sum(course["completed"] for course in courses),
+            "courses_count": courses_count,
+            "completed_courses": completed_courses,
             "last_access_at": last_access.isoformat() + "Z",
             "courses": courses,
         }

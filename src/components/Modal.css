@@ -29,6 +29,11 @@
   text-align: left;
 }
 
+/* Opção `wide` do Modal: conteúdo em duas colunas. */
+.modal-card--wide {
+  width: 1000px;
+}
+
 .modal-top {
   display: flex;
   justify-content: space-between;

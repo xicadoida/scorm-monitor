@@ -74,7 +74,103 @@ const journeyTrack = (id, value, count, progress) => ({
   courses: Array.from({ length: count }, (_, i) => ({ course_code: `J${id}-${i}`, progress: 0 })),
 })
 
+// `?pares=1` (coursePair.browser.mjs) troca os cursos da trilha por cinco pares Essentials e Hands On e
+// um curso comum no meio, como `GET /tracks/{code}` manda (`pair_key`, `pair_role`, `pair_name`). O
+// aluno já tem a Essentials do primeiro par (em andamento) e a Hands On do segundo (concluída).
+const pairNames = ['Agentes de IA', 'Claude Cowork', 'Claude Skills', 'Segurança em MCP', 'Claude For Legal']
+const pairVersion = (name, index, role) => ({
+  course_code: `P${index + 1}${role === 'essentials' ? 'E' : 'H'}`,
+  title: `${name} - ${role === 'essentials' ? 'Essentials' : 'Hands On'}`,
+  description: role === 'essentials'
+    ? `O conceito de ${name}, sem mão na massa.`
+    : `A prática de ${name}, passo a passo, com um exercício guiado do começo ao fim e a revisão do resultado em grupo.`,
+  course_type: role === 'essentials' ? 'theoretical' : 'workshop',
+  duration_hours: role === 'essentials' ? 2 : 3.5,
+  chapters: chapters(role === 'essentials' ? 3 : 5),
+  pair_key: name.toLowerCase(), pair_role: role, pair_name: name,
+})
+const pairCourses = pairNames.flatMap((name, index) => [pairVersion(name, index, 'essentials'), pairVersion(name, index, 'hands_on')])
+pairCourses.splice(4, 0, { ...trackCourses[0], course_code: 'C9', title: 'Curso comum', pair_key: null, pair_role: null, pair_name: null })
+const pairs = params.get('pares') !== null
+const pairProgress = { P1E: { completed: false, sessions_count: 2 }, P2H: { completed: true, sessions_count: 3 } }
+if (pairs) for (const code of Object.keys(pairProgress)) enrolled.add(code)
+
+// `?comentarios=aluno|professor|admin` (courseComments.browser.mjs) liga os comentários do curso C1 ou,
+// com `pares`, das duas versões do primeiro par, como as rotas do Bloco 20 respondem a cada papel.
+// `publicos=0` tira os públicos, `muitos=1` soma dois públicos e `negada=CODIGO` faz a lista desse
+// curso responder 403. A professora de teste é "Profa. Helena".
+const commentRole = params.get('comentarios')
+const commentCodes = pairs ? ['P1E', 'P1H'] : ['C1', 'C1']
+const seedComment = (id, slot, author_name, about, visibility, body, hidden = false) => ({
+  id, course_code: commentCodes[slot], author_name, about, visibility, body, hidden,
+  created_at: `2026-12-${10 + id}T12:00:00`, updated_at: `2026-12-${10 + id}T12:00:00`,
+})
+let comments = [
+  seedComment(1, 0, 'Prof. Marcos', 'curso', 'public', 'Revejam o exemplo da aula antes do capítulo 3.'),
+  seedComment(2, 0, 'Profa. Helena', 'curso', 'admin', 'O vídeo do capítulo 2 corta aos 08:40.'),
+  seedComment(3, 0, 'Profa. Helena', 'essentials', 'public', 'O capítulo 1 explica a diferença entre agente e assistente.'),
+  seedComment(4, 1, 'Prof. Marcos', 'hands_on', 'public', 'No passo 2, usem o arquivo de exemplo da pasta Materiais.'),
+  seedComment(5, 1, 'Prof. Marcos', 'curso', 'public', 'Comentário ocultado pela administração.', true),
+  ...(params.get('muitos') === null ? [] : [
+    seedComment(6, 0, 'Prof. Marcos', 'curso', 'public', 'Quem travou na conexão de ferramentas: reinicie o ambiente.'),
+    seedComment(7, 1, 'Profa. Helena', 'hands_on', 'public', 'Parabéns à turma pela entrega da prática.'),
+  ]),
+].filter(comment => params.get('publicos') !== '0' || comment.visibility !== 'public')
+let nextCommentId = 100
+
+// O que cada papel recebe: o aluno, os públicos não ocultos; a professora, esses e os dela, com
+// `visibility`; o administrador, todos, com `hidden`. E-mail e código do autor nunca saem.
+function commentView(comment) {
+  const { id, author_name, about, body, created_at, updated_at } = comment
+  const item = { id, author_name, about, body, created_at, updated_at, is_mine: commentRole === 'professor' && author_name === 'Profa. Helena' }
+  if (commentRole !== 'aluno') item.visibility = comment.visibility
+  if (commentRole === 'admin') item.hidden = comment.hidden
+  return item
+}
+function commentsApi(pathname, options) {
+  const method = options.method || 'GET'
+  const [, , first, second] = pathname.split('/')
+  if (pathname.startsWith('/courses/') && second === 'comments') {
+    if (params.get('negada') === first) return Response.json({ detail: 'Você não tem acesso aos comentários deste curso.' }, { status: 403 })
+    if (method === 'POST') {
+      const created_at = new Date().toISOString().slice(0, 19)
+      comments.push({ ...JSON.parse(options.body), id: nextCommentId++, course_code: first, author_name: 'Profa. Helena', hidden: false, created_at, updated_at: created_at })
+      return Response.json({ success: true })
+    }
+    const readable = comments.filter(comment => comment.course_code === first && (commentRole === 'admin'
+      || (!comment.hidden && (comment.visibility === 'public' || (commentRole === 'professor' && comment.author_name === 'Profa. Helena')))))
+    return Response.json({
+      can_write: commentRole === 'professor',
+      can_moderate: commentRole === 'admin',
+      comments: readable.sort((a, b) => b.id - a.id).map(commentView),
+    })
+  }
+  // `/comments/{id}` e `/comments/{id}/hide|unhide`: o id é o segundo trecho do caminho.
+  const comment = comments.find(item => item.id === Number(first))
+  // A edição acontece no mesmo segundo da criação: a fração garante uma data de edição diferente.
+  if (method === 'PUT') Object.assign(comment, JSON.parse(options.body), { updated_at: `${comment.created_at}.500` })
+  else if (method === 'DELETE') comments = comments.filter(item => item !== comment)
+  else comment.hidden = pathname.endsWith('/hide')
+  return Response.json({ success: true })
+}
+
+// `GET /courses/{code}/detail` (courseDetailCards.browser.mjs): o detalhe de qualquer curso das listas,
+// no formato de um item de `courses[]` da trilha. `?detalhe=falha` faz a rota responder 404.
+function courseDetailApi(code) {
+  if (params.get('detalhe') === 'falha') return Response.json({ detail: 'Curso não encontrado.' }, { status: 404 })
+  const known = [...homeCourses, ...publicCourses].find(course => course.course_code === code)
+  return Response.json({
+    course_code: code, title: known?.title ?? `Curso ${code}`, access: known?.access ?? 'open',
+    short_description: null, description: `Descrição completa de ${code}.`, course_type: 'theoretical',
+    duration_hours: 3, thumbnail_url: null, chapters: chapters(3), pair_key: null, pair_role: null, pair_name: null,
+  })
+}
+
 window.fixtureRequests = []
+// `course_id` de cada sessão que o player iniciou: diz qual curso abriu.
+window.fixtureSessions = []
+// Corpo de cada gravação de comentário, na ordem.
+window.fixtureBodies = []
 
 if (home || !localStorage.getItem('accessToken')) {
   localStorage.setItem('loggedStudent', JSON.stringify(student))
@@ -88,11 +184,18 @@ window.fetch = async (url, options = {}) => {
     const { email } = JSON.parse(options.body)
     return Response.json({ success: true, student: { ...student, email }, access_token: 'tok-teste' })
   }
+  if (pathname === '/sessions/start') window.fixtureSessions.push(JSON.parse(options.body).course_id)
+  if (commentRole && /^\/(courses\/[^/]+\/comments|comments\/\d+(\/(un)?hide)?)$/.test(pathname)) {
+    if (options.body) window.fixtureBodies.push(JSON.parse(options.body))
+    return commentsApi(pathname, options)
+  }
+  const detailCode = pathname.match(/^\/courses\/([^/]+)\/detail$/)?.[1]
+  if (detailCode) return courseDetailApi(detailCode)
   if (pathname === '/tracks') {
     return Response.json({ tracks })
   }
   if (pathname === '/tracks/T1') {
-    return Response.json({ id: 1, code: 'T1', name: 'Trilha de teste', ...sheet, courses: trackCourses })
+    return Response.json({ id: 1, code: 'T1', name: 'Trilha de teste', ...sheet, courses: pairs ? pairCourses : trackCourses })
   }
   if (pathname === '/tracks/T2') {
     return Response.json({ id: 2, code: 'T2', name: 'Trilha exigida', theme: null, target_audience: [], prerequisite: null, exit_competencies: [], courses: [] })
@@ -124,7 +227,9 @@ window.fetch = async (url, options = {}) => {
   if (pathname === '/students/S1/courses') return Response.json([...enrolled].map(studentCourse))
   if (pathname === '/courses/public') return Response.json({ courses: publicCourses })
   if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
-  if (pathname.startsWith('/progress/')) return Response.json({ completed: false, sessions_count: 0 })
+  if (pathname.startsWith('/progress/')) {
+    return Response.json((pairs && pairProgress[pathname.split('/').pop()]) || { completed: false, sessions_count: 0 })
+  }
   if (pathname.startsWith('/events/slug/')) return Response.json({ success: false })
   return Response.json([])
 }

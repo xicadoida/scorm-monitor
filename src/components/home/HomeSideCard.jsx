@@ -1,4 +1,4 @@
-import { RestrictedBadge } from "../catalog/CatalogCard"
+import { CardOpenButton, RestrictedBadge } from "../catalog/CatalogCard"
 import { HomeButton, HomeCardInfo, HomeCover } from "./HomeParts"
 import './Home.css'
 
@@ -18,6 +18,8 @@ import './Home.css'
  * @param {boolean} [props.restricted] vitrine: cadeado na capa e botão "Acesso restrito" sem ação
  * @param {boolean} [props.canEnter] administrador: com `restricted`, a ação continua valendo e a
  *   etiqueta vai para o corpo do cartão
+ * @param {() => void} [props.onOpenDetail] com ele, o título vira botão e o clique em qualquer ponto do
+ *   cartão, menos no botão de ação, abre os detalhes
  */
 export function HomeSideCard({
   title,
@@ -30,16 +32,19 @@ export function HomeSideCard({
   onAction,
   footer,
   restricted = false,
-  canEnter = false
+  canEnter = false,
+  onOpenDetail
 }) {
   return (
-    <article className="home-side">
+    <article className={onOpenDetail ? "home-side card-clickable" : "home-side"}>
       <HomeCover imageUrl={imageUrl} className="home-side-cover">
         {restricted && <RestrictedBadge variant="icon" />}
       </HomeCover>
 
       <div className="home-side-body">
-        <h3 className="home-side-title">{title}</h3>
+        <h3 className="home-side-title">
+          {onOpenDetail ? <CardOpenButton onClick={onOpenDetail}>{title}</CardOpenButton> : title}
+        </h3>
         {footer}
         {restricted && canEnter && <RestrictedBadge variant="inline" />}
         <div className="home-side-row">

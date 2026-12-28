@@ -164,7 +164,7 @@ try {
   }
   console.log('PASS: 1280, 1100, 1024, 640 e 360 px sem letra abaixo de 15px, sem rolagem lateral; anel e pontos dentro da capa')
 
-  // Caminho em trilhas de 1 a 24 cursos; 561 e 1100 px são as capas mais estreitas.
+  // Caminho em trilhas de 1 a 24 cursos, mais uma com par; 561 e 1100 px são as capas mais estreitas.
   await page.goto(`${process.argv[3]}/tests/frontend/fixtures/journey.html?caminho`, { waitUntil: 'domcontentloaded' })
   await page.locator('.journey-path').first().waitFor({ timeout: 30000 })
   const wrapped = new Set()
@@ -188,6 +188,8 @@ try {
       }
       return {
         total: dots.length,
+        count: card.querySelector('.catalog-count')?.textContent,
+        endDots: [...path.querySelectorAll('.journey-dot')].map(dot => dot.classList.contains('journey-dot-end')),
         rows,
         width: box(path).width,
         // O primeiro passo é só o ponto; os demais são o intervalo (ligação mais ponto).
@@ -197,9 +199,14 @@ try {
           && taken.every(other => !overlap(dot, other)) && dots.slice(index + 1).every(other => !overlap(dot, other))),
       }
     }))
-    assert.equal(paths.length, 24)
-    for (const path of paths) {
-      const where = `trilha de ${path.total} em ${width}: ${JSON.stringify(path)}`
+    assert.equal(paths.length, 25)
+    for (const [index, path] of paths.entries()) {
+      const where = `trilha ${index + 1} em ${width}: ${JSON.stringify(path)}`
+      // Um ponto por unidade, no máximo 10; a última trilha tem 4 cursos e 3 unidades (um par).
+      const units = index === 24 ? 3 : index + 1
+      assert.equal(path.total, Math.min(units, 10), where)
+      assert.deepEqual(path.endDots, path.endDots.map((_, dot) => dot === path.total - 1), where)
+      assert.equal(path.count, units === 1 ? '1 curso' : `${units} cursos`, where)
       assert.ok(path.clear, where)
       assert.ok(path.intervals.every(interval => interval >= 15.9), where)
       assert.ok(path.lines.every(line => line >= 3.9), where)
@@ -212,9 +219,9 @@ try {
     }
     if (screenshots) await page.screenshot({ path: `${screenshots}/caminho-${width}.png`, fullPage: true })
   }
-  // Garante que a quebra de linha foi de fato exercitada.
-  for (const expected of ['12@1100', '20@1100', '20@1280']) assert.ok(wrapped.has(expected), `sem quebra: ${expected}`)
-  console.log('PASS: caminho de 1 a 24 cursos com intervalo de 16px ou mais, ponto final acompanhado e sem sobreposição')
+  // Só o caminho cheio (10 pontos) quebra, e só nas capas mais estreitas (10 pontos pedem 164px).
+  assert.deepEqual([...wrapped].sort(), ['10@1100', '10@561'], 'quebra de linha fora do esperado')
+  console.log('PASS: caminho de 1 a 24 cursos com no máximo 10 pontos, um ponto por par, intervalo de 16px ou mais e sem sobreposição')
 
   assert.deepEqual(errors, [])
   console.log('PASS: sem erros nem avisos no console')

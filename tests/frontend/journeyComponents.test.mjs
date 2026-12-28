@@ -69,7 +69,7 @@ test('cartão de curso: título passa por breakTitle e a capa da API é usada', 
   assert.match(html, /<img class="catalog-cover-img" src="https:\/\/x\.test\/capa\.png"/)
 })
 
-test('cartão de trilha: código, "N cursos", um ponto por curso, anel e sem fichas', () => {
+test('cartão de trilha: código, "N cursos", um ponto por unidade, anel e sem fichas', () => {
   const html = render('JourneyTrackCard', { track: track(33) })
   assert.match(html, />T2<\/span>/)
   assert.match(html, />3 cursos<\/span>/)
@@ -79,6 +79,16 @@ test('cartão de trilha: código, "N cursos", um ponto por curso, anel e sem fic
   assert.ok(html.includes('aria-label="33 por cento concluído"'))
   assert.ok(html.includes('>Continuar</button>'))
   assert.doesNotMatch(html, noTags)
+})
+
+test('cartão de trilha: a favorita leva a estrela laranja ao lado do código; as demais, não', () => {
+  const html = render('JourneyTrackCard', { track: { ...track(33), favorite: true } })
+  assert.match(html, /<span class="catalog-label">T2<\/span><span class="journey-favorite" role="img" aria-label="Favorita" title="Favorita"><svg /)
+  for (const value of [false, undefined]) {
+    assert.doesNotMatch(render('JourneyTrackCard', { track: { ...track(33), favorite: value } }), /journey-favorite|Favorita/)
+  }
+  const css = read('src/components/journey/journey.css')
+  assert.match(css.match(/\.journey-favorite\s*\{([^}]*)\}/)[1], /color:\s*var\(--lms-orange\);/)
 })
 
 test('caminho: só o último ponto é maior e a conclusão dos cursos não muda o desenho', () => {
@@ -96,14 +106,36 @@ test('caminho: os dois últimos pontos quebram de linha juntos, a partir de trê
     const tail = html(total).match(/<span class="journey-tail">((?:<span class="journey-step">.*?<\/span>){2})<\/span><\/div>/)
     assert.ok(tail, `sem cauda com ${total}`)
     assert.ok(tail[1].includes('journey-dot-end'))
-    assert.equal(html(total).match(/class="journey-step"/g).length, total)
+    assert.equal(html(total).match(/class="journey-step"/g).length, Math.min(total, 10))
   }
   for (const total of [1, 2]) assert.doesNotMatch(html(total), /journey-tail/)
 })
 
-test('cartão de trilha: mais de 8 cursos têm mais de 8 pontos; singular e botão por status', () => {
+test('caminho: no máximo 10 pontos, o último é o final, e a capa mostra a contagem recebida', () => {
+  for (const [total, drawn] of [[3, 3], [10, 10], [11, 10], [16, 10]]) {
+    const html = render('JourneyTrackCard', { track: track(0, Array(total).fill(0)) })
+    const dots = [...html.matchAll(/<i class="(catalog-path-dot journey-dot[^"]*)">/g)].map(match => match[1])
+    assert.equal(dots.length, drawn, `pontos com ${total}`)
+    assert.deepEqual(dots.map(dot => dot.endsWith('journey-dot-end')), dots.map((_, index) => index === drawn - 1))
+    assert.ok(html.includes(`style="--journey-steps:${drawn - 1}"`), `largura com ${total}`)
+    assert.ok(html.includes(`>${total} cursos</span>`))
+  }
+  assert.doesNotMatch(render('JourneyTrackCard', { track: track(0, []) }), /journey-path|journey-dot/)
+})
+
+test('caminho: o par Essentials e Hands On desenha um só ponto', () => {
+  const paired = track(0, [0, 0, 0, 0])
+  paired.courses[1] = { ...paired.courses[1], pair_key: 'ia', pair_role: 'essentials' }
+  paired.courses[3] = { ...paired.courses[3], pair_key: 'ia', pair_role: 'hands_on' }
+  const html = render('JourneyTrackCard', { track: { ...paired, courses_count: 3 } })
+  assert.equal(html.match(/<i class="catalog-path-dot journey-dot/g).length, 3)
+  assert.ok(html.includes('style="--journey-steps:2"'))
+  assert.ok(html.includes('>3 cursos</span>'))
+})
+
+test('cartão de trilha: mais de 10 cursos têm 10 pontos e o número escrito é o recebido; singular e botão por status', () => {
   const long = render('JourneyTrackCard', { track: track(0, Array(12).fill(0)) })
-  assert.equal(long.match(/<i class="catalog-path-dot journey-dot/g).length, 12)
+  assert.equal(long.match(/<i class="catalog-path-dot journey-dot/g).length, 10)
   assert.ok(long.includes('>12 cursos</span>'))
   assert.ok(long.includes('>Iniciar</button>'))
   const one = render('JourneyTrackCard', { track: track(100, [100]) })

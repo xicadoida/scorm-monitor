@@ -85,10 +85,10 @@ test('ficha da trilha: só o curso closed ou paid sem evento troca o "Acessar"',
 })
 
 test('pop-up do curso: restrito não oferece "Ir para o curso", matriculado ou não', () => {
-  const modal = (access, props) => render(CourseDetailModal, { course: { course_code: 'C1', title: 'A', access }, onClose() {}, ...props })
+  const modal = (access, props) => render(CourseDetailModal, { courses: [{ course_code: 'C1', title: 'A', access }], onClose() {}, ...props })
   for (const access of ['closed', 'paid']) {
-    for (const enrolledCourse of [undefined, { course_code: 'C1' }]) {
-      const html = modal(access, { enrolledCourse })
+    for (const enrolledCourses of [undefined, [{ course_code: 'C1' }]]) {
+      const html = modal(access, { enrolledCourses })
       assert.match(html, /<button type="button" class="course-detail-go" aria-disabled="true">Acesso restrito<\/button>/)
       assert.doesNotMatch(html, /Ir para o curso/)
     }
@@ -176,7 +176,7 @@ test('administrador no catálogo, na ficha e no pop-up: cadeado e botão que fun
   assert.match(sheet, /catalog-restricted--inline/)
   assert.ok(sheet.includes('aria-label="Acessar Pago">Acessar</button>'), sheet)
   assert.doesNotMatch(sheet, /aria-disabled/)
-  const modal = render(CourseDetailModal, { course: track.courses[0], onClose() {}, isAdmin: true })
+  const modal = render(CourseDetailModal, { courses: [track.courses[0]], onClose() {}, isAdmin: true })
   assert.match(modal, /catalog-restricted--inline/)
   assert.match(modal, /<button type="button" class="course-detail-go">Ir para o curso<\/button>/)
 })

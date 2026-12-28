@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { buildTrackDetail, joinCompetencies } from '../../src/utils/trackDetail.js'
+import { buildTrackDetail, groupCoursePairs, joinCompetencies } from '../../src/utils/trackDetail.js'
 import {
   INTERNAL_PAGES,
   decideHistoryOnPage,
@@ -93,6 +93,67 @@ test('cursos mantêm a ordem recebida; sem cursos, lista vazia', () => {
   assert.deepEqual(buildTrackDetail({ code: 'T9' }).courses, [])
 })
 
+// Trilha com dois pares e cursos comuns no meio, como `GET /tracks/{code}` manda.
+const solo = (code, title, extra) => ({ course_code: code, title, pair_key: null, pair_role: null, pair_name: null, ...extra })
+const version = (code, key, name, role, extra) => ({
+  course_code: code, title: `${name} - ${role === 'essentials' ? 'Essentials' : 'Hands On'}`,
+  pair_key: key, pair_name: name, pair_role: role, ...extra,
+})
+const pairCourses = [
+  solo('S1', 'Abertura'),
+  version('A1', 'agentes de ia', 'Agentes de IA', 'essentials'),
+  solo('S2', 'Meio'),
+  version('B2', 'dados', 'Dados', 'hands_on'),
+  version('A2', 'agentes de ia', 'Agentes de IA', 'hands_on'),
+  version('B1', 'dados', 'Dados', 'essentials'),
+  // Versão sem parceiro na trilha: a API manda `pair_key` nulo e ela é um item comum.
+  version('X1', null, 'Visão', 'essentials'),
+]
+
+test('pares: os dois cursos viram um item, na posição do primeiro; curso sem pair_key fica sozinho', () => {
+  const items = groupCoursePairs(pairCourses)
+  assert.deepEqual(items.map(item => item.title), ['Abertura', 'Agentes de IA', 'Meio', 'Dados', 'Visão - Essentials'])
+  assert.deepEqual(items.map(item => item.key), ['S1', 'A1', 'S2', 'B2', 'X1'])
+  // Essentials vem antes da Hands On dentro do item, qualquer que seja a ordem na trilha.
+  assert.deepEqual(items.map(item => item.courses.map(course => course.course_code)), [['S1'], ['A1', 'A2'], ['S2'], ['B1', 'B2'], ['X1']])
+  // São os objetos da API, não cópias.
+  assert.equal(items[1].courses[1], pairCourses[4])
+})
+
+test('pares: trilha sem par não muda; lista vazia ou ausente dá lista vazia', () => {
+  const items = groupCoursePairs(track.courses)
+  assert.deepEqual(items.map(item => item.title), ['Zeta', 'Alfa', 'Meio'])
+  assert.deepEqual(items.map(item => item.courses), track.courses.map(course => [course]))
+  for (const value of [[], undefined, null, [null]]) assert.deepEqual(groupCoursePairs(value), [])
+  assert.deepEqual(buildTrackDetail(track).items, items)
+  assert.equal(buildTrackDetail({ ...track, courses: pairCourses }).courses.length, 7)
+})
+
+test('tela: o par é uma pílula só, com o nome-base, e entrega o item com as duas versões', () => {
+  const pairTrack = { ...track, courses: pairCourses }
+  const html = view({ track: pairTrack })
+  const names = [...html.matchAll(/class="track-course-name">([^<]*)</g)].map(match => match[1])
+  assert.deepEqual(names, ['Abertura', 'Agentes de IA', 'Meio', 'Dados', 'Visão - Essentials'])
+  assert.ok(html.includes('aria-label="Acessar Agentes de IA">Acessar</button>'))
+  assert.doesNotMatch(html, /Agentes de IA - |Hands On/)
+
+  const opened = []
+  const buttons = buttonsOf(views.TrackDetailView({ status: 'loaded', track: pairTrack, onOpenCourseDetail: item => opened.push(item) }))
+  buttons.find(props => props.className === 'track-course-name' && props.children === 'Agentes de IA').onClick()
+  assert.deepEqual(opened[0].courses.map(course => course.course_code), ['A1', 'A2'])
+})
+
+test('tela: o par só mostra "Acesso restrito" se as duas versões forem restritas', () => {
+  const pairOf = (first, second) => view({ track: { ...track, courses: [
+    version('A1', 'ia', 'IA', 'essentials', { access: first }), version('A2', 'ia', 'IA', 'hands_on', { access: second }),
+  ] } })
+  assert.match(pairOf('closed', 'paid'), /aria-label="Acesso restrito: IA" aria-disabled="true">Acesso restrito<\/button>/)
+  for (const html of [pairOf('open', 'paid'), pairOf('closed', 'open'), pairOf('open', 'open')]) {
+    assert.doesNotMatch(html, /aria-disabled|Acesso restrito/)
+    assert.ok(html.includes('aria-label="Acessar IA">Acessar</button>'))
+  }
+})
+
 test('tela: h1, chip com código, nome, ficha, uma pílula e um "Acessar" por curso', () => {
   const html = view()
   assert.match(html, /<h1 class="track-title">Trilhas de Aprendizagem<\/h1>/)
@@ -111,6 +172,41 @@ test('tela: h1, chip com código, nome, ficha, uma pílula e um "Acessar" por cu
   assert.doesNotMatch(html, /3 cursos|<ol/)
   // Ordem: título, ficha, cursos.
   assert.ok(html.indexOf('<h1') < html.indexOf('track-sheet') && html.indexOf('track-sheet') < html.indexOf('track-courses'))
+})
+
+test('favorita: marcador pendurado na ficha, contorno ou cheio, com aria-pressed, aria-label e title', () => {
+  const off = view()
+  assert.match(off, /<div class="track-sheet-wrap"><button type="button" class="track-favorite" aria-pressed="false" aria-label="Favoritar trilha" title="Favoritar"><svg [^>]*aria-hidden="true"><path [^>]*fill="none"/)
+  assert.equal(off.match(/class="track-favorite/g).length, 1)
+  const on = view({ favorite: true })
+  assert.match(on, /class="track-favorite" aria-pressed="true" aria-label="Trilha favorita" title="Favorita"><svg [^>]*><path [^>]*fill="currentColor"/)
+  // Trilha sem ficha: o marcador continua na tela, ao lado do nome.
+  const alone = view({ track: empty, favorite: true })
+  assert.match(alone, /<\/h2><button type="button" class="track-favorite track-favorite--inline" aria-pressed="true"/)
+  for (const status of ['loading', 'error', 'not-found']) assert.doesNotMatch(view({ status, track: undefined }), /track-favorite/)
+})
+
+test('favorita: o clique chama onToggleFavorite e o aviso de falha aparece como alerta', () => {
+  let toggles = 0
+  const marker = () => buttonsOf(views.TrackDetailView({ status: 'loaded', track, onToggleFavorite: () => { toggles += 1 } }))
+    .find(props => props.className === 'track-favorite')
+  marker().onClick()
+  marker().onClick()
+  assert.equal(toggles, 2)
+  assert.doesNotMatch(view(), /track-favorite-error/)
+  assert.match(view({ favoriteError: 'Não salvou.' }), /<p class="track-favorite-error" role="alert">Não salvou\.<\/p>/)
+})
+
+test('CSS: marcador laranja, recortado nos pseudo-elementos para o foco não ser cortado', () => {
+  // Todas as regras do seletor juntas: `::before` e `::after` também dividem uma regra.
+  const rule = selector => [...css.matchAll(new RegExp(`${selector}\\s*\\{([^}]*)\\}`, 'g'))].map(match => match[1]).join('')
+  assert.match(rule('\\.track-favorite'), /position:\s*absolute;\s*top:\s*0;\s*right:\s*26px;/)
+  assert.match(rule('\\.track-favorite'), /color:\s*var\(--lms-orange\);/)
+  assert.doesNotMatch(rule('\\.track-favorite'), /clip-path/)
+  assert.match(rule('\\.track-favorite::before'), /background:\s*var\(--lms-orange\);/)
+  assert.match(rule('\\.track-favorite::after'), /background:\s*white;/)
+  assert.match(rule('\\.track-favorite\\[aria-pressed="true"\\]::after'), /background:\s*var\(--lms-orange\);/)
+  assert.match(css, /\.track button:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--lms-navy\);/)
 })
 
 test('tela: ficha sem dado some (sem "—") e trilha sem cursos mostra mensagem', () => {
@@ -146,20 +242,20 @@ function buttonsOf(node, found = []) {
   return found
 }
 
-test('cliques: pílula e "Acessar" entregam o curso ao espião; pré-requisito e voltar chamam os seus', () => {
+test('cliques: pílula e "Acessar" entregam o item ao espião; pré-requisito e voltar chamam os seus', () => {
   const calls = []
   const buttons = buttonsOf(views.TrackDetailView({
     status: 'loaded',
     track,
     onBack: () => calls.push(['voltar']),
     onOpenTrack: code => calls.push(['trilha', code]),
-    onOpenCourseDetail: course => calls.push(['curso', course]),
+    onOpenCourseDetail: item => calls.push(['curso', item]),
   }))
   buttons.forEach(props => props.onClick())
   assert.deepEqual(calls[0], ['voltar'])
   assert.deepEqual(calls[1], ['trilha', 'T1'])
-  // Pílula e botão de cada curso, com o objeto inteiro da API.
-  assert.deepEqual(calls.slice(2).map(call => call[1]), track.courses.flatMap(course => [course, course]))
+  // Pílula e botão de cada curso, com o item da lista e, nele, o objeto inteiro da API.
+  assert.deepEqual(calls.slice(2).map(call => call[1].courses), track.courses.flatMap(course => [[course], [course]]))
 })
 
 test('histórico: state da trilha e decisões no popstate', () => {

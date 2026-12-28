@@ -12,8 +12,9 @@ import "./journey.css"
  *   `courses` em `GET /students/{código}/journey`
  * @param {(course: object) => void} [props.onAction] clique do botão (Iniciar, Continuar ou Revisar)
  * @param {boolean} [props.canEnter] administrador: entra mesmo em curso de acesso restrito
+ * @param {(course: object) => void} [props.onOpenDetail] clique no resto do cartão: abre os detalhes
  */
-export function JourneyCourseCard({ course, onAction, canEnter = false }) {
+export function JourneyCourseCard({ course, onAction, canEnter = false, onOpenDetail }) {
   const { title, imageUrl, restricted } = buildCourseCard(course)
 
   return (
@@ -25,6 +26,7 @@ export function JourneyCourseCard({ course, onAction, canEnter = false }) {
         canEnter={canEnter}
         actionLabel={actionLabel(course.progress)}
         onAction={() => onAction?.(course)}
+        onOpenDetail={onOpenDetail && (() => onOpenDetail(course))}
         // O anel vai no `footer`, para ficar dentro do item da lista; o CSS o leva ao canto da capa.
         footer={<div className="journey-card-ring"><ProgressRing value={course.progress} /></div>}
       />

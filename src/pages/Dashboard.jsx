@@ -4,10 +4,11 @@ import Journey from './Journey'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import AdminDock from '../components/AdminDock'
+import CourseDetailPopup from '../components/CourseDetailPopup'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
 import { HomeNotice } from '../components/home/HomeNotice'
-import { CatalogCard } from '../components/catalog/CatalogCard'
+import { CardOpenButton, CatalogCard } from '../components/catalog/CatalogCard'
 import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
 import { CatalogSearch } from '../components/catalog/CatalogSearch'
@@ -191,6 +192,8 @@ function Dashboard({
   const [publicChoice, setPublicChoice] = useState(null)
   const [filterOptions, setFilterOptions] = useState({ areas: [], profiles: [] })
   const [enrollingCode, setEnrollingCode] = useState(null)
+  // Curso com o pop-up de detalhes aberto, como o cartão clicado o conhece; null = fechado.
+  const [detailCourse, setDetailCourse] = useState(null)
 
   // Área e perfil preferidos (só IAClube). `preferences` é o que está gravado na conta, ou null enquanto
   // não se sabe; `preferenceDraft` é o que foi mexido nos menus e ainda não foi salvo.
@@ -259,6 +262,8 @@ function Dashboard({
   // Voltar e avançar do navegador: abas da jornada e tela de uma trilha.
   useEffect(() => {
     function handlePopState(popEvent) {
+      // O pop-up é da tela em que foi aberto: não acompanha a troca feita pelo navegador.
+      setDetailCourse(null)
       const returningFromInternal = returningFromInternalRef.current
       const appPop = keepTabRef.current || returningFromInternal
       returningFromInternalRef.current = false
@@ -393,6 +398,18 @@ function Dashboard({
       return
     }
     markJourneyEntry()
+    onOpenCourse(course)
+  }
+
+  // Abre o pop-up de detalhes do curso de um cartão. O detalhe da API não traz `event_id`, e é ele que
+  // separa o módulo de evento gravado como `closed` do curso restrito da plataforma.
+  function openCourseDetail(course) {
+    setDetailCourse({ ...course, event_id: course.event_id ?? event?.id ?? null })
+  }
+
+  // "Ir para o curso" do pop-up. Na jornada, marca antes a entrada, como o botão do cartão.
+  function openCourseFromDetail(course) {
+    if (journeyOpen) markJourneyEntry()
     onOpenCourse(course)
   }
 
@@ -707,6 +724,29 @@ function Dashboard({
     [safeCourses]
   )
 
+  // A "Minha jornada" não roda o laço do progresso: o pop-up de detalhes pede o do curso aberto.
+  const detailCode = detailCourse?.course_code
+  const detailNeedsProgress = Boolean(detailCode) && enrolledCodes.has(detailCode) && !progressData[detailCode]
+  useEffect(() => {
+    if (!detailNeedsProgress || !selectedStudent) return undefined
+    let cancelled = false
+
+    async function loadDetailProgress() {
+      try {
+        const response = await fetch(
+          `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(detailCode)}`
+        )
+        const data = await response.json()
+        if (!cancelled) setProgressData(current => ({ ...current, [detailCode]: data }))
+      } catch {
+        // Sem o dado, o pop-up mostra "Não iniciado".
+      }
+    }
+
+    loadDetailProgress()
+    return () => { cancelled = true }
+  }, [detailNeedsProgress, detailCode, selectedStudent, API_URL])
+
   // "Meus cursos" agora mostra tudo, dividido em duas seções:
   // o que ainda está em andamento e o que já foi concluído.
   const filteredCourses = useMemo(() => {
@@ -940,13 +980,14 @@ function Dashboard({
     }
 
     return (
-      <div key={course.course_code} style={courseCard}>
+      <div key={course.course_code} className="card-clickable" style={{ ...courseCard, "--card-open-radius": courseCard.borderRadius }}>
         <div style={courseCardHeader}>
           <span style={{ ...courseCardSubtitle, color: "#FFFFFF", fontWeight: "bold" }}>{status}</span>
 
           {isMeus ? (
             <button
               type="button"
+              className="card-action"
               onClick={() => onOpenCourse(course)}
               style={coursePillButton}
             >
@@ -955,6 +996,7 @@ function Dashboard({
           ) : !isMeus ? (
             <button
               type="button"
+              className="card-action"
               onClick={buttonAction}
               disabled={buttonDisabled}
               style={buttonStyle}
@@ -964,7 +1006,9 @@ function Dashboard({
           ) : null}
         </div>
 
-        <p style={courseCardTitle}>{course.title}</p>
+        <p style={courseCardTitle}>
+          <CardOpenButton onClick={() => openCourseDetail(course)}>{course.title}</CardOpenButton>
+        </p>
 
         {isMeus && showProgress && (
           <p style={courseCardSubtitle}>{formatHours(progress?.total_session_time)}</p>
@@ -1062,6 +1106,7 @@ function Dashboard({
         actionLabel={actionLabel}
         onAction={isEnrolled ? () => onOpenCourse(course) : () => handleEnroll(course)}
         disabled={!isEnrolled && isEnrolling}
+        onOpenDetail={() => openCourseDetail(course)}
         footer={isEnrolled ? (
           <span className="catalog-status">{courseStatus(progressData[course.course_code])}</span>
         ) : null}
@@ -1511,6 +1556,7 @@ function Dashboard({
               itemName={event?.item_name}
               enrollingCode={enrollingCode}
               onOpenCourse={onOpenCourse}
+              onOpenCourseDetail={openCourseDetail}
               onEnroll={handleEnroll}
               onRetryOthers={retryPublicCourses}
               onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
@@ -1530,6 +1576,7 @@ function Dashboard({
               othersError={publicError && publicCourses.length === 0}
               enrollingCode={enrollingCode}
               onOpenCourse={onOpenCourse}
+              onOpenCourseDetail={openCourseDetail}
               onEnroll={handleEnroll}
               onRetryOthers={retryPublicCourses}
               onSeeAllMine={() => enterJourney("cursos")}
@@ -1545,6 +1592,7 @@ function Dashboard({
               tab={journeyTab}
               onTabChange={changeJourneyTab}
               onOpenCourse={openCourseFromJourney}
+              onOpenCourseDetail={openCourseDetail}
               onOpenTrack={openTrackFromJourney}
               renderPagination={renderPagination}
               isAdmin={isAdmin}
@@ -1560,10 +1608,24 @@ function Dashboard({
               onBack={closeTrack}
               onOpenTrack={openTrack}
               enrolledCourses={safeCourses}
+              progressData={progressData}
               enrollingCode={enrollingCode}
               onEnroll={enrollCourse}
               onOpenCourse={onOpenCourse}
               isAdmin={isAdmin}
+            />
+          )}
+          {detailCourse && (
+            <CourseDetailPopup
+              API_URL={API_URL}
+              course={detailCourse}
+              isAdmin={isAdmin}
+              enrolledCourses={safeCourses}
+              progressData={progressData}
+              enrollingCode={enrollingCode}
+              onEnroll={enrollCourse}
+              onOpenCourse={openCourseFromDetail}
+              onClose={() => setDetailCourse(null)}
             />
           )}
           {activeTab === "conta" && renderConta()}

@@ -101,12 +101,12 @@
 100,20,09,✅,Envio de curso só pelo mestre e ajustes da verificação,Planejada (28/12/2026); depende de: Fases 02 a 08
 101,14,07,✅,"Backend, a nota do curso só sobe (aprovado não é desfeito)","Implementada e verificada: APROVADO (11 OK, suíte 663 OK). Só backend, sem migração (VPS: ver Bloco X)"
 102,10,00,🟡,Reavaliar e reorganizar as fases pendentes com as decisões (par e comentários),Feita pelo planejador em 28/12/2026; aguarda verificação. Reordenou as fases 09 a 12 e criou a 13
-103,10,09,⏳,"Backend, o par conta como um e as horas da jornada somam todo curso concluído","Pendente: primeira a rodar; só backend, sem migração (VPS: ver Bloco X)"
-104,10,10,⏳,"Frontend, cartão de trilha da jornada: um ponto por par e no máximo 10",Pendente: depende da Fase 09
-105,10,11,⏳,"Frontend, tela da trilha com o par como um só e pop-up P6 lado a lado",Pendente: depende da Fase 09; desenho escolhido em 28/12/2026
-106,10,12,⏳,Favoritar uma trilha (marcador F4 laranja; backend com migração e frontend),Pendente: depende da Fase 11 (mesmo arquivo TrackDetail.jsx)
-107,10,13,⏳,"Frontend, comentários do professor dentro do pop-up (C2.1)",Pendente: depende da Fase 11 e do Bloco 20 (rotas já feitas)
-108,10,14,⏳,O clique no cartão abre o pop-up em todas as listas,"Pendente: depende das Fases 11 e 13; rota nova de detalhe do curso, sem migração (VPS: ver Bloco X)"
+103,10,09,✅,"Backend, o par conta como um e as horas da jornada somam todo curso concluído","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (sem teste com a API no ar). Só backend, sem migração (VPS: ver Bloco X)"
+104,10,10,✅,"Frontend, cartão de trilha da jornada: um ponto por par e no máximo 10","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (10 pontos quebram em 1100 e 561 px: dúvida 15 de _duvidas/Bloco_10_minha_jornada.md)"
+105,10,11,✅,"Frontend, tela da trilha com o par como um só e pop-up P6 lado a lado",Implementada e verificada: APROVADO
+106,10,12,✅,Favoritar uma trilha (marcador F4 laranja; backend com migração e frontend),Implementada e verificada: APROVADO (dúvida 16: desfavoritar trilha que virou restrita). Backend com migração (VPS: ver Bloco X)
+107,10,13,✅,"Frontend, comentários do professor dentro do pop-up (C2.1)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (escolhas menores na dúvida 17)"
+108,10,14,✅,O clique no cartão abre o pop-up em todas as listas,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (escolhas menores na dúvida 17). Backend sem migração (VPS: ver Bloco X)"
 109,10,commit,⏳,Commit do Bloco 10,Fases 09 a 14; as Fases 02 a 08 entraram em 183978d e 7df3929
 110,12,01,⏳,"Frontend, Conta do IAClube no estilo C6 (faixa e acordeão)",Pendente: depende da seção de preferências do Bloco 17 (já existe)
 111,12,02,⏳,"Frontend, Conta de evento no estilo C6 com a frequência",Pendente: depende da Fase 01

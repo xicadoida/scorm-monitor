@@ -1,0 +1,354 @@
+/*
+ * Tela de comentários do pop-up do curso (estilo C2.1 do protótipo): lista com rolagem própria, menu
+ * Filtrar no estilo dos menus do catálogo e formulário do professor. Nenhum texto fica abaixo de 15px.
+ */
+.course-comments {
+  --comments-line: color-mix(in srgb, var(--lms-navy) 22%, white);
+  --comments-soft: color-mix(in srgb, var(--lms-navy) 8%, white);
+  /* O mesmo valor de colors.yellow (theme.js), que não tem variável CSS. */
+  --comments-yellow: #F6C149;
+  /* Metade do espaço que a linha "Voltar aos detalhes" ocuparia sob o título. */
+  margin-top: 18px;
+}
+
+.course-comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.course-comments-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.course-comments-note {
+  margin: 4px 0 12px;
+  font-size: 15px;
+}
+
+.course-comments-error {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-orange);
+}
+
+.course-comments-empty {
+  margin: 0;
+  padding: 18px 16px;
+  border: 2px dashed var(--comments-line);
+  border-radius: 20px;
+  font-size: 16px;
+}
+
+/* A altura máxima vem do componente (a dos três primeiros comentários). */
+.course-comments-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -8px;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lms-navy) var(--comments-soft);
+}
+
+.course-comments-scroll:focus-visible {
+  outline: 3px solid var(--lms-navy);
+  outline-offset: 2px;
+}
+
+.course-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-comment {
+  padding: 14px 16px;
+  border: 2px solid var(--comments-line);
+  border-radius: 20px;
+}
+
+.course-comment.is-hidden {
+  background: var(--comments-soft);
+  border-style: dashed;
+}
+
+.course-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.course-comment-meta strong {
+  font-weight: 800;
+}
+
+.course-comment-tag {
+  padding: 2px 10px;
+  border: 1px solid var(--lms-navy);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.course-comment-tag--public {
+  border-color: var(--comments-yellow);
+  background: var(--comments-yellow);
+}
+
+.course-comment-tag--admin {
+  background: var(--lms-navy);
+  color: white;
+}
+
+.course-comment-body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.course-comments-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.course-comments-actions--start {
+  justify-content: flex-start;
+}
+
+.course-comments-mini {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--lms-navy);
+  border-radius: 999px;
+  background: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  cursor: pointer;
+}
+
+.course-comments-mini:hover:not(:disabled) {
+  background: var(--comments-soft);
+}
+
+.course-comments-mini--main {
+  border-color: var(--lms-orange);
+  background: var(--lms-orange);
+  font-weight: 700;
+  color: white;
+}
+
+.course-comments-mini--main:hover:not(:disabled) {
+  background: var(--lms-orange);
+  filter: brightness(1.08);
+}
+
+.course-comments-mini:disabled,
+.course-comments-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.course-comments-link {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lms-navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.course-comments-form {
+  margin-top: 12px;
+  padding: 16px;
+  border: 2px solid var(--lms-navy);
+  border-radius: 20px;
+}
+
+.course-comment .course-comments-form {
+  padding: 0;
+  border: 0;
+}
+
+.course-comments-field,
+.course-comments-radios legend {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.course-comments-field textarea,
+.course-comments-field select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 2px solid var(--comments-line);
+  border-radius: 14px;
+  background: white;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--lms-navy);
+}
+
+.course-comments-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.course-comments-radios {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.course-comments-radios legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.course-comments-radios label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.course-comments-radios input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lms-navy);
+}
+
+.course-comments-filter {
+  position: relative;
+  margin-left: auto;
+}
+
+.course-comments-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--lms-navy);
+  border-radius: 24px;
+  background: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.course-comments-filter-trigger.is-active {
+  background: var(--lms-navy);
+  color: white;
+}
+
+.course-comments-filter-trigger svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.course-comments-filter-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - 72px);
+  max-height: min(52dvh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 10px 10px;
+  border: 1px solid var(--comments-line);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--lms-navy) 22%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--lms-navy) var(--comments-soft);
+}
+
+.course-comments-filter-section + .course-comments-filter-section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--comments-line);
+}
+
+.course-comments-filter-title {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lms-orange);
+}
+
+.course-comments-filter-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lms-navy);
+  text-align: left;
+  cursor: pointer;
+}
+
+.course-comments-filter-option:hover,
+.course-comments-filter-option[aria-checked="true"] {
+  background: var(--comments-soft);
+}
+
+.course-comments-filter-option[aria-checked="true"] {
+  font-weight: 800;
+}
+
+.course-comments-filter-count {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.course-comments-filter-panel > .course-comments-link {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+}

@@ -1,17 +1,51 @@
-// Tela de uma trilha de aprendizagem (estilo V4): título, ficha, lista de cursos e pop-up do curso. Só
-// lê `GET /tracks/{code}`; o histórico do navegador e a matrícula ficam com o Dashboard.
+// Tela de uma trilha de aprendizagem (estilo V4): título, ficha, lista de cursos, pop-up do curso e o
+// marcador de favorita. Lê `GET /tracks/{code}` e grava só a marca de favorita
+// (`PUT`/`DELETE /tracks/{code}/favorite`); o histórico do navegador e a matrícula ficam com o Dashboard.
 import { useEffect, useState } from "react"
 import CourseDetailModal from "../components/CourseDetailModal"
 import { RestrictedBadge } from "../components/catalog/CatalogCard"
 import { pageBackground } from "../styles/theme"
 import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
-import { buildTrackDetail } from "../utils/trackDetail"
+import { buildTrackDetail, groupCoursePairs } from "../utils/trackDetail"
 import "./TrackDetail.css"
 
 // Os chips da ficha usam a cor de fundo da página.
 const themeVars = { "--track-chip-bg": pageBackground.background }
 
+const FAVORITE_ERROR = "Não foi possível salvar o favorito. A trilha voltou ao estado anterior; tente de novo."
+
 function noop() {}
+
+/**
+ * Marcador de livro que liga e desliga a marca de favorita: contorno quando a trilha não é favorita,
+ * cheio quando é. O estado vai em `aria-pressed`; o marcador é só ícone, então o nome vem de `aria-label`.
+ * @param {object} props
+ * @param {boolean} props.favorite
+ * @param {() => void} props.onToggle
+ * @param {boolean} [props.inline] fora da ficha (trilha sem ficha): fica no fluxo, sem pendurar
+ */
+function FavoriteMarker({ favorite, onToggle, inline = false }) {
+  return (
+    <button
+      type="button"
+      className={inline ? "track-favorite track-favorite--inline" : "track-favorite"}
+      aria-pressed={favorite}
+      aria-label={favorite ? "Trilha favorita" : "Favoritar trilha"}
+      title={favorite ? "Favorita" : "Favoritar"}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"
+          fill={favorite ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  )
+}
 
 /**
  * Chip de um perfil do público-alvo. Recebe o perfil inteiro (`name`, `area`) e é flexível, para que
@@ -58,18 +92,19 @@ function SheetValue({ group, onOpenTrack }) {
 }
 
 /**
- * Botão de entrada de um curso na ficha. Na vitrine, o aluno recebe "Acesso restrito" sem ação; o
- * administrador mantém o "Acessar", com o cadeado ao lado.
+ * Botão de entrada de um item da lista (curso ou par). Na vitrine, o aluno recebe "Acesso restrito"
+ * sem ação; o administrador mantém o "Acessar", com o cadeado ao lado. O par só é restrito se as
+ * duas versões forem: com uma aberta, o pop-up decide versão a versão.
  */
-function CourseEntry({ course, isAdmin, onOpen }) {
-  const restricted = isRestricted(course)
+function CourseEntry({ item, isAdmin, onOpen }) {
+  const restricted = item.courses.every(isRestricted)
 
   if (restricted && !isAdmin) {
     return (
       <button
         type="button"
         className="track-button"
-        aria-label={`${RESTRICTED_LABEL}: ${course.title}`}
+        aria-label={`${RESTRICTED_LABEL}: ${item.title}`}
         aria-disabled="true"
       >
         {RESTRICTED_LABEL}
@@ -78,7 +113,7 @@ function CourseEntry({ course, isAdmin, onOpen }) {
   }
 
   const button = (
-    <button type="button" className="track-button" aria-label={`Acessar ${course.title}`} onClick={onOpen}>
+    <button type="button" className="track-button" aria-label={`Acessar ${item.title}`} onClick={onOpen}>
       Acessar
     </button>
   )
@@ -100,8 +135,12 @@ function CourseEntry({ course, isAdmin, onOpen }) {
  * @param {() => void} [props.onBack] "← Voltar às trilhas"
  * @param {() => void} [props.onRetry] "Tentar de novo" (só no erro)
  * @param {(code: string) => void} [props.onOpenTrack] chip do pré-requisito
- * @param {(course: object) => void} [props.onOpenCourseDetail] pílula ou "Acessar" de um curso
+ * @param {(item: object) => void} [props.onOpenCourseDetail] pílula ou "Acessar" de um item da lista
+ *   (`groupCoursePairs`: um curso, ou o par Essentials e Hands On como um só)
  * @param {boolean} [props.isAdmin] o administrador vê o cadeado, mas o "Acessar" continua valendo
+ * @param {boolean} [props.favorite] a trilha é favorita de quem está logado
+ * @param {() => void} [props.onToggleFavorite] clique no marcador de favorita
+ * @param {string | null} [props.favoriteError] aviso de que a marca não foi salva
  */
 export function TrackDetailView({
   status,
@@ -110,9 +149,13 @@ export function TrackDetailView({
   onRetry = noop,
   onOpenTrack = noop,
   onOpenCourseDetail = noop,
-  isAdmin = false
+  isAdmin = false,
+  favorite = false,
+  onToggleFavorite = noop,
+  favoriteError = null
 }) {
   const detail = status === "loaded" ? buildTrackDetail(track) : null
+  const hasSheet = detail?.groups.length > 0
 
   return (
     <div className="track" style={themeVars}>
@@ -138,32 +181,39 @@ export function TrackDetailView({
           <div className="track-id">
             {detail.code && <span className="track-code">{detail.code}</span>}
             <h2 className="track-name">{detail.name}</h2>
+            {/* Sem ficha não há onde pendurar o marcador: ele fica ao lado do nome. */}
+            {!hasSheet && <FavoriteMarker favorite={favorite} onToggle={onToggleFavorite} inline />}
           </div>
 
-          <div className={detail.groups.length > 0 ? "track-columns" : "track-columns track-columns--single"}>
-            {detail.groups.length > 0 && (
-              <dl className="track-sheet" aria-label="Ficha da trilha">
-                {detail.groups.map(group => (
-                  <div key={group.key} className="track-group">
-                    <dt className="track-label">{group.label}</dt>
-                    <dd className="track-value">
-                      <SheetValue group={group} onOpenTrack={onOpenTrack} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+          {favoriteError && <p className="track-favorite-error" role="alert">{favoriteError}</p>}
+
+          <div className={hasSheet ? "track-columns" : "track-columns track-columns--single"}>
+            {hasSheet && (
+              <div className="track-sheet-wrap">
+                <FavoriteMarker favorite={favorite} onToggle={onToggleFavorite} />
+                <dl className="track-sheet" aria-label="Ficha da trilha">
+                  {detail.groups.map(group => (
+                    <div key={group.key} className="track-group">
+                      <dt className="track-label">{group.label}</dt>
+                      <dd className="track-value">
+                        <SheetValue group={group} onOpenTrack={onOpenTrack} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             )}
 
-            {detail.courses.length === 0 ? (
+            {detail.items.length === 0 ? (
               <p className="track-message">Nenhum curso nesta trilha ainda.</p>
             ) : (
               <ul className="track-courses" aria-label="Cursos da trilha">
-                {detail.courses.map(course => (
-                  <li key={course.course_code} className="track-course">
-                    <button type="button" className="track-course-name" onClick={() => onOpenCourseDetail(course)}>
-                      {course.title}
+                {detail.items.map(item => (
+                  <li key={item.key} className="track-course">
+                    <button type="button" className="track-course-name" onClick={() => onOpenCourseDetail(item)}>
+                      {item.title}
                     </button>
-                    <CourseEntry course={course} isAdmin={isAdmin} onOpen={() => onOpenCourseDetail(course)} />
+                    <CourseEntry item={item} isAdmin={isAdmin} onOpen={() => onOpenCourseDetail(item)} />
                   </li>
                 ))}
               </ul>
@@ -176,23 +226,27 @@ export function TrackDetailView({
 }
 
 /**
- * Busca a trilha, mostra a tela e abre o pop-up do curso clicado. Os demais `props` são os de
- * `TrackDetailView`.
+ * Busca a trilha, mostra a tela, abre o pop-up do curso clicado e grava a marca de favorita. Os demais
+ * `props` são os de `TrackDetailView`.
  * @param {object} props
  * @param {string} props.code código da trilha (ex.: "T2")
  * @param {string} props.API_URL endereço base da API
  * @param {object[]} [props.enrolledCourses] cursos em que o aluno está matriculado
+ * @param {Record<string, object>} [props.progressData] progresso por `course_code`, para o pop-up
  * @param {string | null} [props.enrollingCode] curso com inscrição em andamento
  * @param {(course: object) => Promise<string>} props.onEnroll ver `CourseDetailModal`
  * @param {(course: object) => void} props.onOpenCourse abre o player
  * @param {boolean} [props.isAdmin] ver `TrackDetailView` e `CourseDetailModal`
  */
-function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnroll, onOpenCourse, isAdmin = false, ...viewProps }) {
-  // Curso com o pop-up aberto. Sai junto com a tela quando o navegador volta à lista.
-  const [detailCode, setDetailCode] = useState(null)
+function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enrollingCode, onEnroll, onOpenCourse, isAdmin = false, ...viewProps }) {
+  // Item da lista (`key`) com o pop-up aberto. Sai junto com a tela quando o navegador volta à lista.
+  const [detailKey, setDetailKey] = useState(null)
   const [attempt, setAttempt] = useState(0)
   // A resposta guarda o código pedido: enquanto for o de outra trilha, a tela está carregando.
   const [result, setResult] = useState(null)
+  // Marca de favorita depois de um clique: `value` vale no lugar do que a API trouxe, `saving` segura
+  // um segundo clique e `error` é o aviso. Guarda o código, como `result`: é de uma trilha só.
+  const [favoriteState, setFavoriteState] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -215,7 +269,29 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnr
 
   const current = result?.code === code ? result : { status: "loading" }
 
-  const detailCourse = current.track?.courses?.find(course => course?.course_code === detailCode)
+  const detailItem = groupCoursePairs(current.track?.courses).find(item => item.key === detailKey)
+
+  const ownFavorite = favoriteState?.code === code ? favoriteState : null
+  const favorite = ownFavorite?.value ?? Boolean(current.track?.favorite)
+
+  // A tela muda na hora e volta atrás, com aviso, se a API recusar ou a rede falhar.
+  async function toggleFavorite() {
+    if (ownFavorite?.saving) return
+    const next = !favorite
+    setFavoriteState({ code, value: next, saving: true, error: null })
+    let saved = false
+    try {
+      const response = await fetch(`${API_URL}/tracks/${encodeURIComponent(code)}/favorite`, {
+        method: next ? "PUT" : "DELETE"
+      })
+      saved = response.ok
+    } catch {
+      // Falha de rede: vale como recusa.
+    }
+    setFavoriteState(saved
+      ? { code, value: next, saving: false, error: null }
+      : { code, value: !next, saving: false, error: FAVORITE_ERROR })
+  }
 
   return (
     <>
@@ -224,19 +300,24 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], enrollingCode, onEnr
         isAdmin={isAdmin}
         status={current.status}
         track={current.track}
+        favorite={favorite}
+        onToggleFavorite={toggleFavorite}
+        favoriteError={ownFavorite?.error ?? null}
         onRetry={() => { setResult(null); setAttempt(value => value + 1) }}
-        onOpenCourseDetail={course => setDetailCode(course.course_code)}
+        onOpenCourseDetail={item => setDetailKey(item.key)}
       />
 
-      {detailCourse && (
+      {detailItem && (
         <CourseDetailModal
-          course={detailCourse}
+          API_URL={API_URL}
+          courses={detailItem.courses}
           isAdmin={isAdmin}
-          enrolledCourse={enrolledCourses.find(course => course.course_code === detailCourse.course_code)}
-          enrolling={enrollingCode === detailCourse.course_code}
+          enrolledCourses={enrolledCourses}
+          progressData={progressData}
+          enrollingCode={enrollingCode}
           onEnroll={onEnroll}
           onOpenCourse={onOpenCourse}
-          onClose={() => setDetailCode(null)}
+          onClose={() => setDetailKey(null)}
         />
       )}
     </>

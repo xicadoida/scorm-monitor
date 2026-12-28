@@ -1,4 +1,69 @@
-/* Conteúdo do pop-up do curso. Nenhum texto fica abaixo de 15px. */
+/*
+ * Conteúdo do pop-up do curso: uma coluna por versão, sem cartões, com as linhas alinhadas entre as
+ * duas colunas (subgrid) e uma divisória vertical no meio. Nenhum texto fica abaixo de 15px.
+ */
+.course-detail-versions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Quatro linhas: escolha da versão, descrição, capítulos e botão. */
+  grid-template-rows: repeat(4, auto);
+  margin-top: 16px;
+}
+
+.course-detail-versions--single {
+  display: block;
+  margin-top: 14px;
+}
+
+.course-detail-version {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: 0 26px;
+}
+
+.course-detail-versions--single .course-detail-version {
+  display: block;
+  padding: 0;
+}
+
+.course-detail-version:first-child {
+  padding-left: 0;
+}
+
+.course-detail-version + .course-detail-version {
+  border-left: 2px solid color-mix(in srgb, var(--lms-navy) 22%, white);
+}
+
+.course-detail-cell {
+  min-width: 0;
+}
+
+/* O botão encosta no fim da coluna, na mesma altura nas duas. */
+.course-detail-cell--end {
+  align-self: end;
+  padding-top: 6px;
+}
+
+.course-detail-version-title {
+  margin: 10px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--lms-orange);
+}
+
+.course-detail-progress {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.course-detail-chips + .course-detail-progress {
+  margin-top: 10px;
+}
+
 .course-detail-chips {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +86,7 @@
 }
 
 .course-detail-title {
-  margin: 14px 0 0;
+  margin: 0;
   font-size: 32px;
   font-weight: 800;
   line-height: 1.15;
@@ -31,7 +96,7 @@
 
 .course-detail-description {
   margin: 14px 0 0;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -54,7 +119,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -121,6 +186,25 @@
   align-self: center;
 }
 
+/* Até 700px as duas versões empilham e a divisória passa a ser horizontal. */
+@media (max-width: 700px) {
+  .course-detail-versions {
+    display: block;
+  }
+
+  .course-detail-version {
+    display: block;
+    padding: 0;
+  }
+
+  .course-detail-version + .course-detail-version {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 2px solid color-mix(in srgb, var(--lms-navy) 22%, white);
+    border-left: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .course-detail-title {
     font-size: 28px;
@@ -129,5 +213,149 @@
   .course-detail-chapters li {
     grid-template-columns: 36px minmax(0, 1fr);
     font-size: 16px;
+  }
+}
+
+/*
+ * Comentários do professor (estilo C2.1): os detalhes e a tela de comentários ficam empilhados na
+ * mesma célula, e os dois títulos também. A janela tem a altura da maior e não muda na troca; o que
+ * não está na vez fica `inert` e invisível.
+ */
+.course-detail-heads,
+.course-detail-pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.course-detail-heads > *,
+.course-detail-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.course-detail-heads > [inert],
+.course-detail-page[inert] {
+  visibility: hidden;
+}
+
+.course-detail-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Título da tela de comentários: o próprio nome do curso volta aos detalhes, com a seta do balão. */
+.course-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.course-detail-back:hover {
+  text-decoration: underline;
+}
+
+.course-detail-back svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  stroke-width: 4;
+}
+
+/* Os botões de entrada continuam no pé da janela, um por versão. */
+.course-detail-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0 12px;
+  margin-top: auto;
+}
+
+/* Balão dos comentários. Até a tela larga fica dentro da janela, no fim dela, preso à borda de baixo. */
+.course-detail-bubble {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 72px;
+  height: 72px;
+  margin: 12px 0 0 auto;
+  padding: 0;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: var(--lms-navy);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--lms-navy) 35%, transparent);
+  color: white;
+  cursor: pointer;
+}
+
+.course-detail-bubble:hover {
+  background: var(--lms-orange);
+}
+
+.course-detail-bubble svg {
+  width: 32px;
+  height: 32px;
+}
+
+.course-detail-bubble-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 2px solid white;
+  border-radius: 14px;
+  background: var(--lms-orange);
+  font-family: var(--lms-font);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.course-detail-bubble:hover .course-detail-bubble-count {
+  background: var(--lms-navy);
+}
+
+/*
+ * Em tela larga o balão fica no canto da janela, 48px para fora. `fixed` porque o cartão corta o que
+ * sai dele; a posição do canto vem do componente (`--card-right` e `--card-bottom`). As duas regras
+ * são iguais: a janela do par é mais larga e só cabe com o balão para fora a partir de 1241px.
+ */
+@media (min-width: 901px) {
+  .course-detail-bubble:not(.course-detail-bubble--pair) {
+    position: fixed;
+    top: calc(var(--card-bottom) - 136px);
+    bottom: auto;
+    left: calc(var(--card-right) - 24px);
+    margin: 0;
+  }
+}
+
+@media (min-width: 1241px) {
+  .course-detail-bubble--pair {
+    position: fixed;
+    top: calc(var(--card-bottom) - 136px);
+    bottom: auto;
+    left: calc(var(--card-right) - 24px);
+    margin: 0;
   }
 }

@@ -64,6 +64,16 @@ export function sortByLastAccess(items) {
   })
 }
 
+/**
+ * Põe as trilhas favoritas na frente, sem alterar a lista recebida. Entre as favoritas, e entre as
+ * demais, vale a ordem de entrada.
+ * @param {Array<{favorite?: boolean}>} tracks `tracks` de `GET /students/{código}/journey`
+ * @returns {Array} nova lista com os mesmos objetos
+ */
+export function favoritesFirst(tracks) {
+  return [...tracks.filter(track => track.favorite), ...tracks.filter(track => !track.favorite)]
+}
+
 /** Códigos das trilhas de cada curso, por `course_code`. */
 function trackCodesByCourse(tracks) {
   const codes = new Map()
@@ -92,6 +102,36 @@ export function filterJourney(items, { status = "todas", query = "", tracks = []
     code: item.course_code ?? item.code,
     parentCodes: trackCodes.get(item.course_code)
   }))
+}
+
+/** Pontos do caminho no cartão de trilha da jornada: mais que isso pesa na capa. */
+export const JOURNEY_PATH_LIMIT = 10
+
+/**
+ * Agrupa os cursos da trilha em unidades: o par Essentials e Hands On vale uma, o curso sem par vale outra.
+ * O par é reconhecido só pelo `pair_key` que a API manda, nunca pelo título.
+ * @param {Array<{course_code: string, pair_key?: string | null}>} [courses] na ordem da trilha
+ * @returns {Array} o primeiro curso de cada unidade, na ordem da trilha (o par fica na posição do primeiro
+ *   dos dois)
+ */
+export function journeyUnits(courses = []) {
+  const seen = new Set()
+  return courses.filter(course => {
+    if (!course.pair_key) return true
+    if (seen.has(course.pair_key)) return false
+    seen.add(course.pair_key)
+    return true
+  })
+}
+
+/**
+ * Devolve os pontos do caminho do cartão: um por unidade, no máximo `JOURNEY_PATH_LIMIT`.
+ * Os pontos só mostram a rota, então a trilha longa é cortada no fim, sem mapear progresso.
+ * @param {Array<{course_code: string, pair_key?: string | null}>} [courses] na ordem da trilha
+ * @returns {Array} o primeiro curso de cada unidade desenhada
+ */
+export function journeyPathPoints(courses = []) {
+  return journeyUnits(courses).slice(0, JOURNEY_PATH_LIMIT)
 }
 
 /**

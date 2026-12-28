@@ -19,6 +19,7 @@ from models import (
     Student,
     Track,
     TrackCourse,
+    TrackFavorite,
     TrackVisit,
 )
 from schemas import (
@@ -45,11 +46,12 @@ from auth_utils import (
     require_self_or_admin,
 )
 from student_preferences import PreferenceError, read_preferences, save_preferences
+from course_pairs import count_units, pair_fields
 from journey import (
     STATUS_COMPLETED,
     STATUS_IN_PROGRESS,
+    completed_course_hours,
     course_progress,
-    hours_converted,
     is_course_completed,
     last_access,
     progress_status,
@@ -444,11 +446,18 @@ def _journey_courses(db, student_code, current_user):
 
 
 def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_admin):
-    """Trilhas que o aluno abriu ou em que tem curso matriculado, por nome.
+    """Trilhas que o aluno abriu, favoritou ou em que tem curso matriculado, por nome.
 
     Só contam os cursos de ``countable_course_filters``; trilha sem nenhum fica
-    de fora. ``is_admin`` é o de quem pede, não o do aluno consultado.
+    de fora, mesmo favorita. ``is_admin`` é o de quem pede, não o do aluno
+    consultado; ``favorite`` é a marca do aluno consultado. A contagem e o
+    percentual são por unidade (``course_pairs.count_units``); a carga horária
+    soma todos os cursos.
     """
+    favorites = {
+        track_id for track_id, in
+        db.query(TrackFavorite.track_id).filter(TrackFavorite.student_code == student_code)
+    }
     visits = dict(
         db.query(TrackVisit.track_id, TrackVisit.visited_at)
         .filter(TrackVisit.student_code == student_code)
@@ -457,7 +466,7 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_adm
     rows = (
         db.query(
             Track.id, Track.code, Track.name, Track.access,
-            Course.course_code, Course.duration_hours,
+            Course.course_code, Course.duration_hours, Course.title,
         )
         .join(TrackCourse, TrackCourse.track_id == Track.id)
         .join(Course, Course.id == TrackCourse.course_id)
@@ -466,35 +475,42 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_adm
         .all()
     )
     tracks = {}
-    for track_id, code, name, access, course_code, duration_hours in rows:
+    for track_id, code, name, access, course_code, duration_hours, title in rows:
         track = tracks.setdefault(
             track_id, {"code": code, "name": name, "access": access, "courses": []}
         )
-        track["courses"].append((course_code, duration_hours))
+        track["courses"].append((course_code, duration_hours, title))
 
     result = []
     for track_id, track in sorted(
         tracks.items(), key=lambda item: (item[1]["name"].casefold(), item[1]["code"])
     ):
-        codes = [course_code for course_code, _ in track["courses"]]
-        if track_id not in visits and enrolled_codes.isdisjoint(codes):
+        codes = [course_code for course_code, _, _ in track["courses"]]
+        favorite = track_id in favorites
+        if not favorite and track_id not in visits and enrolled_codes.isdisjoint(codes):
             continue
         sessions = [sessions_by_course.get(course_code, []) for course_code in codes]
-        progress = track_progress(sum(map(is_course_completed, sessions)), len(codes))
+        pairs = pair_fields(title for _, _, title in track["courses"])
+        courses_count, completed_courses = count_units(
+            (pair["pair_key"] for pair in pairs), map(is_course_completed, sessions)
+        )
+        progress = track_progress(completed_courses, courses_count)
         result.append({
             "code": track["code"],
             "name": track["name"],
             "access": track["access"],
-            "courses_count": len(codes),
-            "duration_hours": sum(hours or 0 for _, hours in track["courses"]),
+            "courses_count": courses_count,
+            "completed_courses": completed_courses,
+            "duration_hours": sum(hours or 0 for _, hours, _ in track["courses"]),
             "progress": progress,
             "status": progress_status(progress),
             "last_access_at": utc_iso(last_access(
                 [session for items in sessions for session in items], visits.get(track_id)
             )),
+            "favorite": favorite,
             "courses": [
-                {"course_code": course_code, "progress": course_progress(items)}
-                for course_code, items in zip(codes, sessions)
+                {"course_code": course_code, "progress": course_progress(items), **pair}
+                for course_code, items, pair in zip(codes, sessions, pairs)
             ],
         })
     return result
@@ -509,16 +525,29 @@ def get_student_journey(
 
     Resposta: ``{"courses": [{"course_code", "title", "access", "tool",
     "duration_hours", "thumbnail_url", "progress", "status",
-    "last_access_at"}], "tracks": [{"code", "name", "access", "courses_count", "duration_hours", "progress", "status",
-    "last_access_at", "courses": [{"course_code", "progress"}]}], "summary":
-    {"in_progress", "completed", "hours_converted"}}``.
+    "last_access_at"}], "tracks": [{"code", "name", "access", "courses_count",
+    "completed_courses", "duration_hours", "progress", "status",
+    "last_access_at", "favorite", "courses": [{"course_code", "progress",
+    "pair_key", "pair_role", "pair_name"}]}], "summary": {"in_progress",
+    "completed", "hours_converted"}}``.
 
     - ``progress`` vai de 0 a 100; ``status`` é ``not_started``, ``in_progress``
       ou ``completed``; ``last_access_at`` é ISO 8601 UTC com "Z" ou ``null``.
     - O percentual do curso é a estimativa de ``course_progress``; o da trilha é
-      cursos concluídos sobre o total, sem depender do percentual de cada um.
-    - ``courses`` e ``summary`` seguem as matrículas ativas; ``summary`` não
-      conta trilhas, e ``hours_converted`` é a carga horária dos concluídos.
+      unidades concluídas sobre o total, sem depender do percentual de cada um.
+    - Na trilha, o par Essentials e Hands On vale uma unidade em
+      ``courses_count`` e ``completed_courses`` e só conta como concluído com os
+      dois concluídos; ``duration_hours`` soma os dois. Os campos ``pair_*`` de
+      cada curso são os de ``course_pairs.pair_fields``.
+    - ``tracks`` traz as trilhas que o aluno abriu, favoritou ou em que tem
+      curso matriculado; ``favorite`` é a marca dele
+      (``PUT /tracks/{code}/favorite``). A ordem é por nome: pôr as favoritas
+      na frente é da tela.
+    - ``courses``, ``in_progress`` e ``completed`` seguem as matrículas ativas e
+      não contam trilhas. ``hours_converted`` é a conta de
+      ``journey.completed_course_hours``, a mesma de ``converted_hours`` em
+      ``GET /students/{student_code}/study-time``: todo curso concluído, mesmo
+      fora da lista.
     - Sessão de evento recebe ``tracks: []``: trilhas só existem no IAClube.
     - Para o aluno, curso e trilha ``pending``/``hidden`` não aparecem nem
       contam; ``closed``/``paid`` aparecem com ``access``.
@@ -548,6 +577,7 @@ def get_student_journey(
                 current_user.is_admin,
             )
         )
+        converted_hours = completed_course_hours(db, sessions_by_course, current_user)
     finally:
         db.close()
 
@@ -567,13 +597,12 @@ def get_student_journey(
             "last_access_at": utc_iso(last_access(sessions)),
         })
 
-    completed = [item for item in items if item["status"] == STATUS_COMPLETED]
     return {
         "courses": items,
         "tracks": tracks,
         "summary": {
             "in_progress": sum(item["status"] == STATUS_IN_PROGRESS for item in items),
-            "completed": len(completed),
-            "hours_converted": hours_converted(item["duration_hours"] for item in completed),
+            "completed": sum(item["status"] == STATUS_COMPLETED for item in items),
+            "hours_converted": converted_hours,
         },
     }

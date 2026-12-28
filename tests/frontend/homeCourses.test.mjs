@@ -193,6 +193,20 @@ test('buildHomeTrack monta nome, parte concluída e pontos do caminho, sem texto
   assert.equal(buildHomeTrack(track({ courses_count: 20 })).pathCount, HOME_PATH_LIMIT)
 })
 
+test('buildHomeTrack usa a contagem por unidade da API e não reconta a lista de cursos', () => {
+  // Trilha com par Essentials e Hands On: 4 cursos na lista, 3 unidades, 1 concluída (o par).
+  const pair = { pair_key: 'ia', pair_name: 'IA' }
+  const courses = [
+    { title: 'IA - Essentials', completed: true, ...pair, pair_role: 'essentials' },
+    { title: 'Solto', completed: false, pair_key: null, pair_role: null, pair_name: null },
+    { title: 'IA - Hands On', completed: true, ...pair, pair_role: 'hands_on' },
+    { title: 'Outro', completed: false, pair_key: null, pair_role: null, pair_name: null },
+  ]
+  const card = buildHomeTrack({ track: { code: 'T1', name: 'A', courses_count: 3, completed_courses: 1, courses } })
+  assert.equal(card.pathCount, 3)
+  assert.equal(card.percent, 33)
+})
+
 test('buildHomeTrack marca restrita só a trilha closed ou paid', () => {
   const restricted = access => buildHomeTrack({ track: { code: 'T1', name: 'A', access, courses_count: 2 } }).restricted
   assert.deepEqual(['open', 'closed', 'paid', undefined].map(restricted), [false, true, true, false])

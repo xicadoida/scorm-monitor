@@ -234,6 +234,19 @@ class TrackVisit(Base):
     visited_at = Column(DateTime, nullable=False)
 
 
+class TrackFavorite(Base):
+    """Trilha que o aluno marcou como favorita; a linha existe enquanto a marca vale.
+
+    Uma linha por aluno e trilha; ``created_at`` (UTC) é quando ela foi marcada.
+    Criada por ``migrate_add_track_favorites.py``.
+    """
+    __tablename__ = "track_favorites"
+    # Sem FK, como em ``track_visits``: o código do aluno é o vínculo lógico.
+    student_code = Column(String(100), primary_key=True)
+    track_id = Column(Integer, ForeignKey("tracks.id", ondelete="RESTRICT"), primary_key=True)
+    created_at = Column(DateTime, nullable=False)
+
+
 class CourseChapter(Base):
     """Capítulo de um curso; ``position`` é o número do capítulo (a partir de 1)."""
     __tablename__ = "course_chapters"

@@ -56,6 +56,8 @@ OWN_ACCOUNT_WRITES = {
     ("POST", "/students/{student_code}/delete-account"),
     ("PUT", "/students/{student_code}/preferences"),
     ("POST", "/tracks/{code}/visit"),
+    ("PUT", "/tracks/{code}/favorite"),
+    ("DELETE", "/tracks/{code}/favorite"),
     ("POST", "/scorm/launches"),
     ("POST", "/scorm/launches/{grant_id}/revoke"),
 }

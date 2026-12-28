@@ -51,11 +51,43 @@
   z-index: 1;
 }
 
+/* O anel fica acima da área de clique do cartão: o clique nele passa para ela. */
+.card-clickable .journey-card-ring {
+  pointer-events: none;
+}
+
 .journey-track-ring {
   position: absolute;
   right: 12px;
   bottom: 10px;
   z-index: 1;
+}
+
+/* Código da trilha e estrela da favorita, lado a lado no alto da capa. */
+.journey-track-id {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Estrela laranja num disco branco, da altura da etiqueta do código: a capa é escura. */
+.journey-favorite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--lms-orange);
+}
+
+.journey-favorite svg {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 /*

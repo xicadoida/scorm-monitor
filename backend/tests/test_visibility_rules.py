@@ -208,10 +208,11 @@ class VisibilityRulesTests(unittest.TestCase):
 
         journey = self._json("/students/aluno/journey")
         self.assertEqual({course["course_code"] for course in journey["courses"]}, visible)
+        # As horas convertidas contam também o concluído que saiu do ar, na
+        # jornada e no Início.
         self.assertEqual(
-            journey["summary"], {"in_progress": 0, "completed": 1, "hours_converted": 2}
+            journey["summary"], {"in_progress": 0, "completed": 1, "hours_converted": 102}
         )
-        # As horas convertidas contam também o concluído que saiu do ar.
         self.assertEqual(
             self._json("/students/aluno/study-time"),
             {"converted_hours": 102, "platform_seconds": 10},

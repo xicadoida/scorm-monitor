@@ -24,9 +24,13 @@ const tracks = [track('T1', 'Primeiros passos em IA', 4, 2), track('T2', 'Pesqui
 
 window.actions = []
 
-// `?caminho` mostra só trilhas de 1 a 24 cursos, para medir o caminho de pontos em todos os tamanhos.
+// `?caminho` mostra só trilhas de 1 a 24 cursos, para medir o caminho de pontos em todos os tamanhos,
+// e por último uma de 4 cursos em que o 2º e o 4º são o par Essentials e Hands On (3 unidades).
 const onlyPaths = new URLSearchParams(window.location.search).has('caminho')
-const pathTracks = Array.from({ length: 24 }, (_, i) => track(`T${i + 1}`, `Trilha com ${i + 1}`, i + 1, 0))
+const pairTrack = { ...track('TP', 'Trilha com par', 4, 0), courses_count: 3 }
+pairTrack.courses[1] = { ...pairTrack.courses[1], pair_key: 'ia', pair_role: 'essentials' }
+pairTrack.courses[3] = { ...pairTrack.courses[3], pair_key: 'ia', pair_role: 'hands_on' }
+const pathTracks = [...Array.from({ length: 24 }, (_, i) => track(`T${i + 1}`, `Trilha com ${i + 1}`, i + 1, 0)), pairTrack]
 
 export function Fixture() {
   const [tab, setTab] = useState('tudo')

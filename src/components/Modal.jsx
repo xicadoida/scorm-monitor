@@ -19,9 +19,10 @@ const FOCUSABLE = [
  * @param {string} props.labelledBy `id` do elemento, dentro de `children`, que dá título à janela
  * @param {() => void} props.onClose pedido de fechamento
  * @param {import("react").ReactNode} [props.header] conteúdo na linha do botão X
+ * @param {boolean} [props.wide] cartão largo (1000px), para conteúdo em duas colunas
  * @param {import("react").ReactNode} props.children
  */
-function Modal({ labelledBy, onClose, header, children }) {
+function Modal({ labelledBy, onClose, header, wide = false, children }) {
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
   // Arrastar (selecionar texto) de dentro do cartão até o fundo também gera um clique no fundo.
@@ -75,7 +76,7 @@ function Modal({ labelledBy, onClose, header, children }) {
         if (event.target === event.currentTarget && pressedOnOverlayRef.current) onClose()
       }}
     >
-      <div ref={dialogRef} className="modal-card" role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}>
+      <div ref={dialogRef} className={wide ? "modal-card modal-card--wide" : "modal-card"} role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}>
         <div className="modal-top">
           <div className="modal-header">{header}</div>
           <button ref={closeRef} type="button" className="modal-close" aria-label="Fechar" onClick={onClose}>

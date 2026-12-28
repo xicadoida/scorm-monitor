@@ -55,6 +55,8 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  * @param {boolean} [props.othersError] true se a lista pública falhou e não há o que mostrar
  * @param {string | null} props.enrollingCode curso com inscrição em andamento
  * @param {(course: object) => void} props.onOpenCourse abre o curso
+ * @param {(course: object) => void} [props.onOpenCourseDetail] clique no cartão, fora do botão: abre o pop-up
+ *   de detalhes
  * @param {(code: string) => void} props.onOpenTrack abre a tela da trilha
  * @param {(course: object) => void} props.onEnroll inscreve a pessoa no curso
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
@@ -73,6 +75,7 @@ function HomeIAClube({
   othersError = false,
   enrollingCode,
   onOpenCourse,
+  onOpenCourseDetail,
   onOpenTrack,
   onEnroll,
   onRetryOthers,
@@ -91,7 +94,8 @@ function HomeIAClube({
       percent: estimateProgress(progressData[course.course_code]),
       restricted: isRestricted(course),
       canEnter: isAdmin,
-      onAction: () => onOpenCourse(course)
+      onAction: () => onOpenCourse(course),
+      onOpenDetail: onOpenCourseDetail && (() => onOpenCourseDetail(course))
     }
   }
 
@@ -140,6 +144,7 @@ function HomeIAClube({
               actionLabel={isEnrolling ? "Inscrevendo..." : "Inscrever"}
               disabled={isEnrolling}
               onAction={() => onEnroll(course)}
+              onOpenDetail={onOpenCourseDetail && (() => onOpenCourseDetail(course))}
             />
           )
         })}

@@ -167,6 +167,7 @@ class LastTrackRouteTests(unittest.TestCase):
         self._study("c3", self.past + timedelta(days=2), "completed")
         self._study("c1", self.past, "passed", student_code="outro")
 
+        no_pair = {"pair_key": None, "pair_role": None, "pair_name": None}
         self.assertEqual(self._last(), {
             "code": "a",
             "name": "Trilha a",
@@ -175,9 +176,9 @@ class LastTrackRouteTests(unittest.TestCase):
             "completed_courses": 1,
             "last_access_at": (self.past + timedelta(days=2)).isoformat() + "Z",
             "courses": [
-                {"title": "Curso c2", "completed": True},
-                {"title": "Curso c3", "completed": False},
-                {"title": "Curso c1", "completed": False},
+                {"title": "Curso c2", "completed": True, **no_pair},
+                {"title": "Curso c3", "completed": False, **no_pair},
+                {"title": "Curso c1", "completed": False, **no_pair},
             ],
         })
 

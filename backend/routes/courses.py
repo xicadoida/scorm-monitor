@@ -6,6 +6,7 @@ from database import SessionLocal
 from models import (
     AttendanceModulePart,
     Course,
+    CourseChapter,
     Enrollment,
     CourseSession,
     Event,
@@ -25,7 +26,13 @@ from auth_utils import (
     require_in_scope,
     require_master,
 )
-from event_utils import get_event_for_student, serialize_event, student_can_access_course
+from course_pairs import pair_fields
+from event_utils import (
+    course_is_available_for_event,
+    get_event_for_student,
+    serialize_event,
+    student_can_access_course,
+)
 from routes.tracks import published_filters, visible_scorm_path
 
 import os
@@ -384,6 +391,70 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
 
     db.close()
     return {"event": event, "courses": result}
+
+
+@router.get("/courses/{course_code}/detail")
+def get_course_detail(course_code: str, current_user: CurrentUser = Depends(get_current_user)):
+    """Devolve o detalhe de um curso que a pessoa vê nas listas, para o pop-up.
+
+    Resposta: o mesmo formato de um item de ``courses[]`` de
+    ``GET /tracks/{code}``: ``{"course_code", "title", "access",
+    "short_description", "description", "course_type", "duration_hours",
+    "thumbnail_url", "chapters": [{"position", "title"}], "pair_key",
+    "pair_role", "pair_name"}``. Campo sem dado vem ``null`` ou lista vazia;
+    ``chapters`` segue ``position``. ``pair_key`` é sempre ``null``: fora da
+    trilha não há par, só o papel e o nome-base tirados do título.
+
+    - 404 para o que ``GET /courses/public`` não mostraria a quem pede: curso
+      inexistente, arquivado, de outro ambiente, não ``published`` (o
+      administrador passa pela publicação) ou, para quem está no evento só
+      pelo cargo, curso que ele não pode abrir.
+    - Curso ``closed``/``paid`` visível responde 200: quem decide a entrada é
+      a tela, por ``access``. Não devolve ``scorm_path``.
+    """
+    db = SessionLocal()
+    try:
+        course = db.query(Course).filter(
+            Course.course_code == course_code,
+            Course.active == True,
+            *published_filters(Course, current_user.is_admin),
+        ).first()
+        visible = course_is_available_for_event(course, current_user.active_event_id)
+        if visible and not current_user.is_admin and current_user.active_event_id is not None:
+            student = db.query(Student).filter(
+                Student.student_code == current_user.student_code
+            ).first()
+            # Sessão de evento sem participação: quem a sustenta é um cargo.
+            if get_event_for_student(db, student, current_user.active_event_id) is None:
+                visible = student_can_access_course(
+                    db, student, course, current_user.active_event_id
+                )
+        if not visible:
+            raise HTTPException(status_code=404, detail="Curso não encontrado.")
+
+        chapters = (
+            db.query(CourseChapter.position, CourseChapter.title)
+            .filter(CourseChapter.course_id == course.id)
+            .order_by(CourseChapter.position)
+            .all()
+        )
+        return {
+            "course_code": course.course_code,
+            "title": course.title,
+            "access": course.access,
+            # ``or None``: texto vazio gravado vale o mesmo que ausente.
+            "short_description": course.short_description or None,
+            "description": course.description or None,
+            "course_type": course.course_type,
+            "duration_hours": course.duration_hours,
+            "thumbnail_url": course.thumbnail_url or None,
+            "chapters": [
+                {"position": position, "title": title} for position, title in chapters
+            ],
+            **pair_fields([course.title])[0],
+        }
+    finally:
+        db.close()
 
 
 @router.put("/courses/{course_code}")

@@ -9,6 +9,7 @@ import '/src/styles/lmsFont.css'
 // ?progress=0 (`show_progress` falso), ?attendance=none (sem frequência), ?item=Nome (item do evento),
 // ?courses=gate (segura os inscritos até window.releaseCourses()) ou ?courses=fail (os inscritos falham),
 // ?public=gate (segura a lista pública até window.releasePublic()) e ?secondary=RRGGBB (cor secundária).
+// `GET /courses/{code}/detail` devolve o detalhe do módulo, sempre `closed`, como há módulos gravados.
 const params = new URLSearchParams(location.search)
 const logo = (width, text) => 'data:image/svg+xml,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="32"><rect width="100%" height="100%" rx="6" fill="#fff"/><text x="50%" y="21" text-anchor="middle" font-family="Arial" font-size="14">${text}</text></svg>`,
@@ -49,6 +50,16 @@ window.fetch = async (url, options = {}) => {
   if (pathname.includes('/enroll/')) {
     enrolled.push(others.find(item => item.course_code === pathname.split('/').pop()))
     return Response.json({ success: true })
+  }
+  const detailCode = pathname.match(/^\/courses\/([^/]+)\/detail$/)?.[1]
+  if (detailCode) {
+    const known = [...enrolled, ...others].find(item => item.course_code === detailCode)
+    return Response.json({
+      course_code: detailCode, title: known?.title ?? detailCode, access: 'closed', short_description: null,
+      description: `Descrição completa de ${detailCode}.`, course_type: null, duration_hours: 2, thumbnail_url: null,
+      chapters: [{ position: 1, title: 'Capítulo um' }, { position: 2, title: 'Capítulo dois' }],
+      pair_key: null, pair_role: null, pair_name: null,
+    })
   }
   if (pathname === '/students/S1/courses') {
     await window.coursesGate

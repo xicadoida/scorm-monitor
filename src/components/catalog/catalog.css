@@ -156,6 +156,70 @@
   background: var(--lms-orange);
 }
 
+/*
+ * Cartão que abre o pop-up de detalhes (`CardOpenButton`, também na home, na jornada e na lista
+ * antiga do evento): o título é um botão cuja área de clique (`::after`) cobre o cartão inteiro, e o
+ * botão de ação fica acima dela. Assim não há um controle dentro de outro.
+ */
+.card-clickable {
+  position: relative;
+  /* Guarda os z-index aqui dentro: a área de clique não passa por cima de menus da página. */
+  isolation: isolate;
+}
+
+.catalog-card.card-clickable {
+  --card-open-radius: 20px;
+}
+
+.card-open {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-line-clamp: inherit;
+}
+
+/* O limite de linhas do título (home) vale aqui, e não no botão, que não sabe cortar texto. */
+.card-open-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: inherit;
+  overflow: hidden;
+}
+
+/* Acima da capa e das etiquetas dela (z-index 1, antes no HTML). */
+.card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--card-open-radius, 0);
+}
+
+/* Foco por teclado: o contorno amarelo dos botões, em volta do cartão. */
+.card-open:focus-visible {
+  outline: none;
+}
+
+.card-open:focus-visible::after {
+  outline: 3px solid #f6c149;
+  outline-offset: -3px;
+}
+
+.card-clickable .catalog-button,
+.card-clickable .home-button,
+.card-clickable .card-action {
+  position: relative;
+  z-index: 2;
+}
+
 /* Vitrine (acesso restrito): etiqueta com cadeado no canto superior direito da capa. */
 .catalog-restricted {
   position: absolute;

@@ -1,6 +1,7 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { CatalogTitle } from "./CatalogTitle"
 import { RESTRICTED_LABEL } from "../../utils/catalogCards"
+import { breakTitle } from "../../utils/titleBreak"
 import "./catalog.css"
 
 /**
@@ -39,6 +40,21 @@ export function RestrictedButton() {
 }
 
 /**
+ * Botão que vai dentro do título de um cartão e abre o pop-up de detalhes. A área de clique cobre o
+ * cartão inteiro, que precisa da classe `card-clickable` (regras em `catalog.css`).
+ * @param {object} props
+ * @param {() => void} props.onClick
+ * @param {import("react").ReactNode} props.children texto do título
+ */
+export function CardOpenButton({ onClick, children }) {
+  return (
+    <button type="button" className="card-open" onClick={onClick}>
+      <span className="card-open-text">{children}</span>
+    </button>
+  )
+}
+
+/**
  * Cartão com capa (estilo N2) do catálogo de CURSOS. Só apresenta: não busca nem navega.
  * Sem etiqueta de ferramenta, área, perfil ou horas. (Trilha usa `CatalogTrackCard`.)
  * @param {object} props
@@ -52,14 +68,16 @@ export function RestrictedButton() {
  *   ação (`actionLabel`, `onAction` e `disabled` são ignorados)
  * @param {boolean} [props.canEnter] administrador: com `restricted`, mantém o cadeado mas a ação
  *   continua valendo
+ * @param {() => void} [props.onOpenDetail] com ele, o título vira botão e o clique em qualquer ponto do
+ *   cartão, menos no botão de ação, abre os detalhes
  */
-export function CatalogCard({ title, imageUrl, actionLabel, onAction, disabled = false, footer, restricted = false, canEnter = false }) {
+export function CatalogCard({ title, imageUrl, actionLabel, onAction, disabled = false, footer, restricted = false, canEnter = false, onOpenDetail }) {
   // Guarda a URL que falhou (e não um booleano): outra URL volta a ser tentada sem precisar de efeito.
   const [failedUrl, setFailedUrl] = useState(null)
   const showImage = Boolean(imageUrl) && failedUrl !== imageUrl
 
   return (
-    <article className="catalog-card" role="listitem">
+    <article className={onOpenDetail ? "catalog-card card-clickable" : "catalog-card"} role="listitem">
       <div className={showImage ? "catalog-cover" : "catalog-cover catalog-cover-fallback"}>
         {showImage && (
           <img
@@ -74,7 +92,19 @@ export function CatalogCard({ title, imageUrl, actionLabel, onAction, disabled =
       </div>
 
       <div className="catalog-body">
-        <CatalogTitle title={title} />
+        {onOpenDetail ? (
+          <h3 className="catalog-card-title">
+            <CardOpenButton onClick={onOpenDetail}>
+              {/* As mesmas linhas do `CatalogTitle`. */}
+              {breakTitle(title).map((line, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <br />}
+                  {line}
+                </Fragment>
+              ))}
+            </CardOpenButton>
+          </h3>
+        ) : <CatalogTitle title={title} />}
 
         {footer}
 

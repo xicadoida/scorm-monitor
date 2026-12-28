@@ -1,7 +1,7 @@
 import { RestrictedBadge, RestrictedButton } from "../catalog/CatalogCard"
 import { CatalogTitle } from "../catalog/CatalogTitle"
 import { buildTrackCard } from "../../utils/catalogCards"
-import { actionLabel } from "../../utils/journey"
+import { actionLabel, journeyPathPoints } from "../../utils/journey"
 import { colors } from "../../styles/theme"
 import { ProgressRing } from "./ProgressRing"
 import "../catalog/catalog.css"
@@ -10,29 +10,45 @@ import "./journey.css"
 /** "N cursos" na capa. */
 const showCourseCount = true
 
+/** Estrela cheia, na cor do texto. */
+function StarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /**
- * Cartão de trilha da jornada (T1 "Caminho"): capa com o código, "N cursos", um ponto por curso e o
- * anel da trilha; sem fichas abaixo do título. Os pontos só mostram a rota (todos amarelos, o último
- * maior), não a conclusão: quem diz o andamento é o anel. Só apresenta: não busca nem navega. É um
+ * Cartão de trilha da jornada (T1 "Caminho"): capa com o código, a estrela da favorita, "N cursos", o
+ * caminho de pontos e o anel da trilha; sem fichas abaixo do título. O caminho tem um ponto por unidade (o par Essentials e
+ * Hands On vale um), no máximo `JOURNEY_PATH_LIMIT`. Os pontos só mostram a rota (todos amarelos, o
+ * último maior), não a conclusão: quem diz o andamento é o anel. Só apresenta: não busca nem navega. É um
  * item de lista (`role="listitem"`).
  * @param {object} props
- * @param {{code?: string, name?: string, courses_count?: number, progress?: number,
- *   courses?: Array<{course_code: string}>}} props.track item de `tracks` em
- *   `GET /students/{código}/journey`; `courses` na ordem da trilha
+ * @param {{code?: string, name?: string, courses_count?: number, progress?: number, favorite?: boolean,
+ *   courses?: Array<{course_code: string, pair_key?: string | null}>}} props.track item de `tracks` em
+ *   `GET /students/{código}/journey`; `courses` na ordem da trilha; `favorite` põe a estrela na capa
  * @param {(track: object) => void} [props.onOpen] clique do botão: abrir a trilha é de quem usa
  * @param {boolean} [props.canEnter] administrador: abre mesmo a trilha de acesso restrito
  */
 export function JourneyTrackCard({ track, onOpen, canEnter = false }) {
   const { title, code, coursesLabel, restricted } = buildTrackCard(track)
-  const courses = track.courses ?? []
-  // Intervalos entre os pontos; o CSS usa para dimensionar o caminho (mínimo 1, para não dividir por zero).
-  const steps = Math.max(courses.length - 1, 1)
+  const points = journeyPathPoints(track.courses ?? [])
+  // Intervalos entre os pontos desenhados; o CSS usa para dimensionar o caminho (mínimo 1, para não dividir por zero).
+  const steps = Math.max(points.length - 1, 1)
   // Ponto e a ligação anterior andam juntos, para trilha longa passar à linha de baixo sem separá-los.
-  const path = courses.map((course, index) => (
-    <span key={course.course_code} className="journey-step">
+  const path = points.map((point, index) => (
+    <span key={point.course_code} className="journey-step">
       {index > 0 && <b className="catalog-path-line" />}
       <i
-        className={index === courses.length - 1
+        className={index === points.length - 1
           ? "catalog-path-dot journey-dot journey-dot-end"
           : "catalog-path-dot journey-dot"}
       />
@@ -44,10 +60,16 @@ export function JourneyTrackCard({ track, onOpen, canEnter = false }) {
   return (
     <article className="catalog-card journey-track-card" role="listitem" style={{ "--journey-yellow": colors.yellow }}>
       <div className="catalog-cover catalog-cover-fallback catalog-cover-track">
-        {code && <span className="catalog-label">{code}</span>}
+        {/* Código e estrela num grupo só: a capa separa os filhos, e a estrela fica junto do código. */}
+        <span className="journey-track-id">
+          {code && <span className="catalog-label">{code}</span>}
+          {track.favorite && (
+            <span className="journey-favorite" role="img" aria-label="Favorita" title="Favorita"><StarIcon /></span>
+          )}
+        </span>
         {showCourseCount && coursesLabel && <span className="catalog-count">{coursesLabel}</span>}
 
-        {courses.length > 0 && (
+        {points.length > 0 && (
           // Enfeite, como no protótipo: a contagem já está na ficha "N cursos".
           <div className="journey-path" aria-hidden="true" style={{ "--journey-steps": steps }}>
             {path}

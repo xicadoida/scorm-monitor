@@ -4,9 +4,13 @@ import {
   actionLabel,
   buildSummary,
   countByStatus,
+  favoritesFirst,
   filterJourney,
+  JOURNEY_PATH_LIMIT,
   journeyEmptyMessage,
+  journeyPathPoints,
   journeyStatus,
+  journeyUnits,
   sortByLastAccess,
   tabCounts,
 } from '../../src/utils/journey.js'
@@ -52,6 +56,25 @@ test('buildSummary escolhe o item em andamento de acesso mais recente entre curs
   assert.equal(summary.completed, 2)
   assert.equal(summary.hoursStudied, 12)
   assert.equal(buildSummary(courses, [], 12).featured, courses[3])
+})
+
+test('favoritesFirst põe as favoritas na frente e mantém a ordem dentro de cada grupo', () => {
+  const tracks = [
+    track('A', 0, '2026-12-20T10:00:00Z'),
+    { ...track('B', 0, '2026-12-10T10:00:00Z'), favorite: true },
+    { ...track('C', 0), favorite: false },
+    { ...track('D', 0), favorite: true },
+  ]
+  const copy = [...tracks]
+
+  const ordered = favoritesFirst(sortByLastAccess(tracks))
+
+  assert.deepEqual(names(ordered), ['B', 'D', 'A', 'C'])
+  assert.deepEqual(tracks, copy)
+  assert.equal(ordered[0], tracks[1])
+  // Sem favorita, a ordem não muda.
+  assert.deepEqual(names(favoritesFirst([tracks[0], tracks[2]])), ['A', 'C'])
+  assert.deepEqual(favoritesFirst([]), [])
 })
 
 test('buildSummary em empate de acesso destaca o curso e não a trilha', () => {
@@ -159,4 +182,39 @@ test('journeyEmptyMessage cobre sem itens, busca sem resultado e sem mensagem', 
   assert.equal(journeyEmptyMessage({ hasAny: false, hasQuery: true }), nothing)
   assert.equal(journeyEmptyMessage({ hasAny: true, hasQuery: true }), 'Nenhum resultado para esta busca.')
   assert.equal(journeyEmptyMessage({ hasAny: true, hasQuery: false }), null)
+})
+
+const pathCourses = total => Array.from({ length: total }, (_, index) => ({ course_code: `C${index}`, pair_key: null }))
+
+test('unidades: o par vale um ponto, na posição do primeiro dos dois; curso sem par fica sozinho', () => {
+  const courses = [
+    { course_code: 'A', pair_key: null },
+    { course_code: 'B', pair_key: 'ia', pair_role: 'essentials' },
+    { course_code: 'C' },
+    { course_code: 'D', pair_key: 'ia', pair_role: 'hands_on' },
+    { course_code: 'E', pair_key: 'dados', pair_role: 'hands_on' },
+    { course_code: 'F', pair_key: 'dados', pair_role: 'essentials' },
+  ]
+  const units = journeyUnits(courses)
+  assert.deepEqual(units.map(unit => unit.course_code), ['A', 'B', 'C', 'E'])
+  assert.equal(units[1], courses[1])
+  assert.equal(courses.length, 6)
+  // O título não decide: sem `pair_key`, "Essentials" e "Hands On" são dois pontos.
+  assert.equal(journeyUnits([{ course_code: 'X', title: 'IA - Essentials' }, { course_code: 'Y', title: 'IA - Hands On' }]).length, 2)
+  assert.deepEqual(journeyUnits(), [])
+})
+
+test('caminho: no máximo 10 pontos, contados por unidade', () => {
+  assert.equal(JOURNEY_PATH_LIMIT, 10)
+  for (const [total, drawn] of [[0, 0], [3, 3], [10, 10], [11, 10], [16, 10]]) {
+    assert.equal(journeyPathPoints(pathCourses(total)).length, drawn, `com ${total}`)
+  }
+  assert.deepEqual(journeyPathPoints(pathCourses(16)).map(point => point.course_code), pathCourses(10).map(point => point.course_code))
+  assert.deepEqual(journeyPathPoints(), [])
+  // 16 cursos em 8 pares são 8 unidades: abaixo do limite, nada é cortado.
+  const pairs = pathCourses(16).map((course, index) => ({ ...course, pair_key: `par-${Math.floor(index / 2)}` }))
+  assert.deepEqual(journeyPathPoints(pairs).map(point => point.course_code), ['C0', 'C2', 'C4', 'C6', 'C8', 'C10', 'C12', 'C14'])
+  // O limite vale sobre as unidades: 11 pares mais 1 curso solto são 12 unidades e 10 pontos.
+  const many = [...pathCourses(22).map((course, index) => ({ ...course, pair_key: `par-${Math.floor(index / 2)}` })), { course_code: 'Z' }]
+  assert.equal(journeyPathPoints(many).length, 10)
 })

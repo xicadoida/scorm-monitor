@@ -5,8 +5,27 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-28 · README simplificado para subir o servidor local
+## 2026-12-28 · Bloco 10 Fases 09 a 14: par como um só, pop-up P6, favoritar trilha e comentários
 **Estado:** pendente
+
+Vereditos: Fases 11 e 12 APROVADO; 09, 10, 13 e 14 APROVADO COM RESSALVAS (aceitas no comando da fila). Dúvidas 15 e 16 do Bloco 10 abertas para o dono. Falta publicar: backend com a migração `migrate_add_track_favorites.py` (VPS: ver Bloco X) e upload manual do frontend.
+
+```
+git add CHANGELOG.md backend/ src/ tests/frontend/ _plan/Retorno/Bloco_10/ _plan/Verificacao/Bloco_10/ _plan/_duvidas/Bloco_10_minha_jornada.md _plan/fila.csv _plan/painel.csv
+git commit -m "feat: par Essentials e Hands On como um so, pop-up do curso e favoritar trilha (Bloco 10)
+
+- backend conta o par como uma unidade nas trilhas e soma as horas de todo curso concluido
+- cartao de trilha da jornada com um ponto por par e no maximo 10
+- tela da trilha agrupa o par e o pop-up mostra as duas versoes lado a lado
+- favoritar trilha: tabela nova com migracao, rotas e marcador laranja
+- comentarios do professor dentro do pop-up
+- clique no cartao abre o pop-up em todas as listas, com rota nova de detalhe do curso"
+```
+
+---
+
+## 2026-12-28 · README simplificado para subir o servidor local
+**Estado:** commitado (c9b0ea6)
 
 Só o README. Ficou com a primeira vez, o terminal A (API), o terminal B (frontend) e os endereços para conferir. Saíram checklists, publicação VPS, homologação e testes: continuam em `AGENTS.md` e `docs/`. Versão anterior: `git show HEAD:README.md`.
 

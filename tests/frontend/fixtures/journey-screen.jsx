@@ -7,6 +7,8 @@ import '/src/styles/lmsFont.css'
 // Parâmetros: ?event=1 (conta de evento), ?empty=1 (jornada vazia), ?journey=fail (a rota da jornada
 // falha até o teste pôr window.failJourney = false), ?catalog=1 (catálogo com os mesmos cursos, C1 a C3 e
 // T1 a T4 numa área fictícia; search.browser.mjs).
+// Favoritas (trackFavorite.browser.mjs): PUT e DELETE /tracks/{code}/favorite gravam na sessão do
+// navegador, e a jornada e a trilha devolvem `favorite`; com window.failFavorite = true, respondem 500.
 // Abrir um curso (POST /sessions/start) faz o primeiro curso não iniciado passar a "em andamento",
 // para o teste ver os números novos na volta.
 const params = new URLSearchParams(location.search)
@@ -25,6 +27,8 @@ const day = n => `2026-03-${String(28 - n).padStart(2, '0')}T10:00:00Z`
 const saved = JSON.parse(sessionStorage.getItem('journeyProgress') || 'null')
 const progress = saved ?? COURSE_TITLES.map((_, i) => [50, 0, 100, 0, 50, 100, 0, 0, 0, 0, 0][i])
 
+const favorites = new Set(JSON.parse(sessionStorage.getItem('journeyFavorites') || '[]'))
+
 const empty = Boolean(params.get('empty'))
 const catalog = Boolean(params.get('catalog'))
 const AREA = 'Área fictícia'
@@ -36,7 +40,7 @@ const tracks = () => (empty ? [] : TRACK_NAMES.map((name, i) => {
   const value = [25, 0, 100, 0, 0, 0, 0, 0, 0, 0][i]
   return {
     code: `T${i + 1}`, name, courses_count: 3, duration_hours: 9, progress: value,
-    last_access_at: value > 0 ? day(i + 12) : null,
+    last_access_at: value > 0 ? day(i + 12) : null, favorite: favorites.has(`T${i + 1}`),
     courses: ['C1', 'C2', 'C3'].map(course_code => ({ course_code, progress: 0 })),
   }
 }))
@@ -76,7 +80,15 @@ window.fetch = async (url, options = {}) => {
   }
   if (/^\/tracks\/[^/]+$/.test(pathname)) {
     const track = tracks().find(item => item.code === pathname.split('/').pop())
-    return Response.json({ ...track, areas: [], profiles: [], courses: [] })
+    return Response.json({ ...track, theme: 'Tema de teste', areas: [], profiles: [], courses: [] })
+  }
+  if (pathname.endsWith('/favorite')) {
+    if (window.failFavorite) return Response.json({ detail: 'indisponível' }, { status: 500 })
+    const code = pathname.split('/')[2]
+    if (options.method === 'PUT') favorites.add(code)
+    else favorites.delete(code)
+    sessionStorage.setItem('journeyFavorites', JSON.stringify([...favorites]))
+    return Response.json({ favorite: favorites.has(code) })
   }
   if (pathname.endsWith('/visit')) return Response.json({ message: 'Visita registrada.' })
   if (pathname.endsWith('/last-track')) return Response.json({ track: null })

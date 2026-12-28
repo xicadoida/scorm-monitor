@@ -23,14 +23,14 @@ test('só na tela de login a entrada de trilha é descartada', () => {
   }
 })
 
-test('só curso, painel admin e relatório são telas internas', () => {
-  assert.deepEqual(INTERNAL_PAGES, ['player', 'admin', 'report'])
+test('só curso, painel admin, relatório e acompanhamento são telas internas', () => {
+  assert.deepEqual(INTERNAL_PAGES, ['player', 'admin', 'report', 'follow'])
   for (const page of ['dashboard', 'login', 'register', 'chooser', 'chooser-loading']) {
     assert.equal(isInternalPage(page), false, page)
   }
 })
 
-test('abrir curso, painel ou relatório cria uma entrada; dashboard, login e cadastro não', () => {
+test('abrir curso, painel, relatório ou acompanhamento cria uma entrada; dashboard, login e cadastro não', () => {
   for (const page of INTERNAL_PAGES) {
     assert.equal(decideHistoryOnPage({ page, pushed: false }), 'push', page)
   }
@@ -126,4 +126,11 @@ test('popstate da jornada: navegador mostra a aba, back do app descarta, entrada
 test('na tela de login a entrada da jornada também é descartada', () => {
   assert.equal(shouldForgetTrack({ page: 'login', state: journeyEntryState('cursos', 1) }), true)
   assert.equal(shouldForgetTrack({ page: 'dashboard', state: journeyEntryState('cursos', 1) }), false)
+})
+
+test('Acompanhamento: Voltar leva ao dashboard, sair pela tela desfaz a entrada e avançar não reabre', () => {
+  assert.equal(decidePopstate({ page: 'follow', state: null }), 'go-dashboard')
+  assert.equal(decidePopstate({ page: 'follow', state: { lms: 'follow' } }), 'none')
+  assert.equal(decideHistoryOnPage({ page: 'dashboard', pushed: true }), 'leave')
+  assert.equal(decidePopstate({ page: 'dashboard', state: { lms: 'follow' } }), 'discard-forward')
 })

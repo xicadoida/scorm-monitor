@@ -2,10 +2,10 @@
 // Sem React nem DOM, para testar com Node. Não troca o endereço: as entradas usam a URL atual.
 
 /** Telas internas: cada uma ganha uma entrada de histórico ao abrir. Dashboard, login e cadastro não. */
-export const INTERNAL_PAGES = ["player", "admin", "report"]
+export const INTERNAL_PAGES = ["player", "admin", "report", "follow"]
 
 /**
- * Diz se a tela é interna (curso, painel admin ou relatório).
+ * Diz se a tela é interna (curso, painel admin, relatório ou acompanhamento).
  * @param {string} page valor de `currentPage`
  * @returns {boolean}
  */

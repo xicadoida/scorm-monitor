@@ -18,10 +18,13 @@ from sqlalchemy import func
 
 from auth_utils import (
     CurrentUser,
+    active_grants,
     auth_secret,
     create_access_token,
     get_current_user,
+    has_event_role,
     is_admin_email,
+    is_admin_student,
     login_principal,
     login_rate_limit,
     require_admin,
@@ -47,6 +50,7 @@ from models import (
     Student,
 )
 from privacy import prune_expired_access_events, record_access_event, trusted_forwarded_ip_hash
+from routes.roles import serialize_roles
 from schemas import ChangePasswordRequest, SwitchEventRequest
 from security import hash_password, verify_password
 
@@ -364,18 +368,40 @@ def _event_dict(event: Event | None, db=None) -> dict | None:
     return serialize_event(event, db)
 
 
+def _session_student(db, student: Student, event: dict | None) -> dict:
+    """Monta o ``student`` devolvido pelo login e pela troca de ambiente."""
+
+    return {
+        "id": student.id,
+        "student_code": student.student_code,
+        "name": student.name,
+        "email": student.email,
+        "event": event,
+        "is_admin": is_admin_student(db, student),
+        "is_master": is_admin_email(student.email),
+        "roles": serialize_roles(db, active_grants(db, student.student_code)),
+    }
+
+
+def _enters_event(db, student: Student, event_id: int) -> bool:
+    """Diz se a conta entra no evento: administrador, cargo nele ou participante."""
+    return (
+        is_admin_student(db, student)
+        or has_event_role(active_grants(db, student.student_code), event_id)
+        or student_has_active_event_membership(db, student, event_id)
+    )
+
+
 def _can_use_event_context(db, student: Student, event_slug: str | None) -> tuple[bool, dict | None]:
-    """Valida o ambiente de login, sempre via membership confirmada."""
+    """Valida o ambiente de login por ``_enters_event`` ou, sem slug, a plataforma."""
 
     if event_slug:
         event = _event_for_request(db, event_slug)
         if not event:
             return False, None
         event_data = _event_dict(event, db)
-        if is_admin_email(student.email) or student_has_active_event_membership(db, student, event.id):
-            return True, event_data
-        return False, event_data
-    if is_admin_email(student.email):
+        return _enters_event(db, student, event.id), event_data
+    if is_admin_student(db, student):
         return True, None
     return (not has_event_scope(db, student)), None
 
@@ -441,7 +467,7 @@ def login(data: LoginRequest, request: Request):
             db.commit()
             return _invalid_credentials_response()
 
-        # A conta administrativa é provisionada pelo operador em
+        # A conta do mestre é provisionada pelo operador em
         # ``ADMIN_EMAILS`` e pode não ter uma caixa postal real. Ela segue
         # protegida por senha, limite de tentativas e token assinado; somente
         # essa identidade configurada fica dispensada da confirmação por e-mail.
@@ -492,14 +518,7 @@ def login(data: LoginRequest, request: Request):
             "success": True,
             "access_token": access_token,
             "token_type": "bearer",
-            "student": {
-                "id": student.id,
-                "student_code": student.student_code,
-                "name": student.name,
-                "email": student.email,
-                "event": event,
-                "is_admin": is_admin_email(student.email),
-            },
+            "student": _session_student(db, student, event),
         }
     except Exception:
         db.rollback()
@@ -564,14 +583,7 @@ def switch_event(
             "success": True,
             "access_token": access_token,
             "token_type": "bearer",
-            "student": {
-                "id": student.id,
-                "student_code": student.student_code,
-                "name": student.name,
-                "email": student.email,
-                "event": event,
-                "is_admin": is_admin_email(student.email),
-            },
+            "student": _session_student(db, student, event),
         }
     except Exception:
         db.rollback()
@@ -999,11 +1011,11 @@ def forgot_password(data: ForgotPasswordRequest, request: Request):
             student and student.active and student.email_verified_at is not None
         )
         if allowed and event:
-            allowed = student_has_active_event_membership(db, student, event.id) or is_admin_email(student.email)
+            allowed = _enters_event(db, student, event.id)
             event_data = _event_dict(event, db) if allowed else None
         elif allowed and data.event_slug:
             allowed = False
-        elif allowed and not is_admin_email(student.email) and has_event_scope(db, student):
+        elif allowed and not is_admin_student(db, student) and has_event_scope(db, student):
             allowed = False
 
         if allowed and student:

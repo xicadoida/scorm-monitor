@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from access_control import Scope
 from database import SessionLocal
 from models import (
     AttendanceModulePart,
@@ -17,8 +18,13 @@ from catalog_utils import (
     load_track_labels_for_courses,
     touch_catalog,
 )
-from auth_utils import CurrentUser, get_current_user, require_admin
-from event_utils import get_event_for_student, serialize_event
+from auth_utils import (
+    CurrentUser,
+    get_current_user,
+    require_capability,
+    require_in_scope,
+)
+from event_utils import get_event_for_student, serialize_event, student_can_access_course
 from routes.tracks import published_filters, visible_scorm_path
 
 import os
@@ -58,6 +64,12 @@ def _course_has_linked_records(db, course_code):
         ).first(),
     ))
 
+def _require_course_in_scope(db, scope, course_code):
+    """403, fechando ``db``, se o curso é de fora do alcance ou não existe."""
+    event_id = db.query(Course.event_id).filter(Course.course_code == course_code).scalar()
+    require_in_scope(scope, event_id, db)
+
+
 def remove_dir_ftp(ftp, remote_dir):
     # Auxiliar legado: usar a mesma classificacao segura do publicador atual.
     # A rota DELETE atual arquiva no banco; nao chama este auxiliar.
@@ -95,8 +107,10 @@ async def upload_course(
     thumbnail_url: Optional[str] = Form(None),
     short_description: Optional[str] = Form(None),
     catalog_status: Optional[str] = Form("active"),
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Publica o pacote SCORM de um curso novo num ambiente do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     if catalog_status not in CATALOG_STATUSES:
         return {"success": False, "message": "Status de catálogo inválido."}
     db = SessionLocal()
@@ -131,11 +145,12 @@ async def upload_course(
 async def replace_course_file(
     course_code: str,
     file: UploadFile = File(...),
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
     """Valida e publica com staging/journal, preservando os vínculos do curso."""
     db = SessionLocal()
     try:
+        _require_course_in_scope(db, scope, course_code)
         course = db.query(Course).filter(
             Course.course_code == course_code,
             Course.active.is_(True),
@@ -162,7 +177,9 @@ async def replace_course_file(
 
 
 @router.post("/courses")
-def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_admin)):
+def create_course(data: CourseCreateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Cadastra um curso num ambiente do alcance de quem pede."""
+    require_in_scope(scope, data.event_id)
     if data.catalog_status not in CATALOG_STATUSES:
         return {"success": False, "message": "Status de catálogo inválido."}
 
@@ -237,9 +254,13 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ad
 
 
 @router.get("/courses")
-def list_courses(_: CurrentUser = Depends(require_admin)):
+def list_courses(scope: Scope = Depends(require_capability("admin_read"))):
+    """Lista os cursos, inclusive arquivados, dos ambientes ao alcance de quem pede."""
     db = SessionLocal()
-    courses = db.query(Course).all()
+    query = db.query(Course)
+    if not scope.all_environments:
+        query = query.filter(Course.event_id.in_(scope.event_ids))
+    courses = query.all()
 
     result = [
         {
@@ -278,7 +299,8 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
 
     O aluno só recebe cursos ``published``; o administrador recebe todos. Curso
     ``closed``/``paid`` sem evento aparece, com ``access`` e, para o aluno,
-    ``scorm_path`` vazio.
+    ``scorm_path`` vazio. Quem está no evento só pelo cargo recebe apenas os
+    cursos que pode abrir: o professor os dele, a empresa nenhum.
 
     Cada curso traz também os dados do cartão do catálogo: ``tool``,
     ``duration_hours``, ``thumbnail_url``, ``short_description`` e as listas
@@ -293,6 +315,7 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         raise HTTPException(status_code=403, detail="Você não tem acesso aos cursos de outra pessoa.")
 
     db = SessionLocal()
+    role_only = False
     if current_user.is_admin:
         event = (
             serialize_event(
@@ -307,6 +330,10 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
             Student.student_code == current_user.student_code
         ).first()
         event = get_event_for_student(db, student, current_user.active_event_id)
+        # Sessão de evento sem participação: quem a sustenta é um cargo.
+        if event is None and current_user.active_event_id is not None:
+            role_only = True
+            event = serialize_event(db.get(Event, current_user.active_event_id), db)
 
     query = db.query(Course).filter(
         Course.active == True, *published_filters(Course, current_user.is_admin)
@@ -316,6 +343,12 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         courses = query.filter(Course.event_id == current_user.active_event_id).all()
     else:
         courses = query.filter(Course.event_id.is_(None)).all()
+
+    if role_only:
+        courses = [
+            course for course in courses
+            if student_can_access_course(db, student, course, current_user.active_event_id)
+        ]
 
     labels = load_course_catalog_labels(db, courses)
     # Curso em trilha herda área e perfis das trilhas; curso sem trilha mantém
@@ -357,9 +390,14 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
 def update_course(
     course_code: str,
     data: CourseUpdateRequest,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Altera um curso ao alcance; o ambiente de destino também precisa estar nele."""
     db = SessionLocal()
+    _require_course_in_scope(db, scope, course_code)
+    # ``event_id`` 0 é a plataforma, que só o alcance total aceita.
+    if data.event_id is not None:
+        require_in_scope(scope, data.event_id, db)
     if db.get(ScormPublication, course_code) is not None:
         db.close()
         raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
@@ -451,9 +489,9 @@ def update_course(
 def set_course_publication(
     course_code: str,
     data: PublicationUpdateRequest,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
-    """Publica, oculta ou devolve um curso para ``pending`` (só administrador).
+    """Publica, oculta ou devolve um curso ao alcance de quem pede para ``pending``.
 
     Resposta: ``{"success": true, "course_code", "publication"}``. 404 se o
     curso não existe, 409 com publicação SCORM pendente e 422 para valor fora
@@ -461,6 +499,7 @@ def set_course_publication(
     """
     db = SessionLocal()
     try:
+        _require_course_in_scope(db, scope, course_code)
         if db.get(ScormPublication, course_code) is not None:
             raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
         course = db.query(Course).filter(Course.course_code == course_code).first()
@@ -477,8 +516,10 @@ def set_course_publication(
 
 
 @router.delete("/courses/{course_code}")
-def delete_course(course_code: str, _: CurrentUser = Depends(require_admin)):
+def delete_course(course_code: str, scope: Scope = Depends(require_capability("admin_write"))):
+    """Arquiva um curso ao alcance de quem pede, preservando o histórico."""
     db = SessionLocal()
+    _require_course_in_scope(db, scope, course_code)
     if db.get(ScormPublication, course_code) is not None:
         db.close()
         raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")

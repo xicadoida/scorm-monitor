@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from auth_utils import CurrentUser, require_admin
+from access_control import Scope
+from auth_utils import require_capability
 from database import Base
 from event_utils import student_has_active_event_membership
 from models import Event, EventEmail, EventMembership, Student
@@ -34,8 +35,8 @@ class StudentEventGroupsTests(unittest.TestCase):
         self.addCleanup(database_patch.stop)
         app = FastAPI()
         app.include_router(students_routes.router)
-        app.dependency_overrides[require_admin] = lambda: CurrentUser(
-            student_code="operator", email="operator@tests.invalid", is_admin=True,
+        app.dependency_overrides[require_capability("admin_write")] = lambda: Scope(
+            all_environments=True,
         )
         self.client = TestClient(app)
         self.addCleanup(self.client.close)

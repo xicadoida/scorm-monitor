@@ -12,7 +12,14 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from access_control import Scope
+from auth_utils import (
+    CurrentUser,
+    get_current_user,
+    require_capability,
+    require_in_scope,
+    require_self_or_admin,
+)
 from database import SessionLocal
 from schemas import PublicationUpdateRequest
 from models import (
@@ -477,16 +484,19 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
 def set_track_publication(
     code: str,
     data: PublicationUpdateRequest,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
-    """Publica, oculta ou devolve uma trilha para ``pending`` (só administrador).
+    """Publica, oculta ou devolve uma trilha para ``pending`` (só administração).
 
     Resposta: ``{"success": true, "code", "publication"}``. 404 se o código não
     existe; 422 para valor fora de ``PUBLICATION_STATES``. Não altera os cursos.
+    O administrador de evento só alcança trilha de evento dele; qualquer outro
+    código, existente ou não, responde 403.
     """
     db = SessionLocal()
     try:
         track = db.query(Track).filter(Track.code == code).first()
+        require_in_scope(scope, track.event_id if track else None)
         if track is None:
             raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)
         track.publication = data.publication

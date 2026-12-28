@@ -7,13 +7,20 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 
+from access_control import Scope
 from database import SessionLocal
 from models import CourseSession, Student, Course, Enrollment, Event
 from schemas import (
     SessionStartRequest,
     SessionUpdateRequest
 )
-from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from auth_utils import (
+    CurrentUser,
+    event_student_codes,
+    get_current_user,
+    require_capability,
+    require_self_or_admin,
+)
 from event_utils import student_can_access_course
 from journey import hours_converted, is_course_completed
 from routes.students import _journey_courses
@@ -213,10 +220,23 @@ def update_session(
 
 
 @router.get("/sessions")
-def list_sessions(_: CurrentUser = Depends(require_admin)):
+def list_sessions(scope: Scope = Depends(require_capability("admin_write"))):
+    """Lista as sessões de curso com o nome e o e-mail do aluno.
+
+    O administrador de evento recebe só as que são, ao mesmo tempo, de um curso e
+    de um aluno dos eventos dele.
+    """
     db = SessionLocal()
 
-    sessions = db.query(CourseSession).all()
+    query = db.query(CourseSession)
+    if not scope.all_environments:
+        query = query.filter(
+            CourseSession.course_id.in_(
+                db.query(Course.course_code).filter(Course.event_id.in_(scope.event_ids))
+            ),
+            CourseSession.student_id.in_(event_student_codes(db, scope.event_ids)),
+        )
+    sessions = query.all()
     students = {student.student_code: student for student in db.query(Student).all()}
 
     result = [

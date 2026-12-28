@@ -1,13 +1,14 @@
 """Regras de escopo de evento aplicadas no servidor.
 
 ``EventEmail`` e uma lista de convidados, nunca uma autorizacao por si so.
-O acesso a um evento depende de ``EventMembership`` confirmada para a conta
-e do endereco que ela comprovou controlar.
+Participar de um evento depende de ``EventMembership`` confirmada para a conta
+e do endereco que ela comprovou controlar. Cargo no evento tambem permite
+entrar nele, sem tornar a pessoa participante.
 """
 
 from sqlalchemy import func
 
-from models import Event, EventEmail, EventFooterLogo, EventMembership
+from models import Event, EventEmail, EventFooterLogo, EventMembership, Student
 
 
 def normalize_email(email: str | None) -> str:
@@ -153,6 +154,32 @@ def get_confirmed_events_for_student(db, student) -> list[dict]:
     return result
 
 
+def current_participants(db, event_id: int) -> list:
+    """Lista os participantes atuais do evento, como ``Student``, por ``id``.
+
+    É quem tem vínculo confirmado e não revogado, conta ativa, e-mail confirmado
+    e convite ativo, tudo no e-mail atual da conta. Cargo não torna ninguém
+    participante.
+    """
+    emails = {
+        membership.student_code: normalize_email(membership.email)
+        for membership in db.query(EventMembership).filter(
+            EventMembership.event_id == event_id,
+            EventMembership.status == "confirmed",
+            EventMembership.revoked_at.is_(None),
+        )
+    }
+    students = db.query(Student).filter(
+        Student.active.is_(True), Student.student_code.in_(emails),
+    ).order_by(Student.id).all()
+    return [
+        student for student in students
+        if student.email_verified_at is not None
+        and emails[student.student_code] == normalize_email(student.email)
+        and is_email_invited_to_event(db, student.email, event_id)
+    ]
+
+
 def has_event_scope(db, student) -> bool:
     """Indica se a conta deve entrar pelo ambiente de evento, nao pelo padrao."""
 
@@ -169,14 +196,31 @@ def course_is_available_for_event(course, event_id: int | None) -> bool:
     return bool(course and course.active and course.event_id == event_id)
 
 
+def _teaches_course(db, student, course) -> bool:
+    """Diz se um cargo de professor vigente inclui o curso."""
+    # Import local: ``auth_utils`` importa este módulo.
+    from access_control import teacher_courses
+    from auth_utils import active_grants
+
+    courses = teacher_courses(active_grants(db, student.student_code))
+    if course.event_id not in courses:
+        return False
+    assigned = courses[course.event_id]
+    return assigned is None or course.course_code in assigned
+
+
 def student_can_access_course(db, student, course, active_event_id: int | None = None) -> bool:
-    """Aplica identidade, vinculo de evento e estado do curso no servidor."""
+    """Aplica identidade, vinculo de evento, cargo de professor e estado do curso.
+
+    No ambiente de um evento entra quem participa dele e, só nos cursos dele, o
+    professor. Outros cargos não abrem curso.
+    """
 
     if not student or not student.active or student.email_verified_at is None:
         return False
     if active_event_id is not None:
-        return (
+        return course_is_available_for_event(course, active_event_id) and (
             student_has_active_event_membership(db, student, active_event_id)
-            and course_is_available_for_event(course, active_event_id)
+            or _teaches_course(db, student, course)
         )
     return not has_event_scope(db, student) and course_is_available_for_event(course, None)

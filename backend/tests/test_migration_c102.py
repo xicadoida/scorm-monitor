@@ -118,10 +118,15 @@ class MigrationC102Tests(unittest.TestCase):
     def remove_ficha_schema(self):
         """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha.
 
-        Desfaz também migrate_add_estado_acesso e migrate_add_student_preferences,
-        que são posteriores.
+        Desfaz também migrate_add_estado_acesso, migrate_add_student_preferences,
+        migrate_add_role_grants e migrate_add_course_comments, que são posteriores.
         """
         with closing(sqlite3.connect(self.db_path)) as db:
+            db.execute("DROP TABLE course_comments")
+            db.execute("DROP TABLE role_grant_courses")
+            db.execute("DROP TABLE role_grants")
+            db.execute("DROP INDEX ix_class_groups_event_id")
+            db.execute("ALTER TABLE class_groups DROP COLUMN event_id")
             db.execute("DROP TABLE student_area_preferences")
             db.execute("DROP TABLE track_competencies")
             db.execute("DROP TABLE course_chapters")

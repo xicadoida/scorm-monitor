@@ -2,6 +2,7 @@ from datetime import datetime, date as date_cls
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from access_control import Scope
 from database import SessionLocal
 from models import (
     AttendanceModule,
@@ -21,12 +22,19 @@ from schemas import (
     AttendanceRecordUpdateRequest
 )
 from event_utils import (
+    current_participants,
     get_confirmed_events_for_student,
-    is_email_invited_to_event,
-    normalize_email,
     student_has_active_event_membership,
 )
-from auth_utils import CurrentUser, require_admin, require_self_or_admin
+from auth_utils import (
+    CurrentUser,
+    event_student_codes,
+    get_current_user,
+    require_capability,
+    require_in_scope,
+    require_self_or_admin,
+    user_scope,
+)
 
 router = APIRouter()
 
@@ -54,6 +62,20 @@ def _serialize_part(part, course_titles):
     }
 
 
+def _part_status(manual_status, part, passed_course_codes):
+    """Situação de um aluno numa parte.
+
+    A presença lançada pela equipe sempre tem prioridade. Sem ela, aprovação no
+    curso vinculado à parte vale como atividade substitutiva, mas não altera o
+    registro manual no banco.
+    """
+    if manual_status in ("presente", "justificada", "falta"):
+        return manual_status
+    if part.course_code and part.course_code in passed_course_codes:
+        return "atividade_substitutiva"
+    return manual_status
+
+
 def _active_event_exists(db, event_id):
     return event_id is None or db.query(Event.id).filter(
         Event.id == event_id,
@@ -75,6 +97,28 @@ def _part_has_academic_history(db, part):
     ).first())
 
 
+def _part_event_id(db, part):
+    """Evento do módulo da parte; ``None`` também quando a parte ou o módulo não existem."""
+    if part is None:
+        return None
+    return db.query(AttendanceModule.event_id).filter(
+        AttendanceModule.id == part.module_id
+    ).scalar()
+
+
+def _require_self_or_event_admin(
+    student_code: str,
+    current_user: CurrentUser = Depends(get_current_user),
+) -> CurrentUser:
+    """``require_self_or_admin`` que também deixa passar o administrador de evento.
+
+    A rota ainda precisa conferir se o aluno é de um evento dele.
+    """
+    if user_scope(current_user, "admin_write"):
+        return current_user
+    return require_self_or_admin(student_code, current_user)
+
+
 def _report_students_for_event(db, event_id):
     """Inclui ex-participantes confirmados em relatórios administrativos.
 
@@ -94,10 +138,11 @@ def _report_students_for_event(db, event_id):
 
 
 @router.post("/attendance/modules")
-def create_module(data: AttendanceModuleCreateRequest, _: CurrentUser = Depends(require_admin)):
-    db = SessionLocal()
-
+def create_module(data: AttendanceModuleCreateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Cria um módulo de frequência num ambiente do alcance de quem pede."""
     event_id = None if data.event_id == 0 else data.event_id
+    require_in_scope(scope, event_id)
+    db = SessionLocal()
     if not _active_event_exists(db, event_id):
         db.close()
         return {"success": False, "message": "Evento não encontrado ou inativo."}
@@ -121,11 +166,19 @@ def create_module(data: AttendanceModuleCreateRequest, _: CurrentUser = Depends(
 def list_modules(
     event_id: int = None,
     include_archived: bool = False,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_read")),
 ):
+    """Lista os módulos e as partes ao alcance de quem pede.
+
+    O administrador de evento não recebe os módulos globais (sem evento).
+    """
+    if event_id is not None:
+        require_in_scope(scope, event_id)
     db = SessionLocal()
 
     query = db.query(AttendanceModule)
+    if not scope.all_environments:
+        query = query.filter(AttendanceModule.event_id.in_(scope.event_ids))
 
     if not include_archived:
         query = query.filter(AttendanceModule.active.is_(True))
@@ -163,12 +216,17 @@ def list_modules(
 
 
 @router.put("/attendance/modules/{module_id}")
-def update_module(module_id: int, data: AttendanceModuleUpdateRequest, _: CurrentUser = Depends(require_admin)):
+def update_module(module_id: int, data: AttendanceModuleUpdateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Altera um módulo ao alcance; o ambiente de destino também precisa estar nele."""
     db = SessionLocal()
 
     module = db.query(AttendanceModule).filter(
         AttendanceModule.id == module_id
     ).first()
+    require_in_scope(scope, module.event_id if module else None, db)
+    # ``event_id`` 0 é o módulo global, que só o alcance total aceita.
+    if data.event_id is not None:
+        require_in_scope(scope, data.event_id, db)
 
     if not module or not module.active:
         db.close()
@@ -212,12 +270,14 @@ def update_module(module_id: int, data: AttendanceModuleUpdateRequest, _: Curren
 
 
 @router.delete("/attendance/modules/{module_id}")
-def delete_module(module_id: int, _: CurrentUser = Depends(require_admin)):
+def delete_module(module_id: int, scope: Scope = Depends(require_capability("admin_write"))):
+    """Exclui o módulo sem partes, ou arquiva o que tem, se estiver ao alcance."""
     db = SessionLocal()
 
     module = db.query(AttendanceModule).filter(
         AttendanceModule.id == module_id
     ).first()
+    require_in_scope(scope, module.event_id if module else None, db)
     if not module:
         db.close()
         return {"success": False, "message": "Módulo não encontrado."}
@@ -250,12 +310,14 @@ def delete_module(module_id: int, _: CurrentUser = Depends(require_admin)):
 
 
 @router.post("/attendance/modules/{module_id}/parts")
-def create_part(module_id: int, data: AttendanceModulePartCreateRequest, _: CurrentUser = Depends(require_admin)):
+def create_part(module_id: int, data: AttendanceModulePartCreateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Acrescenta uma parte a um módulo ao alcance de quem pede."""
     db = SessionLocal()
 
     module = db.query(AttendanceModule).filter(
         AttendanceModule.id == module_id
     ).first()
+    require_in_scope(scope, module.event_id if module else None, db)
 
     if not module or not module.active or not _active_event_exists(db, module.event_id):
         db.close()
@@ -291,12 +353,14 @@ def create_part(module_id: int, data: AttendanceModulePartCreateRequest, _: Curr
 
 
 @router.put("/attendance/parts/{part_id}")
-def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, _: CurrentUser = Depends(require_admin)):
+def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Altera uma parte de um módulo ao alcance de quem pede."""
     db = SessionLocal()
 
     part = db.query(AttendanceModulePart).filter(
         AttendanceModulePart.id == part_id
     ).first()
+    require_in_scope(scope, _part_event_id(db, part), db)
 
     if not part or not part.active:
         db.close()
@@ -352,12 +416,14 @@ def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, _: Curren
 
 
 @router.delete("/attendance/parts/{part_id}")
-def delete_part(part_id: int, _: CurrentUser = Depends(require_admin)):
+def delete_part(part_id: int, scope: Scope = Depends(require_capability("admin_write"))):
+    """Exclui a parte, ou arquiva a que tem histórico, se estiver ao alcance."""
     db = SessionLocal()
 
     part = db.query(AttendanceModulePart).filter(
         AttendanceModulePart.id == part_id
     ).first()
+    require_in_scope(scope, _part_event_id(db, part), db)
     if not part:
         db.close()
         return {"success": False, "message": "Parte não encontrada."}
@@ -401,9 +467,28 @@ def _compute_stats(statuses):
 @router.get("/attendance/students/{student_code}")
 def get_student_attendance(
     student_code: str,
-    current_user: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(_require_self_or_event_admin),
 ):
+    """Devolve os módulos, as presenças e a frequência de um aluno.
+
+    Vale para o próprio aluno, mestre, delegado e o administrador de um evento
+    dele. Este último recebe os módulos globais e os de um só evento: o da sessão
+    dele, se o aluno for desse evento; senão o de menor id entre os que os dois
+    têm em comum. Sem evento em comum, ou aluno inexistente, responde 403.
+    """
     db = SessionLocal()
+
+    # Aqui só chega quem não é o próprio aluno nem mestre ou delegado se for
+    # administrador de evento.
+    event_admin = not current_user.is_admin and current_user.student_code != student_code
+    if event_admin:
+        scope = user_scope(current_user, "admin_write")
+        shared = sorted(
+            event_id for event_id in scope.event_ids
+            if student_code in event_student_codes(db, {event_id})
+        )
+        if not shared:
+            require_in_scope(scope, None, db)
 
     student = db.query(Student).filter(
         Student.student_code == student_code
@@ -418,6 +503,11 @@ def get_student_attendance(
         student_event_id = current_user.active_event_id
         if student_event_id is None and len(confirmed_events) == 1:
             student_event_id = confirmed_events[0]["id"]
+    elif event_admin:
+        student_event_id = (
+            current_user.active_event_id
+            if current_user.active_event_id in shared else shared[0]
+        )
     else:
         # A rota de aluno usa somente o evento da sessao autenticada. Nunca
         # escolhe o primeiro EventEmail que coincida com o endereco.
@@ -471,16 +561,8 @@ def get_student_attendance(
         module_statuses = []
 
         for part in parts:
-            # A presença lançada pela equipe sempre tem prioridade. Sem ela,
-            # aprovação no curso vinculado à parte vale como atividade
-            # substitutiva, mas não altera o registro manual no banco.
             manual_status = records_by_part.get(part.id, "a_realizar")
-            if manual_status in ("presente", "justificada", "falta"):
-                status = manual_status
-            elif part.course_code and part.course_code in passed_course_codes:
-                status = "atividade_substitutiva"
-            else:
-                status = manual_status
+            status = _part_status(manual_status, part, passed_course_codes)
             module_statuses.append(status)
             all_statuses.append(status)
 
@@ -517,8 +599,15 @@ def set_attendance_status(
     student_code: str,
     part_id: int,
     data: AttendanceRecordUpdateRequest,
-    _: CurrentUser = Depends(require_admin),
+    current_user: CurrentUser = Depends(get_current_user),
+    scope: Scope = Depends(require_capability("attendance_write")),
 ):
+    """Lança a presença de um aluno numa parte.
+
+    O administrador de evento só lança em parte de módulo de um evento dele e
+    para aluno desse evento. O professor liberado, idem, e só para participante
+    atual.
+    """
     valid_statuses = ("presente", "falta", "justificada", "a_realizar")
 
     if data.status not in valid_statuses:
@@ -540,6 +629,17 @@ def set_attendance_status(
             AttendanceModule.id == part.module_id,
             AttendanceModule.active.is_(True),
         ).first()
+    if not scope.all_environments:
+        event_id = _part_event_id(db, part)
+        require_in_scope(scope, event_id, db)
+        # O professor não vê convites: para ele, a recusa de quem não participa
+        # é a mesma de um código desconhecido.
+        if user_scope(current_user, "admin_write").allows(event_id):
+            allowed_codes = event_student_codes(db, {event_id})
+        else:
+            allowed_codes = {row.student_code for row in current_participants(db, event_id)}
+        if student_code not in allowed_codes:
+            require_in_scope(scope, None, db)
     if not student or not part or not module or not _active_event_exists(db, module.event_id):
         db.close()
         return {
@@ -583,27 +683,14 @@ def set_attendance_status(
 
 
 @router.get("/attendance/event-progress")
-def get_event_progress(event_id: int, _: CurrentUser = Depends(require_admin)):
+def get_event_progress(event_id: int, scope: Scope = Depends(require_capability("admin_write"))):
     """Acompanhamento de atividades substitutivas por aluno e módulo."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
     if not _active_event_exists(db, event_id):
         db.close()
         return {"success": False, "message": "Evento não encontrado ou inativo."}
-    memberships = db.query(EventMembership).filter(
-        EventMembership.event_id == event_id,
-        EventMembership.status == "confirmed",
-        EventMembership.revoked_at.is_(None),
-    ).all()
-    emails_by_student = {
-        membership.student_code: normalize_email(membership.email)
-        for membership in memberships
-    }
-    students = [
-        student for student in db.query(Student).filter(Student.active.is_(True)).all()
-        if student.email_verified_at is not None
-        and emails_by_student.get(student.student_code) == normalize_email(student.email)
-        and is_email_invited_to_event(db, student.email, event_id)
-    ]
+    students = current_participants(db, event_id)
     student_codes = [student.student_code for student in students]
 
     modules = db.query(AttendanceModule).filter(
@@ -664,15 +751,23 @@ def get_attendance_report(
     event_id: int = None,
     start_date: str = None,
     end_date: str = None,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
-    """Relatório consolidado de presença para alunos e partes de um período."""
+    """Relatório consolidado de presença para alunos e partes de um período.
+
+    O administrador de evento precisa informar um ``event_id`` dele e recebe só
+    os alunos atuais do evento, sem os participantes que já saíram.
+    """
+    require_in_scope(scope, event_id)
     db = SessionLocal()
     start = _parse_date(start_date)
     end = _parse_date(end_date)
 
     if event_id is not None:
         students = _report_students_for_event(db, event_id)
+        if not scope.all_environments:
+            current = event_student_codes(db, {event_id})
+            students = [student for student in students if student.student_code in current]
     else:
         students = db.query(Student).all()
 

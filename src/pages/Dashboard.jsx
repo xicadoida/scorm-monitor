@@ -15,6 +15,7 @@ import { CatalogFilters } from '../components/catalog/CatalogFilters'
 import { CatalogFilterSummary } from '../components/catalog/CatalogFilterSummary'
 import { CatalogPagination } from '../components/catalog/CatalogPagination'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
+import { panelAccess } from '../utils/roles'
 import {
   decideJourneyPopstate,
   decideTrackPopstate,
@@ -81,6 +82,14 @@ const eventPageStyle = {
 
 const eventContentStyle = { flex: 1, padding: "32px" }
 
+// Botão de entrada do Acompanhamento (professor e empresa), no topo do Início.
+const followBarStyle = { display: "flex", justifyContent: "flex-end", marginBottom: "16px" }
+const followButtonStyle = {
+  ...buttonOutline,
+  border: "1.5px solid var(--lms-navy, #0F3B6F)",
+  color: "var(--lms-navy, #0F3B6F)"
+}
+
 // Altura reservada no pé da página, só para o administrador, para o dock fixo não cobrir a paginação
 // nem o rodapé. O aviso de erro do dock soma a própria altura a ela.
 const ADMIN_DOCK_SPACE = 96
@@ -118,7 +127,11 @@ function Dashboard({
   onOpenReport,
   onLogout,
   onOpenAdmin,
+  // Abre o Acompanhamento; só chega para quem é professor ou empresa.
+  onOpenFollow,
   isAdmin,
+  // Acesso ao painel (`panelAccess`); sem ele, segue o `isAdmin`.
+  panel = panelAccess({ is_admin: isAdmin }),
   API_URL,
   event,
   reloadCourses,
@@ -205,6 +218,9 @@ function Dashboard({
   const trackFilters = trackChoice ?? initialFilters
   const hasPreference = isIAClubeHome && Boolean(preferences?.area || preferences?.profile)
 
+  // Dock do painel (relatório, painel e, para mestre e delegado, troca de ambiente).
+  const showDock = panel.canOpen
+  const canSwitch = panel.shows.environments
   // Dock do administrador (troca de ambiente): eventos vêm de GET /events.
   const [environmentEvents, setEnvironmentEvents] = useState([])
   const [switchingEnvironment, setSwitchingEnvironment] = useState(false)
@@ -442,7 +458,7 @@ function Dashboard({
 
   useEffect(() => {
     async function loadEnvironmentEvents() {
-      if (!isAdmin) return
+      if (!canSwitch) return
       try {
         const response = await fetch(`${API_URL}/events`)
         const data = response.ok ? await response.json() : []
@@ -454,7 +470,7 @@ function Dashboard({
     }
 
     loadEnvironmentEvents()
-  }, [isAdmin, API_URL])
+  }, [canSwitch, API_URL])
 
   // Enquanto o ambiente atual não está na lista (GET /events pendente, com falha ou sem ele), entra o
   // evento da sessão, para o dock mostrar o nome dele e não o slug.
@@ -465,6 +481,29 @@ function Dashboard({
       ? [...environmentEvents, { ...event, active: true, archived_at: null }]
       : environmentEvents
     return buildAdminDockEnvironments(events, event?.slug)
+  }
+
+  function renderDock() {
+    const environments = buildDockEnvironments()
+    const dock = (
+      <AdminDock
+        // Sem troca de ambiente, sobra só o atual, que dá nome à barra recolhida.
+        environments={canSwitch ? environments : environments.filter(environment => environment.current)}
+        switching={switchingEnvironment}
+        error={switchError ? buildSwitchErrorView(switchError) : null}
+        onSwitch={handleSwitchEnvironment}
+        onOpenReport={onOpenReport}
+        onOpenAdmin={onOpenAdmin}
+        onErrorSpace={setDockErrorSpace}
+      />
+    )
+    if (canSwitch) return dock
+    return (
+      <div className="dock-sem-ambientes">
+        <style>{".dock-sem-ambientes .admin-dock-environments { display: none; }"}</style>
+        {dock}
+      </div>
+    )
   }
 
   async function handleSwitchEnvironment(eventSlug) {
@@ -1443,6 +1482,21 @@ function Dashboard({
             }}
           />
 
+          {onOpenFollow && activeTab === "inicio" && (
+            <div style={followBarStyle}>
+              <button
+                type="button"
+                style={followButtonStyle}
+                onClick={() => {
+                  dropStaleInternalEntry()
+                  onOpenFollow()
+                }}
+              >
+                Acompanhamento
+              </button>
+            </div>
+          )}
+
           {!isIAClubeHome && activeTab === "inicio" && (
             <HomeEvento
               latestCourses={mergeCovers(latestCourses, publicCourses)}
@@ -1516,23 +1570,15 @@ function Dashboard({
         </div>
       </div>
 
-      <Footer event={event} bottomSpace={isAdmin ? ADMIN_DOCK_SPACE + dockErrorSpace : 0} />
+      <Footer event={event} bottomSpace={showDock ? ADMIN_DOCK_SPACE + dockErrorSpace : 0} />
 
-      {isAdmin && (
+      {showDock && (
         <>
           {/* Com rodapé, o espaço do dock fica dentro dele, para a faixa chegar ao pé da página. */}
           {!shouldShowFooter(event) && (
             <div aria-hidden="true" style={{ height: ADMIN_DOCK_SPACE + dockErrorSpace, flex: "none" }} />
           )}
-          <AdminDock
-            environments={buildDockEnvironments()}
-            switching={switchingEnvironment}
-            error={switchError ? buildSwitchErrorView(switchError) : null}
-            onSwitch={handleSwitchEnvironment}
-            onOpenReport={onOpenReport}
-            onOpenAdmin={onOpenAdmin}
-            onErrorSpace={setDockErrorSpace}
-          />
+          {renderDock()}
         </>
       )}
     </div>

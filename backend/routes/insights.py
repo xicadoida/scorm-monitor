@@ -2,7 +2,8 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends
 
-from auth_utils import CurrentUser, require_admin
+from access_control import Scope
+from auth_utils import event_student_codes, require_capability, require_in_scope
 from database import SessionLocal
 from models import AccessEvent, Event, RegistrationProfile, Student
 
@@ -40,6 +41,39 @@ def _apply_access_filters(query, start_date, end_date, event_id, person_type, pr
     return query
 
 
+def _event_cut(db, scope, event_id=None):
+    """Recorte do administrador de evento: ``(eventos, códigos dos alunos deles)``.
+
+    ``None`` para o alcance total. Com ``event_id``, o recorte é só dele, e 403
+    (fechando ``db``) se for de fora do alcance.
+    """
+    if scope.all_environments:
+        return None
+    if event_id is not None:
+        require_in_scope(scope, event_id, db)
+    event_ids = scope.event_ids if event_id is None else {event_id}
+    return event_ids, event_student_codes(db, event_ids)
+
+
+def _cut_accesses(query, cut):
+    """Deixa só os acessos nos eventos do recorte feitos por alunos deles."""
+    if cut is None:
+        return query
+    event_ids, codes = cut
+    return query.filter(AccessEvent.event_id.in_(event_ids), AccessEvent.student_code.in_(codes))
+
+
+def _cut_profiles(profiles, cut):
+    """Deixa só as inscrições nos eventos do recorte feitas por alunos deles."""
+    if cut is None:
+        return profiles
+    event_ids, codes = cut
+    return [
+        profile for profile in profiles
+        if profile.event_id in event_ids and profile.student_code in codes
+    ]
+
+
 def _profile_maps(db):
     profiles = {profile.student_code: profile for profile in db.query(RegistrationProfile).all()}
     students = {student.student_code: student for student in db.query(Student).all()}
@@ -53,12 +87,14 @@ def get_summary(
     end_date: str | None = None,
     event_id: int | None = None,
     person_type: str | None = None,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Conta inscrições e logins e lista os últimos acessos, no alcance de quem pede."""
     db = SessionLocal()
     try:
+        cut = _event_cut(db, scope, event_id)
         profiles, students, events = _profile_maps(db)
-        filtered_profiles = list(profiles.values())
+        filtered_profiles = _cut_profiles(list(profiles.values()), cut)
         if event_id is not None:
             filtered_profiles = [profile for profile in filtered_profiles if profile.event_id == event_id]
         if person_type:
@@ -71,9 +107,9 @@ def get_summary(
         if end:
             filtered_profiles = [profile for profile in filtered_profiles if profile.created_at and profile.created_at < end]
 
-        accesses = _apply_access_filters(
+        accesses = _cut_accesses(_apply_access_filters(
             db.query(AccessEvent), start_date, end_date, event_id, person_type, profiles
-        ).all()
+        ), cut).all()
         successful_logins = [event for event in accesses if event.event_type == "login" and event.success]
         unique_accessors = {event.student_code for event in successful_logins if event.student_code}
         latest_by_student = {}
@@ -105,12 +141,14 @@ def get_summary(
 @router.get("/profile-stats")
 def get_profile_stats(
     event_id: int | None = None,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Conta as inscrições por tipo de pessoa e por evento, no alcance de quem pede."""
     db = SessionLocal()
     try:
+        cut = _event_cut(db, scope, event_id)
         profiles, _, events = _profile_maps(db)
-        rows = list(profiles.values())
+        rows = _cut_profiles(list(profiles.values()), cut)
         if event_id is not None:
             rows = [profile for profile in rows if profile.event_id == event_id]
 
@@ -142,14 +180,16 @@ def get_access_log(
     person_type: str | None = None,
     success: bool | None = None,
     limit: int = 100,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Lista os acessos mais recentes, no alcance de quem pede."""
     db = SessionLocal()
     try:
+        cut = _event_cut(db, scope, event_id)
         profiles, students, events = _profile_maps(db)
-        query = _apply_access_filters(
+        query = _cut_accesses(_apply_access_filters(
             db.query(AccessEvent), start_date, end_date, event_id, person_type, profiles
-        )
+        ), cut)
         if success is not None:
             query = query.filter(AccessEvent.success == success)
         entries = query.order_by(AccessEvent.created_at.desc()).limit(min(max(limit, 1), 500)).all()
@@ -183,12 +223,14 @@ def get_ip_activity(
     start_date: str | None = None,
     end_date: str | None = None,
     threshold: int = 10,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Conta os acessos por IP anonimizado, no alcance de quem pede."""
     db = SessionLocal()
     try:
         query = db.query(AccessEvent).filter(AccessEvent.ip_hash.isnot(None))
         query = _apply_access_filters(query, start_date, end_date, None, None, {})
+        query = _cut_accesses(query, _event_cut(db, scope))
         grouped = {}
         for entry in query.all():
             grouped[entry.ip_hash] = grouped.get(entry.ip_hash, 0) + 1

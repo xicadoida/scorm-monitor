@@ -1,20 +1,63 @@
 import { useEffect, useState } from 'react'
+import { fetchPanelAccount, panelAccess } from '../utils/roles'
 
-function ReportPage({ API_URL, onBack }) {
+/**
+ * Relatório das sessões de curso, no alcance do cargo. A consulta o vê sem e-mail.
+ * @param {object} props
+ * @param {string} props.API_URL base da API
+ * @param {Function} props.onBack volta ao dashboard
+ * @param {object} props.account `student` da sessão (ver `utils/roles.js`)
+ * @param {(fresh: object) => void} [props.onAccountChange] recebe os cargos atuais de `GET /roles/me`
+ */
+function ReportPage({ API_URL, onBack, account, onAccountChange }) {
+  // Cargos confirmados na API; null enquanto `GET /roles/me` não respondeu.
+  const [serverAccount, setServerAccount] = useState(null)
+  const access = panelAccess(serverAccount ?? account)
+  const { personalData } = access.shows
+  const { sessionsPath } = access
   const [sessions, setSessions] = useState([])
+  const [loadError, setLoadError] = useState("")
   const [studentFilter, setStudentFilter] = useState("")
   const [courseFilter, setCourseFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
 
   useEffect(() => {
+    let cancelled = false
+    async function loadAccount() {
+      const fresh = await fetchPanelAccount({ fetchFn: (...args) => fetch(...args), apiUrl: API_URL })
+      if (cancelled) return
+      if (fresh) {
+        onAccountChange?.(fresh)
+        if (!panelAccess(fresh).canOpen) {
+          alert("Sua conta não tem mais acesso ao painel.")
+          onBack()
+          return
+        }
+      }
+      setServerAccount(fresh ?? { ...account })
+    }
+    loadAccount()
+    return () => { cancelled = true }
+    // Uma busca por abertura da tela; os callbacks do App mudam a cada render dele.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (!serverAccount) return
     async function loadSessions() {
-      const response = await fetch(`${API_URL}/sessions`)
-      const data = await response.json()
-      setSessions(data)
+      try {
+        const response = await fetch(`${API_URL}${sessionsPath}`)
+        const data = await response.json()
+        if (!response.ok || !Array.isArray(data)) throw new Error()
+        // `GET /views/sessions` chama o curso de `course_code`.
+        setSessions(data.map(session => ({ ...session, course_id: session.course_id ?? session.course_code })))
+      } catch {
+        setLoadError("Não foi possível carregar o relatório.")
+      }
     }
 
     loadSessions()
-  }, [API_URL])
+  }, [API_URL, serverAccount, sessionsPath])
 
   function formatDate(dateString) {
     if (!dateString) return "-"
@@ -107,11 +150,11 @@ function ReportPage({ API_URL, onBack }) {
       session => session.status === "passed"
     )
 
-    const headers = ["Nome", "E-mail", "Curso", "Status", "Tempo", "Início", "Conclusão"]
+    const headers = ["Nome", ...(personalData ? ["E-mail"] : []), "Curso", "Status", "Tempo", "Início", "Conclusão"]
     const escapeCsv = value => `"${String(value ?? "-").replaceAll('"', '""')}"`
     const rows = completed.map(session => [
       session.student_name,
-      session.student_email,
+      ...(personalData ? [session.student_email] : []),
       session.course_id,
       formatStatus(session.status),
       formatSessionTime(session.session_time),
@@ -149,6 +192,7 @@ function ReportPage({ API_URL, onBack }) {
       <p style={{ color: "#555" }}>
         Acompanhamento geral das sessões dos alunos.
       </p>
+      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
@@ -207,7 +251,7 @@ function ReportPage({ API_URL, onBack }) {
           <thead>
             <tr style={{ textAlign: "left", borderBottom: "1px solid #ddd" }}>
               <th style={th}>Nome</th>
-              <th style={th}>E-mail</th>
+              {personalData && <th style={th}>E-mail</th>}
               <th style={th}>Curso</th>
               <th style={th}>Status</th>
               <th style={th}>Concluiu</th>
@@ -225,7 +269,7 @@ function ReportPage({ API_URL, onBack }) {
               .map(session => (
               <tr key={session.id} style={{ borderBottom: "1px solid #eee" }}>
                 <td style={td}>{session.student_name}</td>
-                <td style={td}>{session.student_email}</td>
+                {personalData && <td style={td}>{session.student_email}</td>}
                 <td style={td}>{session.course_id}</td>
                 <td style={td}>{formatStatus(session.status)}</td>
                 <td style={td}>{formatCompleted(session.completed)}</td>

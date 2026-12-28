@@ -2,11 +2,19 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from access_control import Scope
 from database import SessionLocal
 from models import Enrollment, Course, Event, Student
 from schemas import EnrollmentCreateRequest
 from event_utils import student_can_access_course
-from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from auth_utils import (
+    CurrentUser,
+    event_student_codes,
+    get_current_user,
+    require_capability,
+    require_in_scope,
+    require_self_or_admin,
+)
 from routes.sessions import COURSE_ACCESS_RESTRICTED
 from routes.students import _journey_courses
 from routes.tracks import PUBLISHED, is_entry_restricted, visible_scorm_path
@@ -34,8 +42,20 @@ def _active_student_and_course(db, student_code, course_code):
 
 
 @router.post("/enrollments")
-def create_enrollment(data: EnrollmentCreateRequest, _: CurrentUser = Depends(require_admin)):
+def create_enrollment(data: EnrollmentCreateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Matricula um aluno num curso, ou reativa a matrícula dele.
+
+    Para o administrador de evento, o curso precisa ser de um evento dele e o
+    aluno, aluno de um deles; fora disso, ou inexistente, responde 403.
+    """
     db = SessionLocal()
+    if not scope.all_environments:
+        course_event = db.query(Course.event_id).filter(
+            Course.course_code == data.course_code
+        ).scalar()
+        require_in_scope(scope, course_event, db)
+        if data.student_code not in event_student_codes(db, scope.event_ids):
+            require_in_scope(scope, None, db)
 
     student, course = _active_student_and_course(
         db, data.student_code, data.course_code
@@ -148,10 +168,20 @@ def get_student_courses(
 
     Curso ``closed``/``paid`` sem evento vem com ``access`` e, para o aluno,
     ``scorm_path`` vazio. ``event_id`` diz se quem decide a entrada é o evento
-    (o administrador recebe cursos de eventos e da plataforma juntos).
+    (o administrador recebe cursos de eventos e da plataforma juntos). Em sessão
+    de evento o aluno não recebe o curso que já não pode abrir, mesmo com a
+    matrícula ativa.
     """
     db = SessionLocal()
     courses = _journey_courses(db, student_code, current_user)
+    # Um cargo mantém a sessão de quem deixou de participar, e a matrícula antiga
+    # não pode entregar o ``scorm_path``.
+    if not current_user.is_admin and current_user.active_event_id is not None:
+        student = db.query(Student).filter(Student.student_code == student_code).first()
+        courses = [
+            course for course in courses
+            if student_can_access_course(db, student, course, current_user.active_event_id)
+        ]
 
     result = [
         {

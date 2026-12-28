@@ -9,7 +9,9 @@ import {
   imageFieldForMessage,
   validateImageLink
 } from '../utils/eventImages'
+import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, panelAccess } from '../utils/roles'
 import EventImageField, { ImageThumb } from '../components/EventImageField'
+import CourseComments from '../components/CourseComments'
 import InfoHint from '../components/InfoHint'
 
 const TABS = [
@@ -143,15 +145,233 @@ function viewEventBlockReason(event) {
   return "defina o endereço público para visualizar"
 }
 
+/** Texto da recusa da API (`message` das rotas ou `detail` dos 403, 404 e 409). */
+function apiMessage(data, fallback) {
+  return data?.message || (typeof data?.detail === "string" ? data.detail : "") || fallback
+}
+
+/** Envia uma escrita; devolve a resposta, ou null depois de mostrar a recusa. */
+async function sendWrite(url, options, fallback = "Não foi possível concluir a operação.") {
+  let response
+  try {
+    response = await fetch(url, options)
+  } catch {
+    alert("Não foi possível conectar ao servidor.")
+    return null
+  }
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok || data?.success === false) {
+    alert(apiMessage(data, fallback))
+    return null
+  }
+  return data
+}
+
+/** Conta de `GET /views/students` no formato das listas do painel (sem e-mail, tipo nem convite). */
+function fromViewStudent(student) {
+  return {
+    id: student.student_code,
+    student_code: student.student_code,
+    name: student.name,
+    events: student.events.map(event => ({ id: event.event_id, name: event.name }))
+  }
+}
+
+/** Desliga, sem mudar o desenho, o que escreve quando o painel é só de leitura. */
+function WriteGuard({ locked, children }) {
+  return locked ? <fieldset disabled style={{ display: "contents" }}>{children}</fieldset> : children
+}
+
+const EMPTY_GRANT_FORM = {
+  person: "",
+  role: "admin_delegado",
+  event_id: "",
+  can_mark_attendance: false,
+  course_codes: []
+}
+
+/**
+ * Seção Cargos, só do mestre: lista, concede, altera (professor) e revoga.
+ * @param {object} props
+ * @param {string} props.API_URL base da API
+ * @param {Array<object>} props.events resposta de GET /events
+ * @param {Array<object>} props.courses resposta de GET /courses
+ */
+function RolesSection({ API_URL, events, courses }) {
+  const [grants, setGrants] = useState([])
+  const [form, setForm] = useState(EMPTY_GRANT_FORM)
+  // Concessão de professor em alteração; a API só deixa mudar frequência e cursos.
+  const [editing, setEditing] = useState(null)
+  const [loadError, setLoadError] = useState("")
+
+  async function loadGrants() {
+    try {
+      const response = await fetch(`${API_URL}/roles`)
+      const data = await response.json()
+      if (!response.ok || !Array.isArray(data)) throw new Error(apiMessage(data, ""))
+      setGrants(data)
+      setLoadError("")
+    } catch (error) {
+      setLoadError(error.message || "Não foi possível carregar os cargos.")
+    }
+  }
+
+  useEffect(() => {
+    // Carrega a lista externa ao montar; os setters seguem a resposta HTTP.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadGrants()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const needsEvent = EVENT_ROLES.includes(form.role)
+  const isTeacher = form.role === "professor"
+  const openEvents = events.filter(event => event.active !== false && !event.archived_at)
+  const eventCourses = courses.filter(course =>
+    String(course.event_id) === String(form.event_id) &&
+    (course.active || form.course_codes.includes(course.course_code))
+  )
+  const courseTitle = code => courses.find(course => course.course_code === code)?.title || code
+
+  function closeForm() {
+    setEditing(null)
+    setForm(EMPTY_GRANT_FORM)
+  }
+
+  function editGrant(grant) {
+    setEditing(grant)
+    setForm({
+      person: grant.email || grant.student_code,
+      role: grant.role,
+      event_id: String(grant.event_id),
+      can_mark_attendance: grant.can_mark_attendance,
+      course_codes: grant.course_codes
+    })
+  }
+
+  async function saveGrant(e) {
+    e.preventDefault()
+    if (!editing && !form.person.trim()) {
+      alert("Informe o e-mail ou o código da pessoa.")
+      return
+    }
+    if (!editing && needsEvent && !form.event_id) {
+      alert("Selecione o evento do cargo.")
+      return
+    }
+    const data = await sendWrite(
+      editing ? `${API_URL}/roles/${editing.id}` : `${API_URL}/roles`,
+      {
+        method: editing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editing
+          ? { can_mark_attendance: form.can_mark_attendance, course_codes: form.course_codes }
+          : buildGrantRequest(form))
+      },
+      "Não foi possível salvar o cargo."
+    )
+    if (!data) return
+    closeForm()
+    loadGrants()
+  }
+
+  async function revokeGrant(grant) {
+    const where = grant.event_name ? ` no evento "${grant.event_name}"` : ""
+    if (!window.confirm(`Revogar o cargo ${ROLE_LABELS[grant.role]} de "${grant.name || grant.student_code}"${where}?`)) return
+    const data = await sendWrite(`${API_URL}/roles/${grant.id}`, { method: "DELETE" }, "Não foi possível revogar o cargo.")
+    if (!data) return
+    if (editing?.id === grant.id) closeForm()
+    loadGrants()
+  }
+
+  return (
+    <div style={containerStyle}>
+      <h2>Cargos</h2>
+      <p style={{ color: "#64748b", marginTop: 0 }}>Concede cargos a contas já cadastradas. A revogação vale na hora.</p>
+
+      <form onSubmit={saveGrant} style={subsectionStyle}>
+        <h3 style={subsectionTitle}>{editing ? `Alterar cargo de ${editing.name || editing.student_code}` : "Conceder cargo"}</h3>
+        <label style={labelStyle}>E-mail ou código da pessoa
+          <input value={form.person} disabled={Boolean(editing)} onChange={e => setForm({ ...form, person: e.target.value })} style={inputStyle} />
+        </label>
+        <label style={labelStyle}>Cargo
+          <select value={form.role} disabled={Boolean(editing)} onChange={e => setForm({ ...form, role: e.target.value, event_id: "", can_mark_attendance: false, course_codes: [] })} style={inputStyle}>
+            {Object.entries(ROLE_LABELS).map(([role, label]) => <option key={role} value={role}>{label}</option>)}
+          </select>
+        </label>
+        {needsEvent && (
+          <label style={labelStyle}>Evento do cargo
+            <select value={form.event_id} disabled={Boolean(editing)} onChange={e => setForm({ ...form, event_id: e.target.value, course_codes: [] })} style={inputStyle}>
+              <option value="">Selecione o evento</option>
+              {(editing ? events : openEvents).map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
+            </select>
+          </label>
+        )}
+        {isTeacher && <>
+          <label style={{ display: "block", marginBottom: "12px" }}>
+            <input type="checkbox" checked={form.can_mark_attendance} onChange={e => setForm({ ...form, can_mark_attendance: e.target.checked })} />
+            {" "}Lança frequência
+          </label>
+          {form.event_id && (
+            <div style={{ marginBottom: "12px" }}>
+              <p style={{ color: "#64748b", fontSize: "13px", margin: "0 0 6px" }}>Cursos do professor (nenhum marcado = todos os do evento)</p>
+              {eventCourses.length === 0 && <span style={{ color: "#64748b", fontSize: "13px" }}>Este evento não tem curso.</span>}
+              {eventCourses.map(course => (
+                <label key={course.course_code} style={{ display: "block", padding: "3px 0" }}>
+                  <input
+                    type="checkbox"
+                    checked={form.course_codes.includes(course.course_code)}
+                    onChange={e => setForm({ ...form, course_codes: e.target.checked ? [...form.course_codes, course.course_code] : form.course_codes.filter(code => code !== course.course_code) })}
+                  />
+                  {" "}{course.title}
+                </label>
+              ))}
+            </div>
+          )}
+        </>}
+        <button type="submit">{editing ? "Salvar cargo" : "Conceder cargo"}</button>
+        {editing && <button type="button" onClick={closeForm} style={{ marginLeft: "8px" }}>Cancelar alteração</button>}
+      </form>
+
+      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
+
+      {grants.length === 0 ? <p style={{ color: "#64748b" }}>Nenhum cargo concedido.</p> : (
+        <div className="admin-table-wrap"><table style={{ ...tableStyle, marginTop: "16px" }}>
+          <thead><tr><th style={th}>Pessoa</th><th style={th}>Cargo</th><th style={th}>Evento</th><th style={th}>Lança frequência</th><th style={th}>Cursos</th><th style={th}>Ações</th></tr></thead>
+          <tbody>{grants.map(grant => (
+            <tr key={grant.id}>
+              <td style={td}>{grant.name || grant.student_code}{grant.email && <><br /><small>{grant.email}</small></>}</td>
+              <td style={td}>{ROLE_LABELS[grant.role] || grant.role}</td>
+              <td style={td}>{grant.event_name || "—"}</td>
+              <td style={td}>{grant.role === "professor" ? (grant.can_mark_attendance ? "Sim" : "Não") : "—"}</td>
+              <td style={td}>{grant.role === "professor" ? (grant.course_codes.map(courseTitle).join(", ") || "Todos do evento") : "—"}</td>
+              <td style={td}>
+                {grant.role === "professor" && <button type="button" onClick={() => editGrant(grant)} style={{ marginRight: "8px" }}>Editar</button>}
+                <button type="button" className="danger-action" onClick={() => revokeGrant(grant)}>Revogar</button>
+              </td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </div>
+  )
+}
+
 /**
  * Painel do administrador (alunos, cursos, turmas, frequência, eventos, acessos).
  * @param {object} props
  * @param {string} props.API_URL base da API
  * @param {Function} props.onBack volta ao dashboard
  * @param {(event: object) => Promise<void>} props.onViewEvent troca para o ambiente do evento e abre o dashboard; rejeita com Error de mensagem curta
+ * @param {object} props.account `student` da sessão; o que cada cargo vê está em `utils/roles.js`
+ * @param {(fresh: object) => void} [props.onAccountChange] recebe os cargos atuais de `GET /roles/me`
  */
-function AdminPage({ API_URL, onBack, onViewEvent }) {
+function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
+  // Cargos confirmados na API; null enquanto `GET /roles/me` não respondeu.
+  const [serverAccount, setServerAccount] = useState(null)
+  const access = panelAccess(serverAccount ?? account)
+  const [loadError, setLoadError] = useState("")
   const [activeTab, setActiveTab] = useState("alunos")
+  const currentTab = access.tabs.includes(activeTab) ? activeTab : access.tabs[0]
   const [viewingEventId, setViewingEventId] = useState(null)
   const [viewEventError, setViewEventError] = useState("")
   const [selectedEnrollmentClass, setSelectedEnrollmentClass] = useState("")
@@ -230,7 +450,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   })
 
   const [classes, setClasses] = useState([])
-  const [classForm, setClassForm] = useState({name: ""})
+  const [classForm, setClassForm] = useState({ name: "", event_id: "" })
   const [selectedClassId, setSelectedClassId] = useState("")
   const [selectedStudentCodes, setSelectedStudentCodes] = useState([])
   const [classStudents, setClassStudents] = useState([])
@@ -272,34 +492,65 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   const [insightsLoading, setInsightsLoading] = useState(false)
   const [insightsError, setInsightsError] = useState("")
 
+  // Null quando a API recusa ou falha: a lista anterior fica e as outras seguem carregando.
+  async function fetchList(path) {
+    try {
+      const response = await fetch(`${API_URL}${path}`)
+      if (!response.ok) return null
+      const data = await response.json()
+      return Array.isArray(data) ? data : null
+    } catch {
+      return null
+    }
+  }
+
   async function loadData() {
-    const studentsResponse = await fetch(`${API_URL}/students`)
-    const studentsData = await studentsResponse.json()
+    const studentsData = await fetchList(access.studentsPath)
+    const coursesData = await fetchList("/courses")
+    const classesData = await fetchList("/classes")
+    const eventsData = await fetchList("/events")
+    const attendanceData = await fetchList("/attendance/modules")
 
-    const coursesResponse = await fetch(`${API_URL}/courses`)
-    const coursesData = await coursesResponse.json()
+    if (classesData) setClasses(classesData)
+    if (studentsData) setStudents(access.shows.personalData ? studentsData : studentsData.map(fromViewStudent))
+    if (coursesData) setCourses(coursesData)
+    if (eventsData) setEvents(eventsData)
+    if (attendanceData) setAttendanceModules(attendanceData)
 
-    const classesResponse = await fetch(`${API_URL}/classes`)
-    const classesData = await classesResponse.json()
-
-    const eventsResponse = await fetch(`${API_URL}/events`)
-    const eventsData = await eventsResponse.json()
-
-    const attendanceResponse = await fetch(`${API_URL}/attendance/modules`)
-    const attendanceData = await attendanceResponse.json()
-
-    setClasses(classesData)
-    setStudents(studentsData)
-    setCourses(coursesData)
-    setEvents(eventsData)
-    setAttendanceModules(attendanceData)
+    const failed = [
+      [studentsData, "alunos"], [coursesData, "cursos"], [classesData, "turmas"],
+      [eventsData, "eventos"], [attendanceData, "frequência"]
+    ].filter(([data]) => !data).map(([, label]) => label)
+    setLoadError(failed.length ? `Não foi possível carregar: ${failed.join(", ")}.` : "")
   }
 
   useEffect(() => {
-    // Sincroniza listas externas; os setters seguem as respostas HTTP.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadData()
+    let cancelled = false
+    async function loadAccount() {
+      const fresh = await fetchPanelAccount({ fetchFn: (...args) => fetch(...args), apiUrl: API_URL })
+      if (cancelled) return
+      if (fresh) {
+        onAccountChange?.(fresh)
+        if (!panelAccess(fresh).canOpen) {
+          alert("Sua conta não tem mais acesso ao painel.")
+          onBack()
+          return
+        }
+      }
+      // Sem resposta, seguem os dados da sessão; a API continua recusando o que não pode.
+      setServerAccount(fresh ?? { ...account })
+    }
+    loadAccount()
+    return () => { cancelled = true }
+    // Uma busca por abertura da tela; os callbacks do App mudam a cada render dele.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    // Sincroniza listas externas, já com os cargos confirmados; os setters seguem as respostas HTTP.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (serverAccount) loadData()
+  }, [serverAccount])
 
   async function loadInsights() {
     setInsightsLoading(true)
@@ -337,8 +588,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   useEffect(() => {
     // O indicador de carregamento acompanha uma requisicao externa ao abrir a aba.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (activeTab === "acessos") loadInsights()
-  }, [activeTab])
+    if (currentTab === "acessos") loadInsights()
+  }, [currentTab])
   useEffect(() => {
     async function loadClassStudents() {
       if (!selectedClassId) {
@@ -352,7 +603,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
       const data = await response.json()
 
-      setClassStudents(data)
+      setClassStudents(Array.isArray(data) ? data : [])
     }
 
     loadClassStudents()
@@ -370,7 +621,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       )
 
       const data = await response.json()
-      setEventEmails(data)
+      setEventEmails(Array.isArray(data) ? data : [])
     }
 
     loadEventEmails()
@@ -414,13 +665,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function createStudent(e) {
     e.preventDefault()
 
-    await fetch(`${API_URL}/students`, {
+    const created = await sendWrite(`${API_URL}/students`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify(studentForm)
-    })
+    }, "Não foi possível cadastrar o aluno.")
+    if (!created) return
 
     setStudentForm({
       student_code: "",
@@ -455,6 +707,10 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function createCourse(e) {
     e.preventDefault()
 
+    if (!access.shows.platformContent && !courseForm.event_id) {
+      alert("Selecione o evento do curso.")
+      return
+    }
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(courseForm.course_code)) {
       alert("Informe um código sem espaços, com até 100 letras, números, _ ou -. Você pode usar Gerar novo código.")
       return
@@ -596,7 +852,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     const data = await response.json()
 
     if (!data.success) {
-      alert(data.message || "Não foi possível excluir o aluno.")
+      alert(apiMessage(data, "Não foi possível excluir o aluno."))
       return
     }
 
@@ -656,15 +912,24 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function createClass(e) {
     e.preventDefault()
 
-    await fetch(`${API_URL}/classes`, {
+    const needsEvent = !access.shows.platformContent
+    if (needsEvent && !classForm.event_id) {
+      alert("Selecione o evento da turma.")
+      return
+    }
+
+    const created = await sendWrite(`${API_URL}/classes`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(classForm)
-    })
+      body: JSON.stringify(needsEvent
+        ? { name: classForm.name, event_id: Number(classForm.event_id) }
+        : { name: classForm.name })
+    }, "Não foi possível criar a turma.")
+    if (!created) return
 
-    setClassForm({ name: "" })
+    setClassForm({ name: "", event_id: "" })
     loadData()
   }
 
@@ -676,7 +941,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       return
     }
 
-    await fetch(`${API_URL}/classes/${selectedClassId}/students`, {
+    const added = await sendWrite(`${API_URL}/classes/${selectedClassId}/students`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -684,7 +949,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       body: JSON.stringify({
         student_codes: selectedStudentCodes
       })
-    })
+    }, "Não foi possível adicionar os alunos à turma.")
+    if (!added) return
 
     alert("Alunos adicionados à turma!")
     setSelectedStudentCodes([])
@@ -693,13 +959,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function createEnrollment(e) {
     e.preventDefault()
 
-    await fetch(`${API_URL}/enrollments`, {
+    const enrolled = await sendWrite(`${API_URL}/enrollments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify(enrollmentForm)
-    })
+    }, "Não foi possível matricular.")
+    if (!enrolled) return
 
     setEnrollmentForm({
       student_code: "",
@@ -711,7 +978,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function enrollClassInCourse(e) {
     e.preventDefault()
 
-    const response = await fetch(
+    const data = await sendWrite(
       `${API_URL}/classes/${selectedEnrollmentClass}/enroll`,
       {
         method: "POST",
@@ -721,10 +988,10 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         body: JSON.stringify({
           course_code: selectedEnrollmentCourse
         })
-      }
+      },
+      "Não foi possível matricular a turma."
     )
-
-    const data = await response.json()
+    if (!data) return
 
     alert(
       `Matrículas criadas: ${data.added}\nJá existentes: ${data.skipped}`
@@ -819,13 +1086,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
     if (emails.length === 0) return
 
-    await fetch(`${API_URL}/events/${selectedEventId}/emails`, {
+    const added = await sendWrite(`${API_URL}/events/${selectedEventId}/emails`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ emails })
-    })
+    }, "Não foi possível adicionar os convidados.")
+    if (!added) return
 
     setEmailsInput("")
 
@@ -837,10 +1105,12 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   }
 
   async function removeEmailFromEvent(email) {
-    await fetch(
+    const removed = await sendWrite(
       `${API_URL}/events/${selectedEventId}/emails/${encodeURIComponent(email)}`,
-      { method: "DELETE" }
+      { method: "DELETE" },
+      "Não foi possível remover o convite."
     )
+    if (!removed) return
 
     setEventEmails(prev => prev.filter(e => e.email !== email))
   }
@@ -860,6 +1130,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   // O botão usa o evento gravado (lista `events`), nunca o formulário em edição:
   // por isso o texto avisa que mudanças não salvas não aparecem.
   function renderViewEventAction(event) {
+    if (!access.shows.environments) return null
     const reason = viewEventBlockReason(event)
     if (reason) {
       return <span style={{ marginLeft: "8px", color: "#64748b", fontSize: "12px" }}>Visualizar indisponível: {reason}</span>
@@ -923,7 +1194,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     const data = await response.json()
     if (!data.success) {
       const field = imageFieldForMessage(data.message)
-      setEditImageErrors({ [field || "form"]: data.message || "Não foi possível salvar o evento." })
+      setEditImageErrors({ [field || "form"]: apiMessage(data, "Não foi possível salvar o evento.") })
       return
     }
     setEditImageErrors({})
@@ -942,7 +1213,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     })
     const data = await response.json()
     if (!data.success) {
-      setEditImageErrors(prev => ({ ...prev, [kind]: data.message || "Não foi possível enviar a imagem." }))
+      setEditImageErrors(prev => ({ ...prev, [kind]: apiMessage(data, "Não foi possível enviar a imagem.") }))
       return
     }
     setEditImageErrors(prev => ({ ...prev, [kind]: "" }))
@@ -961,7 +1232,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     })
     const data = await response.json()
     if (!data.success) {
-      setEditImageErrors(prev => ({ ...prev, footer: data.message || "Não foi possível adicionar a logo de apoio." }))
+      setEditImageErrors(prev => ({ ...prev, footer: apiMessage(data, "Não foi possível adicionar a logo de apoio.") }))
       return
     }
     setEditImageErrors(prev => ({ ...prev, footer: "" }))
@@ -975,7 +1246,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     })
     const data = await response.json()
     if (!data.success) {
-      setEditImageErrors(prev => ({ ...prev, footer: data.message || "Não foi possível remover a logo de apoio." }))
+      setEditImageErrors(prev => ({ ...prev, footer: apiMessage(data, "Não foi possível remover a logo de apoio.") }))
       return
     }
     setEditImageErrors(prev => ({ ...prev, footer: "" }))
@@ -985,8 +1256,12 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function createAttendanceModule(e) {
     e.preventDefault()
     if (!attendanceModuleForm.name.trim()) return
+    if (!access.shows.platformContent && !attendanceModuleForm.event_id) {
+      alert("Selecione o evento do módulo.")
+      return
+    }
 
-    await fetch(`${API_URL}/attendance/modules`, {
+    const created = await sendWrite(`${API_URL}/attendance/modules`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -994,7 +1269,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         event_id: attendanceModuleForm.event_id ? Number(attendanceModuleForm.event_id) : null,
         position: Number(attendanceModuleForm.position) || 0
       })
-    })
+    }, "Não foi possível criar o módulo.")
+    if (!created) return
 
     setAttendanceModuleForm({ name: "", event_id: "", position: "" })
     loadData()
@@ -1011,7 +1287,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     })
     const data = await response.json()
     if (!data.success) {
-      alert(data.message || "Não foi possível alterar o nome.")
+      alert(apiMessage(data, "Não foi possível alterar o nome."))
       return
     }
     loadData()
@@ -1040,7 +1316,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
     )
     const data = await response.json()
     if (!data.success) {
-      alert(data.message || "Não foi possível redefinir a senha.")
+      alert(apiMessage(data, "Não foi possível redefinir a senha."))
       return
     }
 
@@ -1057,7 +1333,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       return
     }
 
-    await fetch(`${API_URL}/attendance/modules/${attendancePartForm.module_id}/parts`, {
+    const created = await sendWrite(`${API_URL}/attendance/modules/${attendancePartForm.module_id}/parts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1066,7 +1342,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         date: attendancePartForm.date || null,
         position: Number(attendancePartForm.position) || 0
       })
-    })
+    }, "Não foi possível adicionar a parte.")
+    if (!created) return
 
     setAttendancePartForm({ module_id: attendancePartForm.module_id, course_code: "", label: "", date: "", position: "" })
     loadData()
@@ -1093,7 +1370,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
       return
     }
 
-    await fetch(`${API_URL}/attendance/modules/${moduleDetailId}`, {
+    const saved = await sendWrite(`${API_URL}/attendance/modules/${moduleDetailId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1101,7 +1378,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         event_id: moduleEditForm.event_id ? Number(moduleEditForm.event_id) : 0,
         position: Number(moduleEditForm.position) || 0
       })
-    })
+    }, "Não foi possível salvar o módulo.")
+    if (!saved) return
 
     await loadData()
     closeModuleDetail()
@@ -1109,8 +1387,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   async function deleteAttendanceModule(module) {
     if (!window.confirm(`Excluir "${module.name}" e todas as suas partes?`)) return
-    await fetch(`${API_URL}/attendance/modules/${module.id}`, { method: "DELETE" })
-    loadData()
+    const deleted = await sendWrite(`${API_URL}/attendance/modules/${module.id}`, { method: "DELETE" }, "Não foi possível excluir o módulo.")
+    if (deleted) loadData()
   }
 
   function openPartDetail(part) {
@@ -1131,7 +1409,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   async function savePartEdits(e) {
     e.preventDefault()
 
-    await fetch(`${API_URL}/attendance/parts/${partDetailId}`, {
+    const saved = await sendWrite(`${API_URL}/attendance/parts/${partDetailId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1140,7 +1418,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         date: partEditForm.date || null,
         position: Number(partEditForm.position) || 0
       })
-    })
+    }, "Não foi possível salvar a parte.")
+    if (!saved) return
 
     await loadData()
     closePartDetail()
@@ -1148,8 +1427,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   async function deleteAttendancePart(part) {
     if (!window.confirm(`Excluir a parte "${part.label}"?`)) return
-    await fetch(`${API_URL}/attendance/parts/${part.id}`, { method: "DELETE" })
-    loadData()
+    const deleted = await sendWrite(`${API_URL}/attendance/parts/${part.id}`, { method: "DELETE" }, "Não foi possível excluir a parte.")
+    if (deleted) loadData()
   }
 
   async function setManualAttendance(e) {
@@ -1243,13 +1522,17 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   async function loadAttendanceReport(e) {
     e.preventDefault()
+    if (!access.shows.platformContent && !attendanceReportForm.event_id) {
+      alert("Selecione o evento do relatório.")
+      return
+    }
     const range = getReportRange()
     const params = new URLSearchParams({ start_date: range.start, end_date: range.end })
     if (attendanceReportForm.event_id) params.set("event_id", attendanceReportForm.event_id)
     const response = await fetch(`${API_URL}/attendance/reports?${params}`)
     const data = await response.json()
     if (!data.success) {
-      alert(data.message || "Não foi possível gerar o relatório.")
+      alert(apiMessage(data, "Não foi possível gerar o relatório."))
       return
     }
     setAttendanceReport(data)
@@ -1304,6 +1587,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
     return a.name.localeCompare(b.name, "pt-BR")
   })
+  // Eventos ao alcance de escrita; são os que os formulários oferecem.
+  const scopedEvents = events.filter(event => access.coversEvent(event.id))
   const studentsInSelectedEvent = students
     .filter(student => (student.events || []).some(event => String(event.id) === String(selectedEventId)))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
@@ -1322,13 +1607,16 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   function renderStudentTable(studentList) {
     if (studentList.length === 0) return <p style={{ color: "#64748b" }}>Nenhum aluno nesta lista.</p>
-    return <div className="admin-table-wrap"><table style={tableStyle}><thead><tr><th style={th}>Código</th><th style={th}>Nome</th><th style={th}>E-mail</th><th style={th}>Tipo</th><th style={th}>Ações</th></tr></thead><tbody>{studentList.map(student => <tr key={student.id}><td style={td}>{student.student_code}</td><td style={td}>{student.name}</td><td style={td}>{student.email}</td><td style={td}>{student.person_type === "pf" ? "Pessoa física" : student.person_type === "pj" ? "Pessoa jurídica" : "Não informado"}</td><td style={td}><button onClick={() => editStudentName(student)}>Editar nome</button><button onClick={() => setPasswordResetTarget(student)} style={{ marginLeft: "8px" }}>Redefinir senha</button><button className="danger-action" onClick={() => deleteStudent(student)} style={{ marginLeft: "8px" }}>Excluir</button></td></tr>)}</tbody></table></div>
+    const { personalData, accountActions } = access.shows
+    return <div className="admin-table-wrap"><table style={tableStyle}><thead><tr><th style={th}>Código</th><th style={th}>Nome</th>{personalData && <><th style={th}>E-mail</th><th style={th}>Tipo</th></>}{accountActions && <th style={th}>Ações</th>}</tr></thead><tbody>{studentList.map(student => <tr key={student.id}><td style={td}>{student.student_code}</td><td style={td}>{student.name}</td>{personalData && <><td style={td}>{student.email}</td><td style={td}>{student.person_type === "pf" ? "Pessoa física" : student.person_type === "pj" ? "Pessoa jurídica" : "Não informado"}</td></>}{accountActions && <td style={td}><WriteGuard locked={access.readOnly}><button onClick={() => editStudentName(student)}>Editar nome</button><button onClick={() => setPasswordResetTarget(student)} style={{ marginLeft: "8px" }}>Redefinir senha</button><button className="danger-action" onClick={() => deleteStudent(student)} style={{ marginLeft: "8px" }}>Excluir</button></WriteGuard></td>}</tr>)}</tbody></table></div>
   }
 
   function renderAlunosTab() {
+    const { personalData, accountActions, platformContent } = access.shows
     return (
       <>
-      <div style={containerStyle}>
+      <WriteGuard locked={access.readOnly}>
+      {accountActions && <div style={containerStyle}>
         <h2>Cadastrar aluno</h2>
 
         <form onSubmit={createStudent}>
@@ -1372,7 +1660,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             Criar aluno
           </button>
         </form>
-      </div>
+      </div>}
 
       <div style={containerStyle}>
         <h2>Matricular aluno</h2>
@@ -1431,19 +1719,20 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           </button>
         </form>
       </div>
+      </WriteGuard>
 
         <div style={containerStyle}>
           <h2>Alunos cadastrados</h2>
-          <p style={{ color: "#64748b", marginTop: "-2px" }}>Contagem por conta cadastrada, incluindo convites ainda sem acesso confirmado. Uma pessoa pode aparecer em mais de um evento; o total geral conta cada conta uma vez.</p>
-          <details className="admin-collapse" open>
-            <summary>Plataforma padrão ({standardStudents.length})</summary>
+          <p style={{ color: "#64748b", marginTop: "-2px" }}>Contagem por conta {personalData ? "cadastrada, incluindo convites ainda sem acesso confirmado" : "ativa"}. Uma pessoa pode aparecer em mais de um evento; o total geral conta cada conta uma vez.</p>
+          {platformContent && <details className="admin-collapse" open>
+            <summary>{personalData ? "Plataforma padrão" : "Sem participação em evento"} ({standardStudents.length})</summary>
             {renderStudentTable(standardStudents)}
-          </details>
+          </details>}
           {events.map(event => {
             const eventStudents = students.filter(student => studentEventAssociations(student).some(item => String(item.id) === String(event.id)))
             const confirmedCount = eventStudents.filter(student => hasConfirmedEvent(student, event.id)).length
             return <details key={event.id} className="admin-collapse" style={{ marginTop: "10px" }}>
-              <summary>{event.name} ({eventStudents.length} cadastrados; {confirmedCount} com acesso confirmado)</summary>
+              <summary>{event.name} ({personalData ? `${eventStudents.length} cadastrados; ${confirmedCount} com acesso confirmado` : `${eventStudents.length} participantes`})</summary>
               {renderStudentTable(eventStudents)}
             </details>
           })}
@@ -1459,9 +1748,9 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                 <tr>
                   <th style={th}>Código</th>
                   <th style={th}>Nome</th>
-                  <th style={th}>Email</th>
-                  <th style={th}>Tipo</th>
-                  <th style={th}>Ações</th>
+                  {personalData && <><th style={th}>Email</th>
+                  <th style={th}>Tipo</th></>}
+                  {accountActions && <th style={th}>Ações</th>}
                 </tr>
               </thead>
 
@@ -1470,9 +1759,10 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                   <tr key={student.id}>
                     <td style={td}>{student.student_code}</td>
                     <td style={td}>{student.name}</td>
-                    <td style={td}>{student.email}</td>
-                    <td style={td}>{student.person_type === "pf" ? "Pessoa física" : student.person_type === "pj" ? "Pessoa jurídica" : "Não informado"}</td>
-                    <td style={td}>
+                    {personalData && <><td style={td}>{student.email}</td>
+                    <td style={td}>{student.person_type === "pf" ? "Pessoa física" : student.person_type === "pj" ? "Pessoa jurídica" : "Não informado"}</td></>}
+                    {accountActions && <td style={td}>
+                      <WriteGuard locked={access.readOnly}>
                       <button onClick={() => editStudentName(student)}>Editar nome</button>
                       <button onClick={() => setPasswordResetTarget(student)} style={{ marginLeft: "8px" }}>Redefinir senha</button>
                       <button
@@ -1482,7 +1772,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                       >
                         Excluir
                       </button>
-                    </td>
+                      </WriteGuard>
+                    </td>}
                   </tr>
                 ))}
               </tbody>
@@ -1497,6 +1788,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   function renderCursosTab() {
     return (
       <>
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <h2>Cadastrar curso</h2>
 
@@ -1549,9 +1841,9 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             }
             style={inputStyle}
           >
-            <option value="">Curso público (visível pra todo mundo)</option>
+            <option value="">{access.shows.platformContent ? "Curso público (visível pra todo mundo)" : "Selecione o evento"}</option>
 
-            {events.map(ev => (
+            {scopedEvents.map(ev => (
               <option key={ev.id} value={ev.id}>
                 Evento: {ev.name}
               </option>
@@ -1608,6 +1900,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           </button>
         </form>
       </div>
+      </WriteGuard>
 
         <div style={containerStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
@@ -1677,6 +1970,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                   <span style={{ fontSize: "12px", color: "#94a3b8" }}>{course.course_code}</span>
                 </div>
 
+                <WriteGuard locked={access.readOnly}>
                 <form onSubmit={saveCourseEdits}>
                   <input
                     placeholder="Título"
@@ -1690,9 +1984,9 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                     onChange={e => setCourseEditForm({ ...courseEditForm, event_id: e.target.value })}
                     style={inputStyle}
                   >
-                    <option value="">Público</option>
+                    {access.shows.platformContent && <option value="">Público</option>}
 
-                    {events.map(ev => (
+                    {scopedEvents.map(ev => (
                       <option key={ev.id} value={ev.id}>
                         {ev.name}
                       </option>
@@ -1754,6 +2048,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                     {course.active ? "Arquivar" : "Já arquivado"}
                   </button>
                 </div>
+                </WriteGuard>
+
+                {/* A consulta não modera; o administrador de evento, só nos cursos do evento dele. */}
+                {!access.readOnly && access.coversEvent(course.event_id) && (
+                  <div style={{ marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                    <CourseComments key={course.course_code} API_URL={API_URL} courseCode={course.course_code} />
+                  </div>
+                )}
               </div>
             </div>
           )
@@ -1765,6 +2067,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
   function renderTurmasTab() {
     return (
       <>
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <h2>Criar turma</h2>
 
@@ -1781,11 +2084,24 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             style={inputStyle}
           />
 
+          {!access.shows.platformContent && (
+            <select
+              aria-label="Evento da turma"
+              value={classForm.event_id}
+              onChange={e => setClassForm({ ...classForm, event_id: e.target.value })}
+              style={inputStyle}
+            >
+              <option value="">Selecione o evento</option>
+              {scopedEvents.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
+            </select>
+          )}
+
           <button type="submit">
             Criar turma
           </button>
         </form>
       </div>
+      </WriteGuard>
 
       <div style={containerStyle}>
         <h2>Adicionar alunos à turma</h2>
@@ -1805,6 +2121,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             ))}
           </select>
 
+          <WriteGuard locked={access.readOnly}>
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
@@ -1856,9 +2173,9 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
                 <span>
                   <strong style={{ display: "block" }}>{student.name}</strong>
-                  <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginTop: "3px" }}>
+                  {access.shows.personalData && <span style={{ display: "block", color: "#64748b", fontSize: "12px", marginTop: "3px" }}>
                     {student.email}
-                  </span>
+                  </span>}
                   {alreadyInClass && (
                     <span style={{ color: "#15803d", fontSize: "12px" }}>
                       ✓ Já está na turma
@@ -1872,8 +2189,10 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           <button type="submit">
             Adicionar selecionados
           </button>
+          </WriteGuard>
         </form>
       </div>
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <h2>Matricular turma em curso</h2>
 
@@ -1916,6 +2235,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
         </form>
       </div>
+      </WriteGuard>
       </>
     )
   }
@@ -1930,13 +2250,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         </p>
       </div>
 
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <form onSubmit={createAttendanceModule}>
           <h3 style={subsectionTitle}>Novo módulo</h3>
           <input placeholder="Ex.: Módulo 1" value={attendanceModuleForm.name} onChange={e => setAttendanceModuleForm({ ...attendanceModuleForm, name: e.target.value })} style={inputStyle} />
           <select value={attendanceModuleForm.event_id} onChange={e => setAttendanceModuleForm({ ...attendanceModuleForm, event_id: e.target.value })} style={inputStyle}>
-            <option value="">Disponível para todos</option>
-            {events.map(event => <option key={event.id} value={event.id}>Evento: {event.name}</option>)}
+            <option value="">{access.shows.platformContent ? "Disponível para todos" : "Selecione o evento"}</option>
+            {scopedEvents.map(event => <option key={event.id} value={event.id}>Evento: {event.name}</option>)}
           </select>
           <input type="number" min="0" placeholder="Ordem (opcional)" value={attendanceModuleForm.position} onChange={e => setAttendanceModuleForm({ ...attendanceModuleForm, position: e.target.value })} style={inputStyle} />
           <button type="submit">Criar módulo</button>
@@ -1994,7 +2315,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             <h4 style={subsectionTitle}>Por alunos do evento</h4>
             <select value={attendanceEventRecordForm.event_id} onChange={e => setAttendanceEventRecordForm({ event_id: e.target.value, part_id: "", status: "presente", student_codes: [] })} style={inputStyle}>
               <option value="">Selecione o evento</option>
-              {events.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
+              {scopedEvents.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
             </select>
             <select value={attendanceEventRecordForm.part_id} onChange={e => setAttendanceEventRecordForm({ ...attendanceEventRecordForm, part_id: e.target.value })} style={inputStyle}>
               <option value="">Selecione a parte / aula</option>
@@ -2004,13 +2325,16 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
               <option value="presente">Presente</option><option value="falta">Falta</option><option value="justificada">Falta justificada</option><option value="a_realizar">A realizar</option>
             </select>
             {attendanceEventRecordForm.event_id && <div style={{ maxHeight: "180px", overflowY: "auto", marginBottom: "12px", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "8px" }}>
-              {attendanceEventStudents.length === 0 ? <span style={{ color: "#64748b", fontSize: "13px" }}>Nenhum aluno cadastrado para os e-mails deste evento.</span> : attendanceEventStudents.map(student => <label key={student.id} style={{ display: "block", padding: "5px" }}><input type="checkbox" checked={attendanceEventRecordForm.student_codes.includes(student.student_code)} onChange={e => setAttendanceEventRecordForm({ ...attendanceEventRecordForm, student_codes: e.target.checked ? [...attendanceEventRecordForm.student_codes, student.student_code] : attendanceEventRecordForm.student_codes.filter(code => code !== student.student_code) })} /> {student.name} <span style={{ color: "#64748b", fontSize: "12px" }}>({student.email})</span></label>)}
+              {attendanceEventStudents.length === 0 ? <span style={{ color: "#64748b", fontSize: "13px" }}>Nenhum aluno cadastrado para os e-mails deste evento.</span> : attendanceEventStudents.map(student => <label key={student.id} style={{ display: "block", padding: "5px" }}><input type="checkbox" checked={attendanceEventRecordForm.student_codes.includes(student.student_code)} onChange={e => setAttendanceEventRecordForm({ ...attendanceEventRecordForm, student_codes: e.target.checked ? [...attendanceEventRecordForm.student_codes, student.student_code] : attendanceEventRecordForm.student_codes.filter(code => code !== student.student_code) })} /> {student.name}{access.shows.personalData && <> <span style={{ color: "#64748b", fontSize: "12px" }}>({student.email})</span></>}</label>)}
             </div>}
             <button type="submit">Registrar selecionados</button>
           </form>
         </div>
       </div>
 
+      </WriteGuard>
+
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <h3 style={subsectionTitle}>Módulos dos cursos</h3>
         {(() => {
@@ -2026,7 +2350,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
             a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" })
           )
           const eventBuckets = [
-            { key: "public", name: "Público" },
+            ...(access.shows.platformContent ? [{ key: "public", name: "Público" }] : []),
             ...sortedEvents.map(event => ({ key: event.id, name: event.name }))
           ]
 
@@ -2057,11 +2381,12 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           })
         })()}
       </div>
+      </WriteGuard>
 
-      <div style={containerStyle}>
+      {access.shows.personalData && <div style={containerStyle}>
         <h3 style={subsectionTitle}>Relatório de presença</h3>
         <form onSubmit={loadAttendanceReport} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", alignItems: "end" }}>
-          <label>Evento<select value={attendanceReportForm.event_id} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, event_id: e.target.value })} style={inputStyle}><option value="">Todos os alunos</option>{events.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
+          <label>Evento<select value={attendanceReportForm.event_id} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, event_id: e.target.value })} style={inputStyle}><option value="">{access.shows.platformContent ? "Todos os alunos" : "Selecione o evento"}</option>{scopedEvents.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
           <label>Período<select value={attendanceReportForm.period} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, period: e.target.value })} style={inputStyle}><option value="week">Semanal</option><option value="month">Mensal</option><option value="custom">Personalizado</option></select></label>
           {attendanceReportForm.period === "custom" ? <><label>De<input type="date" value={attendanceReportForm.start_date} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, start_date: e.target.value })} style={inputStyle} /></label><label>Até<input type="date" value={attendanceReportForm.end_date} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, end_date: e.target.value })} style={inputStyle} /></label></> : <label>Data de referência<input type="date" value={attendanceReportForm.reference_date} onChange={e => setAttendanceReportForm({ ...attendanceReportForm, reference_date: e.target.value })} style={inputStyle} /></label>}
           <button type="submit">Gerar relatório</button>
@@ -2071,7 +2396,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           <button type="button" onClick={exportAttendanceReport}>Exportar CSV</button>
           <table style={{ ...tableStyle, marginTop: "12px" }}><thead><tr><th style={th}>Aluno</th><th style={th}>E-mail</th><th style={th}>Frequência</th><th style={th}>Presenças</th><th style={th}>Data e origem da presença</th><th style={th}>A realizar</th></tr></thead><tbody>{attendanceReport.students.map(student => <tr key={student.student_code}><td style={td}>{student.name}</td><td style={td}>{student.email}</td><td style={td}>{student.stats.frequencia ?? "—"}{student.stats.frequencia != null ? "%" : ""}</td><td style={td}>{student.stats.presencas}</td><td style={{ ...td, whiteSpace: "pre-line", minWidth: "190px" }}>{formatAttendanceSources(student)}</td><td style={td}>{student.stats.a_realizar}</td></tr>)}</tbody></table>
         </div>}
-      </div>
+      </div>}
 
       {moduleDetailId && moduleEditForm && (() => {
         const module = attendanceModules.find(m => m.id === moduleDetailId)
@@ -2104,8 +2429,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                   onChange={e => setModuleEditForm({ ...moduleEditForm, event_id: e.target.value })}
                   style={inputStyle}
                 >
-                  <option value="">Disponível para todos</option>
-                  {events.map(event => (
+                  {access.shows.platformContent && <option value="">Disponível para todos</option>}
+                  {scopedEvents.map(event => (
                     <option key={event.id} value={event.id}>
                       Evento: {event.name}
                     </option>
@@ -2277,6 +2602,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
 
   function renderEventosTab() {
     return (
+      <WriteGuard locked={access.readOnly}>
       <div style={containerStyle}>
         <h2>Eventos</h2>
         <p style={{ color: "#666", marginTop: "-8px" }}>
@@ -2285,7 +2611,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           logo, as cores e apenas os cursos daquele evento.
         </p>
 
-        <form onSubmit={createEvent}>
+        {access.shows.eventLifecycle && <form onSubmit={createEvent}>
           <input
             placeholder="Nome do evento"
             value={eventForm.name}
@@ -2374,7 +2700,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           <button type="submit">
             Criar evento
           </button>
-        </form>
+        </form>}
 
         {viewEventError && (
           <p role="alert" style={{ color: "#b91c1c", marginTop: "12px" }}>{viewEventError}</p>
@@ -2416,17 +2742,17 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
                     />
                   </td>
                   <td style={td}>
-                    <button onClick={() => selectEventForEditing(ev)}>
+                    {access.coversEvent(ev.id) && <button onClick={() => selectEventForEditing(ev)}>
                       Editar evento
-                    </button>
+                    </button>}
                     {renderViewEventAction(ev)}
-                    <button
+                    {access.shows.eventLifecycle && <button
                       className="danger-action"
                       onClick={() => deleteEvent(ev.id)}
                       style={{ marginLeft: "8px", color: "#b91c1c" }}
                     >
                       Excluir
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))}
@@ -2565,15 +2891,17 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           </div>
         )}
       </div>
+      </WriteGuard>
     )
   }
 
   function renderAcessosTab() {
     const formatDateTime = value => value ? new Date(value).toLocaleString("pt-BR") : "—"
     const personTypeLabel = value => ({ pf: "Pessoa física", pj: "Pessoa jurídica", not_informed: "Não informado" }[value] || "Não informado")
-    const eventOptions = events.map(event => <option key={event.id} value={event.id}>{event.name}</option>)
+    const eventOptions = scopedEvents.map(event => <option key={event.id} value={event.id}>{event.name}</option>)
 
     return (
+      <>
       <div style={containerStyle}>
         <h2>Acessos e perfis</h2>
         <p style={{ color: "#64748b", marginTop: 0 }}>Indicadores administrativos sem armazenar IPs reais. O identificador de origem abaixo é um hash irreversível.</p>
@@ -2624,6 +2952,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           <div className="admin-table-wrap" style={{ paddingBottom: "16px" }}><table style={tableStyle}><thead><tr><th style={th}>Identificador anonimizado</th><th style={th}>Eventos</th><th style={th}>Sinal</th></tr></thead><tbody>{ipActivity.length === 0 ? <tr><td style={td} colSpan="3">Nenhuma origem anonimizada registrada.</td></tr> : ipActivity.map(row => <tr key={row.ip_hash}><td style={{ ...td, fontFamily: "monospace", fontSize: "11px" }}>{row.ip_hash}</td><td style={td}>{row.count}</td><td style={td}>{row.suspicious ? "Acima do limite" : "Normal"}</td></tr>)}</tbody></table></div>
         </details>
       </div>
+      {access.shows.roles && <RolesSection API_URL={API_URL} events={events} courses={courses} />}
+      </>
     )
   }
 
@@ -2656,6 +2986,7 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         .admin-page button.danger-action { background: #fff1f2 !important; color: #b91c1c !important; border: 1px solid #fecdd3 !important; }
         .admin-page .admin-file-action { display: inline-block; background: #152A47; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
         .admin-page .admin-file-action:hover { filter: brightness(1.12); }
+        .admin-page fieldset:disabled .admin-file-action { opacity: .55; cursor: not-allowed; pointer-events: none; }
         .admin-page table { min-width: 620px; }
         .admin-page .admin-table-wrap { overflow-x: auto; }
         .admin-page h2 { color: #152A47; margin: 0 0 7px; font-size: 21px; }
@@ -2680,11 +3011,11 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         </div>
       </header>
       <nav style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "0 0 20px" }}>
-        {TABS.map(tab => (
+        {TABS.filter(tab => access.tabs.includes(tab.key)).map(tab => (
           <button
             key={tab.key}
             type="button"
-            className={`admin-tab${activeTab === tab.key ? " active" : ""}`}
+            className={`admin-tab${currentTab === tab.key ? " active" : ""}`}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
@@ -2700,8 +3031,8 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
           ["frequencia", "Módulos de presença", attendanceModules.length],
           ["eventos", "Eventos", events.length],
           ["acessos", "Acessos", insightsSummary?.total_successful_logins ?? "—"]
-        ].map(([key, label, value]) => {
-          const isActive = activeTab === key
+        ].filter(([key]) => access.tabs.includes(key)).map(([key, label, value]) => {
+          const isActive = currentTab === key
           return (
             <button
               key={key}
@@ -2716,12 +3047,14 @@ function AdminPage({ API_URL, onBack, onViewEvent }) {
         })}
       </div>
 
-      {activeTab === "alunos" && renderAlunosTab()}
-      {activeTab === "cursos" && renderCursosTab()}
-      {activeTab === "turmas" && renderTurmasTab()}
-      {activeTab === "frequencia" && renderFrequenciaTab()}
-      {activeTab === "eventos" && renderEventosTab()}
-      {activeTab === "acessos" && renderAcessosTab()}
+      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
+
+      {currentTab === "alunos" && renderAlunosTab()}
+      {currentTab === "cursos" && renderCursosTab()}
+      {currentTab === "turmas" && renderTurmasTab()}
+      {currentTab === "frequencia" && renderFrequenciaTab()}
+      {currentTab === "eventos" && renderEventosTab()}
+      {currentTab === "acessos" && renderAcessosTab()}
     </main>
     </div>
   )

@@ -28,7 +28,7 @@ test('estilos_do_modelo_vite_nao_sao_importados', () => {
 
 test('rodape_vai_ate_o_pe_da_pagina_mesmo_com_o_dock', () => {
   const dashboard = read('pages/Dashboard.jsx')
-  assert.match(dashboard, /<Footer event=\{event\} bottomSpace=\{isAdmin \? ADMIN_DOCK_SPACE/)
+  assert.match(dashboard, /<Footer event=\{event\} bottomSpace=\{showDock \? ADMIN_DOCK_SPACE/)
   assert.match(dashboard, /!shouldShowFooter\(event\) && \(\s*<div aria-hidden="true"/)
   assert.match(read('components/Footer.jsx'), /paddingBottom: 24 \+ bottomSpace/)
 })

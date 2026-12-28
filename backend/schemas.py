@@ -1,7 +1,30 @@
-from typing import Literal, Optional
-from pydantic import BaseModel
+import re
+from typing import Annotated, Literal, Optional
+from pydantic import AfterValidator, BaseModel, StringConstraints
 
-from models import PUBLICATION_STATES
+from models import (
+    COMMENT_ABOUT,
+    COMMENT_MAX_LENGTH,
+    COMMENT_VISIBILITY,
+    PUBLICATION_STATES,
+    ROLES,
+)
+
+# Marcação fechada (``<b>``, ``</p>``, ``<!-- -->``); ``a < b`` e ``<3`` passam.
+_HTML_TAG = re.compile(r"<[A-Za-z!/?][^>]*>")
+
+
+def _refuse_html(value: str) -> str:
+    if _HTML_TAG.search(value):
+        raise ValueError("O texto não aceita HTML.")
+    return value
+
+
+CommentBody = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=COMMENT_MAX_LENGTH),
+    AfterValidator(_refuse_html),
+]
 
 
 class SessionStartRequest(BaseModel):
@@ -78,7 +101,10 @@ class PublicationUpdateRequest(BaseModel):
 
 
 class ClassCreateRequest(BaseModel):
+    """Corpo de ``POST /classes``; ``event_id`` ausente ou 0 cria turma da plataforma."""
+
     name: str
+    event_id: Optional[int] = None
 
 
 class AddStudentsToClassRequest(BaseModel):
@@ -158,3 +184,46 @@ class AttendanceModulePartUpdateRequest(BaseModel):
 
 class AttendanceRecordUpdateRequest(BaseModel):
     status: str
+
+
+class RoleGrantCreateRequest(BaseModel):
+    """Corpo de ``POST /roles``.
+
+    A pessoa vem por ``student_code`` ou por ``email``, nunca os dois.
+    ``event_id`` é obrigatório nos cargos de evento e proibido nos de plataforma.
+    ``can_mark_attendance`` e ``course_codes`` são só do professor; lista vazia
+    significa todos os cursos do evento.
+    """
+
+    student_code: Optional[str] = None
+    email: Optional[str] = None
+    role: Literal[ROLES]
+    event_id: Optional[int] = None
+    can_mark_attendance: bool = False
+    course_codes: list[str] = []
+
+
+class RoleGrantUpdateRequest(BaseModel):
+    """Corpo de ``PATCH /roles/{id}``; campo ausente ou nulo não muda."""
+
+    can_mark_attendance: Optional[bool] = None
+    course_codes: Optional[list[str]] = None
+
+
+class CourseCommentCreateRequest(BaseModel):
+    """Corpo de ``POST /courses/{code}/comments``.
+
+    ``body`` tem de 1 a 1000 caracteres sem contar os espaços das pontas, sem HTML.
+    Sem ``visibility``, só os administradores leem.
+    """
+
+    body: CommentBody
+    about: Literal[COMMENT_ABOUT] = "curso"
+    visibility: Literal[COMMENT_VISIBILITY] = "admin"
+
+
+class CourseCommentUpdateRequest(CourseCommentCreateRequest):
+    """Corpo de ``PUT /comments/{id}``: substitui o comentário inteiro."""
+
+    about: Literal[COMMENT_ABOUT]
+    visibility: Literal[COMMENT_VISIBILITY]

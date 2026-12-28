@@ -2,7 +2,7 @@
 
 # Dúvidas · Bloco 20 · Cargos e delegação de acesso
 
-Status geral (24/12/2026): **nenhuma aberta**; o bloco está liberado para começar (Fase 01), logo depois do Bloco 17. Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1 e 11.3. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
+Status geral (27/12/2026): **bloco implementado; 18, 19 e 20 abertas**; o bloco está liberado para começar (Fase 01), logo depois do Bloco 17. Respondidas: 1 (todos os 7 cargos), 3 (por ambiente), 2 (professor e empresa, com o filtro e a visibilidade dos comentários), 2.6, 10, 11 (inclusive 11.2: todas as listas) e 13. Resolvidas por mim (🤖): 2.1 a 2.5, 5 a 9, 11.1, 11.3 e, no planejamento de 27/12, 14 a 17. Fases de código 02 a 08 escritas. Pedido do dono: definir o quê, como, por quê e quando antes de escrever fases de código. Funcionalidade primeiro; a tela agora é ad hoc, no visual atual, até o novo design do painel chegar. A prévia dos comentários mora no **Bloco 10** (`modelos/curso_par.html`) e a **Fase 00 do Bloco 10** reorganiza as fases quando as decisões saírem.
 
 <a id="indice"></a>
 ## Índice
@@ -28,6 +28,13 @@ Status geral (24/12/2026): **nenhuma aberta**; o bloco está liberado para come�
 | [10](#d10) | ✅ | Dado pessoal é só dos administradores |
 | [11](#d11) | ✅ | Clicar no cartão do curso abre o pop-up de detalhes primeiro, em todas as listas |
 | [13](#d13) | ✅ | A prévia mora no Bloco 10 e a Fase 00 reorganiza as fases |
+| [14](#d14) | 🤖 | Delegado vale em tudo; consulta também |
+| [15](#d15) | 🤖 | Limites para ninguém tomar conta alheia |
+| [16](#d16) | 🤖 | Detalhes do professor, empresa e consulta |
+| [17](#d17) | 🤖 | Fase 01 dispensada |
+| [18](#d18) | 🚨🔴 | Pacote SCORM pode alcançar a sessão do mestre |
+| [19](#d19) | 🔴 | Convite do administrador de evento tira o acesso ao IAClube |
+| [20](#d20) | 🔴 | Fazer agora os ajustes achados na verificação |
 
 🔴 aberta · 🟡 respondida com pendência · ✅ fechada · 🤖 resolvida pelo Claude · 🚨 urgente · 📢 subdúvida aberta · ⏸️ stand-by · ⛔ fora do escopo por ora
 
@@ -244,5 +251,106 @@ Status geral (24/12/2026): **nenhuma aberta**; o bloco está liberado para come�
 🤖 Fusão feita em 24/12/2026: os comentários estão dentro do `curso_par.html` (menu "Comentários do professor"); o protótipo isolado foi apagado.
 
 🔗 [Fase 00 do Bloco 10](../Implementacao/Bloco_10/Fase_00.md).
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d14"></a>
+## 14 · 🤖 Delegado vale em tudo; consulta também
+
+**Contexto:** A descrição dos cargos diz que o delegado faz o dia a dia do mestre (inclusive eventos) e que a consulta vê toda a plataforma; a 3 diz que o cargo é por ambiente.
+
+🤖 **Resolvida por mim (27/12/2026):** delegado e consulta são concedidos para a plataforma e **valem em tudo**; quem deve ficar preso a um evento recebe administrador de evento, professor ou empresa.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d15"></a>
+## 15 · 🤖 Limites para ninguém tomar conta alheia
+
+**Contexto:** Redefinir a senha de uma conta é o mesmo que poder entrar nela, e a conta de aluno vale na plataforma toda.
+
+🤖 **Resolvida por mim (27/12/2026):** só o mestre redefine senha, renomeia ou exclui contas de mestre, delegado e administrador de evento, e só ele cadastra um e-mail de `ADMIN_EMAILS`. O administrador de evento **não** cadastra, renomeia, redefine senha nem exclui contas (controla a participação pelos convidados) e não cria nem arquiva eventos. Turmas ganham evento, para ele ter as dele.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d16"></a>
+## 16 · 🤖 Detalhes do professor, empresa e consulta
+
+**Contexto:** Faltava dizer se o professor abre os cursos, o que muda com cursos atribuídos e quem mais lê comentários.
+
+🤖 **Resolvida por mim (27/12/2026):** o professor abre os cursos dele sem convite; com cursos atribuídos, progresso e comentários ficam neles e a frequência é do evento inteiro. Só o professor escreve comentário. Empresa e consulta não veem comentários e a consulta não usa a aba de acessos.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d17"></a>
+## 17 · 🤖 Fase 01 dispensada
+
+**Contexto:** Ela existia para preparar as dúvidas e as fases de código, que já estão prontas.
+
+🤖 **Resolvida por mim (27/12/2026):** a Fase 01 fica dispensada; o bloco começa pela Fase 02.
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d18"></a>
+## 18 · 🚨🔴 Pacote SCORM pode alcançar a sessão do mestre
+
+**Contexto:** delegado e administrador de evento enviam pacotes SCORM, que têm código. Sem o gateway isolado (`SCORM_CONTENT_ENABLED=0`, o padrão), um pacote servido na mesma origem da plataforma consegue ler a sessão de quem abrir o curso, inclusive a sua. A situação em produção não foi conferida.
+
+- **A. Ligar o gateway isolado antes de dar esses dois cargos a alguém** ⭐. 👍 Fecha o caminho. 👎 Depende da VPS (Bloco X).
+- **B. Só o mestre envia pacote.** 👍 Fecha sem VPS. 👎 Delegado e administrador de evento perdem o envio de curso.
+- **C. Aceitar o risco**, dando os cargos só a pessoas de total confiança. 👍 Nada muda. 👎 Um delegado poderia virar mestre.
+
+⭐ **Recomendação:** A; até lá, não conceda delegado nem administrador de evento em produção.
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d19"></a>
+## 19 · 🔴 Convite do administrador de evento tira o acesso ao IAClube
+
+**Contexto:** convidar um e-mail prende a conta ao evento (regra que já existia). Agora o administrador de evento pode convidar **qualquer** conta da plataforma: ele passa a ver o cadastro dela, e ela deixa de entrar no IAClube.
+
+- **A. Como está.** 👍 Simples. 👎 Quem só cuida de um evento consegue bloquear e ver contas de fora dele.
+- **B. O administrador de evento só convida e-mail que ainda não tem conta**; conta existente é convidada pelo mestre ou delegado ⭐. 👍 Protege quem é do IAClube. 👎 Um passo a mais nesse caso.
+- **C. Conta convidada continua entrando no IAClube.** 👍 Ninguém perde acesso. 👎 Muda o isolamento dos eventos e não impede ver o cadastro.
+
+⭐ **Recomendação:** B.
+❓ **Pergunta:** A, B ou C?
+
+[⬆️ Voltar ao índice](#indice)
+
+---
+
+<a id="d20"></a>
+## 20 · 🔴 Fazer agora os ajustes achados na verificação
+
+**Contexto:** as 7 fases passaram, com defeitos pequenos anotados:
+
+- consulta não vê frequência no painel (a descrição do cargo diz que vê tudo);
+- para o administrador de evento, a contagem de inscrições sai zerada;
+- `POST /courses` aceita o pacote de outro evento;
+- repetir nome de turma, ou um número de comentário gigante, responde erro 500;
+- o menu "Filtrar" dos comentários passa do fim da janela;
+- administrador de evento que também é consulta vê "0 cadastrados" nos outros eventos;
+- um teste da Fase 02 falha quando roda sozinho.
+
+- **A. Planejar uma Fase 09 com esses ajustes e rodar** ⭐. 👍 Fecha o bloco limpo. 👎 Mais uma rodada.
+- **B. Deixar para a triagem e limpeza.** 👍 Nada agora. 👎 A consulta fica incompleta até lá.
+
+⭐ **Recomendação:** A.
+❓ **Pergunta:** A ou B?
+
+🤖 O restante das ressalvas eu aceitei como está (são o comportamento pedido ou mudança sem ganho): o delegado revoga cargo ao desativar uma conta; professor também convidado conta como aluno; a consulta vê datas e notas das sessões; comentário oculto não se edita; só o professor tem "Editar" cargo; cargo novo aparece no login seguinte; a frequência em "Acompanhamento" conta partes arquivadas, como o relatório.
 
 [⬆️ Voltar ao índice](#indice)

@@ -1,11 +1,15 @@
-1. [Implementar] Bloco 17, Fase 01: backend da preferência
-2. [Decisões] Bloco 20, dúvida 4.1: posição na fila
-3. [Decisões] Bloco 10, dúvida 13: estilo dos comentários
+1. [Testar] Bloco 20 no computador, um cargo de cada vez (`_plan/Implementacao/Bloco_20/roteiro_de_teste.md`)
+2. [Decisões] Bloco 20, dúvidas 18 (urgente), 19 e 20
+3. [Publicar] Bloco 20: só depois da dúvida 18; migrações e backend na VPS (ver Bloco X), depois o frontend no Hostinger
 4. [Decisões] Bloco 10: escolher o par (P, L, F, K)
-5. [Planejador] Bloco 10, Fase 00: reorganizar fases
-6. [Decisões] Bloco 12: estilo da aba Conta
-7. [Upload] Bloco 16: passador de páginas no Hostinger
-8. [Commit] Bloco 10: Fase 00 e protótipo
-9. [Espera] Bloco 11: aguarda ícones do design
-10. [Espera] Bloco 18: só depois das pendências
-11. [Espera] VPS: deploys e migrações adiados
+5. [Decisões] Bloco 10, dúvida 13: estilo dos comentários
+6. [Planejador] Bloco 10, Fase 00: reorganizar fases, depois de 4 e 5; aí o bloco roda completo
+7. [Decisões] Bloco 14, dúvidas 7 e 8
+8. [Decisões] Bloco 12: estilo da aba Conta
+9. [Em duas vezes] Bloco 21: primeiro o estudo, depois sua escolha do caminho, depois o resto
+10. [Publicar] Blocos 16 e 17: backend do 17 com migração na VPS antes, depois upload do frontend no Hostinger
+11. [Espera] Bloco 11: aguarda ícones do design
+12. [Espera] Bloco 18: só depois das outras pendências (roda completo se você liberar)
+13. [Espera] VPS: demais deploys e migrações adiados (`_plan/Implementacao/Bloco_X/pendencias_vps.md`)
+14. [Bloqueado] Triagem e limpeza: só quando não houver mais problema conhecido
+15. [Bloqueado] Bloco X, glossário do modo administrador: idem

@@ -23,4 +23,4 @@ window.fetch = async url => {
   return Response.json([])
 }
 
-createRoot(document.getElementById('root')).render(<AdminPage API_URL="/fixture-api" onBack={() => {}} />)
+createRoot(document.getElementById('root')).render(<AdminPage API_URL="/fixture-api" onBack={() => {}} account={{ is_admin: true }} />)

@@ -7,11 +7,14 @@ import json
 import os
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException, status
+from sqlalchemy import and_, func, or_
 
+from access_control import Grant, Scope, capability_scopes
 from database import SessionLocal
-from models import Student
+from models import Event, EventEmail, EventMembership, RoleGrant, RoleGrantCourse, Student
 from event_utils import has_event_scope, student_has_active_event_membership
 
 
@@ -19,17 +22,24 @@ AUTH_SECRET_MIN_LENGTH = 32
 DEFAULT_TOKEN_TTL_SECONDS = 8 * 60 * 60
 DEFAULT_LOGIN_MAX_ATTEMPTS = 5
 DEFAULT_LOGIN_WINDOW_SECONDS = 15 * 60
+ADMIN_REQUIRED_DETAIL = "Acesso administrativo obrigatório."
+OUT_OF_SCOPE_DETAIL = "Você não tem acesso a este ambiente."
 
 
 @dataclass
 class CurrentUser:
     student_code: str
     email: str
+    # Mestre ou administrador delegado.
     is_admin: bool
     # O contexto do evento e assinado no token, mas continua sendo conferido
     # no banco a cada requisicao para que uma revogacao tenha efeito imediato.
     active_event_id: int | None = None
     expires_at: int | None = None
+    # ``is_master``: e-mail em ``ADMIN_EMAILS``. ``grants``: concessões de cargo
+    # que valem no momento da requisição (ver ``active_grants``).
+    is_master: bool = False
+    grants: tuple[Grant, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -179,6 +189,88 @@ def _read_token(token: str) -> dict:
         )
 
 
+def active_grants(db, student_code: str) -> tuple[Grant, ...]:
+    """Lê do banco as concessões que valem agora, com os cursos atribuídos.
+
+    Fica de fora a revogada e a de evento inativo, arquivado ou inexistente; a
+    linha continua gravada e volta a valer se o evento voltar.
+    """
+    rows = (
+        db.query(RoleGrant)
+        .outerjoin(Event, Event.id == RoleGrant.event_id)
+        .filter(
+            RoleGrant.student_code == student_code,
+            RoleGrant.revoked_at.is_(None),
+            or_(
+                RoleGrant.event_id.is_(None),
+                and_(Event.active.is_(True), Event.archived_at.is_(None)),
+            ),
+        )
+        .order_by(RoleGrant.id)
+        .all()
+    )
+    if not rows:
+        return ()
+    courses: dict[int, set[str]] = {}
+    links = db.query(RoleGrantCourse).filter(RoleGrantCourse.grant_id.in_([row.id for row in rows]))
+    for link in links:
+        courses.setdefault(link.grant_id, set()).add(link.course_code)
+    return tuple(
+        Grant(
+            role=row.role,
+            event_id=row.event_id,
+            can_mark_attendance=row.can_mark_attendance,
+            course_codes=frozenset(courses.get(row.id, ())),
+        )
+        for row in rows
+    )
+
+
+def has_event_role(grants: tuple[Grant, ...], event_id: int) -> bool:
+    """Diz se há cargo neste evento, o que permite entrar nele sem convite.
+
+    ``grants`` são os de ``active_grants``. Cargo de plataforma não conta.
+    """
+    return any(grant.event_id == event_id for grant in grants)
+
+
+def event_student_codes(db, event_ids) -> set[str]:
+    """Códigos das contas que são alunos de algum dos eventos.
+
+    Aluno do evento é quem tem vínculo confirmado ou convite ativo nele, sempre
+    no e-mail atual da conta. Serve para recortar o que a gestão vê; não diz se o
+    aluno tem acesso (isso é ``student_has_active_event_membership``).
+    """
+    account_email = func.lower(func.trim(Student.email))
+    confirmed = db.query(Student.student_code).join(
+        EventMembership, EventMembership.student_code == Student.student_code,
+    ).filter(
+        EventMembership.event_id.in_(event_ids),
+        EventMembership.status == "confirmed",
+        EventMembership.revoked_at.is_(None),
+        func.lower(func.trim(EventMembership.email)) == account_email,
+    )
+    invited = db.query(Student.student_code).join(
+        EventEmail, func.lower(func.trim(EventEmail.email)) == account_email,
+    ).filter(EventEmail.event_id.in_(event_ids), EventEmail.active.is_(True))
+    return {code for (code,) in confirmed.union(invited)}
+
+
+def _acts_as_admin(is_master: bool, grants: tuple[Grant, ...]) -> bool:
+    """Mestre ou delegado: quem escreve como administrador em todos os ambientes."""
+    return capability_scopes(is_master, grants)["admin_write"].all_environments
+
+
+def is_admin_student(db, student: Student) -> bool:
+    """Diz se a conta tem poder de administrador (mestre ou delegado).
+
+    Para quem ainda não tem um ``CurrentUser`` (login, recuperação de senha,
+    gateway SCORM). Não confere a confirmação de e-mail: só o mestre a dispensa,
+    e quem chama exige isso com ``is_admin_email``.
+    """
+    return _acts_as_admin(is_admin_email(student.email), active_grants(db, student.student_code))
+
+
 def get_current_user(authorization: str | None = Header(default=None)) -> CurrentUser:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
@@ -199,19 +291,19 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
     db = SessionLocal()
     try:
         student = db.query(Student).filter(Student.student_code == payload["sub"]).first()
-        # O administrador e uma identidade explicitamente provisionada em
+        # O administrador mestre e uma identidade explicitamente provisionada em
         # ``ADMIN_EMAILS``. Ele continua sujeito a senha, token assinado,
         # expiração e revogação, mas não depende de uma caixa postal para
         # operar a administração do LMS.
-        is_admin = bool(student and is_admin_email(student.email))
+        is_master = bool(student and is_admin_email(student.email))
         if (
             not student
             or not student.active
             or (student.auth_token_version or 0) != token_version
             # Contas antigas e novos cadastros pendentes nao recebem sessao
             # ate comprovarem que controlam o endereco informado. A única
-            # exceção é o administrador explicitamente configurado acima.
-            or (student.email_verified_at is None and not is_admin)
+            # exceção é o mestre; o delegado precisa confirmar.
+            or (student.email_verified_at is None and not is_master)
         ):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -219,15 +311,21 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
                 headers={"WWW-Authenticate": "Bearer"},
             )
         active_event_id = payload.get("evt")
+        grants = active_grants(db, student.student_code)
+        is_admin = _acts_as_admin(is_master, grants)
 
         # A lista EventEmail e apenas um convite. Para um token de evento, o
         # vinculo confirmado precisa continuar ativo e corresponder ao e-mail
-        # atual da conta. Para a plataforma padrao, uma conta associada a um
+        # atual da conta, ou a conta precisa ter um cargo vigente no evento.
+        # Para a plataforma padrao, uma conta associada a um
         # evento nao pode contornar o isolamento usando um token sem escopo.
         # Administradores ja autorizados podem auditar os dois contextos.
         if not is_admin:
             if active_event_id is not None:
-                if not student_has_active_event_membership(db, student, active_event_id):
+                if not (
+                    has_event_role(grants, active_event_id)
+                    or student_has_active_event_membership(db, student, active_event_id)
+                ):
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail="Sessao invalida ou expirada.",
@@ -246,14 +344,63 @@ def get_current_user(authorization: str | None = Header(default=None)) -> Curren
             is_admin=is_admin,
             active_event_id=active_event_id,
             expires_at=int(payload['exp']),
+            is_master=is_master,
+            grants=grants,
         )
     finally:
         db.close()
 
 
 def require_admin(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    """Só mestre e delegado; o administrador de evento usa ``require_capability``."""
     if not current_user.is_admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso administrativo obrigatório.")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ADMIN_REQUIRED_DETAIL)
+    return current_user
+
+
+def user_scope(current_user: CurrentUser, capability: str) -> Scope:
+    """Alcance de uma capacidade de ``access_control.CAPABILITIES`` para quem pede."""
+    return capability_scopes(current_user.is_master, current_user.grants)[capability]
+
+
+# O cache faz a mesma capacidade devolver a mesma função, para que
+# ``dependency_overrides`` e a varredura das rotas consigam identificá-la.
+@lru_cache
+def require_capability(capability: str):
+    """Devolve a dependência que entrega o ``Scope`` da capacidade; 403 se vazio.
+
+    A rota ainda precisa filtrar ou recusar pelo alcance recebido. Exemplo:
+    ``scope: Scope = Depends(require_capability("admin_write"))``.
+    """
+    def dependency(current_user: CurrentUser = Depends(get_current_user)) -> Scope:
+        scope = user_scope(current_user, capability)
+        if not scope:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ADMIN_REQUIRED_DETAIL)
+        return scope
+
+    return dependency
+
+
+def require_in_scope(scope: Scope, event_id: int | None, db=None) -> None:
+    """Levanta 403 se o evento está fora do alcance; ``None`` é a plataforma.
+
+    Passe ``db`` para fechar a sessão aberta antes de recusar. Registro
+    inexistente entra como ``None``, para não se distinguir do que é alheio.
+    """
+    if scope.allows(event_id):
+        return
+    if db is not None:
+        db.close()
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=OUT_OF_SCOPE_DETAIL)
+
+
+def require_master(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    """Só o mestre: é quem concede e revoga cargos."""
+    if not current_user.is_master:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso restrito ao administrador mestre.",
+        )
     return current_user
 
 

@@ -10,7 +10,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from fastapi import HTTPException
 from models import Course, CourseSession, ScormContentGrant, ScormPublication, Student
-from auth_utils import is_admin_email, auth_secret
+from auth_utils import active_grants, auth_secret, has_event_role, is_admin_email, is_admin_student
 from event_utils import has_event_scope, student_has_active_event_membership
 from routes.sessions import (
     COURSE_ACCESS_RESTRICTED, _course_access_denial, _has_active_session_entities,
@@ -138,13 +138,17 @@ def authorize_grant(db, grant):
             or not session or session.student_id != grant.student_code or session.course_id != grant.course_code
             or session.ended_at is not None):
         deny()
-    admin = is_admin_email(student.email)
-    if not admin and student.email_verified_at is None:
+    # Só o mestre dispensa a confirmação de e-mail; o delegado não.
+    if student.email_verified_at is None and not is_admin_email(student.email):
         deny()
+    admin = is_admin_student(db, student)
     if not admin:
         if grant.active_event_id is None and has_event_scope(db, student):
             deny()
-        if grant.active_event_id is not None and not student_has_active_event_membership(db, student, grant.active_event_id):
+        if grant.active_event_id is not None and not (
+            has_event_role(active_grants(db, student.student_code), grant.active_event_id)
+            or student_has_active_event_membership(db, student, grant.active_event_id)
+        ):
             deny()
     if admin:
         if not _has_active_session_entities(db, grant.student_code, grant.course_code):

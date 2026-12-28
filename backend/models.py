@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
     true,
 )
 from database import Base
@@ -24,6 +25,17 @@ COURSE_TYPES = ("theoretical", "workshop")
 PUBLICATION_STATES = ("pending", "published", "hidden")
 # Tipo de acesso de curso e trilha.
 ACCESS_TYPES = ("open", "closed", "paid")
+
+# Cargos gravados em ``role_grants``. O administrador mestre não entra: é quem
+# está em ``ADMIN_EMAILS``. O que cada cargo pode fazer está em ``access_control``.
+PLATFORM_ROLES = ("admin_delegado", "consulta")  # valem em tudo, sem evento
+EVENT_ROLES = ("admin_evento", "professor", "empresa")  # um evento por concessão
+ROLES = PLATFORM_ROLES + EVENT_ROLES
+
+# ``course_comments``: sobre o que o comentário fala e quem o lê.
+COMMENT_ABOUT = ("curso", "essentials", "hands_on")
+COMMENT_VISIBILITY = ("admin", "public")  # só administradores, ou também os alunos
+COMMENT_MAX_LENGTH = 1000
 
 
 def _publication_access_checks(table_name):
@@ -508,6 +520,9 @@ class ClassGroup(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+    # NULL = turma da plataforma. Sem FK, como ``courses.event_id``.
+    # migrate_add_role_grants.py.
+    event_id = Column(Integer, nullable=True, index=True)
 
 
 class ClassStudent(Base):
@@ -551,3 +566,87 @@ class AttendanceRecord(Base):
     # presente | falta | justificada | a_realizar
     status = Column(String(20), default="a_realizar")
     updated_at = Column(DateTime, default=datetime.utcnow)
+
+
+class RoleGrant(Base):
+    """Concessão de um cargo a uma pessoa; a revogação preserva a linha.
+
+    Há no máximo uma concessão ativa (``revoked_at`` NULL) por pessoa, cargo e
+    evento. Criada por ``migrate_add_role_grants.py``, que repete este esquema.
+    """
+    __tablename__ = "role_grants"
+
+    id = Column(Integer, primary_key=True)
+    # Sem FK, como em ``course_sessions``: o código do aluno é o vínculo lógico.
+    student_code = Column(String(100), nullable=False, index=True)
+    role = Column(String(20), nullable=False)
+    # NULL só nos cargos de plataforma.
+    event_id = Column(Integer, nullable=True, index=True)
+    # Libera o professor para lançar frequência.
+    can_mark_attendance = Column(Boolean, nullable=False, default=False, server_default="0")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # ``student_code`` de quem concedeu e de quem revogou.
+    created_by = Column(String(100), nullable=False)
+    revoked_at = Column(DateTime, nullable=True)
+    revoked_by = Column(String(100), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(f"role IN {ROLES}", name="ck_role_grants_role"),
+        CheckConstraint(
+            f"(role IN {PLATFORM_ROLES} AND event_id IS NULL) "
+            f"OR (role IN {EVENT_ROLES} AND event_id IS NOT NULL)",
+            name="ck_role_grants_scope",
+        ),
+        CheckConstraint(
+            "can_mark_attendance IN (false, true) "
+            "AND (NOT can_mark_attendance OR role = 'professor')",
+            name="ck_role_grants_attendance",
+        ),
+        # ``coalesce``: NULL não colide com NULL num índice único.
+        Index(
+            "uq_role_grants_active",
+            student_code, role, func.coalesce(event_id, 0),
+            unique=True,
+            sqlite_where=text("revoked_at IS NULL"),
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
+    )
+
+
+class RoleGrantCourse(Base):
+    """Curso atribuído a uma concessão de professor.
+
+    Concessão sem nenhuma linha aqui vale para todos os cursos do evento.
+    """
+    __tablename__ = "role_grant_courses"
+    grant_id = Column(Integer, ForeignKey("role_grants.id", ondelete="RESTRICT"), primary_key=True)
+    course_code = Column(String(100), primary_key=True)
+
+
+class CourseComment(Base):
+    """Comentário de um professor sobre um curso.
+
+    Apagar e ocultar não removem a linha: ``deleted_at`` tira o comentário de
+    todos; ``hidden_at`` (com ``hidden_by``) tira de professor e aluno até um
+    administrador reexibir. Criada por ``migrate_add_course_comments.py``, que
+    repete este esquema.
+    """
+    __tablename__ = "course_comments"
+
+    id = Column(Integer, primary_key=True)
+    # Sem FK, como em ``course_sessions``: os códigos são o vínculo lógico.
+    course_code = Column(String(100), nullable=False, index=True)
+    author_student_code = Column(String(100), nullable=False)
+    about = Column(String(20), nullable=False, default="curso", server_default="curso")
+    visibility = Column(String(20), nullable=False, default="admin", server_default="admin")
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    deleted_at = Column(DateTime, nullable=True)
+    hidden_at = Column(DateTime, nullable=True)
+    hidden_by = Column(String(100), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(f"about IN {COMMENT_ABOUT}", name="ck_course_comments_about"),
+        CheckConstraint(f"visibility IN {COMMENT_VISIBILITY}", name="ck_course_comments_visibility"),
+    )

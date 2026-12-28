@@ -1,0 +1,31 @@
+/* Página Acompanhamento (provisória), no visual do painel administrativo. Os botões dos comentários
+   trazem o próprio estilo; aqui só os da página. */
+.role-page { min-height: 100vh; box-sizing: border-box; padding: 28px 16px 48px; background: #EEF1F6; font-family: 'Segoe UI', Arial, sans-serif; color: #1f2937; }
+.role-page * { box-sizing: border-box; }
+.role-page main { max-width: 1100px; margin: 0 auto; }
+
+.role-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 24px; margin-bottom: 16px; border-radius: 18px; background: linear-gradient(120deg, #152A47, #23466e); color: #fff; }
+.role-header h1 { margin: 0; font-size: 28px; color: #fff; }
+.role-header p { margin: 7px 0 0; opacity: .82; }
+.role-header button { background: #fff; color: #152A47; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+
+.role-card { margin: 0 0 16px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .08); }
+.role-card h2 { margin: 0 0 7px; font-size: 21px; color: #152A47; }
+.role-event { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+.role-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.role-tab { padding: 10px 18px; border: 1px solid #dbe4ef; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.role-tab:hover, .role-tab.active { background: #152A47; border-color: #152A47; color: #fff; }
+
+.role-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; max-width: 420px; font-size: 13px; font-weight: 600; color: #475569; }
+.role-event .role-field { margin-bottom: 0; flex: 1; }
+.role-field select { padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font: inherit; }
+
+.role-table-wrap { overflow-x: auto; }
+.role-table-wrap table { width: 100%; border-collapse: collapse; }
+.role-table-wrap th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; color: #555; }
+.role-table-wrap td { padding: 10px; border-bottom: 1px solid #eee; }
+.role-table-wrap select { padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; }
+
+.role-muted { color: #64748b; }
+.role-error { color: #b91c1c; }

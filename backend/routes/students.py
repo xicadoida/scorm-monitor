@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 
+from access_control import Scope
 from database import SessionLocal
 from models import (
     Course,
@@ -14,6 +15,7 @@ from models import (
     EventMembership,
     PasswordResetToken,
     RegistrationProfile,
+    RoleGrant,
     Student,
     Track,
     TrackCourse,
@@ -33,7 +35,15 @@ from event_utils import (
     normalize_email,
     serialize_event,
 )
-from auth_utils import CurrentUser, get_current_user, require_admin, require_self_or_admin
+from auth_utils import (
+    CurrentUser,
+    event_student_codes,
+    get_current_user,
+    is_admin_email,
+    require_admin,
+    require_capability,
+    require_self_or_admin,
+)
 from student_preferences import PreferenceError, read_preferences, save_preferences
 from journey import (
     STATUS_COMPLETED,
@@ -50,12 +60,41 @@ from routes.tracks import countable_course_filters, listable_track_filters, publ
 
 router = APIRouter()
 
+# Cargos cuja conta só o mestre altera; sem isso o delegado tomaria a conta.
+_PROTECTED_ROLES = ("admin_delegado", "admin_evento")
+_PROTECTED_ACCOUNT_DETAIL = "Só o administrador mestre pode alterar a conta de um administrador."
+
+
+def _guard_account(db, student: Student, current_user: CurrentUser, *, allow_self: bool):
+    """Levanta 403, fechando ``db``, se quem pede não pode mexer nesta conta.
+
+    Protegidas: mestre, delegado e administrador de evento, inclusive o de
+    evento arquivado, porque o cargo volta a valer se o evento voltar.
+    ``allow_self`` libera a própria pessoa (nome e senha, nunca exclusão).
+    """
+    if current_user.is_master or (allow_self and current_user.student_code == student.student_code):
+        return
+    if is_admin_email(student.email) or db.query(RoleGrant.id).filter(
+        RoleGrant.student_code == student.student_code,
+        RoleGrant.role.in_(_PROTECTED_ROLES),
+        RoleGrant.revoked_at.is_(None),
+    ).first():
+        db.close()
+        raise HTTPException(status_code=403, detail=_PROTECTED_ACCOUNT_DETAIL)
+
 
 @router.post("/students")
-def create_student(data: StudentCreateRequest, _: CurrentUser = Depends(require_admin)):
+def create_student(data: StudentCreateRequest, current_user: CurrentUser = Depends(require_admin)):
     db = SessionLocal()
 
     normalized_email = normalize_email(data.email)
+    # Cadastrar um e-mail de ``ADMIN_EMAILS`` é criar um mestre.
+    if is_admin_email(normalized_email) and not current_user.is_master:
+        db.close()
+        raise HTTPException(
+            status_code=403,
+            detail="Só o administrador mestre pode cadastrar este e-mail.",
+        )
     duplicate = db.query(Student).filter(
         (Student.student_code == data.student_code) |
         (func.lower(func.trim(Student.email)) == normalized_email),
@@ -95,10 +134,18 @@ def create_student(data: StudentCreateRequest, _: CurrentUser = Depends(require_
 
 
 @router.get("/students")
-def list_students(_: CurrentUser = Depends(require_admin)):
+def list_students(scope: Scope = Depends(require_capability("admin_write"))):
+    """Lista as contas com os eventos confirmados e os convites de cada uma.
+
+    O administrador de evento recebe só os alunos dos eventos dele, e em
+    ``event``, ``events`` e ``event_invitations`` só aparecem esses eventos.
+    """
     db = SessionLocal()
 
-    students = db.query(Student).all()
+    query = db.query(Student)
+    if not scope.all_environments:
+        query = query.filter(Student.student_code.in_(event_student_codes(db, scope.event_ids)))
+    students = query.all()
     profiles = {
         profile.student_code: profile
         for profile in db.query(RegistrationProfile).all()
@@ -117,12 +164,17 @@ def list_students(_: CurrentUser = Depends(require_admin)):
             func.lower(func.trim(EventEmail.email)).in_(student_emails),
         ).all()
         for invited_email, invited_event in invitations:
+            if not scope.allows(invited_event.id):
+                continue
             email_events = invitations_by_email.setdefault(normalize_email(invited_email), {})
             email_events[invited_event.id] = serialize_event(invited_event)
 
     result = []
     for student in students:
-        events = get_confirmed_events_for_student(db, student)
+        events = [
+            event for event in get_confirmed_events_for_student(db, student)
+            if scope.allows(event["id"])
+        ]
         result.append({
             "id": student.id,
             "student_code": student.student_code,
@@ -151,7 +203,7 @@ def list_students(_: CurrentUser = Depends(require_admin)):
 def update_student(
     student_code: str,
     data: StudentUpdateRequest,
-    _: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(require_self_or_admin),
 ):
     db = SessionLocal()
     student = db.query(Student).filter(Student.student_code == student_code).first()
@@ -159,6 +211,8 @@ def update_student(
     if not student or not student.active:
         db.close()
         return {"success": False, "message": "Aluno não encontrado."}
+
+    _guard_account(db, student, current_user, allow_self=True)
 
     if data.name is not None:
         name = data.name.strip()
@@ -176,7 +230,7 @@ def update_student(
 def reset_student_password(
     student_code: str,
     data: AdminResetPasswordRequest,
-    _: CurrentUser = Depends(require_admin),
+    current_user: CurrentUser = Depends(require_admin),
 ):
     """Redefinição feita exclusivamente pela área administrativa."""
     password = data.new_password.strip()
@@ -189,6 +243,8 @@ def reset_student_password(
         db.close()
         return {"success": False, "message": "Aluno não encontrado."}
 
+    _guard_account(db, student, current_user, allow_self=True)
+
     student.password_hash = hash_password(password)
     student.auth_token_version = (student.auth_token_version or 0) + 1
     db.commit()
@@ -196,7 +252,7 @@ def reset_student_password(
     return {"success": True, "message": "Senha redefinida com sucesso."}
 
 
-def _deactivate_student(db, student):
+def _deactivate_student(db, student, revoked_by: str):
     """Revoga acesso sem apagar o histórico que usa ``student_code``.
 
     O banco legado não possui FKs entre os registros acadêmicos. Manter o
@@ -226,6 +282,15 @@ def _deactivate_student(db, student):
         PasswordResetToken.used_at.is_(None),
     ).update({PasswordResetToken.used_at: now}, synchronize_session=False)
 
+    # Uma conta restaurada não pode voltar com poder: o cargo é concedido de novo.
+    db.query(RoleGrant).filter(
+        RoleGrant.student_code == student.student_code,
+        RoleGrant.revoked_at.is_(None),
+    ).update(
+        {RoleGrant.revoked_at: now, RoleGrant.revoked_by: revoked_by},
+        synchronize_session=False,
+    )
+
     # A matrícula permanece como histórico, mas não pode liberar novo acesso
     # caso um operador restaure a conta sem revisar os vínculos.
     db.query(Enrollment).filter(
@@ -237,7 +302,7 @@ def _deactivate_student(db, student):
 
 
 @router.delete("/students/{student_code}")
-def delete_student(student_code: str, _: CurrentUser = Depends(require_admin)):
+def delete_student(student_code: str, current_user: CurrentUser = Depends(require_admin)):
     """Desativa a conta pelo admin, preservando o histórico acadêmico."""
     db = SessionLocal()
 
@@ -249,8 +314,10 @@ def delete_student(student_code: str, _: CurrentUser = Depends(require_admin)):
         db.close()
         return {"success": False, "message": "Aluno não encontrado."}
 
+    _guard_account(db, student, current_user, allow_self=False)
+
     try:
-        _deactivate_student(db, student)
+        _deactivate_student(db, student, current_user.student_code)
     except Exception:
         db.rollback()
         raise
@@ -264,7 +331,7 @@ def delete_student(student_code: str, _: CurrentUser = Depends(require_admin)):
 def self_delete_account(
     student_code: str,
     data: DeleteAccountRequest,
-    _: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(require_self_or_admin),
 ):
     """Auto-exclusão pelo próprio aluno, exige a senha atual como confirmação."""
     db = SessionLocal()
@@ -282,7 +349,7 @@ def self_delete_account(
         return {"success": False, "message": "Senha incorreta."}
 
     try:
-        _deactivate_student(db, student)
+        _deactivate_student(db, student, current_user.student_code)
     except Exception:
         db.rollback()
         raise

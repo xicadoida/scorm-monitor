@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import func
 
+from access_control import Scope
 from database import SessionLocal
 from models import (
     Course,
@@ -33,7 +34,7 @@ from schemas import (
     EventUpdateRequest,
     EventAddEmailsRequest
 )
-from auth_utils import CurrentUser, require_admin
+from auth_utils import CurrentUser, require_admin, require_capability, require_in_scope
 
 router = APIRouter()
 
@@ -195,9 +196,13 @@ def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admi
 
 
 @router.get("/events")
-def list_events(_: CurrentUser = Depends(require_admin)):
+def list_events(scope: Scope = Depends(require_capability("admin_read"))):
+    """Lista os eventos; o administrador de evento recebe só os dele."""
     db = SessionLocal()
-    events = db.query(Event).all()
+    query = db.query(Event)
+    if not scope.all_environments:
+        query = query.filter(Event.id.in_(scope.event_ids))
+    events = query.all()
 
     result = [
         {**_serialize_event(e, db), "created_at": e.created_at}
@@ -226,7 +231,9 @@ def get_event_by_slug(slug: str):
 
 
 @router.put("/events/{event_id}")
-def update_event(event_id: int, data: EventUpdateRequest, _: CurrentUser = Depends(require_admin)):
+def update_event(event_id: int, data: EventUpdateRequest, scope: Scope = Depends(require_capability("admin_write"))):
+    """Altera os campos enviados de um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     # Links validados antes de abrir a sessão: texto vazio apaga a imagem.
     try:
         logo_url = _clean_image_link(data.logo_url, "Logo")
@@ -295,8 +302,10 @@ def update_event(event_id: int, data: EventUpdateRequest, _: CurrentUser = Depen
 async def upload_event_logo(
     event_id: int,
     file: UploadFile = File(...),
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Envia a logo de um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
     event = _get_open_event(db, event_id)
     if not event:
@@ -320,8 +329,10 @@ async def upload_event_logo(
 async def upload_event_icon(
     event_id: int,
     file: UploadFile = File(...),
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Envia o ícone de um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
     event = _get_open_event(db, event_id)
     if not event:
@@ -346,9 +357,10 @@ async def add_event_footer_logo(
     event_id: int,
     file: UploadFile | None = File(None),
     url: str | None = Form(None),
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
     """Adiciona uma logo de apoio ao fim da lista, por arquivo ou por link (um dos dois)."""
+    require_in_scope(scope, event_id)
     link = (url or "").strip()
     if file is None and not link:
         return {"success": False, "message": "Envie um arquivo ou informe o link da logo de apoio."}
@@ -390,8 +402,10 @@ async def add_event_footer_logo(
 def delete_event_footer_logo(
     event_id: int,
     logo_id: int,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Apaga uma logo de apoio de um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
     event = _get_open_event(db, event_id)
     if not event:
@@ -470,7 +484,9 @@ def delete_event(event_id: int, _: CurrentUser = Depends(require_admin)):
 
 
 @router.get("/events/{event_id}/emails")
-def list_event_emails(event_id: int, _: CurrentUser = Depends(require_admin)):
+def list_event_emails(event_id: int, scope: Scope = Depends(require_capability("admin_write"))):
+    """Lista os convites ativos de um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
 
     emails = db.query(EventEmail).filter(
@@ -491,8 +507,10 @@ def list_event_emails(event_id: int, _: CurrentUser = Depends(require_admin)):
 def add_event_emails(
     event_id: int,
     data: EventAddEmailsRequest,
-    _: CurrentUser = Depends(require_admin),
+    scope: Scope = Depends(require_capability("admin_write")),
 ):
+    """Convida e-mails para um evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
 
     event = db.query(Event).filter(
@@ -541,7 +559,9 @@ def add_event_emails(
 
 
 @router.delete("/events/{event_id}/emails/{email}")
-def remove_event_email(event_id: int, email: str, _: CurrentUser = Depends(require_admin)):
+def remove_event_email(event_id: int, email: str, scope: Scope = Depends(require_capability("admin_write"))):
+    """Revoga o convite e o vínculo de um e-mail num evento do alcance de quem pede."""
+    require_in_scope(scope, event_id)
     db = SessionLocal()
 
     event = db.query(Event).filter(

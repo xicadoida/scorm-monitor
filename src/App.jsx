@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import ReportPage from './pages/ReportPage'
 import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
+import RolePage from './pages/RolePage'
 import RegisterPage from './pages/RegisterPage'
 import EnvironmentChooser from './pages/EnvironmentChooser'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
@@ -14,6 +15,7 @@ import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/
 import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser } from './utils/environmentChooser'
 import { otherEnvironments } from './utils/environmentSwitcher'
 import { startHeartbeat, watchActivity } from './utils/heartbeat'
+import { followAccess, panelAccess } from './utils/roles'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -77,6 +79,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // A lista é buscada uma vez por carregamento; falhar não deve gerar nova tentativa a cada tela.
   const environmentsRequestedRef = useRef(false)
   const isAdmin = Boolean(loggedStudent?.is_admin)
+  // Só para o painel; o que o aluno vê como administrador segue `isAdmin`.
+  const panel = panelAccess(loggedStudent)
+  // Página Acompanhamento, do professor e da empresa; independe do painel.
+  const follow = followAccess(loggedStudent)
   const API_URL =
     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
 
@@ -405,6 +411,13 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     } catch {
       // Sem resposta, a sessão segue com os dados que já tinha.
     }
+  }
+
+  // Cargos atuais, buscados pelo painel: a sessão guardada no login pode estar velha.
+  function updateAccount(account) {
+    setLoggedStudent(current => current && { ...current, ...account })
+    const stored = JSON.parse(localStorage.getItem("loggedStudent") || "null")
+    if (stored) localStorage.setItem("loggedStudent", JSON.stringify({ ...stored, ...account }))
   }
 
   const reloadCourses = useCallback(async () => {
@@ -857,10 +870,12 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     return () => window.removeEventListener("popstate", forgetTrack)
   }, [currentPage])
 
-  if (currentPage === "report" && isAdmin) {
+  if (currentPage === "report" && panel.canOpen) {
     return (
       <ReportPage
         API_URL={API_URL}
+        account={loggedStudent}
+        onAccountChange={updateAccount}
         onBack={() => setCurrentPage("dashboard")}
       />
     )
@@ -948,10 +963,12 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       />
     )
   }
-  if (currentPage === "admin" && isAdmin) {
+  if (currentPage === "admin" && panel.canOpen) {
     return (
       <AdminPage
         API_URL={API_URL}
+        account={loggedStudent}
+        onAccountChange={updateAccount}
         onBack={() => {
           setCurrentPage("dashboard")
           refreshSessionEvent()
@@ -965,6 +982,16 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       />
     )
   }
+  if (currentPage === "follow" && follow.canOpen) {
+    return (
+      <RolePage
+        API_URL={API_URL}
+        account={loggedStudent}
+        onAccountChange={updateAccount}
+        onBack={() => setCurrentPage("dashboard")}
+      />
+    )
+  }
   if (currentPage === "dashboard") {
     const event = loggedStudent?.event
 
@@ -972,11 +999,13 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       <div style={buildEventThemeVars(event)}>
         <Dashboard
           onOpenAdmin={() => setCurrentPage("admin")}
+          onOpenFollow={follow.canOpen ? () => setCurrentPage("follow") : undefined}
           selectedStudent={selectedStudent}
           courses={courses}
           coursesLoading={coursesLoadedFor !== selectedStudent}
           API_URL={API_URL}
           isAdmin={isAdmin}
+          panel={panel}
           event={event}
           reloadCourses={reloadCourses}
           onSwitchEnvironment={switchEnvironment}

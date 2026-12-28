@@ -1,8 +1,6 @@
 # Próximos passos:
 ```
-/orquestrador fila [[14, all],[10, all],[12, all], [23, all]] commit=por_bloco
-/orquestrador 14 all
-/orquestrador 10 all
+/orquestrador fila [[14, all],[10, all],[12, all]] commit=por_bloco
 /orquestrador 12 all
 /orquestrador 23 all
 /orquestrador 21 all
@@ -25,7 +23,7 @@ Testar e publicar:
 9. [Publicar] Bloco 14: backend na VPS, depois o frontend
 
 Precisa de você:
-10. [Decisão] Bloco 22: escolher o visual (`_plan/Implementacao/Bloco_22/modelos/painel_permissoes.html`); aí vai para o planejador
+10. [Decisão] Bloco 22: escolher o visual (`_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`); aí vai para o planejador
 11. [Decisão] Bloco 23, dúvidas 1 e 2: funções novas e trilhas (não travam as fases)
 12. [Decisão] Bloco 21, dúvida 1: guardar também o .zip enviado (não trava)
 

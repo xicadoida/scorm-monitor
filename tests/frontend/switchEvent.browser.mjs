@@ -131,8 +131,9 @@ try {
 
   // Fase 03: atalho "Visualizar ambiente" no painel admin (administrador está na plataforma padrão).
   await dock.getByRole('button', { name: 'Painel admin' }).click()
-  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 5000 })
+  await page.locator('.adm-header').waitFor({ timeout: 5000 })
   assert.equal(await dock.count(), 0)
+  await page.getByRole('button', { name: 'Pessoas', exact: true }).click()
   await page.getByRole('button', { name: 'Eventos', exact: true }).click()
   await page.getByText('Evento Teste').first().waitFor({ timeout: 5000 })
   const viewButtons = page.getByRole('button', { name: 'Visualizar ambiente' })
@@ -169,8 +170,9 @@ try {
 
   // 4. Do dashboard do evento, "Painel admin" abre o painel e o dock volta à plataforma padrão.
   await dock.getByRole('button', { name: 'Painel admin' }).click()
-  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 5000 })
-  await page.getByRole('button', { name: '← Voltar ao painel' }).click()
+  await page.locator('.adm-header').waitFor({ timeout: 5000 })
+  await page.locator('.adm-corner-toggle').click()
+  await page.locator('.adm-corner .adm-btn').click()
   await environment('IAClube').click()
   await page.getByRole('button', { name: 'Minha jornada' }).click()
   await page.getByText('Curso padrão').waitFor({ timeout: 5000 })

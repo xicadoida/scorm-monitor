@@ -14,15 +14,7 @@ import AttendanceTable from '../components/AttendanceTable'
 import EventImageField, { ImageThumb } from '../components/EventImageField'
 import CourseComments from '../components/CourseComments'
 import InfoHint from '../components/InfoHint'
-
-const TABS = [
-  { key: "alunos", label: "Alunos" },
-  { key: "cursos", label: "Cursos" },
-  { key: "turmas", label: "Turmas e matrículas" },
-  { key: "frequencia", label: "Frequência" },
-  { key: "eventos", label: "Eventos" },
-  { key: "acessos", label: "Acessos e perfis" }
-]
+import AdminShell from '../components/admin/AdminShell'
 
 function CourseCombobox({ courses, events, value, onChange, placeholder = "Curso vinculado (opcional)", style }) {
   const [query, setQuery] = useState("")
@@ -417,11 +409,12 @@ function EventAttendance({ API_URL, events }) {
  * @param {object} props
  * @param {string} props.API_URL base da API
  * @param {Function} props.onBack volta ao dashboard
+ * @param {Function} props.onLogout encerra a sessão
  * @param {(event: object) => Promise<void>} props.onViewEvent troca para o ambiente do evento e abre o dashboard; rejeita com Error de mensagem curta
  * @param {object} props.account `student` da sessão; o que cada cargo vê está em `utils/roles.js`
  * @param {(fresh: object) => void} [props.onAccountChange] recebe os cargos atuais de `GET /roles/me`
  */
-function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
+function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountChange }) {
   // Cargos confirmados na API; null enquanto `GET /roles/me` não respondeu.
   const [serverAccount, setServerAccount] = useState(null)
   const access = panelAccess(serverAccount ?? account)
@@ -1806,7 +1799,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
           {students.length === 0 ? (
             <p>Nenhum aluno cadastrado.</p>
           ) : (
-            <table style={tableStyle}>
+            <div className="admin-table-wrap"><table style={tableStyle}>
               <thead>
                 <tr>
                   <th style={th}>Código</th>
@@ -1840,7 +1833,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
           </details>
         </div>
@@ -2770,7 +2763,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
         )}
 
         {events.length > 0 && (
-          <table style={{ ...tableStyle, marginTop: "20px" }}>
+          <div className="admin-table-wrap"><table style={{ ...tableStyle, marginTop: "20px" }}>
             <thead>
               <tr>
                 <th style={th}>Nome</th>
@@ -2820,7 +2813,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
 
         {selectedEventId && (
@@ -3021,12 +3014,14 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
   }
 
   return (
-    <div className="admin-page" style={{
-      minHeight: "100vh",
-      background: "#EEF1F6",
-      padding: "28px 20px 48px",
-      fontFamily: "'Segoe UI', Arial, sans-serif"
-    }}>
+    <AdminShell
+      tabs={access.tabs}
+      currentTab={currentTab}
+      onTabChange={setActiveTab}
+      profile={access.profile}
+      onLogout={onLogout}
+      onBack={onBack}
+    >
       {passwordResetTarget && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15, 23, 42, .55)", zIndex: 20, display: "grid", placeItems: "center", padding: "20px" }}>
           <form onSubmit={resetStudentPassword} style={{ background: "#fff", borderRadius: "14px", padding: "24px", width: "min(100%, 420px)", boxShadow: "0 16px 45px rgba(0,0,0,.25)" }}>
@@ -3054,9 +3049,6 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
         .admin-page .admin-table-wrap { overflow-x: auto; }
         .admin-page h2 { color: #152A47; margin: 0 0 7px; font-size: 21px; }
         .admin-page h3 { color: #1e293b; }
-        .admin-page button.admin-tab { background: #fff; color: #334155; border: 1px solid #dbe4ef; padding: 10px 18px; border-radius: 999px; font-size: 14px; }
-        .admin-page button.admin-tab:hover { filter: none; color: #fff; background: #152A47; border-color: #152A47; }
-        .admin-page button.admin-tab.active { background: #152A47; color: #fff; border-color: #152A47; }
         .admin-page button.admin-stat-card { display: block; width: 100%; text-align: left; background: #e9f0f8; border: 1px solid #d7e2ee; border-radius: 12px; padding: 14px 16px; font-weight: 400; }
         .admin-page button.admin-stat-card:hover { filter: none; background: #dde8f4; }
         .admin-page button.admin-stat-card.active { background: #152A47; border-color: #152A47; }
@@ -3066,26 +3058,6 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
         .admin-page button.admin-course-card:hover { filter: none; border-color: #152A47; box-shadow: 0 4px 12px rgba(21,42,71,.12); }
         .admin-page .admin-event-badge { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: #eef1f6; color: #475569; font-size: 11px; font-weight: 700; }
       `}</style>
-      <main style={{ maxWidth: "1240px", margin: "0 auto" }}>
-      <header style={{ background: "linear-gradient(120deg, #152A47, #23466e)", color: "#fff", borderRadius: "18px", padding: "24px", marginBottom: "16px", boxShadow: "0 10px 24px rgba(21,42,71,.18)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
-          <div><span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "1.2px", opacity: .75 }}>GESTÃO DA PLATAFORMA</span><h1 style={{ margin: "5px 0 0", fontSize: "28px" }}>Painel Administrativo</h1><p style={{ margin: "7px 0 0", opacity: .82 }}>Cadastre, organize e acompanhe alunos, cursos, eventos e presença.</p></div>
-          <button onClick={onBack} style={{ background: "#fff", color: "#152A47" }}>← Voltar ao painel</button>
-        </div>
-      </header>
-      <nav style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "0 0 20px" }}>
-        {TABS.filter(tab => access.tabs.includes(tab.key)).map(tab => (
-          <button
-            key={tab.key}
-            type="button"
-            className={`admin-tab${currentTab === tab.key ? " active" : ""}`}
-            onClick={() => setActiveTab(tab.key)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
-
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "12px", marginBottom: "24px" }}>
         {[
           ["alunos", "Alunos", students.length],
@@ -3118,8 +3090,7 @@ function AdminPage({ API_URL, onBack, onViewEvent, account, onAccountChange }) {
       {currentTab === "frequencia" && renderFrequenciaTab()}
       {currentTab === "eventos" && renderEventosTab()}
       {currentTab === "acessos" && renderAcessosTab()}
-    </main>
-    </div>
+    </AdminShell>
   )
 }
 

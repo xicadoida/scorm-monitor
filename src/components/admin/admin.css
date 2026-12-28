@@ -1,0 +1,506 @@
+/* Modo administrador (desenho V4 do protótipo do Bloco 23). Tudo começa em `.adm`, para não alcançar
+   as telas do aluno. As cores vêm de theme.js pelas variáveis que a casca (AdminShell) põe na raiz; os
+   neutros são misturas do azul. As regras levam duas classes para vencer os `.admin-page button`,
+   `.admin-page h2` e `.admin-page table` do conteúdo antigo das abas (AdminPage.jsx). */
+.adm {
+  --adm-title-font: 'Ubuntu', var(--lms-font);
+  --adm-line: color-mix(in srgb, var(--adm-navy) 14%, var(--adm-white));
+  --adm-soft: color-mix(in srgb, var(--adm-navy) 9%, var(--adm-white));
+  --adm-mut: color-mix(in srgb, var(--adm-navy) 72%, var(--adm-white));
+  /* Sem border-box, como a tela do aluno: as duas sempre rolam e a barra de rolagem não muda a
+     largura do cabeçalho de uma para a outra. */
+  min-height: 100vh;
+  /* 32 px de respiro dos lados; embaixo sobra lugar para o cantinho. */
+  padding: 32px 32px 84px;
+  font-family: var(--lms-font);
+}
+
+/* ---- Barra ---- */
+
+/* Mesma largura e posição do `.lms-nav` (lmsFont.css); mudam a altura e o arredondamento. */
+.adm .adm-header {
+  position: sticky;
+  top: 12px;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  box-sizing: border-box;
+  margin: 20px 0;
+  padding: 12px 53px 12px 48px;
+  border-radius: 999px;
+  background: var(--adm-navy);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--adm-navy) 16%, transparent);
+}
+
+/* O arquivo tem margem vazia: a margem negativa deixa o desenho com uns 48 px sem crescer a barra. */
+.adm .adm-logo {
+  display: block;
+  flex: none;
+  height: 64px;
+  width: auto;
+  margin: -8px 0 -8px -10px;
+}
+
+.adm .adm-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px 22px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.adm .adm-nav-group {
+  position: relative;
+  display: inline-flex;
+}
+
+.adm .adm-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: 1.5px solid color-mix(in srgb, var(--adm-white) 78%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--adm-white);
+  font: 700 14px/20px var(--adm-title-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.adm .adm-nav-btn:hover {
+  border-color: var(--adm-white);
+  background: color-mix(in srgb, var(--adm-white) 14%, transparent);
+  filter: none;
+}
+
+.adm .adm-nav-btn.is-active {
+  border-color: var(--adm-orange);
+  background: var(--adm-orange);
+}
+
+.adm .adm-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  min-width: 216px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1.5px solid var(--adm-navy);
+  border-radius: 18px;
+  background: var(--adm-white);
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--adm-navy) 18%, transparent);
+}
+
+.adm .adm-menu-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+  text-align: right;
+  cursor: pointer;
+}
+
+.adm .adm-menu-item:hover {
+  background: var(--adm-soft);
+  filter: none;
+}
+
+.adm .adm-menu-item.is-active {
+  background: var(--adm-orange);
+  color: var(--adm-white);
+  font-family: var(--adm-title-font);
+  font-weight: 700;
+}
+
+/* Desenho do sair da plataforma, sem caixa: 24 px (as letras do painel são menores) e 42 px de clique. */
+.adm .adm-logout {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--adm-white);
+  cursor: pointer;
+}
+
+.adm .adm-logout svg {
+  width: 24px;
+  height: 24px;
+}
+
+.adm .adm-nav-btn:focus-visible,
+.adm .adm-logout:focus-visible {
+  outline: 3px solid var(--adm-yellow);
+  outline-offset: 2px;
+}
+
+.adm .adm-menu-item:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: -3px;
+}
+
+/* ---- Título da tela ---- */
+
+.adm .adm-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.adm .adm-title {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--adm-orange);
+  font: 700 28px/1.15 var(--adm-title-font);
+}
+
+/* ---- Cantinho ---- */
+
+.adm .adm-corner {
+  position: fixed;
+  /* A borda direita do botão redondo fica onde termina o cabeçalho: desconta os 7 px da moldura
+     (3 de borda e 4 de respiro). */
+  right: calc(max(32px, (100% - 1376px) / 2) - 7px);
+  bottom: 14px;
+  z-index: 16;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.adm .adm-corner:hover,
+.adm .adm-corner:focus-within {
+  opacity: 1;
+}
+
+.adm .adm-corner.is-open {
+  border-color: var(--adm-navy);
+  background: var(--adm-white);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--adm-navy) 28%, transparent);
+  opacity: 1;
+}
+
+.adm .adm-corner-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--adm-navy);
+  border-radius: 50%;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  cursor: pointer;
+}
+
+.adm .adm-corner-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.adm .adm-corner-toggle:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-corner .adm-btn {
+  height: 44px;
+  white-space: nowrap;
+}
+
+/* ---- Botão ---- */
+
+.adm .adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--adm-navy);
+  border-radius: 999px;
+  background: var(--adm-navy);
+  color: var(--adm-white);
+  font: 700 14px/20px var(--adm-title-font);
+  cursor: pointer;
+}
+
+.adm .adm-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.adm .adm-btn--accent {
+  border-color: var(--adm-orange);
+  background: var(--adm-orange);
+}
+
+.adm .adm-btn--accent:hover {
+  border-color: var(--adm-orange-hover);
+  background: var(--adm-orange-hover);
+  filter: none;
+}
+
+.adm .adm-btn--secondary {
+  border-color: var(--adm-line);
+  background: var(--adm-white);
+  color: var(--adm-navy);
+}
+
+.adm .adm-btn:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- Cartão, número em destaque, selo e tabela ---- */
+
+.adm .adm-card {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--adm-line);
+  border-radius: 20px;
+  background: var(--adm-white);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--adm-navy) 6%, transparent);
+}
+
+.adm .adm-card-title {
+  margin: 0 0 12px;
+  color: var(--adm-navy);
+  font: 700 18px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 22px;
+  border: 1px solid var(--adm-line);
+  border-radius: 20px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  text-align: left;
+}
+
+.adm button.adm-stat {
+  cursor: pointer;
+}
+
+.adm .adm-stat-value {
+  flex: none;
+  min-width: 60px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--adm-orange);
+  color: var(--adm-white);
+  font: 700 28px/1 var(--adm-title-font);
+  text-align: center;
+}
+
+.adm .adm-stat-label {
+  font: 600 14px/1.3 var(--lms-font);
+}
+
+.adm .adm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--adm-soft);
+  color: var(--adm-navy);
+  font: 700 12px/18px var(--adm-title-font);
+  white-space: nowrap;
+}
+
+.adm .adm-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--adm-mut);
+}
+
+.adm .adm-badge--ok::before {
+  background: var(--adm-navy);
+}
+
+.adm .adm-badge--risk::before {
+  background: var(--adm-orange);
+}
+
+.adm .adm-badge--warn::before {
+  background: var(--adm-yellow);
+  box-shadow: 0 0 0 1px var(--adm-navy);
+}
+
+.adm .adm-badge--solid {
+  padding: 7px 14px;
+  background: var(--adm-navy);
+  color: var(--adm-white);
+}
+
+.adm .adm-badge--solid::before {
+  content: none;
+}
+
+.adm .adm-table-wrap {
+  overflow-x: auto;
+}
+
+.adm .adm-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.adm .adm-table th {
+  padding: 8px;
+  border-bottom: 1px solid var(--adm-line);
+  color: var(--adm-navy);
+  font: 700 12px/1.4 var(--adm-title-font);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.adm .adm-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--adm-line);
+  vertical-align: middle;
+}
+
+/* ---- Janela (sobre o `Modal`) ---- */
+
+/* Cabeçalho, corpo e pé com o respiro de cada um, para as duas linhas irem de ponta a ponta. */
+.adm .adm-window .modal-card {
+  width: 880px;
+  padding: 0;
+  border-radius: 24px;
+  color: var(--adm-navy);
+}
+
+.adm .adm-window .modal-card--wide {
+  width: 1320px;
+}
+
+.adm .adm-window .modal-top {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--adm-line);
+}
+
+.adm .adm-window .modal-close {
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--adm-navy);
+}
+
+.adm .adm-window-title {
+  margin: 0;
+  color: var(--adm-navy);
+  font: 700 20px/1.2 var(--adm-title-font);
+}
+
+.adm .adm-window-body {
+  padding: 24px;
+}
+
+.adm .adm-window-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--adm-line);
+}
+
+/* ---- Larguras menores: os mesmos cortes do cabeçalho do aluno (lmsFont.css) e os do protótipo ---- */
+
+@media (max-width: 1180px) {
+  .adm .adm-header {
+    gap: 12px;
+    padding: 12px 24px;
+  }
+
+  .adm .adm-nav {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Como o `.lms-nav`: 24 px acima do cabeçalho. */
+  .adm .adm-header {
+    margin-top: -8px;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Logo e sair na primeira linha, grupos embaixo. */
+  .adm .adm-header {
+    position: static;
+    padding: 12px 20px;
+    border-radius: 28px;
+  }
+
+  .adm .adm-nav {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .adm .adm-logout {
+    margin-left: auto;
+  }
+
+  /* Encostado à esquerda para não sair da tela. */
+  .adm .adm-menu {
+    right: auto;
+    left: 0;
+  }
+
+  .adm .adm-menu-item {
+    text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  /* No celular estreito, os 216 px passam da borda quando o grupo está no meio da linha. */
+  .adm .adm-menu {
+    min-width: max-content;
+  }
+}

@@ -182,7 +182,8 @@ try {
   // ── Administrador: moderação no detalhe do curso ───────────────────
   await open('delegate')
   await page.getByRole('region', { name: 'Modo administrador' }).getByRole('button', { name: 'Painel admin' }).click()
-  await page.locator('.admin-page button.admin-tab', { hasText: 'Cursos' }).click()
+  await page.getByRole('button', { name: 'Conteúdo', exact: true }).click()
+  await page.getByRole('button', { name: 'Cursos', exact: true }).click()
   await page.locator('.admin-course-card', { hasText: 'Curso Um' }).click()
   await section.waitFor()
   await count(items(), 3)

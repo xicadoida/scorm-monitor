@@ -113,9 +113,9 @@
 112,12,03,✅,"Backend, várias áreas e perfis preferidos (migração)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (perfil sem área junto de áreas: dúvida 4 de _duvidas/Bloco_12_aba_conta.md). Exige migração (VPS: ver Bloco X)"
 113,12,04,✅,"Frontend, Conta escolhe várias áreas e perfis","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (asserção defasada em accountEvent.test.mjs:100, dúvida 5)"
 114,12,05,✅,"Frontend, catálogo abre com as várias áreas preferidas","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (menu lista um perfil quando a área saiu do catálogo, dúvida 5)"
-115,12,commit,⏳,Commit do Bloco 12,
+115,12,commit,✅,Commit do Bloco 12,Feito: a7d0670
 116,23,00,⏳,A dock do aluno não muda (linha de base),Planejada em 28/12/2026
-117,23,01,⏳,Base visual e barra do modo admin,Planejada em 28/12/2026
+117,23,01,⏸️,Base visual e barra do modo admin,Implementada e verificada: APROVADO COM RESSALVAS; aguarda o aceite do dono. Sem commit
 118,23,02,⏳,Início e busca,Planejada em 28/12/2026
 119,23,03,⏳,"Alunos: lista, ficha e novo aluno",Planejada em 28/12/2026
 120,23,04,⏳,Alunos em lote pelo texto,Planejada em 28/12/2026
@@ -124,7 +124,7 @@
 123,23,07,⏳,"Eventos: cartões, ficha e formulário",Planejada em 28/12/2026
 124,23,08,⏳,"Frequência: eventos, calendário e lançamento",Planejada em 28/12/2026
 125,23,09,⏳,Turmas e Acessos e perfis no visual novo,Planejada em 28/12/2026
-126,23,10,⏳,"Celular, limpeza e roteiro de teste",Planejada em 28/12/2026
+126,23,10,🚫,"Celular, limpeza e roteiro de teste",Dispensada no índice (substituída pela 19)
 127,21,01,⏸️,Estudar como o mestre baixa e confere o pacote SCORM,Dispensada (28/12/2026): respondida no planejamento; não executar
 128,21,02,⏸️,Planejar a solução para baixar o pacote SCORM (planejador),Dispensada (28/12/2026): planejamento feito; não executar
 129,21,03,⏳,"Backend, baixar o pacote SCORM publicado (só o mestre)",Planejada (28/12/2026); depende de: nada
@@ -138,8 +138,30 @@
 137,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
 138,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
 139,18,05,⏸️,Telas com o percentual real e roteiro de teste,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-140,23,11,⏸️,Cantinho na versão final do design,Bloqueada: espera o retorno do responsável pelo design (dúvida 5)
-141,23,commit,⏳,Commit do Bloco 23,Depois das fases
-142,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-143,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-144,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+140,23,11,🚫,Cantinho na versão final do design,Dispensada no índice
+141,23,12,⏳,"Backend: criar, editar e arquivar trilha",Planejada em 28/12/2026
+142,23,13,⏳,"Trilhas: criar, editar e apagar na tela",Planejada em 28/12/2026
+143,23,14,⏳,Janela do curso completa,Planejada em 28/12/2026
+144,23,15,⏳,Curso e trilha em lote por JSON,Planejada em 28/12/2026
+145,23,16,⏳,Campos novos: evento e aula,Planejada em 28/12/2026
+146,23,17,⏳,Backend: e-mails do sistema,Planejada em 28/12/2026
+147,23,18,⏳,Início completo: lembrete e vincular,Planejada em 28/12/2026
+148,23,19,⏳,"Celular, limpeza e roteiro de teste",Planejada em 28/12/2026
+149,23,20,⏳,Tela de e-mails e regras,Planejada em 28/12/2026
+150,23,21,⏳,Retenção por capítulo,Planejada em 28/12/2026
+151,23,22,⏳,Varredura de sobras e remoção,Planejada em 28/12/2026
+152,23,commit,⏳,Commit do Bloco 23,Depois das fases
+153,22,01,✅,Prioridade dos cargos e trava nas rotas de cargos (backend),Implementada e verificada: APROVADO. Sem commit (VPS: ver Bloco X)
+154,22,02,✅,"Mudar o cargo e o evento de uma concessão, e listar os mestres (backend)",Implementada e verificada: APROVADO. Sem commit (VPS: ver Bloco X)
+155,22,03,⏸️,"Poderes retirados de um cargo: modelo, migração e cálculo (backend)",Interrompida a pedido do dono; mudança parcial na árvore e banco local migrado. Decidir: desfazer ou terminar
+156,22,04,⏳,Rotas da matriz o que cada cargo pode (backend),Depois do Bloco 23 (dúvida 17 do Bloco 23)
+157,22,05,⏳,Ligar as rotas de administrador aos poderes (backend),Depois do Bloco 23 (dúvida 17 do Bloco 23)
+158,22,10,⏸️,A aba Acessos e perfis no visual novo (frontend; roda antes da 06),Depois do Bloco 23 inteiro
+159,22,06,⏸️,"O que cada cargo pode, cartão por cargo (frontend)",Depois do Bloco 23 inteiro
+160,22,07,⏸️,"Conceder um cargo, formulário no cartão (frontend)",Depois do Bloco 23 inteiro
+161,22,08,⏸️,"Pessoas e cargos, tabela e pop-up da pessoa (frontend)",Depois do Bloco 23 inteiro
+162,22,09,⏸️,"Montagem da tela, remoção da seção provisória, celular e roteiro de teste (frontend)",Depois do Bloco 23 inteiro
+163,22,commit,⏳,Commit do Bloco 22,
+164,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
+165,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+166,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"

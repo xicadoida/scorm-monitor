@@ -969,6 +969,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         API_URL={API_URL}
         account={loggedStudent}
         onAccountChange={updateAccount}
+        onLogout={logout}
         onBack={() => {
           setCurrentPage("dashboard")
           refreshSessionEvent()

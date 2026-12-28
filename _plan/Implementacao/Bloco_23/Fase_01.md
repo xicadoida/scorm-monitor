@@ -3,7 +3,7 @@
 Status: pendente
 
 ## Pedido
-O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Criar a base do visual novo em `src/components/admin/` (botão, cartão, janela, gaveta, tabela, selo, número em destaque e `admin.css`) e trocar o cabeçalho e as abas do painel pela barra do protótipo.
+O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Criar a base do visual novo em `src/components/admin/` (botão, cartão, janela, tabela, selo, número em destaque e `admin.css`; sem gaveta: se já existir componente de gaveta, apagar, com o estilo e o teste dele) e trocar o cabeçalho e as abas do painel pela barra do protótipo.
 
 ## Premissas
 - Os menus que abrem pelos grupos da barra ficam encostados à direita do botão, com o texto alinhado à direita. Até 900 px (menu encostado à esquerda, para não sair da tela), texto à esquerda. Pedido do dono.
@@ -21,8 +21,8 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS. Criar a b
 - **`Acompanhamento` → `Acessos e perfis` é do Bloco 22** (decisão do dono, 28/12/2026). O item aparece na barra, mas abre a aba **como ela é hoje** (inclusive a seção `Cargos`), sem refazer visual nem comportamento. Nenhuma fase do Bloco 23 implementa o que o protótipo mostra nessa aba; o Bloco 22 a refaz depois.
 - Largura: a mesma da plataforma, que é a referência. Cabeçalho e conteúdo com no máximo 1376 px (a classe `.lms-page` de `src/styles/lmsFont.css`) e 32 px de respiro de cada lado da tela, em todas as larguras. O painel atual usa `maxWidth: "1240px"` e deixa de usar. Em relação ao cabeçalho do aluno, mudam só o arredondamento e a altura. Decisão do dono.
 - Cabeçalho baixo (cerca de 72 px no computador, 12 px em cima e embaixo, ponta arredondada), mais baixo que o da plataforma, com folga só nas laterais: 48 px à esquerda, 53 à direita e cerca de 22 px entre os botões. Até 1180 px, 24 px nas laterais e 12 entre os botões. Até 900 px, logo e sair na primeira linha, grupos embaixo, cantos de 28 px. Decisão do dono.
-- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API.
-- Vale o desenho: disposição, cartões, janelas, gavetas, botões e selos. Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
+- Desenho de referência: `_plan/Implementacao/Bloco_23/modelos/painel_admin_v2.html`, estilo V4 (o que abre por padrão; cada tela pela URL `#s=V4&v=home|al|ev|fr|cursos|trilhas|ac`). Dados e avisos `(simulado)` do protótipo são fictícios: a tela real usa a API. É o desenho novo do dono; o que ele tiver a mais e esta fase não descreve fica de fora.
+- Vale o desenho: disposição, cartões, janelas, botões e selos. Não há gaveta (painel lateral): o que o desenho antigo abre de lado abre em janela (pop-up). Cores de `src/styles/theme.js`, sem modo escuro (o site não tem). O painel `Protótipo` do arquivo não é copiado.
 - Texto em Montserrat (`var(--lms-font)`, já no projeto); títulos e botões em Ubuntu 700 servida pelo build (`@fontsource/ubuntu`), nunca pelo Google Fonts.
 - A logo do painel é `/logo-iaclube_menos.svg` (`public/`), pedida pelo dono. O arquivo tem margem vazia: em 64 px de altura com `margin:-8px 0 -8px -10px`, o desenho fica com uns 48 px e o cabeçalho não cresce. As telas do aluno continuam com a logo delas.
 - Nesta fase nenhuma API, banco ou permissão muda. O que a API ainda não sustenta não aparece aqui (o que é novo entra nas Fases 12 em diante): nada de botão sem efeito nem aviso `simulado`.

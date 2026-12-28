@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource/ubuntu": "^6.0.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "scorm-again": "^3.0.4"

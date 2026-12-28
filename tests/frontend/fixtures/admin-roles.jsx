@@ -1,9 +1,13 @@
 import { createRoot } from 'react-dom/client'
+// Os mesmos estilos globais de main.jsx: sem eles a largura da plataforma e as fontes não valem.
+import '@fontsource-variable/montserrat'
+import '/src/styles/lmsFont.css'
 import App from '/src/App.jsx'
 
 // Painel por cargo sobre uma API fictícia que recusa com 403 o que a real recusa.
 // `?role=master|delegate|eventAdmin|viewer|mixed|professor|student|revoked` (`mixed` administra o
-// Evento Um e também consulta); `&fail=classes` força um 403.
+// Evento Um e também consulta); `&fail=classes` força um 403; `&long=1` alonga nomes, e-mails e
+// hashes para testar a largura (adminHeader.browser.mjs).
 const params = new URLSearchParams(location.search)
 const role = params.get('role') || 'master'
 const grant = (name, eventId = null) => ({
@@ -47,6 +51,18 @@ const modules = [{
 const sessions = [{ id: 1, student_name: 'Ana Teste', status: 'passed', completed: true, session_time: '00:10:00', started_at: '2026-12-01T10:00:00' }]
 let grants = []
 let nextGrant = 1
+
+const accessLog = []
+const ipHashes = []
+if (params.has('long')) {
+  const tail = ' com um nome bem comprido para testar a largura da tela'
+  const email = 'uma.conta.ficticia.com.endereco.muito.comprido@dominio-comprido.exemplo.invalid'
+  for (const list of [events, courses, modules]) for (const item of list) item[item.title ? 'title' : 'name'] += tail
+  for (const item of students) Object.assign(item, { name: item.name + tail, email })
+  const ipHash = 'a1b2c3d4'.repeat(8)
+  accessLog.push({ id: 1, created_at: '2026-12-01T10:00:00', event_type: 'login_rate_limited', success: false, name: 'Ana Teste' + tail, email, person_type: 'not_informed', event: 'Evento Um' + tail, ip_hash: ipHash })
+  ipHashes.push({ ip_hash: ipHash, count: 12, suspicious: true })
+}
 
 window.fixtureRequests = []
 window.fixtureForbidden = []
@@ -122,8 +138,8 @@ window.fetch = async (resource, options = {}) => {
   if (path === '/attendance/reports') return Response.json({ success: true, students: [] })
   if (path === '/admin/insights/summary') return Response.json({ summary: { total_registrations: 1, total_successful_logins: 1, unique_people_accessed: 1, last_accesses: [] } })
   if (path === '/admin/insights/profile-stats') return Response.json({ by_person_type: {}, by_event: [] })
-  if (path === '/admin/insights/access-log') return Response.json({ entries: [] })
-  if (path === '/admin/insights/ip-activity') return Response.json({ hashes: [] })
+  if (path === '/admin/insights/access-log') return Response.json({ entries: accessLog })
+  if (path === '/admin/insights/ip-activity') return Response.json({ hashes: ipHashes })
   return Response.json([])
 }
 

@@ -26,9 +26,13 @@ try {
     }
   })
   const open = mode => page.goto(`${process.argv[3]}/tests/frontend/fixtures/course-code.html?mode=${mode}`, { waitUntil: 'domcontentloaded' })
+  const openCoursesTab = async () => {
+    await page.getByRole('button', { name: 'Conteúdo', exact: true }).click()
+    await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+  }
   const openCourseDetail = async () => {
     await open('admin')
-    await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+    await openCoursesTab()
     await page.getByRole('button', { name: /Curso legado com espaço final/ }).click()
   }
   const assertCourseRequest = async method => {
@@ -82,7 +86,7 @@ try {
   passed.push('PASS: progresso distingue os códigos com e sem espaço final')
 
   await open('admin')
-  await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+  await openCoursesTab()
   assert.equal(await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).count(), 0)
   await page.getByLabel('Mostrar arquivados', { exact: true }).check()
   await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).waitFor()

@@ -25,6 +25,12 @@ try {
 
   const state = () => page.evaluate(() => ({ length: history.length, lms: history.state?.lms ?? null, path: location.pathname }))
   const settle = () => page.waitForTimeout(150)
+  const panelHeader = page.locator('.adm-header')
+  // Volta para a tela do aluno pelo cantinho.
+  const backToStudent = async () => {
+    await page.locator('.adm-corner-toggle').click()
+    await page.locator('.adm-corner .adm-btn').click()
+  }
   const onDashboard = () => page.getByRole('button', { name: 'Painel admin' }).waitFor({ timeout: 3000 })
   const initial = await state()
   // O dock do administrador só existe no dashboard.
@@ -43,7 +49,7 @@ try {
 
   // Painel admin: o mesmo.
   await page.getByRole('button', { name: 'Painel admin' }).click()
-  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 3000 })
+  await panelHeader.waitFor({ timeout: 3000 })
   now = await state()
   assert.deepEqual([now.length, now.lms, now.path], [initial.length + 1, 'admin', initial.path])
   await noDock()
@@ -71,8 +77,8 @@ try {
 
   // 3. Sair pelo app: a entrada é desfeita e o próximo Voltar sai da plataforma (não é "Voltar que não faz nada").
   await page.getByRole('button', { name: 'Painel admin' }).click()
-  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 3000 })
-  await page.getByRole('button', { name: '← Voltar ao painel' }).click()
+  await panelHeader.waitFor({ timeout: 3000 })
+  await backToStudent()
   await onDashboard()
   await settle()
   now = await state()
@@ -81,12 +87,12 @@ try {
 
   // 4. Avançar até a entrada antiga do painel não abre a tela e não trava.
   await page.getByRole('button', { name: 'Painel admin' }).click()
-  await page.getByRole('heading', { name: 'Painel Administrativo' }).waitFor({ timeout: 3000 })
+  await panelHeader.waitFor({ timeout: 3000 })
   await page.goBack()
   await onDashboard()
   await page.goForward()
   await settle()
-  assert.equal(await page.getByRole('heading', { name: 'Painel Administrativo' }).count(), 0)
+  assert.equal(await panelHeader.count(), 0)
   await onDashboard()
   assert.equal(await page.evaluate(() => window.sameDocument), true)
   // A navegação continua funcionando depois do avanço ignorado.

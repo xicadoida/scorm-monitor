@@ -22,8 +22,19 @@ try {
   const dock = page.getByRole('region', { name: 'Modo administrador' })
   const heading = name => page.getByRole('heading', { name, exact: true })
   const button = name => page.getByRole('button', { name, exact: true })
-  const tabs = () => page.locator('.admin-page button.admin-tab').allTextContents()
-  const tab = name => page.locator('.admin-page button.admin-tab', { hasText: name }).click()
+  const tabs = () => page.locator('.adm-menu-item').allTextContents()
+  // As abas ficam nos menus da barra: abre o grupo que tem a aba e escolhe.
+  const tab = async name => {
+    const group = page.locator('.adm-nav-group', { has: page.locator('.adm-menu-item', { hasText: name }) })
+    await group.locator('.adm-nav-btn').click()
+    await group.locator('.adm-menu-item', { hasText: name }).click()
+  }
+  // Volta para a tela do aluno pelo cantinho.
+  const backToStudent = async () => {
+    await page.locator('.adm-corner-toggle').click()
+    await page.locator('.adm-corner .adm-btn').click()
+  }
+  const panelHeader = page.locator('.adm-header')
   const requests = () => page.evaluate(() => window.fixtureRequests)
   const forbidden = () => page.evaluate(() => window.fixtureForbidden)
   const open = async query => {
@@ -32,14 +43,14 @@ try {
   const openPanel = async query => {
     await open(query)
     await dock.getByRole('button', { name: 'Painel admin' }).click()
-    await heading('Painel Administrativo').waitFor({ timeout: 8000 })
+    await panelHeader.waitFor({ timeout: 8000 })
     await page.waitForFunction(() => window.fixtureRequests.some(item => item.path === '/attendance/modules'))
   }
   const sent = async (method, path) => {
     await page.waitForFunction(([method, path]) => window.fixtureRequests.some(item => item.method === method && item.path === path), [method, path], { timeout: 5000 })
     return (await requests()).filter(item => item.method === method && item.path === path).at(-1)
   }
-  const ALL = ['Alunos', 'Cursos', 'Turmas e matrículas', 'Frequência', 'Eventos', 'Acessos e perfis']
+  const ALL = ['Alunos', 'Turmas e matrículas', 'Eventos', 'Frequência', 'Cursos', 'Acessos e perfis']
   const DENIED = 'Só o administrador mestre envia ou troca arquivo de curso.'
   // Na aba Cursos: nem formulário de cadastro nem troca de arquivo. Deixa o detalhe do curso aberto.
   const noCourseFiles = async () => {
@@ -140,7 +151,7 @@ try {
   await noCourseFiles()
   await button('✕').click()
   await tab('Acessos e perfis')
-  await heading('Acessos e perfis').waitFor()
+  await page.getByRole('heading', { level: 2, name: 'Acessos e perfis', exact: true }).waitFor()
   assert.equal(await heading('Cargos').count(), 0)
   assert.equal((await requests()).some(item => item.path === '/roles'), false)
   assert.deepEqual(await forbidden(), [])
@@ -201,10 +212,10 @@ try {
   await button('Salvar configurações').waitFor()
   assert.equal(await button('Visualizar ambiente').count(), 0)
   await tab('Acessos e perfis')
-  await heading('Acessos e perfis').waitFor()
+  await page.getByRole('heading', { level: 2, name: 'Acessos e perfis', exact: true }).waitFor()
   assert.equal(await heading('Cargos').count(), 0)
   assert.deepEqual(await forbidden(), [])
-  await button('← Voltar ao painel').click()
+  await backToStudent()
   await dock.getByRole('button', { name: 'Relatório' }).click()
   await page.getByRole('cell', { name: 'ana@exemplo.invalid' }).waitFor({ timeout: 5000 })
   assert.deepEqual(await forbidden(), [])
@@ -258,7 +269,7 @@ try {
   for (const name of ['Salvar alterações', 'Desativar', 'Arquivar']) assert.equal(await button(name).isDisabled(), true, name)
   assert.equal(await button('✕').isDisabled(), false)
   await button('✕').click()
-  await button('← Voltar ao painel').click()
+  await backToStudent()
   await dock.getByRole('button', { name: 'Relatório' }).click()
   await page.getByRole('cell', { name: 'Ana Teste' }).waitFor({ timeout: 5000 })
   await page.getByRole('cell', { name: 'C1' }).waitFor()
@@ -302,8 +313,8 @@ try {
   ])
   assert.equal(notice.message(), 'Sua conta não tem mais acesso ao painel.')
   // De volta ao dashboard, já sem a barra.
-  await page.locator('.lms-page').waitFor({ timeout: 8000 })
-  assert.equal(await heading('Painel Administrativo').count(), 0)
+  await page.locator('.lms-nav').waitFor({ timeout: 8000 })
+  assert.equal(await panelHeader.count(), 0)
   assert.equal(await dock.count(), 0)
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('loggedStudent')).roles), [])
   console.log('PASS: cargo revogado é reconhecido ao abrir o painel')

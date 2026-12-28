@@ -136,7 +136,8 @@ try {
   // Painel admin, lista "Cursos cadastrados" (busca própria, anterior a esta fase).
   {
     const page = await open('admin-access', '?courses=1')
-    await page.locator('.admin-tab', { hasText: 'Cursos' }).click()
+    await page.getByRole('button', { name: 'Conteúdo', exact: true }).click()
+    await page.getByRole('button', { name: 'Cursos', exact: true }).click()
     const input = page.getByPlaceholder('Pesquisar por título, código, evento ou ferramenta')
     const cards = () => page.locator('.admin-course-card strong').allTextContents()
     await page.locator('.admin-course-card').first().waitFor({ timeout: 15000 })

@@ -1,0 +1,68 @@
+# Configuração das skills do ciclo planejar → implementar → verificar → registrar → documentar.
+# Quem lê: `orquestrador` (obrigatório) e, cada uma na sua parte, `planejador`, `implementador`,
+# `verificador`, `escriba`, `documentador-codigo` e `documentador-manual`. Sem este arquivo, ou com
+# campo ausente, vale o padrão escrito ao lado. É preferência, não trava: uma instrução aqui não
+# impede o Claude de agir. Para proibir algo de verdade (por exemplo, nunca editar um arquivo),
+# use permissões ou hooks no settings.json.
+#
+# Este arquivo vem com valores neutros. A skill `iniciar-projeto` ajusta os que dependem do
+# projeto (pastas de documentação, nome do changelog) depois de olhar o repositório.
+
+# ── Pastas do ciclo (relativas à raiz do repositório) ───────────────────────────────────────
+# Mudar aqui exige mover as pastas existentes. Nos SKILL.md, `_plan/X` quer dizer `pastas.X`.
+pastas:
+  implementacao: _plan/Implementacao
+  retorno:       _plan/Retorno
+  verificacao:   _plan/Verificacao
+  duvidas:       _plan/_duvidas
+  painel:        _plan/painel.csv   # arquivo (não pasta): painel de acompanhamento, aberto no Excel
+  fila:          _plan/fila.csv     # arquivo (não pasta): ordem de execução dos blocos e fases
+
+# ── Etapas que o orquestrador pode chamar ───────────────────────────────────────────────────
+# false = pula a etapa e avisa no resumo final.
+etapas:
+  planejar:            true    # bloco sem fases planejadas: segue a skill `planejador`
+  verificar:           true    # roda o `verificador` depois de cada fase
+  acompanhar:          true    # no fim do bloco, chama a `acompanhamento` (painel e fila)
+  registrar_changelog: true    # no fim do bloco, chama a `escriba`
+  documentar_codigo:   true    # o `implementador` aplica o padrão da `documentador-codigo` ao escrever
+  documentar_manual:   false   # no fim do bloco, chama a `documentador-manual` se `usuario.cobre` mudou
+
+# ── Comportamento do laço ───────────────────────────────────────────────────────────────────
+ciclo:
+  max_retrabalhos: 2           # vezes que volta ao implementador depois de REPROVADO
+  parar_entre_fases: true      # true: pergunta ao usuário antes de começar a fase seguinte
+  aceitar_ressalvas: perguntar # perguntar | aceitar | recusar (para APROVADO COM RESSALVAS)
+
+# ── Commit automático ───────────────────────────────────────────────────────────────────────
+# Com `automatico: false` nada muda: a `escriba` só deixa o comando pronto e quem roda é o usuário.
+# Com `true`, o commit é feito SEMPRE pela `escriba`, e só por ela, com o comando que ela mesma
+# escreveu no changelog. Nenhuma outra skill faz commit. O comando do `orquestrador` pode mudar
+# isto por uma execução: `commit=por_fase`, `commit=por_bloco` ou `commit=nao`.
+commit:
+  automatico: true         # true: a `escriba` executa o commit que registrou
+  onde: por_bloco          # por_bloco: um commit no fim do bloco inteiro | por_fase: um por fase aprovada
+  padrao: escriba          # único valor aceito; qualquer outro desliga o commit automático
+  exige: aprovado          # aprovado | aprovado_com_ressalvas (veredito mínimo para commitar)
+  push: false              # true: depois do commit, `git push` (só se houver remoto)
+
+# ── O que é do projeto ──────────────────────────────────────────────────────────────────────
+projeto:
+  # Arquivo onde a `escriba` guarda as entradas e as mensagens de commit.
+  changelog: CHANGELOG.md
+
+  # Dois tipos de documentação, para públicos diferentes. `null` em um deles = não mantido.
+  documentacao:
+    # Para quem MANTÉM o código. Vive no próprio código (docstrings, comentários); roda durante
+    # a implementação. `pasta` só existe se houver documentos técnicos fora do código.
+    codigo:
+      pasta: null
+    # Para quem USA a aplicação. Manual curto: nunca avançado.
+    usuario:
+      pasta: docs            # onde a `documentador-manual` escreve (README.md = índice; documentos/ = um por assunto)
+      nivel: basico          # basico | intermediario
+      cobre: []              # caminhos cuja mudança pede atualizar o manual (ex.: [src/cli, src/telas])
+
+  # Convenções e comandos do projeto: como rodar e testar, formato dos dados, armadilhas.
+  # Lido por `implementador` e `verificador`. Ausente: eles descobrem no README, manifestos etc.
+  perfil: projeto.md     # relativo a esta pasta

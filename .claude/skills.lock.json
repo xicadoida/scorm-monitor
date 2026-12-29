@@ -1,0 +1,30 @@
+{
+  "unidades": {
+    "orquestrador": {
+      "versao": "1.6.0",
+      "origem": "88fe7e3",
+      "instalado_em": "2026-12-21T16:12:18",
+      "arquivos": {
+        "skills/documentador-codigo/SKILL.md": "7f0682ae9245b0142684e67566e3d15f06fb6953bd2666a1fc2425705aa92a00",
+        "skills/documentador-manual/SKILL.md": "85bc4a8bed6e48a7fe04a9add4db6cb7da097829a453a510fbd00300d015627f",
+        "skills/escriba/SKILL.md": "06e5fe558f343659eb805ce2998d5d4d3cef13bde53e741b3c6ab160939735e2",
+        "skills/formatar-duvidas/SKILL.md": "164b1e7214ba1df4d90064aed3b270de5d17e732000585feb3cb19554c050bc6",
+        "skills/implementador/SKILL.md": "176f103fb0324b6fcc3346443c0b8fdeff3dc74cec38cba93ac7f1b863afca66",
+        "skills/iniciar-projeto/SKILL.md": "976fad3885c22b0248d5d00d4cbd591b1fd5a4d6ffac20defb1ec2b5b1e3eed1",
+        "skills/orquestrador/config.yaml": "7e19c4416baa6242e1a04ecbb189d22d3327c7693a2744d622b0802f5f08ef55",
+        "skills/orquestrador/modelos.md": "125f9b75cd2d8cddc25727c3ea3f5e87380a7b76ff4c4d152fee68fed2a258cd",
+        "skills/orquestrador/projeto.md": "3908d7684e910e17980ed56df2599e620df06f34ca445e9857a113b90c8af056",
+        "skills/orquestrador/SKILL.md": "4b5b9be3043f13f05e37040fdac492e571004dc39f1079d21756d2e4471056f7",
+        "skills/planejador/SKILL.md": "17ea59d7c6abb18f8f8651f27d75026cfc3c7dadfca132d258262635b40a44e8",
+        "skills/verificador/SKILL.md": "0baa0560ddd50de76062c64994104fcffb37e7f70019b28deb812caf368acad2",
+        "skills/formatar-duvidas/assets/duvidas.css": "f3e88cd59c5146528cee5ea9ce4b8b9df1e1a4cf9b3f76190dbbb5f6ba43d67f",
+        "skills/prototipador/menu-flutuante.md": "b92162dc1bb187514b28a2c573dd5efd3ed93591a26a7813d3848a89acadcbeb",
+        "skills/prototipador/references/caso-de-origem.md": "d9af8c59965ce8077b5a839a4d10f94e845afdc130bd9fd92a3920f73d5e221d",
+        "skills/prototipador/SKILL.md": "d02a4cb025d4bdd010435a4ee5666adbfc5a2df975fbdd17e62f95e9fa57fc69",
+        "skills/acompanhamento/SKILL.md": "6a3777a3166f84e267442e8443c859b0db8eb4ed4a0ca72ad1247e689b4a48e9",
+        "skills/escriba/guia-rapido.md": "cea23f2f1b24e570e67772064990c9c5cfbc1ec1bf40d6c5c6aaa9575627025f"
+      },
+      "skills": null
+    }
+  }
+}

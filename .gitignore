@@ -36,8 +36,8 @@ dist/
 .env
 
 _doc
-# .claude
-# .codex
+.claude
+.codex
 
 # Configuracoes privadas, bancos, backups e artefatos locais de transferencia.
 .env.*

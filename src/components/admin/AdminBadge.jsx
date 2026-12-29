@@ -2,8 +2,7 @@
 
 /**
  * @param {object} props
- * @param {'neutral'|'ok'|'risk'|'warn'|'solid'} [props.tone] `solid` é a pílula azul (perfil); os
- *   outros levam uma bolinha da cor do estado
+ * @param {'neutral'|'ok'|'warn'} [props.tone] cor da bolinha de estado
  * @param {import('react').ReactNode} props.children
  */
 function AdminBadge({ tone = 'neutral', children }) {

@@ -1,6 +1,6 @@
-"""Validação e gravação das imagens de um evento (logo, ícone, logos de apoio).
+"""Validação e gravação das imagens de um evento (logo, ícone, logos de apoio) e da capa de trilha.
 
-Concentra as regras de link e de arquivo para as três imagens serem iguais.
+Concentra as regras de link e de arquivo para todas serem iguais.
 Não conhece rotas nem banco; a configuração do FTP vem de quem chama.
 """
 
@@ -83,10 +83,13 @@ def validate_image_size(data: bytes) -> None:
         )
 
 
-def build_image_filename(event_id: int, kind: str, extension: str) -> str:
-    """Monta ``evento-{id}-{tipo}-{aleatório}{ext}`` (ex.: ``evento-3-icone-a1b2c3d4e5f6.png``)."""
+def build_image_filename(owner_id: int, kind: str, extension: str, owner: str = "evento") -> str:
+    """Monta ``{dono}-{id}-{tipo}-{aleatório}{ext}`` (ex.: ``evento-3-icone-a1b2c3d4e5f6.png``).
 
-    return f"evento-{event_id}-{kind}-{uuid.uuid4().hex[:12]}{extension}"
+    ``owner`` é ``evento`` ou ``trilha`` e ``owner_id`` é o id desse registro.
+    """
+
+    return f"{owner}-{owner_id}-{kind}-{uuid.uuid4().hex[:12]}{extension}"
 
 
 def ftp_upload(*, host, port, tls, user, password, directory, filename, data: bytes) -> None:

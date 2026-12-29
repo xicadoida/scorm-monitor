@@ -20,6 +20,8 @@ window.fetch = async url => {
   if (path.pathname.endsWith('/admin/insights/ip-activity')) return Response.json({ hashes: [] })
   if (path.pathname.endsWith('/events')) return Response.json([{ id: 12, name: 'Evento fictício' }])
   if (path.pathname.endsWith('/courses')) return Response.json(courses)
+  if (path.pathname.includes('/email-rules/')) return Response.json({ count: 0, will_send: 0, remaining: 0 })
+  if (path.pathname.endsWith('/courses/retention')) return Response.json({ drops: [] })
   return Response.json([])
 }
 

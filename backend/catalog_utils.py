@@ -66,8 +66,8 @@ def load_track_labels_for_courses(db, course_ids):
     """Devolve áreas e perfis que cada curso herda das trilhas em que aparece.
 
     Retorna ``{course_id: {"areas": [...], "profiles": [...]}}`` só para os
-    cursos que estão em ao menos uma trilha ativa (curso fora de trilha não
-    entra no dicionário; quem chama decide o que fazer com ele). A área vem de
+    cursos que estão em ao menos uma trilha ativa e não arquivada (curso fora
+    de trilha não entra no dicionário; quem chama decide o que fazer com ele). A área vem de
     ``tracks.area_id`` (uma por trilha) e os perfis de ``track_profiles``; só
     entidades ativas, sem repetição e ordenadas por nome sem diferenciar
     maiúsculas. Três consultas, não importa quantos cursos. Só leitura.
@@ -83,7 +83,11 @@ def load_track_labels_for_courses(db, course_ids):
             KnowledgeArea,
             (KnowledgeArea.id == Track.area_id) & KnowledgeArea.active.is_(True),
         )
-        .filter(TrackCourse.course_id.in_(course_ids), Track.active.is_(True))
+        .filter(
+            TrackCourse.course_id.in_(course_ids),
+            Track.active.is_(True),
+            Track.archived_at.is_(None),
+        )
         .all()
     )
     labels = {}

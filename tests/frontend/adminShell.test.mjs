@@ -42,15 +42,16 @@ for (const [name, account] of Object.entries(ACCOUNTS)) {
     const html = header(tabs)
     assert.deepEqual(itemTabs(html).sort(), [...tabs].sort())
     assert.deepEqual(groupLabels(html), tabs.includes('acessos')
-      ? ['Pessoas', 'Conteúdo', 'Acompanhamento']
-      : ['Pessoas', 'Conteúdo'])
+      ? ['Início', 'Pessoas', 'Conteúdo', 'Acompanhamento', ...(tabs.includes('regras') ? ['Automação'] : [])]
+      : ['Início', 'Pessoas', 'Conteúdo'])
+    assert.equal(tabs.includes('regras'), name === 'mestre' || name === 'delegado')
   })
 }
 
 test('barra: menus fechados, na ordem pedida, e grupo sem aba permitida não aparece', () => {
   const html = header(panelAccess(ACCOUNTS.mestre).tabs)
-  assert.deepEqual(itemTabs(html), ['alunos', 'turmas', 'eventos', 'frequencia', 'cursos', 'acessos'])
-  assert.equal((html.match(/<ul [^>]*hidden=""/g) ?? []).length, 3)
+  assert.deepEqual(itemTabs(html), ['inicio', 'alunos', 'turmas', 'eventos', 'frequencia', 'cursos', 'trilhas', 'acessos', 'regras'])
+  assert.equal((html.match(/<ul [^>]*hidden=""/g) ?? []).length, 4)
   assert.doesNotMatch(html, /aria-expanded="true"/)
   assert.deepEqual(groupLabels(header(['cursos'])), ['Conteúdo'])
   assert.deepEqual(groupLabels(header([])), [])
@@ -65,22 +66,16 @@ test('barra: logo pedida e botão de sair com o mesmo desenho do da plataforma',
   assert.match(admin, /<img class="adm-logo" src="\/logo-iaclube_menos\.svg"/)
 })
 
-test('casca: título da aba, selo do perfil, largura da plataforma, fundo do site e cantinho fechado', () => {
-  const profiles = {
-    mestre: 'Administrador mestre',
-    delegado: 'Administrador delegado',
-    'administrador de evento': 'Administrador de evento',
-    consulta: 'Consulta',
-  }
-  for (const [name, label] of Object.entries(profiles)) {
-    const access = panelAccess(ACCOUNTS[name])
+test('casca: título da aba, busca na linha dele, sem selo de perfil, largura, fundo e cantinho', () => {
+  for (const [name, account] of Object.entries(ACCOUNTS)) {
+    const access = panelAccess(account)
     const html = render(AdminShell, {
-      tabs: access.tabs, currentTab: 'turmas', profile: access.profile,
+      tabs: access.tabs, currentTab: 'turmas', search: createElement('i', null, 'lupa'),
       onTabChange: noop, onLogout: noop, onBack: noop,
     }, createElement('p', null, 'conteúdo da aba'))
-    assert.match(html, /<h1 class="adm-title">Turmas e matrículas<\/h1>/)
-    assert.match(html, new RegExp(`Perfil: (<!-- -->)?${label}</span>`), name)
-    assert.match(html, /class="admin-page adm" style="[^"]*background:#F2F2F2/)
+    assert.match(html, /<h1 class="adm-title">Turmas e matrículas<\/h1><i>lupa<\/i>/, name)
+    assert.doesNotMatch(html, /Perfil:/)
+    assert.match(html, /class="adm" style="[^"]*background:#F2F2F2/)
     assert.match(html, /<div class="lms-page"><header class="adm-header">/)
     assert.match(html, /<p>conteúdo da aba<\/p><\/main>/)
     assert.match(html, /class="adm-corner-toggle" aria-expanded="false" aria-label="Visão do aluno"/)
@@ -94,9 +89,7 @@ test('peças base renderizam com as classes do admin', async () => {
   assert.match(render(await piece('AdminCard'), { title: 'Alunos' }, 'x'), /<section class="adm-card"><h2 class="adm-card-title">Alunos<\/h2>x<\/section>/)
   assert.match(render(await piece('AdminBadge'), { tone: 'ok' }, 'Ativo'), /<span class="adm-badge adm-badge--ok">Ativo<\/span>/)
   assert.match(render(await piece('AdminTable'), {}, createElement('tbody')), /<div class="adm-table-wrap"><table class="adm-table"><tbody>/)
-  const Stat = await piece('AdminStat')
-  assert.match(render(Stat, { value: 4, label: 'cursos' }), /<div class="adm-stat"><strong class="adm-stat-value">4<\/strong>/)
-  assert.match(render(Stat, { value: 4, label: 'cursos', onClick: noop }), /<button type="button" class="adm-stat">/)
+  assert.match(render(await piece('AdminStat'), { value: 4, label: 'cursos' }), /<div class="adm-stat"><strong class="adm-stat-value">4<\/strong>/)
   const html = render(await piece('AdminWindow'), { title: 'Ficha', onClose: noop, footer: 'pé' }, 'corpo')
   assert.match(html, /^<div class="adm-window">/)
   assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="([^"]+)"/)

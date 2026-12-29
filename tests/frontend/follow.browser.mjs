@@ -184,7 +184,7 @@ try {
   await page.getByRole('region', { name: 'Modo administrador' }).getByRole('button', { name: 'Painel admin' }).click()
   await page.getByRole('button', { name: 'Conteúdo', exact: true }).click()
   await page.getByRole('button', { name: 'Cursos', exact: true }).click()
-  await page.locator('.admin-course-card', { hasText: 'Curso Um' }).click()
+  await page.locator('.adm-course', { hasText: 'Curso Um' }).click()
   await section.waitFor()
   await count(items(), 3)
   assert.equal(await section.getByRole('form').count(), 0)

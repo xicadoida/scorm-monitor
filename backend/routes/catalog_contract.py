@@ -95,12 +95,14 @@ def _visible_courses(db, user):
 def _visible_tracks(db, user, courses):
     """Trilhas que a sessão vê e os cursos visíveis de cada uma, em ordem.
 
+    Trilha arquivada nunca entra, nem na exportação.
+
     ``courses`` é o resultado de ``_visible_courses``. Devolve
     ``(trilhas por código, {track_id: [slug]})``. Fora da exportação, trilha sem
     curso visível não aparece.
     """
     tracks = db.query(Track).filter(
-        Track.active.is_(True), *_visibility_filters(Track, user),
+        Track.active.is_(True), Track.archived_at.is_(None), *_visibility_filters(Track, user),
     ).all()
     slug_by_id = {course.id: _course_slug(course) for course in courses}
     links = (
@@ -239,8 +241,8 @@ def _trail_items(db, user, tracks, slugs):
         {
             "code": track.code,
             "name": track.name,
-            "summary": None,
-            "description": None,
+            "summary": _text(track.summary),
+            "description": _text(track.description),
             "theme": _text(track.theme),
             "access": track.access,
             "event": _event_key(events, track.event_id),
@@ -380,7 +382,7 @@ def export_areas(_: CurrentUser = Depends(require_admin)):
 
 @router.get("/catalog/export/trails")
 def export_trails(_: CurrentUser = Depends(require_admin)):
-    """Exporta todas as trilhas ativas, no formato de ``trails.json``."""
+    """Exporta as trilhas ativas e não arquivadas, no formato de ``trails.json``."""
     with SessionLocal() as db:
         return _trails(db, None)
 

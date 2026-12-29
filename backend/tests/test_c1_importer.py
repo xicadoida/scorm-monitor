@@ -17,8 +17,9 @@ from database import Base
 from models import Course, CourseSession, Enrollment, Student
 from c1_importer import run_import
 import migrate_add_estado_acesso
+import migrate_add_track_editing
 import migrate_c1_02
-from schema_fixtures import remove_estado_acesso_schema
+from schema_fixtures import remove_estado_acesso_schema, remove_track_editing_schema
 
 
 class ImporterC103Tests(unittest.TestCase):
@@ -97,6 +98,34 @@ class ImporterC103Tests(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as db:
             self.assertEqual(db.execute("SELECT publication, access, event_id FROM tracks").fetchall(),
                              [("published", "open", None)])
+
+    def test_bank_without_track_editing_schema_is_still_accepted(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            remove_track_editing_schema(db)
+        self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
+        self.assertEqual(len(self.rows("tracks")), 1)
+
+    def test_bank_migrated_with_track_editing_is_accepted_and_left_empty(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            remove_track_editing_schema(db)
+        migrate_add_track_editing.migrate(self.database)
+        self.assertEqual(self.execute(self.data, apply=True)["mode"], "apply")
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual(
+                db.execute("SELECT summary, description, image_url, course_relation, archived_at "
+                           "FROM tracks").fetchall(),
+                [(None, None, None, None, None)])
+
+    def test_unknown_track_column_is_rejected_without_writes(self):
+        with closing(sqlite3.connect(self.database)) as db:
+            db.execute("ALTER TABLE tracks ADD COLUMN coluna_desconhecida TEXT")
+            db.commit()
+        before = self.snapshot()
+        for apply in (False, True):
+            with self.subTest(apply=apply):
+                with self.assertRaisesRegex(ValueError, "tracks: esquema C1 incompativel"):
+                    self.execute(self.data, apply=apply)
+        self.assertEqual(self.snapshot(), before)
 
     def test_preview_leaves_database_untouched(self):
         before = self.snapshot()

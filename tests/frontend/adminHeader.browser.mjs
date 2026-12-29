@@ -49,22 +49,24 @@ try {
   }
   const TABS = [
     ['Pessoas', 'Alunos'], ['Pessoas', 'Turmas e matrículas'], ['Pessoas', 'Eventos'], ['Pessoas', 'Frequência'],
-    ['Conteúdo', 'Cursos'], ['Acompanhamento', 'Acessos e perfis'],
+    ['Conteúdo', 'Cursos'], ['Conteúdo', 'Trilhas'], ['Acompanhamento', 'Acessos e perfis'],
+    ['Automação', 'Regras automáticas'],
   ]
 
   // ── Cada cargo só com as abas dele ──────────────────────────────────
   const BY_ROLE = {
-    master: ['Administrador mestre', ['Pessoas', 'Conteúdo', 'Acompanhamento']],
-    delegate: ['Administrador delegado', ['Pessoas', 'Conteúdo', 'Acompanhamento']],
-    eventAdmin: ['Administrador de evento', ['Pessoas', 'Conteúdo', 'Acompanhamento']],
-    viewer: ['Consulta', ['Pessoas', 'Conteúdo']],
+    master: ['Pessoas', 'Conteúdo', 'Acompanhamento', 'Automação'],
+    delegate: ['Pessoas', 'Conteúdo', 'Acompanhamento', 'Automação'],
+    eventAdmin: ['Pessoas', 'Conteúdo', 'Acompanhamento'],
+    viewer: ['Pessoas', 'Conteúdo'],
   }
-  for (const [role, [profile, groups]] of Object.entries(BY_ROLE)) {
+  for (const [role, groups] of Object.entries(BY_ROLE)) {
     await openDashboard(`role=${role}`)
     await enterPanel()
-    await page.getByText(`Perfil: ${profile}`, { exact: true }).waitFor()
-    assert.deepEqual(await page.locator('.adm-nav-btn').allTextContents(), groups.map(group => `${group}▾`), role)
-    const expected = TABS.filter(([group]) => groups.includes(group)).map(([, tab]) => tab)
+    await page.getByRole('heading', { level: 1, name: 'Início', exact: true }).waitFor()
+    assert.deepEqual(await page.locator('.adm-nav-btn').allTextContents(), ['Início', ...groups.map(group => `${group}▾`)], role)
+    // Trilhas não é de quem só administra um evento.
+    const expected = TABS.filter(([group, tab]) => groups.includes(group) && !(role === 'eventAdmin' && tab === 'Trilhas')).map(([, tab]) => tab)
     assert.deepEqual(await page.locator('.adm-menu-item').allTextContents(), expected, role)
   }
   console.log('PASS: mestre, delegado, administrador de evento e consulta só com as abas do cargo')
@@ -122,7 +124,7 @@ try {
   for (const width of [1280, 500, 375]) {
     await page.setViewportSize({ width, height: 800 })
     await page.evaluate(() => scrollTo(0, 0))
-    for (const group of ['Pessoas', 'Conteúdo', 'Acompanhamento']) {
+    for (const group of ['Pessoas', 'Conteúdo', 'Acompanhamento', 'Automação']) {
       await openGroup(group)
       const button = await rect(page.getByRole('button', { name: group, exact: true }))
       const menu = page.locator('.adm-menu:not([hidden])')
@@ -146,12 +148,13 @@ try {
   await page.setViewportSize({ width: 1280, height: 800 })
   await openGroup('Pessoas')
   await openGroup('Conteúdo')
-  assert.deepEqual(await page.locator('.adm-menu:not([hidden]) .adm-menu-item').allTextContents(), ['Cursos'])
-  await page.getByRole('heading', { level: 1 }).click()
+  assert.deepEqual(await page.locator('.adm-menu:not([hidden]) .adm-menu-item').allTextContents(), ['Cursos', 'Trilhas'])
+  // No canto do título: o meio dele fica embaixo do menu aberto.
+  await page.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 } })
   assert.equal(await page.locator('.adm-menu:not([hidden])').count(), 0)
   console.log('PASS: menus à direita no computador e à esquerda até 900 px, na tela, com Esc e clique fora')
 
-  // ── Seis abas, sem rolagem horizontal mesmo com textos longos ───────
+  // ── Oito abas, sem rolagem horizontal mesmo com textos longos ───────
   for (const width of [1280, 500]) {
     await page.setViewportSize({ width, height: 800 })
     await openDashboard('role=master&long=1')
@@ -161,7 +164,7 @@ try {
       assert.equal(await page.locator('.adm-nav-btn.is-active').textContent(), `${group}▾`)
       assert.equal(await page.locator('.adm-menu-item[aria-current="page"]').textContent(), tab)
       await page.waitForTimeout(200)
-      await page.evaluate(() => document.querySelectorAll('.admin-page details').forEach(node => { node.open = true }))
+      await page.evaluate(() => document.querySelectorAll('.adm details').forEach(node => { node.open = true }))
       assert.equal(await overflow(), 0, `${width} ${tab}: rolagem horizontal`)
       const box = await rect(header)
       for (const control of await page.locator('.adm-header > img, .adm-nav-btn, .adm-logout').all()) {
@@ -170,7 +173,7 @@ try {
       }
     }
   }
-  console.log('PASS: as seis abas abrem pelo menu, sem rolagem horizontal em 1280 e 500 px')
+  console.log('PASS: as oito abas abrem pelo menu, sem rolagem horizontal em 1280 e 500 px')
 
   // ── Cantinho: abrir, fechar e voltar ────────────────────────────────
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -198,7 +201,8 @@ try {
     assert.ok(await focused(toggle), `${close}: foco no botão redondo`)
   }
   await toggle.click()
-  const field = page.getByPlaceholder('Nome', { exact: true })
+  await openTab('Conteúdo', 'Cursos')
+  const field = page.locator('.adm-course-search')
   await field.click()
   assert.ok(await focused(field), 'clique num campo não perde o foco')
   assert.equal(await studentView.count(), 0)

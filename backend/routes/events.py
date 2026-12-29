@@ -61,11 +61,15 @@ LOCAL_IMAGES = not FTP_PASS and os.getenv("SCORM_FTP_HOST", "").strip().lower() 
 }
 LOCAL_IMAGE_DIR = Path(__file__).resolve().parent.parent / ".local_uploads" / "event-logos"
 LOCAL_IMAGE_URL = os.getenv("LOCAL_API_URL", "http://127.0.0.1:8000").rstrip("/") + "/local-event-logos"
-_LOCAL_IMAGE_NAME = re.compile(r"evento-\d+-(logo|icone|apoio)-[0-9a-f]{12}\.(png|jpg|webp|svg|ico)")
+_LOCAL_IMAGE_NAME = re.compile(
+    r"(evento-\d+-(logo|icone|apoio)|trilha-\d+-capa)-[0-9a-f]{12}\.(png|jpg|webp|svg|ico)"
+)
 SHOW_IN_CHOOSER_NEEDS_SLUG = (
     "Defina o endereço (slug) do evento antes de mostrá-lo na escolha de ambiente."
 )
 SVG_ONLY_MASTER = "Só o administrador mestre envia imagem SVG. Use PNG, JPG, WEBP ou ICO."
+EVENT_CODE_IN_USE = "Esse código de evento já está em uso."
+EVENT_CODE_TOO_LONG = "O código do evento aceita até 50 caracteres."
 
 
 def _normalize_slug(value):
@@ -84,17 +88,42 @@ def _serialize_event(event, db=None):
     return serialize_event(event, db)
 
 
-def store_event_image(event_id, kind, extension, data):
-    """Grava a imagem do evento e devolve a URL pública.
+def _admin_event(event, db):
+    """Evento para o painel: o de ``_serialize_event`` mais o código e a descrição.
+
+    Só para rotas do painel; ``_serialize_event`` também responde a rota pública do slug.
+    """
+    return {**_serialize_event(event, db), "code": event.code, "description": event.description}
+
+
+def _clean_text(value):
+    """Texto sem espaços nas pontas; vazio vira ``None``."""
+    return (value or "").strip() or None
+
+
+def _event_code_refusal(db, code, event_id=None):
+    """Por que ``code`` não pode ser usado por ``event_id``; ``None`` quando pode.
+
+    Compara sem diferenciar maiúsculas e conta os eventos arquivados.
+    """
+    if not code:
+        return None
+    if len(code) > Event.code.type.length:
+        return EVENT_CODE_TOO_LONG
+    query = db.query(Event.id).filter(func.lower(Event.code) == func.lower(code))
+    if event_id is not None:
+        query = query.filter(Event.id != event_id)
+    return EVENT_CODE_IN_USE if query.first() else None
+
+
+def store_image(filename, data):
+    """Grava uma imagem já validada e devolve a URL pública.
 
     Em produção vai por FTP; com ``LOCAL_IMAGES`` fica em ``LOCAL_IMAGE_DIR``.
-
-    ``kind`` é ``logo``, ``icone`` ou ``apoio`` e entra no nome do arquivo
-    (``evento-{id}-{kind}-{aleatório}{ext}``). Levanta a exceção do FTP em
+    ``filename`` vem de ``build_image_filename``. Levanta a exceção do FTP em
     falha. Lê as constantes ``FTP_*`` do módulo em cada chamada porque a
     homologação (``staging_main``) as troca depois da importação.
     """
-    filename = build_image_filename(event_id, kind, extension)
     if LOCAL_IMAGES:
         LOCAL_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
         (LOCAL_IMAGE_DIR / filename).write_bytes(data)
@@ -110,6 +139,14 @@ def store_event_image(event_id, kind, extension, data):
         data=data,
     )
     return f"{PUBLIC_LOGO_URL}/{filename}"
+
+
+def store_event_image(event_id, kind, extension, data):
+    """Grava a imagem do evento e devolve a URL pública (ver ``store_image``).
+
+    ``kind`` é ``logo``, ``icone`` ou ``apoio`` e entra no nome do arquivo.
+    """
+    return store_image(build_image_filename(event_id, kind, extension), data)
 
 
 @router.get("/local-event-logos/{filename}")
@@ -142,11 +179,10 @@ def _get_open_event(db, event_id):
     return event
 
 
-async def _host_upload(event_id, kind, label, file, current_user):
-    """Valida o arquivo enviado, hospeda e devolve a URL pública.
+async def read_image_upload(file, current_user):
+    """Valida o arquivo de imagem enviado e devolve ``(extensão, bytes)``.
 
-    ``label`` é o nome da imagem na mensagem de erro (ex.: ``"o ícone"``).
-    Levanta ``ImageValidationError`` para tipo, tamanho, falha do FTP ou SVG
+    Levanta ``ImageValidationError`` para tipo, tamanho, arquivo vazio ou SVG
     enviado por quem não é o mestre.
     """
     extension = validate_image_type(file.content_type)
@@ -157,6 +193,17 @@ async def _host_upload(event_id, kind, label, file, current_user):
     # carregar um arquivo gigante inteiro na memória.
     data = await file.read(MAX_IMAGE_BYTES + 1)
     validate_image_size(data)
+    return extension, data
+
+
+async def _host_upload(event_id, kind, label, file, current_user):
+    """Valida o arquivo enviado, hospeda e devolve a URL pública.
+
+    ``label`` é o nome da imagem na mensagem de erro (ex.: ``"o ícone"``).
+    Levanta ``ImageValidationError`` para tipo, tamanho, falha do FTP ou SVG
+    enviado por quem não é o mestre.
+    """
+    extension, data = await read_image_upload(file, current_user)
     try:
         return store_event_image(event_id, kind, extension, data)
     except Exception as error:
@@ -182,11 +229,19 @@ def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admi
         db.close()
         return {"success": False, "message": SHOW_IN_CHOOSER_NEEDS_SLUG}
 
+    code = _clean_text(data.code)
+    refusal = _event_code_refusal(db, code)
+    if refusal:
+        db.close()
+        return {"success": False, "message": refusal}
+
     event = Event(
         name=data.name,
         logo_url=logo_url,
         icon_url=icon_url,
         slug=slug,
+        code=code,
+        description=_clean_text(data.description),
         color_primary=data.color_primary,
         color_secondary=data.color_secondary,
         item_name=data.item_name,
@@ -200,7 +255,7 @@ def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admi
     touch_catalog(db)
     db.commit()
     db.refresh(event)
-    result = _serialize_event(event, db)
+    result = _admin_event(event, db)
     db.close()
 
     return result
@@ -216,7 +271,7 @@ def list_events(scope: Scope = Depends(require_capability("admin_read"))):
     events = query.all()
 
     result = [
-        {**_serialize_event(e, db), "created_at": e.created_at}
+        {**_admin_event(e, db), "created_at": e.created_at}
         for e in events
     ]
 
@@ -276,6 +331,17 @@ def update_event(event_id: int, data: EventUpdateRequest, scope: Scope = Depends
             db.close()
             return {"success": False, "message": "Esse endereço do evento já está em uso."}
         event.slug = slug
+
+    if data.code is not None:
+        code = _clean_text(data.code)
+        refusal = _event_code_refusal(db, code, event_id)
+        if refusal:
+            db.close()
+            return {"success": False, "message": refusal}
+        event.code = code
+
+    if data.description is not None:
+        event.description = _clean_text(data.description)
 
     if data.color_primary is not None:
         event.color_primary = data.color_primary

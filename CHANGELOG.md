@@ -5,6 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
+## 2026-12-29 · Bloco 23 implementado: painel do administrador com a marca
+**Estado:** pendente
+
+Fases 00 a 09 e 12 a 22 implementadas e verificadas (10 e 11 dispensadas): 00 APROVADO, as demais APROVADO COM RESSALVAS; 02, 16, 17 e 21 precisaram de um retrabalho. Ressalvas de cada fase em `_plan/Verificacao/Bloco_23/`. Backend com 873 testes e frontend com 644; testes de navegador só no Chrome, em cópias, porque não há Edge. Nada publicado: antes da API nova, rodar `migrate_add_track_editing.py`, `migrate_add_event_fields.py` e `migrate_add_email_rules.py` (VPS: ver Bloco X); o frontend vai depois, à mão. Ficaram fora deste commit `painel.csv`, `fila.csv`, `indice.md`, `NEXT.md` e `README.md`, que têm mudanças de outro trabalho.
+
+```
+git add CHANGELOG.md backend/ docs/RISE360_PROGRESSO.md src/components/EventImageField.jsx src/components/admin/ src/pages/AdminPage.jsx src/pages/admin/ src/utils/ tests/ _plan/Implementacao/Bloco_23/ _plan/Implementacao/Bloco_X/pendencias_vps.md _plan/Retorno/Bloco_23/ _plan/Verificacao/Bloco_23/
+git commit -m "feat: novo painel do administrador com a marca (Bloco 23)
+
+- abas Inicio, Alunos, Cursos, Trilhas, Eventos, Frequencia, Turmas e Regras no visual novo
+- trilhas criadas e editadas na tela; curso com capitulos, ferramenta, trilhas e retencao
+- cadastro em lote por JSON e campos novos de evento e aula
+- backend com regras de e-mail e lembrete; 3 migracoes novas, rodar antes da API
+- verificado com ressalvas; testes de navegador so no Chrome"
+git push
+```
+
+---
+
 ## 2026-12-28 · Bloco 23 Fase 01: base visual e barra do modo admin
 **Estado:** commitado (c4580ba)
 
@@ -26,7 +45,7 @@ git push
 ---
 
 ## 2026-12-28 · Fases 02 a 21 do Bloco 23 revistas contra o painel_admin_v2 (estilo V4)
-**Estado:** pendente
+**Estado:** commitado (7e78085)
 
 Planejamento, sem código. As Fases 02 a 21 passam a apontar para `modelos/painel_admin_v2.html`, estilo V4 (a Fase 01 não foi tocada: já estava em implementação). Acrescentado, fase a fase, o que o v2 tem de novo: campos obrigatórios com `*` e mensagem curta (Fases 03, 05, 13, 14 e 16), lote sem seletor de modo (Fases 04 e 15), sem selo `Com SCORM` (Fases 05 e 06), arquivar evento sem `Restaurar` e sem o bloco de header (Fase 07). Nova Fase 22 (última do bloco): varredura de sobras no front-end do painel, com remoção do que for provadamente sem uso. README do bloco e dúvida 19 acertados. Fora do v2, por decisão anterior: `Pareadores`, `Permissões admin`, pílula `Visão do aluno` solta.
 
@@ -46,7 +65,7 @@ git push
 ---
 
 ## 2026-12-28 · Bloco 22 backend: prioridade, troca de concessão e poderes retirados
-**Estado:** pendente
+**Estado:** commitado (d4839c7)
 
 Backend do Bloco 22. Fases 01 e 02 com Retorno e Verificação APROVADO. Fase 03 com código, migração e testes, mas sem Retorno nem Verificação. Fase 04 não feita: `/roles/permissions` ainda não existe. Suíte completa do backend: 746 testes, OK. A migração `migrate_add_role_permission_removals.py` não foi rodada em nenhum banco.
 

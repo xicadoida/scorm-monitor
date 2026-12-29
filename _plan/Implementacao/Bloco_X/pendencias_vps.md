@@ -20,6 +20,10 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 17 | Backup; `migrate_add_student_preferences.py` (exige a C1-02); publicar o backend (Fase 01) antes do frontend das Fases 02 e 03 |
 | 20 | Backup; `migrate_add_role_grants.py` (cria `class_groups.event_id`) e `migrate_add_course_comments.py` **antes** de publicar o código; publicar o backend (Fases 02 a 06) antes do frontend das Fases 07 e 08 |
 | 12 (Fase 03) | Backup; `migrate_student_preferences_many_areas.py` (troca a chave de `student_area_preferences`; depois de `migrate_add_student_preferences.py`); publicar o backend antes do frontend das Fases 04 e 05 |
+| 23 (Fase 12) | Backup; `migrate_add_track_editing.py --database <caminho absoluto> --confirm-target <o mesmo>`, antes de reiniciar a API (sem ela as rotas que leem trilhas falham) |
+| 23 (Fase 16) | Backup; `migrate_add_event_fields.py` (código e descrição do evento, horas da aula), antes de reiniciar a API |
+| 23 (Fase 17) | Backup; `migrate_add_email_rules.py`; variável `PUBLIC_API_URL` (ver `backend/.env.example`) |
+| 23 (Fases 13 a 21) | Publicar o backend antes do frontend: as telas de trilhas, janela do curso, lote, regras de e-mail e retenção dependem de rotas novas |
 
 Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py`, `migrate_add_estado_acesso.py`, `migrate_add_contrato_catalogo.py` e `migrate_add_student_preferences.py`, e só então reiniciar a API.
 

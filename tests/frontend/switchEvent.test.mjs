@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import {
   buildEnvironmentOptions,
   pathForEvent,
@@ -129,10 +128,4 @@ test('evento da sessao e atualizado pelo id, sem mexer em outra sessao', () => {
   assert.equal(withFreshEvent(student, { detail: 'erro' }), student)
   const platform = { student_code: 'A' }
   assert.equal(withFreshEvent(platform, [{ id: 1 }]), platform)
-})
-
-test('criar e editar evento mostram as mesmas opcoes de exibicao', () => {
-  const admin = readFileSync(new URL('../../src/pages/AdminPage.jsx', import.meta.url), 'utf8')
-  assert.match(admin, /renderDisplayCheckboxes\(eventForm, setEventForm\)/)
-  assert.match(admin, /renderDisplayCheckboxes\(eventEditForm, setEventEditForm\)/)
 })

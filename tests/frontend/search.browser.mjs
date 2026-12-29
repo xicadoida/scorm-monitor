@@ -139,8 +139,8 @@ try {
     await page.getByRole('button', { name: 'Conteúdo', exact: true }).click()
     await page.getByRole('button', { name: 'Cursos', exact: true }).click()
     const input = page.getByPlaceholder('Pesquisar por título, código, evento ou ferramenta')
-    const cards = () => page.locator('.admin-course-card strong').allTextContents()
-    await page.locator('.admin-course-card').first().waitFor({ timeout: 15000 })
+    const cards = () => page.locator('.adm-course strong').allTextContents()
+    await page.locator('.adm-course').first().waitFor({ timeout: 15000 })
     for (const [text, expected] of [
       ['curso_001', ['Ética com IA']], ['CURSO_0', ['Ética com IA']], ['pesq-02', ['Deep Research']],
       ['research', ['Deep Research']], ['evento fict', ['Deep Research']], ['gemini', ['Ética com IA']],

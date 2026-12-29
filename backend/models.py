@@ -5,6 +5,7 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -25,6 +26,9 @@ COURSE_TYPES = ("theoretical", "workshop")
 PUBLICATION_STATES = ("pending", "published", "hidden")
 # Tipo de acesso de curso e trilha.
 ACCESS_TYPES = ("open", "closed", "paid")
+# Relação entre os cursos de uma trilha, na tela: ordem livre, em sequência ou
+# pré-requisitos por curso. É só informação: a API não bloqueia curso por ela.
+COURSE_RELATIONS = ("free", "sequential", "prerequisites")
 
 # Cargos gravados em ``role_grants``. O administrador mestre não entra: é quem
 # está em ``ADMIN_EMAILS``. O que cada cargo pode fazer está em ``access_control``.
@@ -36,6 +40,12 @@ ROLES = PLATFORM_ROLES + EVENT_ROLES
 COMMENT_ABOUT = ("curso", "essentials", "hands_on")
 COMMENT_VISIBILITY = ("admin", "public")  # só administradores, ou também os alunos
 COMMENT_MAX_LENGTH = 1000
+
+# Regras de e-mail automático, por camada: as do IAClube têm um texto só; as de
+# evento têm texto e liga/desliga por evento.
+PLATFORM_EMAIL_RULES = ("lembrete_acesso", "proximo_curso_trilha")
+EVENT_EMAIL_RULES = ("convite_evento", "lembrete_acesso_evento")
+EMAIL_RULES = PLATFORM_EMAIL_RULES + EVENT_EMAIL_RULES
 
 
 def _publication_access_checks(table_name):
@@ -147,7 +157,15 @@ class Tool(_LearningCatalogEntity, Base):
 class Track(_LearningCatalogEntity, Base):
     __tablename__ = "tracks"
     __table_args__ = (
-        _learning_catalog_checks(__tablename__) + _publication_access_checks(__tablename__)
+        _learning_catalog_checks(__tablename__)
+        + _publication_access_checks(__tablename__)
+        + (
+            # migrate_add_track_editing.py repete este CHECK.
+            CheckConstraint(
+                f"course_relation IS NULL OR course_relation IN {COURSE_RELATIONS}",
+                name="ck_tracks_course_relation",
+            ),
+        )
     )
     # Área única da trilha (areas.json); NULL = ainda sem área. Preenchida por
     # migrate_add_track_area.py.
@@ -163,6 +181,14 @@ class Track(_LearningCatalogEntity, Base):
     access = Column(String(20), nullable=False, default="open", server_default="open")
     # NULL = trilha sem evento. Sem FK, como ``courses.event_id``.
     event_id = Column(Integer, nullable=True, index=True)
+    # Ficha editada no painel (migrate_add_track_editing.py); NULL = não informado.
+    summary = Column(String(500), nullable=True)
+    description = Column(Text, nullable=True)
+    image_url = Column(String(500), nullable=True)
+    course_relation = Column(String(20), nullable=True)  # um de COURSE_RELATIONS
+    # Preenchido = trilha arquivada ("apagada"): some das telas, mas a linha, o
+    # histórico e o código continuam.
+    archived_at = Column(DateTime, nullable=True)
 
 
 class LearningProfile(_LearningCatalogEntity, Base):
@@ -356,6 +382,10 @@ class Event(Base):
     # Ícone exibido no círculo da tela de escolha de ambiente.
     icon_url = Column(String(500), nullable=True)
     slug = Column(String(100), unique=True, nullable=True, index=True)
+    # Identificação interna do painel. Não é o ``slug`` (o endereço do evento) e não vai
+    # para as respostas do aluno; o mesmo vale para ``description``.
+    code = Column(String(50), unique=True, nullable=True, index=True)
+    description = Column(Text, nullable=True)
     color_primary = Column(String(20), nullable=True)
     color_secondary = Column(String(20), nullable=True)
     # nome usado no lugar de "Curso" nos textos da plataforma (ex: "Módulo")
@@ -566,6 +596,8 @@ class AttendanceModulePart(Base):
     course_code = Column(String(100), nullable=True)
     label = Column(String(255), nullable=True)
     date = Column(Date, nullable=True)
+    # Carga horária da aula, com fração (1,5). O total do evento é somado na hora, não gravado.
+    hours = Column(Float, nullable=True)
     position = Column(Integer, default=0)
     active = Column(Boolean, default=True, nullable=False, index=True)
     archived_at = Column(DateTime, nullable=True, index=True)
@@ -685,4 +717,76 @@ class CourseComment(Base):
     __table_args__ = (
         CheckConstraint(f"about IN {COMMENT_ABOUT}", name="ck_course_comments_about"),
         CheckConstraint(f"visibility IN {COMMENT_VISIBILITY}", name="ck_course_comments_visibility"),
+    )
+
+
+class EmailRuleSetting(Base):
+    """Liga/desliga e texto próprio de uma regra de e-mail.
+
+    Sem linha, a regra está desligada e usa o texto padrão
+    (``email_templates.RULES``). ``subject``, ``title``, ``body``, ``button`` e
+    ``footer`` nulos também significam padrão. ``event_id`` é nulo nas regras do
+    IAClube. Criada por ``migrate_add_email_rules.py``, que repete este esquema.
+    """
+    __tablename__ = "email_rule_settings"
+
+    id = Column(Integer, primary_key=True)
+    rule_key = Column(String(40), nullable=False)
+    # Sem FK, como ``courses.event_id``.
+    event_id = Column(Integer, nullable=True)
+    enabled = Column(Boolean, nullable=False, default=False, server_default="0")
+    subject = Column(String(200), nullable=True)
+    title = Column(String(200), nullable=True)
+    body = Column(Text, nullable=True)
+    button = Column(String(60), nullable=True)
+    footer = Column(String(500), nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # ``student_code`` de quem gravou por último.
+    updated_by = Column(String(100), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(f"rule_key IN {EMAIL_RULES}", name="ck_email_rule_settings_rule"),
+        CheckConstraint(
+            f"(rule_key IN {PLATFORM_EMAIL_RULES} AND event_id IS NULL) "
+            f"OR (rule_key IN {EVENT_EMAIL_RULES} AND event_id IS NOT NULL)",
+            name="ck_email_rule_settings_scope",
+        ),
+        # ``coalesce``: NULL não colide com NULL num índice único.
+        Index("uq_email_rule_settings_rule_event", rule_key, func.coalesce(event_id, 0), unique=True),
+    )
+
+
+class EmailOptout(Base):
+    """Endereço que pediu para não receber os e-mails das regras."""
+    __tablename__ = "email_optouts"
+
+    # Normalizado: minúsculas, sem espaços nas pontas.
+    email = Column(String(255), primary_key=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class EmailSendLog(Base):
+    """Um envio de uma regra a um endereço; o envio de teste não entra."""
+    __tablename__ = "email_send_log"
+
+    id = Column(Integer, primary_key=True)
+    rule_key = Column(String(40), nullable=False)
+    event_id = Column(Integer, nullable=True)
+    email = Column(String(255), nullable=False)
+    sent_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # Verdadeiro = enviado; falso = o provedor recusou. Nulo = envio iniciado e
+    # sem resultado gravado: conta como recebido, para não mandar duas vezes.
+    success = Column(Boolean, nullable=True)
+    # Verdadeiro enquanto o envio impede repetir; nulo depois que a janela vence
+    # ou o provedor recusa. O índice único abaixo deixa só uma linha assim por
+    # regra, evento e endereço (NULL não colide), mesmo com pedidos simultâneos.
+    holds_window = Column(Boolean, nullable=True)
+
+    __table_args__ = (
+        Index("ix_email_send_log_rule_email", rule_key, email),
+        Index(
+            "uq_email_send_log_window",
+            rule_key, func.coalesce(event_id, 0), email, holds_window,
+            unique=True,
+        ),
     )

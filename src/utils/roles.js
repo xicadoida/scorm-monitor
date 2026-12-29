@@ -12,7 +12,7 @@ export const ROLE_LABELS = {
 /** Cargos que valem num evento só; os outros valem na plataforma inteira. */
 export const EVENT_ROLES = ['admin_evento', 'professor', 'empresa']
 
-const ALL_TABS = ['alunos', 'cursos', 'turmas', 'frequencia', 'eventos', 'acessos']
+const ALL_TABS = ['inicio', 'alunos', 'cursos', 'trilhas', 'turmas', 'frequencia', 'eventos', 'acessos', 'regras']
 
 // `shows` é o que aparece na tela; com `readOnly`, o que escreve aparece desligado.
 // roles: seção Cargos. accountActions: cadastrar, renomear, redefinir senha, excluir conta.
@@ -73,11 +73,17 @@ export function panelAccess(account) {
     ? account.roles.filter(item => item.role === 'admin_evento').map(item => String(item.event_id))
     : null
   const alsoViews = managed !== null && account.roles.some(item => item.role === 'consulta')
+  // Os e-mails valem em todos os ambientes: só quem administra a plataforma inteira, como na API.
+  const managesRules = profile === 'master' || profile === 'delegate'
 
   return {
     profile,
     canOpen: profile !== null,
-    tabs: profile === null ? [] : ALL_TABS.filter(tab => profile !== 'viewer' || tab !== 'acessos'),
+    // Trilhas são conteúdo da plataforma: quem só administra um evento não tem a aba.
+    tabs: profile === null ? [] : ALL_TABS
+      .filter(tab => profile !== 'viewer' || tab !== 'acessos')
+      .filter(tab => tab !== 'trilhas' || shows.platformContent)
+      .filter(tab => tab !== 'regras' || managesRules),
     readOnly: profile === 'viewer',
     shows,
     coversEvent: eventId => managed === null || managed.includes(String(eventId)),

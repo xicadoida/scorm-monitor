@@ -67,8 +67,10 @@ def _validate_schema(connection):
         cols = {row[1]: row for row in connection.execute(f'PRAGMA table_info("{table}")')}
         # tracks e learning_profiles podem ter a coluna opcional area_id
         # (migrate_add_track_area.py) e tracks, a theme
-        # (migrate_add_trilha_ficha.py) e publication, access e event_id
-        # (migrate_add_estado_acesso.py); o importador não preenche nenhuma.
+        # (migrate_add_trilha_ficha.py), publication, access e event_id
+        # (migrate_add_estado_acesso.py) e summary, description, image_url,
+        # course_relation e archived_at (migrate_add_track_editing.py); o
+        # importador não preenche nenhuma.
         # tools pode ter has_slug (migrate_add_contrato_catalogo.py), que fica
         # no padrão do banco.
         allowed = {"id", "code", "name", "active"}
@@ -77,7 +79,9 @@ def _validate_schema(connection):
         if table in ("tracks", "learning_profiles") and "area_id" in cols:
             allowed = allowed | {"area_id"}
         if table == "tracks":
-            allowed = allowed | ({"theme", "publication", "access", "event_id"} & set(cols))
+            allowed = allowed | ({"theme", "publication", "access", "event_id", "summary",
+                                  "description", "image_url", "course_relation",
+                                  "archived_at"} & set(cols))
         if set(cols) != allowed or cols["id"][5] != 1:
             raise ValueError(f"{table}: esquema C1 incompativel")
         if any(not cols[name][3] for name in ("code", "name", "active")):

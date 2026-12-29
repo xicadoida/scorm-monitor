@@ -47,6 +47,8 @@ OWN_ACCOUNT_WRITES = {
     ("POST", "/auth/reset-password"),
     ("POST", "/auth/change-password"),
     ("POST", "/auth/change-email"),
+    # Pública: quem autoriza é o token assinado do próprio e-mail.
+    ("POST", "/email/optout"),
     ("POST", "/sessions/start"),
     ("POST", "/sessions/{session_id}/update"),
     ("POST", "/sessions/{session_id}/finish"),
@@ -357,7 +359,7 @@ class WriteTests(ViewsTestCase):
             "event_id": self.event_ids["a"], "module_id": 1, "part_id": self.part_ids["a"],
             "class_id": self.class_ids[0], "grant_id": self.grant_ids["empresa"],
             "logo_id": 1, "email": email_of("aluno_a"), "code": "T1", "session_id": 1,
-            "comment_id": 1,
+            "comment_id": 1, "rule": "lembrete_acesso",
         }
         found = []
         for route in self.app.routes:

@@ -7,13 +7,26 @@ from models import (
     AttendanceModulePart,
     Course,
     CourseChapter,
+    CourseTool,
     Enrollment,
     CourseSession,
     Event,
     ScormPublication,
     Student,
+    Tool,
+    Track,
+    TrackCourse,
 )
-from schemas import CourseCreateRequest, CourseUpdateRequest, PublicationUpdateRequest
+from schemas import (
+    CourseContentRequest,
+    CourseCreateRequest,
+    CourseUpdateRequest,
+    PendingCourseCreateRequest,
+    PublicationUpdateRequest,
+)
+# A conversão do arquivo de catálogo para o banco é a mesma do importador.
+import load_catalog_json_local as catalog_json
+from import_catalog_json import LoadError, code_from_title, _resolve_events
 from catalog_utils import (
     load_course_catalog_labels,
     load_track_labels_for_courses,
@@ -26,6 +39,7 @@ from auth_utils import (
     require_in_scope,
     require_master,
 )
+from chapter_retention import chapter_retention, worst_drop
 from course_pairs import pair_fields
 from event_utils import (
     course_is_available_for_event,
@@ -33,14 +47,14 @@ from event_utils import (
     serialize_event,
     student_can_access_course,
 )
-from routes.tracks import published_filters, visible_scorm_path
+from routes.tracks import listable_track_filters, published_filters, visible_scorm_path
 
 import os
 from scorm_package import InvalidPackage, prepare_package, validate_course_code
 import ftplib
 import tempfile
 from starlette.concurrency import run_in_threadpool
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course, Remote
 
@@ -260,9 +274,117 @@ def create_course(data: CourseCreateRequest, _: CurrentUser = Depends(require_ma
     }
 
 
+def _link_named_tools(db, course, tools):
+    """Liga o curso novo às ferramentas do item, criando as que o catálogo não tem.
+
+    Casa pelo código do importador ou, na falta, pelo nome sem diferenciar
+    maiúsculas; a ferramenta que já existe não é alterada. ``Course.tool``
+    recebe os nomes, porque o cartão do painel e o do site ainda o leem.
+    """
+    known = db.query(Tool).all()
+    by_code = {row.code: row for row in known}
+    by_name = {row.name.casefold(): row for row in known}
+    linked = []
+    for tool in tools:
+        code = catalog_json._tool_code(tool)
+        row = by_code.get(code) or by_name.get(tool["name"].casefold())
+        if row is None:
+            row = Tool(
+                code=code, name=catalog_json.TOOL_NAMES.get(code, tool["name"]),
+                has_slug=bool(tool["slug"]),
+            )
+            db.add(row)
+            db.flush()
+            by_code[code] = by_name[row.name.casefold()] = row
+        if row not in linked:
+            linked.append(row)
+    db.add_all(CourseTool(course_id=course.id, tool_id=row.id) for row in linked)
+    course.tool = ", ".join(row.name for row in linked)[:255] or None
+
+
+@router.post("/courses/pending")
+def create_pending_course(data: PendingCourseCreateRequest, _: CurrentUser = Depends(require_master)):
+    """Cria um curso sem arquivo SCORM a partir de um item do catálogo. Só o mestre.
+
+    Corpo: ``PendingCourseCreateRequest``. O curso nasce ``pending`` e
+    ``coming_soon``, sem ``scorm_path``, com o ``slug`` em ``source_key``; o
+    arquivo vai depois por ``POST /courses/{code}/replace-file``. Resposta:
+    ``{"success": true, "course_code", "slug", "publication": "pending"}``. 409
+    se o ``slug`` ou o código já existe (nada é alterado) e 422 para evento ou
+    capítulo que não entra.
+    """
+    item = data.model_dump()
+    try:
+        chapters = catalog_json._chapters(item) or []
+    except LoadError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    taken_detail = f"Já existe um curso com o slug '{data.slug}'. Nada foi alterado."
+
+    db = SessionLocal()
+    try:
+        if db.query(Course.id).filter(
+            or_(Course.source_key == data.slug, Course.course_code == data.slug)
+        ).first() or db.get(ScormPublication, data.slug) is not None:
+            raise HTTPException(status_code=409, detail=taken_detail)
+
+        report = {"refused": []}
+        accepted = _resolve_events(
+            db, [{"slug": data.slug, "event": data.event or None}], "slug", "curso", report,
+        )
+        if not accepted:
+            raise HTTPException(status_code=422, detail=f"{report['refused'][0][0]}.")
+        event_id = accepted[0][1]
+        if not _has_active_event_reference(db, event_id):
+            raise HTTPException(status_code=422, detail="Evento não encontrado ou inativo.")
+
+        taken = {
+            value.casefold()
+            for row in db.query(Course.course_code, Course.source_key)
+            for value in row if value
+        }
+        taken |= {code.casefold() for (code,) in db.query(ScormPublication.course_code)}
+        code = data.course_code or code_from_title(data.name, taken)
+        if code.casefold() in taken:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Código de curso já utilizado: '{code}'. Use um código novo. Nada foi alterado.",
+            )
+
+        course = Course(
+            title=data.name, course_code=code, source_key=data.slug,
+            publication="pending", access=data.access or "open", catalog_status="coming_soon",
+            active=True, event_id=event_id, description=data.description or None,
+            short_description=data.short_description or None, course_type=data.type,
+            duration_hours=catalog_json._duration_hours(data.duration_minutes),
+            color_primary=data.color_primary, passing_score=data.passing_score,
+            created_at=datetime.utcnow(),
+        )
+        db.add(course)
+        db.flush()
+        db.add_all(
+            CourseChapter(course_id=course.id, position=number, title=name)
+            for number, name in chapters
+        )
+        _link_named_tools(db, course, item["tools"])
+        touch_catalog(db)
+        db.commit()
+    except IntegrityError as error:
+        # Duas criações ao mesmo tempo passam pela consulta; a restrição única barra.
+        db.rollback()
+        raise HTTPException(status_code=409, detail=taken_detail) from error
+    finally:
+        db.close()
+
+    return {"success": True, "course_code": code, "slug": data.slug, "publication": "pending"}
+
+
 @router.get("/courses")
 def list_courses(scope: Scope = Depends(require_capability("admin_read"))):
-    """Lista os cursos, inclusive arquivados, dos ambientes ao alcance de quem pede."""
+    """Lista os cursos, inclusive arquivados, dos ambientes ao alcance de quem pede.
+
+    ``slug`` é a identidade do curso no catálogo (``source_key`` ou, sem ele, o
+    código): é por ele que um JSON de trilha cita o curso.
+    """
     db = SessionLocal()
     query = db.query(Course)
     if not scope.all_environments:
@@ -274,6 +396,7 @@ def list_courses(scope: Scope = Depends(require_capability("admin_read"))):
             "id": c.id,
             "title": c.title,
             "course_code": c.course_code,
+            "slug": c.source_key or c.course_code,
             "scorm_path": c.scorm_path,
             "active": c.active,
             "archived_at": c.archived_at,
@@ -455,6 +578,269 @@ def get_course_detail(course_code: str, current_user: CurrentUser = Depends(get_
         }
     finally:
         db.close()
+
+
+def _course_tracks(db, course_id):
+    """``(id, code, name)`` das trilhas do curso que o painel mostra e altera, por código.
+
+    Só trilha da plataforma, ativa e não arquivada; o vínculo com as outras não
+    aparece nem é tocado.
+    """
+    return (
+        db.query(Track.id, Track.code, Track.name)
+        .join(TrackCourse, TrackCourse.track_id == Track.id)
+        .filter(TrackCourse.course_id == course_id, *listable_track_filters(is_admin=True))
+        .order_by(Track.code)
+        .all()
+    )
+
+
+@router.get("/courses/tools")
+def list_course_tools(_: Scope = Depends(require_capability("admin_read"))):
+    """Ferramentas de IA ativas do catálogo, por nome: ``[{"code", "name"}]``."""
+    with SessionLocal() as db:
+        tools = db.query(Tool.code, Tool.name).filter(Tool.active.is_(True)).all()
+    return [
+        {"code": code, "name": name}
+        for code, name in sorted(tools, key=lambda tool: (tool.name.casefold(), tool.code))
+    ]
+
+
+def _retention_by_course(db, chapter_titles):
+    """Barras de retenção de cada curso de ``chapter_titles`` (código -> títulos dos capítulos).
+
+    Entram as sessões das contas ativas; a regra de quem conta é a de ``chapter_retention``.
+    """
+    students = {code: {} for code in chapter_titles}
+    rows = (
+        db.query(
+            CourseSession.course_id,
+            CourseSession.student_id,
+            CourseSession.status,
+            CourseSession.completed,
+            CourseSession.suspend_data,
+            CourseSession.started_at,
+            CourseSession.updated_at,
+        )
+        .join(Student, Student.student_code == CourseSession.student_id)
+        .filter(CourseSession.course_id.in_(list(chapter_titles)), Student.active.is_(True))
+        .order_by(CourseSession.id)
+    )
+    for row in rows:
+        students[row.course_id].setdefault(row.student_id, []).append(row)
+    return {
+        code: chapter_retention(titles, students[code].values())
+        for code, titles in chapter_titles.items()
+    }
+
+
+@router.get("/courses/retention")
+def list_retention_drops(scope: Scope = Depends(require_capability("admin_read"))):
+    """Maior queda de retenção de cada curso ativo no alcance, para o Início do painel.
+
+    Resposta: ``{"drops": [{"course_code", "chapter", "points"}]}``, só com os cursos que têm
+    queda destacada; ``chapter`` é o capítulo em que os alunos caem. Nenhum dado de aluno sai.
+    """
+    with SessionLocal() as db:
+        query = (
+            db.query(Course.course_code, CourseChapter.title)
+            .join(CourseChapter, CourseChapter.course_id == Course.id)
+            .filter(Course.active.is_(True), Course.archived_at.is_(None))
+            .order_by(Course.course_code, CourseChapter.position)
+        )
+        if not scope.all_environments:
+            query = query.filter(Course.event_id.in_(scope.event_ids))
+        chapter_titles = {}
+        for code, title in query:
+            chapter_titles.setdefault(code, []).append(title)
+        retention = _retention_by_course(db, chapter_titles)
+    drops = []
+    for code, bars in retention.items():
+        drop = worst_drop(bars)
+        if drop:
+            drops.append({"course_code": code, "chapter": drop[0], "points": drop[1]})
+    return {"drops": drops}
+
+
+@router.get("/courses/{course_code}/panel")
+def get_course_panel(course_code: str, scope: Scope = Depends(require_capability("admin_read"))):
+    """O que a janela do curso mostra além de ``GET /courses``, para quem lê o painel.
+
+    Resposta: ``{"chapters": [título], "tools": [código da ferramenta ativa
+    ligada], "tracks": [{"code", "name"}], "enrolled", "completed", "retention":
+    [{"percent", "drop"}] | null}``.
+
+    ``enrolled`` conta as contas ativas com matrícula ativa no curso;
+    ``completed``, quantas delas têm alguma sessão ``passed`` nele (a regra de
+    ``journey.is_course_completed``). ``retention`` tem uma barra por capítulo
+    (``chapter_retention.chapter_retention``) e é ``null`` sem dado. Nenhum dado
+    de aluno sai. 403 fora do alcance e 404 se o curso não existe.
+    """
+    db = SessionLocal()
+    try:
+        course = db.query(Course).filter(Course.course_code == course_code).first()
+        require_in_scope(scope, course.event_id if course else None)
+        if course is None:
+            raise HTTPException(status_code=404, detail="Curso não encontrado.")
+
+        enrolled = (
+            db.query(Enrollment.student_code)
+            .join(Student, Student.student_code == Enrollment.student_code)
+            .filter(
+                Enrollment.course_code == course_code,
+                Enrollment.active.is_(True),
+                Student.active.is_(True),
+            )
+            .distinct()
+        )
+        completed = (
+            db.query(CourseSession.student_id)
+            .filter(
+                CourseSession.course_id == course_code,
+                CourseSession.status == "passed",
+                CourseSession.student_id.in_(enrolled.scalar_subquery()),
+            )
+            .distinct()
+        )
+        chapters = (
+            db.query(CourseChapter.title)
+            .filter(CourseChapter.course_id == course.id)
+            .order_by(CourseChapter.position)
+        )
+        tools = (
+            db.query(Tool.code)
+            .join(CourseTool, CourseTool.tool_id == Tool.id)
+            .filter(CourseTool.course_id == course.id, Tool.active.is_(True))
+            .order_by(Tool.name, Tool.code)
+        )
+        titles = [title for (title,) in chapters]
+        return {
+            "chapters": titles,
+            "retention": _retention_by_course(db, {course_code: titles})[course_code],
+            "tools": [code for (code,) in tools],
+            "tracks": [
+                {"code": code, "name": name} for _, code, name in _course_tracks(db, course.id)
+            ],
+            "enrolled": enrolled.count(),
+            "completed": completed.count(),
+        }
+    finally:
+        db.close()
+
+
+def _set_chapters(db, course_id, titles):
+    """Troca os capítulos do curso; ``position`` começa em 1, na ordem recebida."""
+    db.query(CourseChapter).filter(CourseChapter.course_id == course_id).delete()
+    db.add_all(
+        CourseChapter(course_id=course_id, position=position, title=title)
+        for position, title in enumerate(titles, start=1)
+    )
+
+
+def _set_tool(db, course, code):
+    """Deixa o curso com a ferramenta ``code`` (ou nenhuma); 422 se ela não existe.
+
+    Grava também o nome em ``Course.tool``, que o cartão do site e
+    ``GET /courses/public`` ainda leem. O vínculo com ferramenta inativa, que a
+    tela não mostra, não é tocado.
+    """
+    tool = None
+    if code:
+        tool = db.query(Tool).filter(Tool.code == code, Tool.active.is_(True)).first()
+        if tool is None:
+            raise HTTPException(status_code=422, detail=f"Ferramenta não encontrada: {code}.")
+    db.query(CourseTool).filter(
+        CourseTool.course_id == course.id,
+        CourseTool.tool_id.in_(db.query(Tool.id).filter(Tool.active.is_(True)).scalar_subquery()),
+    ).delete(synchronize_session=False)
+    if tool is not None:
+        db.add(CourseTool(course_id=course.id, tool_id=tool.id))
+    course.tool = tool.name if tool else ""
+
+
+def _set_tracks(db, course, codes):
+    """Deixa o curso nas trilhas de ``codes``; na trilha nova ele entra no fim.
+
+    A trilha que continua não muda de ordem. 422 para código desconhecido e para
+    curso de evento numa trilha nova (trilhas só têm curso da plataforma).
+    """
+    wanted = dict(
+        db.query(Track.code, Track.id)
+        .filter(Track.code.in_(codes), *listable_track_filters(is_admin=True))
+        .all()
+    )
+    missing = [code for code in codes if code not in wanted]
+    if missing:
+        raise HTTPException(status_code=422, detail=f"Trilha não encontrada: {', '.join(missing)}.")
+
+    current = {track_id for track_id, _, _ in _course_tracks(db, course.id)}
+    added = [wanted[code] for code in codes if wanted[code] not in current]
+    if added and course.event_id is not None:
+        raise HTTPException(status_code=422, detail="Curso de evento não entra em trilha.")
+
+    removed = current - set(wanted.values())
+    if removed:
+        db.query(TrackCourse).filter(
+            TrackCourse.course_id == course.id, TrackCourse.track_id.in_(removed),
+        ).delete(synchronize_session=False)
+
+    for track_id in added:
+        linked = [
+            course_id
+            for (course_id,) in db.query(TrackCourse.course_id)
+            .filter(TrackCourse.track_id == track_id)
+            .order_by(TrackCourse.position.is_(None), TrackCourse.position, TrackCourse.course_id)
+        ]
+        # Renumera a trilha: vínculo antigo sem posição ficaria depois do curso novo.
+        db.query(TrackCourse).filter(TrackCourse.track_id == track_id).delete()
+        db.add_all(
+            TrackCourse(track_id=track_id, course_id=course_id, position=position)
+            for position, course_id in enumerate([*linked, course.id], start=1)
+        )
+
+
+@router.put("/courses/{course_code}/content")
+def update_course_content(
+    course_code: str,
+    data: CourseContentRequest,
+    scope: Scope = Depends(require_capability("admin_write")),
+):
+    """Grava capítulos, ferramenta e trilhas de um curso ao alcance, tudo ou nada.
+
+    Corpo: ``CourseContentRequest``; o que não vier fica como está. Resposta:
+    ``{"success": true, "course_code"}``. Quem edita o curso grava capítulos e
+    ferramenta; ``tracks`` é conteúdo da plataforma (mestre e delegado). 403
+    fora do alcance, 404 sem o curso, 409 com curso arquivado ou publicação
+    SCORM pendente e 422 para trilha ou ferramenta que não entra.
+    """
+    fields = data.model_dump(exclude_unset=True)
+    db = SessionLocal()
+    try:
+        course = db.query(Course).filter(Course.course_code == course_code).first()
+        require_in_scope(scope, course.event_id if course else None)
+        if "tracks" in fields:
+            require_in_scope(scope, None)
+        if db.get(ScormPublication, course_code) is not None:
+            raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
+        if course is None:
+            raise HTTPException(status_code=404, detail="Curso não encontrado.")
+        if not course.active:
+            raise HTTPException(status_code=409, detail="Ative o curso antes de editá-lo.")
+
+        if "chapters" in fields:
+            _set_chapters(db, course.id, fields["chapters"])
+        if "tool" in fields:
+            _set_tool(db, course, fields["tool"])
+        if "tracks" in fields:
+            _set_tracks(db, course, fields["tracks"])
+
+        course.updated_at = datetime.utcnow()
+        touch_catalog(db)
+        db.commit()
+    finally:
+        db.close()
+
+    return {"success": True, "course_code": course_code}
 
 
 @router.put("/courses/{course_code}")

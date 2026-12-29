@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, followAccess, panelAccess, viewOnlyParticipants } from '../../src/utils/roles.js'
 
-const TODAS = ['alunos', 'cursos', 'turmas', 'frequencia', 'eventos', 'acessos']
+const TODAS = ['inicio', 'alunos', 'cursos', 'trilhas', 'turmas', 'frequencia', 'eventos', 'acessos', 'regras']
 const grant = (role, eventId = null) => ({ role, event_id: eventId })
 
 test('mestre: todas as abas, seção Cargos e todas as ações', () => {
@@ -33,10 +33,10 @@ test('sessão antiga, só com is_admin, abre como delegado', () => {
   assert.equal(panelAccess({ is_admin: true }).profile, 'delegate')
 })
 
-test('administrador de evento: todas as abas, só os eventos dele, sem contas nem ambiente', () => {
+test('administrador de evento: sem Trilhas nem Regras, só os eventos dele, sem contas nem ambiente', () => {
   const access = panelAccess({ is_admin: false, roles: [grant('admin_evento', 7), grant('professor', 8)] })
   assert.equal(access.profile, 'eventAdmin')
-  assert.deepEqual(access.tabs, TODAS)
+  assert.deepEqual(access.tabs, TODAS.filter(tab => tab !== 'trilhas' && tab !== 'regras'))
   assert.equal(access.readOnly, false)
   assert.deepEqual(access.shows, {
     roles: false, accountActions: false, eventLifecycle: false,
@@ -48,15 +48,30 @@ test('administrador de evento: todas as abas, só os eventos dele, sem contas ne
   assert.deepEqual([access.studentsPath, access.sessionsPath], ['/students', '/sessions'])
 })
 
-test('consulta: sem Acessos e perfis, só leitura, sem dado pessoal e pelas rotas /views', () => {
+test('consulta: sem Acessos e perfis nem Regras, só leitura, sem dado pessoal e pelas rotas /views', () => {
   const access = panelAccess({ roles: [grant('consulta')] })
   assert.equal(access.profile, 'viewer')
-  assert.deepEqual(access.tabs, ['alunos', 'cursos', 'turmas', 'frequencia', 'eventos'])
+  assert.deepEqual(access.tabs, ['inicio', 'alunos', 'cursos', 'trilhas', 'turmas', 'frequencia', 'eventos'])
   assert.equal(access.readOnly, true)
   assert.equal(access.shows.personalData, false)
   assert.equal(access.shows.environments, false)
   assert.equal(access.shows.roles, false)
   assert.deepEqual([access.studentsPath, access.sessionsPath], ['/views/students', '/views/sessions'])
+})
+
+test('Regras automáticas: só o mestre e o delegado, também com cargos acumulados', () => {
+  for (const account of [
+    { is_master: true, roles: [] },
+    { roles: [grant('admin_delegado')] },
+    { roles: [grant('admin_evento', 7), grant('admin_delegado')] },
+  ]) assert.ok(panelAccess(account).tabs.includes('regras'), JSON.stringify(account))
+  for (const account of [
+    { roles: [grant('admin_evento', 7)] },
+    { roles: [grant('consulta')] },
+    { roles: [grant('admin_evento', 7), grant('consulta')] },
+    { roles: [grant('professor', 7), grant('empresa', 7)] },
+    null,
+  ]) assert.ok(!panelAccess(account).tabs.includes('regras'), JSON.stringify(account))
 })
 
 test('professor e empresa não abrem o painel', () => {

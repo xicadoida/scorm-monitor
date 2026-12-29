@@ -51,6 +51,21 @@ function AdminHeader({ tabs, currentTab, onTabChange, onLogout }) {
 
       <nav className="adm-nav" aria-label="Seções do painel">
         {adminNavGroups(tabs).map(group => {
+          if (group.direct) {
+            const [tab] = group.tabs
+            return (
+              <button
+                key={group.key}
+                type="button"
+                data-tab={tab}
+                className={tab === currentTab ? 'adm-nav-btn is-active' : 'adm-nav-btn'}
+                aria-current={tab === currentTab ? 'page' : undefined}
+                onClick={() => { setOpenKey(null); onTabChange(tab) }}
+              >
+                {group.label}
+              </button>
+            )
+          }
           const open = openKey === group.key
           const menuId = `adm-menu-${group.key}`
           return (

@@ -26,7 +26,7 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 - Fase 14
 
 ## Escopo
-- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `backend/` para a contagem, `docs/RISE360_PROGRESSO.md`, testes.
+- Pode mexer: `src/pages/AdminPage.jsx` (só o que a fase precisar de dados, chamadas e roteamento; o arquivo usa CRLF, preserve), `src/pages/admin/`, `src/components/admin/`, `backend/` para a contagem, `docs/RISE360_PROGRESSO.md`, testes.
 - Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
 
 ## Checklist de verificação (critérios de aceite)

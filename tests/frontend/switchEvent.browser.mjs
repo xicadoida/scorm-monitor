@@ -136,30 +136,30 @@ try {
   await page.getByRole('button', { name: 'Pessoas', exact: true }).click()
   await page.getByRole('button', { name: 'Eventos', exact: true }).click()
   await page.getByText('Evento Teste').first().waitFor({ timeout: 5000 })
-  const viewButtons = page.getByRole('button', { name: 'Visualizar ambiente' })
-  // 1 e 3. Só o evento ativo, com endereço e não arquivado oferece o botão; os outros mostram o motivo.
-  assert.equal(await viewButtons.count(), 1)
+  const viewButton = page.getByRole('button', { name: 'Visualizar ambiente' })
+  const sheet = page.getByRole('dialog')
+  const card = name => page.locator('.adm-event').filter({ hasText: name })
+  // 1 e 3. Só a ficha do evento ativo, com endereço e não arquivado oferece o botão; as outras mostram o motivo.
   for (const [nome, motivo] of [['Inativo', 'evento inativo'], ['Sem endereço', 'defina o endereço público para visualizar'], ['Arquivado', 'evento arquivado']]) {
-    const row = page.getByRole('row').filter({ hasText: nome })
-    assert.equal(await row.getByRole('button', { name: 'Visualizar ambiente' }).count(), 0)
-    await row.getByText(`Visualizar indisponível: ${motivo}`).waitFor({ timeout: 2000 })
+    await card(nome).click()
+    await sheet.getByText(`Visualizar indisponível: ${motivo}`).waitFor({ timeout: 2000 })
+    assert.equal(await viewButton.count(), 0)
+    await sheet.getByRole('button', { name: 'Fechar', exact: true }).last().click()
   }
-  // 1. Na edição do evento o botão também aparece e avisa que usa o que está salvo.
-  await page.getByRole('row').filter({ hasText: 'Evento Teste' }).getByRole('button', { name: 'Editar evento' }).click()
-  await page.getByText('Configurações de "Evento Teste"').waitFor({ timeout: 2000 })
-  assert.equal(await viewButtons.count(), 2)
-  assert.ok(await page.getByText('alterações não salvas não aparecem').count() >= 2)
+  await card('Evento Teste').click()
 
   // Falha do servidor: mensagem curta, continua no painel e o ambiente não muda.
   await page.evaluate(() => { window.failNextSwitch = true })
-  await viewButtons.first().click()
-  await page.getByRole('alert').filter({ hasText: 'Ambiente nao encontrado' }).waitFor({ timeout: 5000 })
+  await viewButton.click()
+  await sheet.getByRole('alert').filter({ hasText: 'Ambiente nao encontrado' }).waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-padrao')
   assert.equal(await page.evaluate(() => new URL(location.href).pathname), '/')
 
-  // 2. Alteração não salva fica de fora: o botão (da edição) leva ao que está gravado.
-  await page.getByPlaceholder('Nome do evento').last().fill('Nome ainda não salvo')
-  await viewButtons.last().click()
+  // 2. Alteração não salva fica de fora: o botão da ficha leva ao que está gravado.
+  await sheet.getByRole('button', { name: 'Editar evento' }).click()
+  await page.getByLabel('Nome do evento *').fill('Nome ainda não salvo')
+  await sheet.getByRole('button', { name: 'Cancelar' }).click()
+  await viewButton.click()
   await page.getByRole('button', { name: 'Meus Cursos' }).waitFor({ timeout: 5000 })
   assert.equal(await page.evaluate(() => localStorage.getItem('accessToken')), 'tok-test')
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('loggedStudent')).event.name), 'Evento Teste')

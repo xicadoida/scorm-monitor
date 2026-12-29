@@ -23,13 +23,14 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 - `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.
 - CSS do admin escopado em `.adm-`: as telas do aluno não mudam. Cores de evento não mudam o painel.
 - Se 5173 e 8000 já estiverem no ar, use-os; não suba outra instância.
+- 🤖 (29/12/2026) As trilhas para marcar no curso vêm de `GET /catalog/export/trails`: `GET /tracks` omite trilha sem curso ativo.
 
 ## Depende de
 - Fase 05
 - Fase 12
 
 ## Escopo
-- Pode mexer: `backend/routes/courses.py`, `backend/schemas.py`, `backend/tests/`, `src/pages/admin/`, `src/components/admin/`, testes.
+- Pode mexer: `src/pages/AdminPage.jsx` (só o que a fase precisar de dados, chamadas e roteamento; o arquivo usa CRLF, preserve), `backend/routes/courses.py`, `backend/schemas.py`, `backend/tests/`, `src/pages/admin/`, `src/components/admin/`, testes.
 - Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
 
 ## Checklist de verificação (critérios de aceite)

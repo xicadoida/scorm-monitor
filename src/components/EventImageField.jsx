@@ -1,20 +1,9 @@
 import { useState } from 'react'
 import InfoHint from './InfoHint'
+import AdminButton from './admin/AdminButton'
 import { validateImageLink } from '../utils/eventImages'
 
-const ACCEPTED_TYPES = 'image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon,.ico'
-
-const inputStyle = {
-  width: '100%',
-  padding: '10px',
-  marginBottom: '8px',
-  borderRadius: '8px',
-  border: '1px solid #cbd5e1',
-  boxSizing: 'border-box'
-}
-
-const noteStyle = { margin: '0 0 8px', color: '#64748b', fontSize: '12px' }
-const errorStyle = { margin: '0 0 8px', color: '#b91c1c', fontSize: '13px' }
+const RASTER_TYPES = 'image/png,image/jpeg,image/webp,image/x-icon,.ico'
 
 /**
  * Miniatura de uma imagem já salva (ou escolhida por link).
@@ -26,25 +15,26 @@ const errorStyle = { margin: '0 0 8px', color: '#b91c1c', fontSize: '13px' }
 export function ImageThumb({ src }) {
   const [failedSrc, setFailedSrc] = useState('')
   if (failedSrc === src) {
-    return <span style={{ color: '#b91c1c', fontSize: '12px' }}>Não foi possível carregar a miniatura.</span>
+    return <span className="adm-warning">Não foi possível carregar a miniatura.</span>
   }
   return (
     <img
       src={src}
       alt="Miniatura da imagem atual"
       onError={() => setFailedSrc(src)}
-      style={{ maxWidth: '120px', maxHeight: '60px', objectFit: 'contain', background: '#e2e8f0', borderRadius: '6px' }}
+      className="adm-thumb"
     />
   )
 }
 
 /**
- * Campo de imagem do evento: dica "i", miniatura com "Remover" e duas formas de
+ * Campo de imagem (evento e trilha): dica "i", miniatura com "Remover" e duas formas de
  * informar a imagem, "Enviar arquivo" e "Colar link".
  *
  * O campo não chama a API: quem usa decide o que `onChange`, `onRemove`,
- * `onUploadFile` e `onSubmitLink` fazem. Sem `onUploadFile`, a aba de arquivo
- * mostra `uploadDisabledReason` (ex.: evento ainda não criado).
+ * `onUploadFile`, `onPickFile` e `onSubmitLink` fazem. Sem `onUploadFile` nem `onPickFile`, a aba de arquivo
+ * mostra `uploadDisabledReason` (ex.: evento ainda não criado). Usa os estilos do modo
+ * admin (`.adm`).
  *
  * @param {object} props
  * @param {string} props.id prefixo dos ids do campo (único na página)
@@ -54,8 +44,10 @@ export function ImageThumb({ src }) {
  * @param {(link: string) => void} props.onChange chamado a cada edição do link
  * @param {() => void} [props.onRemove] se existir, mostra a miniatura de `value` com "Remover"
  * @param {(file: File) => Promise<void>} [props.onUploadFile] envia o arquivo escolhido
+ * @param {(file: ?File) => void} [props.onPickFile] no lugar de `onUploadFile`: só avisa a escolha,
+ *   sem botão de envio, e o arquivo vai junto com o formulário de quem usa; recebe null ao trocar para link
  * @param {() => void} [props.onSubmitLink] se existir, mostra "Adicionar" ao lado do link (lista de logos de apoio)
- * @param {string} [props.linkSubmitLabel] mostra ao lado do link um botão que envia o formulário
+ * @param {boolean} [props.allowSvg] anuncia e oferece SVG; só o mestre pode enviá-lo
  * @param {string} [props.linkNote] diz quando o link passa a valer, se não há botão ao lado
  * @param {string} [props.uploadDisabledReason] por que o envio de arquivo não está disponível
  * @param {string} [props.error] erro devolvido pela API, mostrado junto ao campo
@@ -68,13 +60,14 @@ function EventImageField({
   onChange,
   onRemove,
   onUploadFile,
+  onPickFile,
   onSubmitLink,
-  linkSubmitLabel = '',
+  allowSvg = false,
   linkNote = '',
   uploadDisabledReason = '',
   error = ''
 }) {
-  const canUpload = typeof onUploadFile === 'function'
+  const canUpload = typeof onUploadFile === 'function' || typeof onPickFile === 'function'
   const [mode, setMode] = useState(canUpload ? 'file' : 'link')
   const [file, setFile] = useState(null)
   const [fileInputKey, setFileInputKey] = useState(0)
@@ -99,21 +92,21 @@ function EventImageField({
   }
 
   return (
-    <div role="group" aria-labelledby={`${id}-rotulo`} style={{ marginBottom: '14px' }}>
-      <div style={{ marginBottom: '6px' }}>
-        <strong id={`${id}-rotulo`} style={{ fontSize: '14px' }}>{label}</strong>
-        <InfoHint id={hintId} label={`Sobre: ${label}`} text={hint} />
+    <div role="group" aria-labelledby={`${id}-rotulo`} className="adm-field">
+      <div>
+        <strong id={`${id}-rotulo`}>{label}</strong>
+        <InfoHint id={hintId} label={`Sobre: ${label}`} text={allowSvg ? hint : hint.replace(' ou SVG', '')} />
       </div>
 
       {onRemove && typedLink && link.ok && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+        <div className="adm-image-current">
           <ImageThumb key={link.url} src={link.url} />
-          <button type="button" onClick={onRemove} style={{ color: '#b91c1c' }}>Remover</button>
+          <AdminButton variant="secondary" onClick={onRemove}>Remover</AdminButton>
         </div>
       )}
 
-      <div role="radiogroup" aria-label={`Como informar: ${label}`} style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-        <label>
+      <div role="radiogroup" aria-label={`Como informar: ${label}`} className="adm-image-modes">
+        <label className="adm-check">
           <input
             type="radio"
             name={`${id}-forma`}
@@ -123,39 +116,46 @@ function EventImageField({
           />
           {' '}Enviar arquivo
         </label>
-        <label>
+        <label className="adm-check">
           <input
             type="radio"
             name={`${id}-forma`}
             checked={activeMode === 'link'}
-            onChange={() => setMode('link')}
+            onChange={() => { setMode('link'); onPickFile?.(null) }}
           />
           {' '}Colar link
         </label>
       </div>
 
-      {!canUpload && uploadDisabledReason && <p style={noteStyle}>{uploadDisabledReason}</p>}
+      {!canUpload && uploadDisabledReason && <small className="adm-muted">{uploadDisabledReason}</small>}
 
       {activeMode === 'file' ? (
-        <div>
-          <p style={noteStyle}>Aceita PNG, JPG, WEBP, SVG e ICO, até 2 MiB.</p>
+        <>
+          <small className="adm-muted">Aceita PNG, JPG, WEBP{allowSvg ? ', SVG' : ''} e ICO, até 2 MiB.</small>
           <input
             key={fileInputKey}
             id={`${id}-arquivo`}
+            className="adm-input"
             type="file"
-            accept={ACCEPTED_TYPES}
+            accept={allowSvg ? `${RASTER_TYPES},image/svg+xml` : RASTER_TYPES}
             aria-describedby={hintId}
-            onChange={e => setFile(e.target.files?.[0] || null)}
-            style={inputStyle}
+            onChange={e => {
+              const chosen = e.target.files?.[0] || null
+              if (onPickFile) onPickFile(chosen)
+              else setFile(chosen)
+            }}
           />
-          <button type="button" onClick={sendFile} disabled={!file || busy}>
-            {busy ? 'Enviando...' : 'Enviar arquivo'}
-          </button>
-        </div>
+          {!onPickFile && (
+            <AdminButton variant="secondary" onClick={sendFile} disabled={!file || busy}>
+              {busy ? 'Enviando...' : 'Enviar arquivo'}
+            </AdminButton>
+          )}
+        </>
       ) : (
-        <div>
+        <>
           <input
             id={`${id}-link`}
+            className="adm-input"
             type="text"
             inputMode="url"
             placeholder="https://..."
@@ -164,19 +164,16 @@ function EventImageField({
             aria-invalid={Boolean(linkError)}
             value={value}
             onChange={e => onChange(e.target.value)}
-            style={inputStyle}
           />
           {onSubmitLink && (
-            <button type="button" onClick={onSubmitLink} disabled={!link.ok}>Adicionar link</button>
+            <AdminButton variant="secondary" onClick={onSubmitLink} disabled={!link.ok}>Adicionar link</AdminButton>
           )}
-          {/* Sem `disabled`: como primeiro botão de envio do formulário, desligado ele travaria o Enter. */}
-          {linkSubmitLabel && <button type="submit">{linkSubmitLabel}</button>}
-          {linkNote && <p style={noteStyle}>{linkNote}</p>}
-        </div>
+          {linkNote && <small className="adm-muted">{linkNote}</small>}
+        </>
       )}
 
-      {linkError && <p role="alert" style={errorStyle}>{linkError}</p>}
-      {error && <p role="alert" style={errorStyle}>{error}</p>}
+      {linkError && <span role="alert" className="adm-warning">{linkError}</span>}
+      {error && <span role="alert" className="adm-warning">{error}</span>}
     </div>
   )
 }

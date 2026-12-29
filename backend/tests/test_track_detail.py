@@ -163,6 +163,10 @@ class TrackDetailRouteTests(unittest.TestCase):
             "code": "t1",
             "name": "Trilha Um",
             "access": "open",
+            "summary": None,
+            "description": None,
+            "image_url": None,
+            "course_relation": None,
             "theme": "Tema",
             "target_audience": [
                 {"name": "Alfa", "area": "Dados"},

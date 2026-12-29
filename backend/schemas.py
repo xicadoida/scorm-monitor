@@ -1,11 +1,14 @@
 import re
 from typing import Annotated, Literal, Optional
-from pydantic import AfterValidator, BaseModel, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 from models import (
+    ACCESS_TYPES,
     COMMENT_ABOUT,
     COMMENT_MAX_LENGTH,
     COMMENT_VISIBILITY,
+    COURSE_RELATIONS,
+    COURSE_TYPES,
     PUBLICATION_STATES,
     ROLES,
 )
@@ -120,6 +123,126 @@ class PublicationUpdateRequest(BaseModel):
     publication: Literal[PUBLICATION_STATES]
 
 
+def _blank_as_none(value):
+    """Trata texto vazio como não informado."""
+    return value or None
+
+
+def _refuse_repeated(values):
+    if len(values) != len(set(values)):
+        raise ValueError("A lista tem item repetido.")
+    return values
+
+
+# Textos de uma linha, sem os espaços das pontas; o número é o tamanho máximo.
+_Text = Annotated[str, StringConstraints(strip_whitespace=True)]
+_Required = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+_Text255 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
+_Text500 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+TrackName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+# O código vai no endereço (``/tracks/{code}``): sem espaço nem barra.
+TrackCode = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=100, pattern=r"^[A-Za-z0-9_-]+$"),
+]
+_UniqueCodes = Annotated[list[_Required], AfterValidator(_refuse_repeated)]
+
+
+class TrackUpdateRequest(BaseModel):
+    """Corpo de ``PUT /tracks/{code}``: só muda o que vier no corpo.
+
+    Texto vazio ou ``null`` limpa o campo; lista vazia limpa a lista; ``name``,
+    ``access`` e as listas não aceitam ``null``. ``area`` é o código da área
+    (``slug`` em ``/catalog/areas``), ``profiles`` são códigos de perfil,
+    ``courses`` são ``course_code`` na ordem da trilha, ``planned_courses`` são
+    títulos de cursos ainda sem cadastro e ``competencies`` são textos.
+    Chave desconhecida, inclusive ``code``, é recusada: o código não muda.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: TrackName = None
+    summary: Annotated[Optional[_Text500], AfterValidator(_blank_as_none)] = None
+    description: Annotated[Optional[_Text], AfterValidator(_blank_as_none)] = None
+    image_url: Annotated[Optional[_Text500], AfterValidator(_blank_as_none)] = None
+    theme: Annotated[Optional[_Text255], AfterValidator(_blank_as_none)] = None
+    area: Annotated[Optional[_Text], AfterValidator(_blank_as_none)] = None
+    access: Literal[ACCESS_TYPES] = "open"
+    course_relation: Optional[Literal[COURSE_RELATIONS]] = "free"
+    profiles: _UniqueCodes = []
+    courses: _UniqueCodes = []
+    competencies: list[_Required] = []
+    planned_courses: list[_Required] = []
+
+
+class TrackCreateRequest(TrackUpdateRequest):
+    """Corpo de ``POST /tracks``: como o da edição, com ``code`` e ``name`` obrigatórios."""
+
+    code: TrackCode
+    name: TrackName
+
+
+class CourseContentRequest(BaseModel):
+    """Corpo de ``PUT /courses/{course_code}/content``: só muda o que vier no corpo.
+
+    ``chapters`` são os títulos na ordem (lista vazia remove todos), ``tool`` é o
+    código da ferramenta no catálogo (``null`` ou vazio deixa sem ferramenta) e
+    ``tracks`` são os códigos de todas as trilhas do curso. As listas não aceitam
+    ``null`` e chave desconhecida é recusada.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    chapters: list[_Required] = []
+    tool: Optional[_Text] = None
+    tracks: _UniqueCodes = []
+
+
+_Slug = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=100, pattern=r"^[A-Za-z0-9_-]+$"),
+]
+
+
+class CatalogChapter(BaseModel):
+    """Item de ``chapters`` de ``courses_merge.json``; outras chaves são ignoradas."""
+
+    number: int
+    name: _Required
+
+
+class CatalogTool(BaseModel):
+    """Item de ``tools`` de ``courses_merge.json``; sem ``slug``, o código sai do nome."""
+
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    slug: Optional[Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]] = None
+
+
+class PendingCourseCreateRequest(BaseModel):
+    """Corpo de ``POST /courses/pending``: um item de ``courses_merge.json``.
+
+    ``course_code``, ``color_primary`` e ``passing_score`` não são do arquivo: vêm
+    do formulário do painel. Sem ``course_code``, o código sai do nome. Chave
+    desconhecida, inclusive ``publication``, é ignorada.
+    """
+
+    slug: _Slug
+    name: TrackName
+    description: Optional[_Text] = None
+    short_description: Optional[_Text500] = None
+    duration_minutes: Optional[int] = Field(None, gt=0)
+    chapters: list[CatalogChapter] = []
+    tools: list[CatalogTool] = []
+    type: Optional[Literal[COURSE_TYPES]] = None
+    access: Optional[Literal[ACCESS_TYPES]] = None
+    event: Optional[_Text] = None
+    course_code: Optional[
+        Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")]
+    ] = None
+    color_primary: Optional[str] = None
+    passing_score: int = Field(80, ge=0, le=100)
+
+
 class ClassCreateRequest(BaseModel):
     """Corpo de ``POST /classes``; ``event_id`` ausente ou 0 cria turma da plataforma."""
 
@@ -158,6 +281,8 @@ class EventCreateRequest(BaseModel):
     show_footer: Optional[bool] = False
     icon_url: Optional[str] = None
     show_in_chooser: Optional[bool] = False
+    code: Optional[str] = None
+    description: Optional[str] = None
 
 
 class EventUpdateRequest(BaseModel):
@@ -171,6 +296,8 @@ class EventUpdateRequest(BaseModel):
     show_footer: Optional[bool] = None
     icon_url: Optional[str] = None
     show_in_chooser: Optional[bool] = None
+    code: Optional[str] = None
+    description: Optional[str] = None
 
 
 class EventAddEmailsRequest(BaseModel):
@@ -193,6 +320,7 @@ class AttendanceModulePartCreateRequest(BaseModel):
     label: Optional[str] = None
     date: Optional[str] = None
     position: Optional[int] = 0
+    hours: Optional[float] = None
 
 
 class AttendanceModulePartUpdateRequest(BaseModel):
@@ -200,6 +328,8 @@ class AttendanceModulePartUpdateRequest(BaseModel):
     label: Optional[str] = None
     date: Optional[str] = None
     position: Optional[int] = None
+    # Enviado como nulo, apaga as horas; fora do corpo, mantém.
+    hours: Optional[float] = None
 
 
 class AttendanceRecordUpdateRequest(BaseModel):
@@ -255,3 +385,51 @@ class CourseCommentUpdateRequest(CourseCommentCreateRequest):
 
     about: Literal[COMMENT_ABOUT]
     visibility: Literal[COMMENT_VISIBILITY]
+
+
+class EmailFields(BaseModel):
+    """Textos de um modelo de e-mail.
+
+    Campo ausente não muda; nulo, em branco ou igual ao padrão volta ao padrão.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    subject: Optional[str] = Field(default=None, max_length=200)
+    title: Optional[str] = Field(default=None, max_length=200)
+    body: Optional[str] = Field(default=None, max_length=4000)
+    button: Optional[str] = Field(default=None, max_length=60)
+    footer: Optional[str] = Field(default=None, max_length=500)
+
+
+class EmailRuleUpdateRequest(BaseModel):
+    """Corpo de ``PUT /email-rules/{rule}``; ``event_id`` só nas regras de evento."""
+
+    event_id: Optional[int] = None
+    enabled: Optional[bool] = None
+    fields: Optional[EmailFields] = None
+
+
+class EmailPreviewRequest(BaseModel):
+    """Corpo de ``POST /email-rules/{rule}/preview``; ``fields`` são textos ainda não salvos."""
+
+    event_id: Optional[int] = None
+    fields: Optional[EmailFields] = None
+
+
+class EmailTestRequest(BaseModel):
+    """Corpo de ``POST /email-rules/{rule}/test``."""
+
+    event_id: Optional[int] = None
+
+
+class EmailSendRequest(BaseModel):
+    """Corpo de ``POST /email-rules/{rule}/send``.
+
+    ``audience``: ``inactive`` (já acessou e parou) ou ``never`` (nunca acessou).
+    Sem ``confirm`` verdadeiro, a rota só conta.
+    """
+
+    audience: Literal["inactive", "never"] = "inactive"
+    event_id: Optional[int] = None
+    confirm: StrictBool = False

@@ -21,13 +21,16 @@ O dono quer o protótipo do Bloco 23 como o modo administrador do LMS, com tudo 
 - `panelAccess` de `src/utils/roles.js` continua mandando (`tabs`, `shows`, `readOnly`, `coversEvent`). Só o administrador mestre envia ou troca arquivo SCORM e SVG.
 - CSS do admin escopado em `.adm-`: as telas do aluno não mudam. Cores de evento não mudam o painel.
 - Se 5173 e 8000 já estiverem no ar, use-os; não suba outra instância.
+- 🤖 (29/12/2026) A lista de trilhas que se edita vem de `GET /catalog/export/trails`: `GET /tracks` omite trilha sem curso ativo, que sumiria da tela.
+- 🤖 (29/12/2026) `POST /tracks` exige código e o protótipo não o mostra: `Nova trilha` ganha o campo obrigatório `Código`, como o de curso novo. Na edição o código não muda.
+- 🤖 (29/12/2026) `PUT /tracks/{code}` só muda o que vier: enviar apenas os campos que a janela mostra, para não apagar tema, competências nem cursos previstos.
 
 ## Depende de
 - Fase 12
 - Fase 06
 
 ## Escopo
-- Pode mexer: `src/pages/admin/`, `src/components/admin/`, `src/utils/`, `backend/` só para o envio da imagem, testes.
+- Pode mexer: `src/pages/AdminPage.jsx` (só o que a fase precisar de dados, chamadas e roteamento; o arquivo usa CRLF, preserve), `src/components/EventImageField.jsx` (só para servir também à trilha, sem mudar o do evento), `src/pages/admin/`, `src/components/admin/`, `src/utils/`, `backend/` só para o envio da imagem, testes.
 - Não mexer: `public/scorm/`, telas do aluno e a dock do administrador na tela do aluno (`src/components/AdminDock.jsx`, `AdminDock.css`, `src/utils/adminDock.js`).
 
 ## Checklist de verificação (critérios de aceite)

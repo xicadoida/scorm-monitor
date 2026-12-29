@@ -4,6 +4,9 @@ ESTADO_ACESSO_COLUMNS = {
     "courses": ("publication", "access", "source_key"),
     "tracks": ("publication", "access", "event_id"),
 }
+TRACK_EDITING_COLUMNS = {
+    "tracks": ("summary", "description", "image_url", "course_relation", "archived_at"),
+}
 CONTRATO_CATALOGO_COLUMNS = {
     "tools": ("has_slug",),
     "track_profiles": ("position",),
@@ -14,6 +17,11 @@ def remove_estado_acesso_schema(db):
     """Desfaz ``migrate_add_estado_acesso`` numa conexão ``sqlite3`` e confirma."""
     db.execute("DROP TABLE track_planned_courses")
     _remove_columns(db, ESTADO_ACESSO_COLUMNS)
+
+
+def remove_track_editing_schema(db):
+    """Desfaz ``migrate_add_track_editing`` numa conexão ``sqlite3`` e confirma."""
+    _remove_columns(db, TRACK_EDITING_COLUMNS)
 
 
 def remove_contrato_catalogo_schema(db):

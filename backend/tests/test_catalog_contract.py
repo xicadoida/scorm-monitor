@@ -48,7 +48,7 @@ PROFILE = {"code": (str,), "name": (str,), "logo": NULL, "summary": NULL,
            "description": NULL, "path": [str]}
 AREA = {"slug": (str,), "name": (str,), "logo": NULL, "summary": NULL, "description": NULL,
         "trails": [str], "profiles": [PROFILE]}
-TRAIL = {"code": (str,), "name": (str,), "summary": NULL, "description": NULL, "theme": TEXT,
+TRAIL = {"code": (str,), "name": (str,), "summary": TEXT, "description": TEXT, "theme": TEXT,
          "access": (str,), "event": TEXT, "publication": (str,), "competencies": [str],
          "courses": [str], "planned_courses": [str]}
 COURSE = {"slug": (str,), "name": (str,), "company": NULL, "description": TEXT,

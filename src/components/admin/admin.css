@@ -1,7 +1,7 @@
 /* Modo administrador (desenho V4 do protótipo do Bloco 23). Tudo começa em `.adm`, para não alcançar
    as telas do aluno. As cores vêm de theme.js pelas variáveis que a casca (AdminShell) põe na raiz; os
-   neutros são misturas do azul. As regras levam duas classes para vencer os `.admin-page button`,
-   `.admin-page h2` e `.admin-page table` do conteúdo antigo das abas (AdminPage.jsx). */
+   neutros são misturas do azul. As regras das telas levam duas classes para vencer as de elemento
+   da `Base` logo abaixo (`.adm button`, `.adm h2`, `.adm table`). */
 .adm {
   --adm-title-font: 'Ubuntu', var(--lms-font);
   --adm-line: color-mix(in srgb, var(--adm-navy) 14%, var(--adm-white));
@@ -13,6 +13,74 @@
   /* 32 px de respiro dos lados; embaixo sobra lugar para o cantinho. */
   padding: 32px 32px 84px;
   font-family: var(--lms-font);
+}
+
+/* ---- Base ----
+   Vale para todo o painel; as regras com duas classes, adiante, passam por cima. A aba `Acessos e
+   perfis` e a seção `Cargos` (AdminPage.jsx) usam quase só isto, com as cores fixas de antes. */
+
+.adm * {
+  box-sizing: border-box;
+}
+
+.adm button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #152A47;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adm button:hover {
+  filter: brightness(1.12);
+}
+
+.adm button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.adm h2 {
+  margin: 0 0 7px;
+  color: #152A47;
+  font-size: 21px;
+}
+
+.adm h3 {
+  color: #1e293b;
+}
+
+.adm table {
+  min-width: 620px;
+}
+
+/* Só `Acessos e perfis` e `Cargos`: revogar, tabelas que rolam e listas recolhidas. */
+
+.adm button.danger-action {
+  border: 1px solid #fecdd3 !important;
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+
+.adm .admin-table-wrap {
+  overflow-x: auto;
+}
+
+.adm details.admin-collapse {
+  padding: 0 16px;
+  border: 1px solid #dbe4ef;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.adm details.admin-collapse summary {
+  padding: 14px 0;
+  color: #152A47;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* ---- Barra ---- */
@@ -313,10 +381,6 @@
   text-align: left;
 }
 
-.adm button.adm-stat {
-  cursor: pointer;
-}
-
 .adm .adm-stat-value {
   flex: none;
   min-width: 60px;
@@ -356,23 +420,9 @@
   background: var(--adm-navy);
 }
 
-.adm .adm-badge--risk::before {
-  background: var(--adm-orange);
-}
-
 .adm .adm-badge--warn::before {
   background: var(--adm-yellow);
   box-shadow: 0 0 0 1px var(--adm-navy);
-}
-
-.adm .adm-badge--solid {
-  padding: 7px 14px;
-  background: var(--adm-navy);
-  color: var(--adm-white);
-}
-
-.adm .adm-badge--solid::before {
-  content: none;
 }
 
 .adm .adm-table-wrap {
@@ -399,6 +449,245 @@
   padding: 9px 8px;
   border-bottom: 1px solid var(--adm-line);
   vertical-align: middle;
+}
+
+/* ---- Busca ---- */
+
+.adm .adm-search {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.adm .adm-search svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.adm .adm-search-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 999px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  cursor: pointer;
+}
+
+.adm .adm-search-toggle:hover {
+  border-color: var(--adm-navy);
+  background: var(--adm-soft);
+  filter: none;
+}
+
+.adm .adm-search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 320px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border: 1.5px solid var(--adm-navy);
+  border-radius: 999px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+}
+
+.adm .adm-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+}
+
+.adm .adm-search-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--adm-navy);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.adm .adm-search-toggle:focus-visible,
+.adm .adm-search-close:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-search-results,
+.adm .adm-new-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 14;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1.5px solid var(--adm-navy);
+  border-radius: 16px;
+  background: var(--adm-white);
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--adm-navy) 18%, transparent);
+}
+
+.adm .adm-search-results {
+  width: 320px;
+  max-width: calc(100vw - 64px);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.adm .adm-search-none {
+  padding: 8px 12px;
+  color: var(--adm-mut);
+}
+
+.adm .adm-search-result,
+.adm .adm-new-item {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.adm .adm-search-result {
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-search-result:hover,
+.adm .adm-new-item:hover {
+  background: var(--adm-soft);
+  filter: none;
+}
+
+.adm .adm-search-result:focus-visible,
+.adm .adm-new-item:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: -3px;
+}
+
+/* ---- Início ---- */
+
+.adm .adm-new {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin: 0 0 16px auto;
+}
+
+.adm .adm-new-menu {
+  min-width: 224px;
+}
+
+.adm .adm-new-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+
+.adm .adm-new-item small {
+  color: var(--adm-mut);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.adm .adm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.adm .adm-att {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-att-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--adm-line);
+  color: var(--adm-navy);
+}
+
+.adm .adm-att-row span {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-att-row .adm-badge {
+  flex: 0 0 auto;
+}
+
+.adm .adm-att-empty {
+  margin: 0;
+  color: var(--adm-mut);
+}
+
+.adm .adm-att-error {
+  color: var(--adm-orange);
+}
+
+/* Retenção por capítulo: a barra mais alta (100%) tem 90 px; muitos capítulos rolam de lado. */
+.adm .adm-funnel {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.adm .adm-funnel-item {
+  display: flex;
+  flex: 1 0 34px;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  color: var(--adm-mut);
+  font-size: 11px;
+}
+
+.adm .adm-funnel-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--adm-funnel-percent) * 0.9px);
+  min-height: 18px;
+  border-radius: 6px 6px 0 0;
+  background: var(--adm-soft);
+}
+
+.adm .adm-funnel-item--drop .adm-funnel-bar {
+  background: color-mix(in srgb, var(--adm-orange) 35%, var(--adm-white));
 }
 
 /* ---- Janela (sobre o `Modal`) ---- */
@@ -446,6 +735,325 @@
   gap: 8px;
   padding: 16px 24px;
   border-top: 1px solid var(--adm-line);
+}
+
+.adm .adm-window--narrow .modal-card {
+  width: 680px;
+}
+
+.adm .adm-window .modal-header {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Campos ---- */
+
+.adm .adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--adm-navy);
+  font: 600 13px/1.4 var(--lms-font);
+}
+
+.adm .adm-label {
+  margin: 0 0 6px;
+  font: 600 13px/1.4 var(--lms-font);
+}
+
+.adm .adm-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 12px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+}
+
+.adm .adm-input:focus-visible {
+  border-color: var(--adm-navy);
+  outline: 2px solid var(--adm-navy);
+}
+
+.adm .adm-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm .adm-inline .adm-input {
+  flex: 1 1 160px;
+}
+
+.adm .adm-pick-list {
+  max-height: 200px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1.5px solid var(--adm-navy);
+  border-radius: 14px;
+  background: var(--adm-white);
+}
+
+.adm .adm-pick-item {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.adm .adm-pick-item:hover {
+  background: var(--adm-soft);
+  filter: none;
+}
+
+.adm .adm-pick-none {
+  padding: 8px 10px;
+  color: var(--adm-mut);
+  font-weight: 400;
+}
+
+/* ---- Alunos: filtro, lista, ficha e novo aluno ---- */
+
+.adm .adm-muted {
+  margin: 0 0 8px;
+  color: var(--adm-mut);
+  overflow-wrap: anywhere;
+}
+
+.adm td .adm-muted,
+.adm .adm-badges .adm-muted {
+  margin: 0;
+}
+
+.adm .adm-table td.adm-muted {
+  color: var(--adm-mut);
+}
+
+.adm .adm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.adm .adm-chip {
+  max-width: 100%;
+  padding: 6px 14px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 999px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.adm .adm-chip:hover {
+  border-color: var(--adm-navy);
+  filter: none;
+}
+
+.adm .adm-chip[aria-pressed='true'] {
+  border-color: var(--adm-orange);
+  background: var(--adm-orange);
+  color: var(--adm-white);
+}
+
+.adm .adm-chip span {
+  margin-left: 4px;
+  opacity: 0.75;
+}
+
+.adm .adm-chips-action {
+  margin-left: auto;
+}
+
+.adm .adm-row-open {
+  cursor: pointer;
+}
+
+.adm .adm-row-open:hover {
+  background: var(--adm-soft);
+}
+
+.adm .adm-link,
+.adm .adm-unlink {
+  border: 0;
+  background: none;
+  color: var(--adm-navy);
+  cursor: pointer;
+}
+
+.adm .adm-link {
+  padding: 4px 6px;
+  font: 700 13px/18px var(--adm-title-font);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.adm .adm-link:hover,
+.adm .adm-unlink:hover {
+  background: var(--adm-soft);
+  filter: none;
+}
+
+.adm .adm-unlink {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.adm .adm-chip:focus-visible,
+.adm .adm-link:focus-visible,
+.adm .adm-unlink:focus-visible,
+.adm .adm-pick-item:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm .adm-badges .adm-badge {
+  white-space: normal;
+}
+
+.adm .adm-linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.adm .adm-ficha-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.adm .adm-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.adm .adm-columns--preview {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.adm .adm-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-preview > b {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.adm .adm-box {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 16px;
+}
+
+.adm .adm-box--danger {
+  border-color: var(--adm-orange);
+}
+
+.adm .adm-box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.adm .adm-btn--left {
+  margin-right: auto;
+}
+
+.adm .adm-warning {
+  align-self: center;
+  color: var(--adm-orange);
+  font-weight: 700;
+}
+
+/* ---- Lote ---- */
+
+.adm .adm-window-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.adm .adm-textarea {
+  min-height: 180px;
+  resize: vertical;
+  font-family: monospace;
+}
+
+.adm .adm-batch-errors,
+.adm .adm-batch-warnings {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.adm .adm-batch-errors {
+  color: var(--adm-orange);
+}
+
+.adm .adm-batch-template {
+  margin-top: 12px;
+}
+
+.adm .adm-batch-template pre {
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.adm .adm-batch-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.adm .adm-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm .adm-batch-page > * {
+  margin: 0;
 }
 
 /* ---- Larguras menores: os mesmos cortes do cabeçalho do aluno (lmsFont.css) e os do protótipo ---- */
@@ -502,5 +1110,1156 @@
   /* No celular estreito, os 216 px passam da borda quando o grupo está no meio da linha. */
   .adm .adm-menu {
     min-width: max-content;
+  }
+}
+
+/* Lista de alunos no celular: a tabela já rola no próprio quadro, então o código não precisa quebrar
+   no meio nem o nome do evento ficar com uma palavra por linha. */
+@media (max-width: 640px) {
+  .adm .adm-table td.adm-muted {
+    overflow-wrap: normal;
+  }
+
+  .adm .adm-table .adm-badges {
+    min-width: 180px;
+  }
+}
+
+/* ---- Cursos: cartões, janela do curso e novo curso ---- */
+
+.adm .adm-course-search {
+  flex: 1 1 240px;
+  width: auto;
+  max-width: 360px;
+}
+
+.adm .adm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--adm-navy);
+  font: 500 14px/20px var(--lms-font);
+}
+
+.adm .adm-chips .adm-muted {
+  margin-bottom: 0;
+}
+
+/* Capítulo na edição: número, nome e botões na mesma linha, quebrando no celular. */
+.adm .adm-chapter-row > span {
+  flex: none;
+  margin: 0;
+}
+
+.adm .adm-chapter-row .adm-input {
+  flex: 1 1 160px;
+  width: auto;
+}
+
+.adm .adm-link-track {
+  margin-top: 10px;
+}
+
+.adm .adm-courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 18px;
+}
+
+.adm button.adm-course {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 20px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--adm-navy) 8%, transparent);
+  font: 400 14px/20px var(--lms-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.adm button.adm-course:hover {
+  border-color: var(--adm-orange);
+  filter: none;
+}
+
+.adm button.adm-course:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-cover {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 98px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--adm-navy), var(--adm-orange));
+}
+
+.adm .adm-cover-badge,
+.adm .adm-cover-count {
+  min-width: 0;
+  overflow: hidden;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 700 12px/1.3 var(--adm-title-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm .adm-cover-badge {
+  background: var(--adm-white);
+  color: var(--adm-navy);
+}
+
+.adm .adm-cover-count {
+  flex: none;
+  margin-left: auto;
+  background: color-mix(in srgb, var(--adm-navy) 45%, transparent);
+  color: var(--adm-white);
+}
+
+.adm .adm-course-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px 16px;
+}
+
+.adm .adm-course-body strong {
+  font: 700 15px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-course-body .adm-muted {
+  margin: 0;
+  font-size: 13px;
+}
+
+.adm .adm-course-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.adm .adm-course-cta {
+  flex: none;
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--adm-orange);
+  color: var(--adm-white);
+  font: 700 12px/18px var(--adm-title-font);
+}
+
+.adm .adm-window-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm .adm-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--adm-line);
+  border-radius: 999px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  cursor: pointer;
+}
+
+.adm .adm-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.adm .adm-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.adm .adm-mode {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+}
+
+.adm .adm-mode button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  font: 500 13px/18px var(--lms-font);
+  cursor: pointer;
+}
+
+.adm .adm-mode button[aria-pressed='true'] {
+  background: var(--adm-navy);
+  color: var(--adm-white);
+  font-weight: 700;
+}
+
+.adm .adm-icon-btn:focus-visible,
+.adm .adm-mode button:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: -3px;
+}
+
+.adm .adm-data {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-data dt {
+  color: var(--adm-mut);
+}
+
+.adm .adm-data dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.adm .adm-course-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.adm .adm-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+  gap: 0 16px;
+}
+
+.adm .adm-course-desc {
+  resize: vertical;
+}
+
+.adm .adm-color {
+  width: 64px;
+  height: 36px;
+}
+
+.adm .adm-preview .adm-cover {
+  margin-bottom: 12px;
+  border-radius: 14px;
+}
+
+.adm .adm-preview-title {
+  margin: 0 0 8px;
+  color: var(--adm-navy);
+  font: 700 17px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-student {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ---- Trilhas: capa com linha de pontos, filtros e listas da janela ---- */
+
+.adm .adm-track-filter {
+  flex: 0 1 240px;
+  width: auto;
+}
+
+.adm .adm-cover--track {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 122px;
+  padding: 12px 14px 18px;
+}
+
+.adm .adm-cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adm .adm-dots {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adm .adm-dots::before {
+  content: '';
+  position: absolute;
+  inset: 50% 4px auto;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--adm-yellow) 75%, var(--adm-white));
+  transform: translateY(-50%);
+}
+
+.adm .adm-dots span {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--adm-yellow);
+}
+
+.adm .adm-dots span:last-child {
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--adm-yellow);
+  background: var(--adm-white);
+}
+
+.adm .adm-track-list {
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-track-courses strong,
+.adm .adm-track-courses small {
+  display: block;
+}
+
+.adm .adm-track-courses small {
+  margin: 2px 0 0;
+}
+
+.adm .adm-track-chips {
+  margin-bottom: 12px;
+}
+
+.adm .adm-track-order {
+  display: flex;
+  gap: 4px;
+}
+
+.adm .adm-unlink:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Capa da trilha na pré-visualização; sem imagem, a faixa com o nome do campo. */
+.adm .adm-track-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 140px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--adm-soft);
+  color: var(--adm-mut);
+  object-fit: cover;
+}
+
+/* ---- Eventos: cartões, ficha e formulário. As cores de cada evento vêm por `style`, só na faixa,
+   no ponto da ficha e na pré-visualização. ---- */
+
+.adm .adm-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(304px, 100%), 1fr));
+  gap: 16px;
+}
+
+.adm button.adm-event {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 24px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--adm-navy) 6%, transparent);
+  font: 400 14px/20px var(--lms-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.adm button.adm-event:hover {
+  border-color: var(--adm-orange);
+  filter: none;
+}
+
+.adm button.adm-event:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm button.adm-event--closed {
+  opacity: 0.68;
+}
+
+.adm .adm-event-band {
+  width: 100%;
+  height: 8px;
+}
+
+.adm .adm-event-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.adm .adm-event-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 15px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--adm-mut);
+  font-size: 13px;
+}
+
+.adm .adm-event-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid var(--adm-navy);
+  border-radius: 50%;
+  background: var(--adm-orange);
+}
+
+.adm .adm-event-emails {
+  min-height: 96px;
+  margin-bottom: 8px;
+  resize: vertical;
+}
+
+.adm .adm-event-invites {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-event-invites li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--adm-line);
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-event-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(272px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.adm .adm-event-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 2fr)) repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 16px;
+}
+
+.adm .adm-event-code {
+  flex-wrap: nowrap;
+}
+
+.adm .adm-event-code .adm-input {
+  flex: 1 1 0;
+}
+
+.adm .adm-event-codetag {
+  margin-left: auto;
+  font: 500 12px/1.3 var(--lms-font);
+}
+
+.adm .adm-event-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  font-size: 13px;
+}
+
+.adm .adm-event-about,
+.adm .adm-event-pv-desc {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.adm .adm-event-pv-desc {
+  margin: 0;
+  font-size: 13px;
+}
+
+.adm .adm-event-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.adm .adm-image-current,
+.adm .adm-image-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.adm .adm-field .adm-muted {
+  margin: 0;
+  font-weight: 500;
+}
+
+.adm .adm-field > .adm-btn {
+  align-self: flex-start;
+}
+
+.adm .adm-field > .adm-warning {
+  align-self: flex-start;
+}
+
+.adm .adm-thumb {
+  max-width: 120px;
+  max-height: 60px;
+  border-radius: 8px;
+  background: var(--adm-soft);
+  object-fit: contain;
+}
+
+.adm .adm-event-logos {
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-event-logos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.adm .adm-event-pv {
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 16px;
+}
+
+.adm .adm-event-pv-head {
+  padding: 14px 16px;
+  font: 700 16px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-event-pv-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+}
+
+.adm .adm-bar {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--adm-soft);
+}
+
+.adm .adm-bar i {
+  display: block;
+  height: 100%;
+}
+
+.adm .adm-event-pv-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font: 700 13px/18px var(--adm-title-font);
+}
+
+.adm .adm-event-pv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+.adm .adm-event-pv-foot img {
+  max-width: 72px;
+  max-height: 28px;
+  object-fit: contain;
+}
+
+@media (max-width: 1080px) {
+  .adm .adm-event-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .adm .adm-event-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm .adm-event-top > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Frequência: cartões com progresso, calendário, aulas e janela de lançamento ---- */
+
+.adm .adm-attendance-events {
+  margin-bottom: 16px;
+}
+
+.adm .adm-event .adm-bar {
+  display: block;
+}
+
+.adm .adm-attendance-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.adm .adm-cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.adm .adm-cal-head .adm-cal-month {
+  width: auto;
+}
+
+.adm .adm-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.adm .adm-cal-weekday {
+  color: var(--adm-mut);
+  font: 700 11px/1.6 var(--adm-title-font);
+  text-transform: uppercase;
+}
+
+.adm .adm-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  color: var(--adm-navy);
+  font: 500 13px/16px var(--lms-font);
+}
+
+.adm .adm-cal-day small {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.adm button.adm-cal-day {
+  cursor: pointer;
+}
+
+.adm button.adm-cal-day--lesson {
+  border-color: var(--adm-orange);
+  background: var(--adm-orange);
+  color: var(--adm-white);
+  font-weight: 700;
+}
+
+.adm button.adm-cal-day--done {
+  border-color: var(--adm-navy);
+  background: var(--adm-navy);
+  color: var(--adm-white);
+  font-weight: 700;
+}
+
+.adm button.adm-cal-day:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+
+.adm button.adm-cal-day:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-lessons,
+.adm .adm-marks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-lessons li,
+.adm .adm-marks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--adm-line);
+}
+
+.adm .adm-lesson-text,
+.adm .adm-marks-person {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-lesson-text small,
+.adm .adm-marks-person small,
+.adm .adm-module-head small {
+  color: var(--adm-mut);
+  font: 500 13px/18px var(--lms-font);
+}
+
+.adm .adm-module {
+  margin-top: 12px;
+}
+
+.adm .adm-module-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.adm .adm-module-head h3 {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+  color: var(--adm-navy);
+  font: 700 15px/1.3 var(--adm-title-font);
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.adm .adm-picker-tabs {
+  margin-bottom: 16px;
+}
+
+.adm .adm-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--adm-soft);
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-count {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font: 700 12px/18px var(--adm-title-font);
+}
+
+.adm .adm-count--presente,
+.adm .adm-mode--mark button[data-mark='presente'][aria-pressed='true'] {
+  background: var(--adm-navy);
+  color: var(--adm-white);
+}
+
+.adm .adm-count--falta,
+.adm .adm-mode--mark button[data-mark='falta'][aria-pressed='true'] {
+  background: var(--adm-orange);
+  color: var(--adm-white);
+}
+
+.adm .adm-count--justificada,
+.adm .adm-mode--mark button[data-mark='justificada'][aria-pressed='true'] {
+  background: var(--adm-yellow);
+  color: var(--adm-navy);
+}
+
+.adm .adm-mode--mark {
+  flex-wrap: wrap;
+}
+
+.adm .adm-report-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  align-items: end;
+  gap: 0 12px;
+}
+
+.adm .adm-report-submit {
+  margin-bottom: 12px;
+}
+
+.adm .adm-report-sources {
+  min-width: 190px;
+  white-space: pre-line;
+}
+
+/* A tabela de presença da consulta é a mesma do Acompanhamento; aqui ela veste o desenho do painel. */
+.adm .adm-attendance table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.adm .adm-attendance th,
+.adm .adm-attendance td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--adm-line);
+  text-align: left;
+}
+
+.adm .adm-attendance th {
+  color: var(--adm-navy);
+  font: 700 12px/1.4 var(--adm-title-font);
+  text-transform: uppercase;
+}
+
+@media (max-width: 960px) {
+  .adm .adm-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* No celular o dia do calendário só tem largura para o número de aulas. */
+@media (max-width: 500px) {
+  .adm .adm-cal-word {
+    display: none;
+  }
+}
+
+/* ---- Turmas: lista de alunos da janela da turma ---- */
+
+.adm .adm-members-search {
+  margin-bottom: 12px;
+}
+
+.adm .adm-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+  max-height: 380px;
+  margin-bottom: 12px;
+  overflow-y: auto;
+}
+
+.adm .adm-member {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 12px;
+  color: var(--adm-navy);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.adm .adm-member > span {
+  min-width: 0;
+}
+
+.adm .adm-member strong,
+.adm .adm-member small {
+  display: block;
+}
+
+.adm .adm-member small {
+  color: var(--adm-mut);
+  font-size: 12px;
+}
+
+.adm .adm-member small.adm-member-ok {
+  color: var(--adm-navy);
+  font-weight: 700;
+}
+
+.adm .adm-member--in {
+  background: var(--adm-soft);
+  cursor: default;
+}
+
+/* ---- Regras automáticas: regras à esquerda, o e-mail à direita. Texto de 15 px para cima. ---- */
+
+.adm .adm-rules-screen {
+  color: var(--adm-navy);
+}
+
+.adm .adm-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.adm .adm-rules-screen .adm-note,
+.adm .adm-rules-screen .adm-muted,
+.adm .adm-rules-screen .adm-field,
+.adm .adm-rules-screen .adm-input,
+.adm .adm-rules-screen .adm-btn,
+.adm .adm-rules-screen .adm-badge {
+  font-size: 15px;
+}
+
+.adm .adm-rules-screen .adm-note {
+  line-height: 1.5;
+}
+
+.adm .adm-rules-alert {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--adm-navy);
+  border-left: 8px solid var(--adm-yellow);
+  border-radius: 12px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  font-size: 15px;
+}
+
+.adm h2.adm-rule-layer {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-rule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px;
+  border-top: 1px solid var(--adm-line);
+}
+
+.adm .adm-rule.is-selected {
+  border-radius: 12px;
+  background: var(--adm-soft);
+}
+
+.adm .adm-rule-pick {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 4px;
+  background: none;
+  color: var(--adm-navy);
+  font: 700 16px/1.4 var(--lms-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* O padrão do <strong> (bolder) viraria 900 dentro do botão. */
+.adm .adm-rule-pick strong {
+  font-weight: 700;
+}
+
+.adm .adm-rule-description {
+  flex-basis: 100%;
+  color: var(--adm-mut);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.adm .adm-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--adm-mut);
+}
+
+.adm .adm-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--adm-white);
+  transition: left 0.15s;
+}
+
+.adm .adm-switch[aria-checked='true'] {
+  background: var(--adm-orange);
+}
+
+.adm .adm-switch[aria-checked='true']::after {
+  left: 21px;
+}
+
+.adm .adm-rule-pick:focus-visible,
+.adm .adm-switch:focus-visible,
+.adm .adm-rule-var:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-rule-error,
+.adm .adm-rule-ok {
+  flex-basis: 100%;
+  margin: 0 0 8px;
+  color: var(--adm-navy);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-rule-error {
+  color: var(--adm-orange-hover);
+}
+
+.adm .adm-rule-email {
+  min-width: 0;
+}
+
+.adm .adm-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.adm .adm-rule-head .adm-card-title {
+  margin: 0;
+}
+
+.adm .adm-rule-seal {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--adm-navy);
+  color: var(--adm-white);
+  font: 700 15px/22px var(--adm-title-font);
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-rule-seal--event {
+  background: var(--adm-yellow);
+  color: var(--adm-navy);
+}
+
+.adm .adm-rule-form {
+  margin-bottom: 16px;
+}
+
+.adm .adm-rule-form textarea {
+  resize: vertical;
+}
+
+.adm .adm-rule-form .adm-rule-error {
+  margin: 0;
+}
+
+.adm .adm-rule-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.adm .adm-rule-var {
+  padding: 4px 12px;
+  border: 1.5px dashed var(--adm-navy);
+  border-radius: 999px;
+  background: var(--adm-white);
+  color: var(--adm-navy);
+  font: 600 15px/20px var(--lms-font);
+}
+
+.adm .adm-rule-inbox {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #F2F2F2;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-rule-subject {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.adm .adm-rule-frame {
+  display: block;
+  width: 100%;
+  height: 600px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--adm-white);
+}
+
+@media (max-width: 1100px) {
+  .adm .adm-rules {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

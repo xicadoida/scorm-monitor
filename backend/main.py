@@ -29,6 +29,7 @@ from routes.catalog_contract import router as catalog_contract_router
 from routes.roles import router as roles_router
 from routes.role_views import router as role_views_router
 from routes.comments import router as comments_router
+from routes.email_rules import router as email_rules_router
 
 
 app = FastAPI()
@@ -49,6 +50,7 @@ app.include_router(catalog_contract_router)
 app.include_router(roles_router)
 app.include_router(role_views_router)
 app.include_router(comments_router)
+app.include_router(email_rules_router)
 
 app.add_middleware(
     CORSMiddleware,

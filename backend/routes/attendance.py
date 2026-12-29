@@ -1,3 +1,4 @@
+import math
 from datetime import datetime, date as date_cls
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -49,6 +50,14 @@ def _parse_date(value):
         return None
 
 
+HOURS_REFUSAL = "Informe as horas da aula com um número maior que zero."
+
+
+def _hours_refused(hours):
+    """Horas informadas que não servem; aula sem horas (``None``) é aceita."""
+    return hours is not None and not (math.isfinite(hours) and 0 < hours <= 1000)
+
+
 def _serialize_part(part, course_titles):
     return {
         "id": part.id,
@@ -56,6 +65,7 @@ def _serialize_part(part, course_titles):
         "course_code": part.course_code,
         "label": part.label or course_titles.get(part.course_code, "Parte"),
         "date": part.date.isoformat() if part.date else None,
+        "hours": part.hours,
         "position": part.position,
         "active": part.active,
         "archived_at": part.archived_at,
@@ -323,6 +333,10 @@ def create_part(module_id: int, data: AttendanceModulePartCreateRequest, scope: 
         db.close()
         return {"success": False, "message": "Módulo não encontrado."}
 
+    if _hours_refused(data.hours):
+        db.close()
+        return {"success": False, "message": HOURS_REFUSAL}
+
     course = None
     if data.course_code:
         course = db.query(Course).filter(
@@ -341,6 +355,7 @@ def create_part(module_id: int, data: AttendanceModulePartCreateRequest, scope: 
         course_code=data.course_code,
         label=data.label,
         date=_parse_date(data.date),
+        hours=data.hours,
         position=data.position or 0
     )
 
@@ -374,6 +389,10 @@ def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, scope: Sc
         db.close()
         return {"success": False, "message": "Módulo não encontrado ou inativo."}
 
+    if _hours_refused(data.hours):
+        db.close()
+        return {"success": False, "message": HOURS_REFUSAL}
+
     if data.course_code is not None and data.course_code != part.course_code:
         course = db.query(Course).filter(
             Course.course_code == data.course_code,
@@ -405,6 +424,10 @@ def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, scope: Sc
                 detail="Parte possui presença ou sessões vinculadas; não altere sua data.",
             )
         part.date = new_date
+
+    # Corrigir a carga horária não mexe na presença lançada: não depende do histórico.
+    if "hours" in data.model_fields_set:
+        part.hours = data.hours
 
     if data.position is not None:
         part.position = data.position

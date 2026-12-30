@@ -235,7 +235,7 @@ class TrackDetailRouteTests(unittest.TestCase):
         for code in ("t1", "nao-existe"):
             response = self._get(f"/tracks/{code}")
             self.assertEqual(response.status_code, 404, response.text)
-            self.assertEqual(response.json(), {"detail": "Trilha não encontrada."})
+            self.assertEqual(response.json(), {"success": False, "message": "Trilha não encontrada.", "detail": "Trilha não encontrada."})
 
     def test_empty_sheet_fields_come_as_null_or_empty_list(self):
         with self.sessions() as db:

@@ -3,12 +3,12 @@
 // em uma coluna: fora da trilha não há par. Não inscreve nem abre o curso: repassa a quem usa.
 import { useEffect, useState } from "react"
 import CourseDetailModal from "./CourseDetailModal"
-
-const LOAD_ERROR = "Não foi possível carregar os detalhes."
+import { describeFailure, describeResponse } from "../utils/serverErrors"
 
 /**
  * Abre o pop-up na hora com o que o cartão já sabe do curso e completa com a resposta da API. Se a
- * busca falhar, o aviso ocupa o lugar da descrição e o botão de entrar continua valendo.
+ * busca falhar, a tela de erro compacta ocupa o lugar da descrição, com "Tentar de novo", e o botão
+ * de entrar continua valendo.
  * @param {object} props
  * @param {string} props.API_URL endereço base da API
  * @param {{course_code: string, title?: string, access?: string, event_id?: number | null}} props.course
@@ -19,33 +19,51 @@ const LOAD_ERROR = "Não foi possível carregar os detalhes."
 function CourseDetailPopup({ API_URL, course, ...modalProps }) {
   // Guarda o código pedido: enquanto for o de outro curso, o detalhe ainda está carregando.
   const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(0)
   const code = course.course_code
 
   useEffect(() => {
     let cancelled = false
 
     async function load() {
+      let response
       let detail = null
+      let failure = null
       try {
-        const response = await fetch(`${API_URL}/courses/${encodeURIComponent(code)}/detail`)
-        const body = response.ok ? await response.json() : null
-        if (body?.course_code === code) detail = body
-      } catch {
-        // Falha de rede ou corpo inválido: fica o aviso.
+        response = await fetch(`${API_URL}/courses/${encodeURIComponent(code)}/detail`)
+        if (response.ok) {
+          const body = await response.json()
+          if (body?.course_code === code) detail = body
+          else failure = describeFailure({ status: response.status })
+        } else failure = await describeResponse(response)
+      } catch (error) {
+        failure = describeFailure({ status: response?.status, error })
       }
-      if (!cancelled) setResult({ code, detail })
+      if (!cancelled) setResult({ code, detail, failure })
     }
 
     load()
     return () => { cancelled = true }
-  }, [API_URL, code])
+  }, [API_URL, code, attempt])
 
   const loaded = result?.code === code ? result : null
-  let shown = course
-  if (loaded?.detail) shown = { ...course, ...loaded.detail }
-  else if (loaded) shown = { ...course, description: LOAD_ERROR }
+  const shown = loaded?.detail ? { ...course, ...loaded.detail } : course
 
-  return <CourseDetailModal API_URL={API_URL} courses={[shown]} {...modalProps} />
+  // Volta a mostrar o que o cartão sabe enquanto a busca é repetida.
+  function retry() {
+    setResult(null)
+    setAttempt(current => current + 1)
+  }
+
+  return (
+    <CourseDetailModal
+      API_URL={API_URL}
+      courses={[shown]}
+      detailFailure={loaded?.failure}
+      onRetryDetail={retry}
+      {...modalProps}
+    />
+  )
 }
 
 export default CourseDetailPopup

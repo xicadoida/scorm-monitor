@@ -1,5 +1,6 @@
 // Regras da tela `Regras automáticas`: campos e variáveis do e-mail, recusas da API e as chamadas de
 // `/email-rules`. Sem React nem DOM; os textos padrão e a montagem do e-mail são da API.
+import { adminRequest } from './adminRequest.js'
 
 /** Campos do e-mail, na ordem do formulário; `max` é o limite que a API aceita. */
 export const EMAIL_FIELDS = [
@@ -63,21 +64,19 @@ export function refusalByField(detail, draft) {
  * @param {string} url
  * @param {string} [method]
  * @param {object} [body] vai como JSON
- * @returns {Promise<{data: object} | {detail: unknown}>} `detail` é a recusa ou a falha de rede
+ * @returns {Promise<{data: object} | {detail: unknown, failure: object}>} `detail` é a lista de
+ *   validação da API (422) ou a mensagem de `failure`, que vem de serverErrors.js
  */
 export async function callEmailRules(fetchFn, url, method = 'GET', body) {
-  try {
-    const response = await fetchFn(url, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    const data = await response.json().catch(() => null)
-    if (!response.ok || !data) return { detail: data?.detail || 'Não foi possível concluir a operação.' }
-    return { data }
-  } catch {
-    return { detail: 'Não foi possível conectar ao servidor.' }
-  }
+  const { data, failure, body: refused } = await adminRequest(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  }, fetchFn)
+  if (!failure) return { data }
+  // Só a lista de validação vai como veio, para `refusalByField` achar o campo.
+  const list = failure.status === 422 && Array.isArray(refused?.detail)
+  return { detail: list ? refused.detail : failure.message, failure }
 }
 
 /**

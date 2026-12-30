@@ -70,7 +70,7 @@ test('Dashboard.jsx: textos e comportamentos da aba Trilhas estão no código', 
   for (const text of [
     'Nenhuma trilha cadastrada ainda.',
     'Nenhuma trilha encontrada.',
-    'Não foi possível carregar as trilhas.',
+    'renderLoadFailure(tracksFailure',
     '`${API_URL}/tracks`',
   ]) {
     assert.ok(source.includes(text), text)

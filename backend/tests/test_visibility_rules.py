@@ -38,8 +38,14 @@ from routes import sessions as sessions_routes
 from routes import students as students_routes
 from routes import tracks as tracks_routes
 
-RESTRICTED = {"detail": "Este curso tem acesso restrito."}
-NO_ACCESS = {"detail": "Você não tem acesso a este curso."}
+
+def refusal(text: str) -> dict:
+    """Corpo de uma recusa da API: o texto vai em ``message`` e em ``detail``."""
+    return {"success": False, "message": text, "detail": text}
+
+
+RESTRICTED = refusal("Este curso tem acesso restrito.")
+NO_ACCESS = refusal("Você não tem acesso a este curso.")
 
 PLATFORM_COURSES = ("aberto", "pendente", "oculto", "fechado", "pago")
 
@@ -363,7 +369,7 @@ class VisibilityRulesTests(unittest.TestCase):
     def test_restricted_track_is_listed_but_not_opened_and_courses_keep_their_access(self):
         self._add_track("t", ["aberto"], access="closed")
         self.assertEqual(self._track_codes()["t"]["access"], "closed")
-        restricted = {"detail": "Esta trilha tem acesso restrito."}
+        restricted = refusal("Esta trilha tem acesso restrito.")
         for response in (
             self._get("/tracks/t"),
             self.client.post("/tracks/t/visit", headers=self._headers()),
@@ -473,7 +479,7 @@ class VisibilityRulesTests(unittest.TestCase):
         self._add_track("fechada-vazia", [], access="closed")
 
         self.assertEqual(self._track_codes(), {})
-        not_found = (404, {"detail": "Trilha não encontrada."})
+        not_found = (404, refusal("Trilha não encontrada."))
         for code in (*tracks, "fechada-vazia"):
             for response in (
                 self._get(f"/tracks/{code}"),

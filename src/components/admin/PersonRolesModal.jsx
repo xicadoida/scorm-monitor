@@ -149,7 +149,7 @@ function AddRole({ studentCode, events, courses, busy, feedback, onAdd }) {
  * @param {Array<object>} props.events resposta de GET /events
  * @param {Array<object>} props.courses resposta de GET /courses
  * @param {boolean} props.busy há uma gravação em curso
- * @param {(method: string, path: string, body: ?object, fallback: string) =>
+ * @param {(method: string, path: string, body?: object) =>
  *   Promise<{data: object}|{message: string}>} props.write grava na API e, aceito, recarrega a lista
  * @param {() => void} props.onClose
  */
@@ -160,9 +160,9 @@ function PersonRolesModal({ person, events, courses, busy, write, onClose }) {
   const { name, email, grants, master, student_code } = person
   const feedbackAt = where => (feedback?.where === where ? feedback : null)
 
-  async function send(where, method, path, body, fallback) {
+  async function send(where, method, path, body) {
     setFeedback(null)
-    const result = await write(method, path, body, fallback)
+    const result = await write(method, path, body)
     if (result.message) setFeedback({ where, ok: false, text: result.message })
     return result
   }
@@ -173,13 +173,13 @@ function PersonRolesModal({ person, events, courses, busy, write, onClose }) {
       setFeedback({ where: grant.id, ok: false, text: problem })
       return
     }
-    const { data } = await send(grant.id, 'PATCH', `/roles/${grant.id}`, patchBody(grant, draft), 'Não foi possível salvar o cargo.')
+    const { data } = await send(grant.id, 'PATCH', `/roles/${grant.id}`, patchBody(grant, draft))
     // Cargo ou evento novo é outra concessão: a mensagem vai para o quadro dela.
     if (data) setFeedback({ where: data.grant.id, ok: true, text: changeMessage(grant, data.grant) })
   }
 
   async function revoke(grant) {
-    const { data } = await send(grant.id, 'DELETE', `/roles/${grant.id}`, undefined, 'Não foi possível revogar o cargo.')
+    const { data } = await send(grant.id, 'DELETE', `/roles/${grant.id}`)
     setConfirming(null)
     if (data) setFeedback({ where: 'list', ok: true, text: data.message || 'Cargo revogado.' })
   }
@@ -192,7 +192,7 @@ function PersonRolesModal({ person, events, courses, busy, write, onClose }) {
     }
     // Aqui a pessoa é sempre o código, mesmo com `@`, que `buildGrantRequest` leria como e-mail.
     const body = { ...buildGrantRequest(form), email: undefined, student_code }
-    const { data } = await send('add', 'POST', '/roles', body, 'Não foi possível conceder o cargo.')
+    const { data } = await send('add', 'POST', '/roles', body)
     if (!data) return false
     setFeedback({ where: 'add', ok: true, text: grantSuccess(form.role, name) })
     return true

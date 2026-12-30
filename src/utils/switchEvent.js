@@ -1,5 +1,6 @@
 // Logica pura da troca de ambiente do administrador (plataforma padrao <-> evento).
 // Nao toca em React nem no DOM: recebe fetch, storage e history por parametro.
+import { describeFailure } from './serverErrors.js'
 
 export const DEFAULT_ENVIRONMENT_LABEL = 'Plataforma padrão'
 
@@ -32,7 +33,7 @@ export function pathForEvent(slug) {
  * @param {string} args.apiUrl base da API
  * @param {string} args.eventSlug slug do evento; '' ou null volta ao ambiente padrao
  * @returns {Promise<{student: object, accessToken: string}>}
- * @throws {Error} com mensagem curta em portugues (rede, 403, evento sem slug/indisponivel)
+ * @throws {Error} com mensagem curta em portugues (403, texto da API ou o do dicionario de falhas)
  */
 export async function requestEventSwitch({ fetchFn, apiUrl, eventSlug }) {
   let response
@@ -42,22 +43,26 @@ export async function requestEventSwitch({ fetchFn, apiUrl, eventSlug }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ event_slug: eventSlug || null }),
     })
-  } catch {
-    throw new Error('Sem conexão com o servidor. O ambiente atual foi mantido.')
+  } catch (error) {
+    throw new Error(describeFailure({ error }).message, { cause: error })
   }
 
   let data = null
   try {
     data = await response.json()
   } catch {
-    // Corpo vazio ou nao-JSON cai na mensagem generica abaixo.
+    // Corpo vazio ou nao-JSON fica sem `data` e usa o texto do status abaixo.
   }
 
   if (response.status === 403) {
     throw new Error('Apenas administradores podem trocar de ambiente.')
   }
-  if (!response.ok || !data?.success || !data.access_token || !data.student) {
-    throw new Error(data?.message || 'Não foi possível trocar de ambiente. O ambiente atual foi mantido.')
+  if (!response.ok || !data) {
+    const retryAfter = response.headers?.get('Retry-After')
+    throw new Error(describeFailure({ status: response.status, data, retryAfter }).message)
+  }
+  if (!data.success || !data.access_token || !data.student) {
+    throw new Error(data.message || 'Não foi possível trocar de ambiente. O ambiente atual foi mantido.')
   }
   return { student: data.student, accessToken: data.access_token }
 }

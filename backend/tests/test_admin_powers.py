@@ -60,7 +60,7 @@ class AdminPowersHelpers(RolesTestCase):
 
     def assert_refused(self, response, detail):
         self.assertEqual(response.status_code, 403, response.text)
-        self.assertEqual(response.json(), {"detail": detail})
+        self.assertEqual(response.json(), {"success": False, "message": detail, "detail": detail})
 
 
 class AdminRouteTests(AdminPowersHelpers):

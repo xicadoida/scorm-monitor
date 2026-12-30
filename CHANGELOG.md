@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 22 implementado: poderes por cargo e aba Acessos e perfis
+## 2026-12-30 · Bloco 24 implementado: mensagens de erro de servidor
 **Estado:** pendente
+
+A API padroniza 500, 404, 405 e 422; o app tem um dicionário de falhas, tela de erro com "Tentar de novo", faixa sem conexão e páginas de erro para a Hostinger; catálogo em `docs/ERROS_E_MENSAGENS.md`. Corrige o "Cancelar" do cadastro, que derrubava o app. Fases 01 a 03 APROVADO; 04 a 08 APROVADO COM RESSALVAS (detalhes em `_plan/Verificacao/Bloco_24/`). Backend com 913 testes e frontend com 716; testes de navegador só no Chrome, porque não há Edge. Nada publicado: backend na VPS sem migração; no frontend subir `assets/`, `index.html`, `erro.html` e `erros/`, e acrescentar as 4 linhas `ErrorDocument` ao `.htaccess` do servidor sem substituí-lo.
+
+```
+git add CHANGELOG.md backend/main.py backend/error_responses.py backend/tests/ src/App.jsx src/main.jsx src/components/ src/pages/ src/utils/serverErrors.js src/utils/switchEvent.js public/.htaccess public/erro.html public/erros/ tests/frontend/ docs/ERROS_E_MENSAGENS.md _plan/Implementacao/Bloco_24/ _plan/Retorno/Bloco_24/ _plan/Verificacao/Bloco_24/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: mensagens de erro de servidor no app e na API (Bloco 24)
+
+- API padroniza as respostas de erro e inclui o CORS no 500
+- dicionario de falhas, tela de erro com tentar de novo e faixa sem conexao
+- paginas de erro para a Hostinger e catalogo em docs
+- corrige o botao Cancelar do cadastro, que derrubava o app"
+git push
+```
+
+---
+
+## 2026-12-30 · Bloco 22 implementado: poderes por cargo e aba Acessos e perfis
+**Estado:** commitado (75b9ec0)
 
 O mestre tira e devolve poderes de cada cargo, concede cargo e administra pessoas e cargos na aba `Acessos e perfis`. Este commit traz as Fases 03 a 10 (01 e 02 entraram em d4839c7): 04 APROVADO, as demais APROVADO COM RESSALVAS. Backend com 903 testes e frontend com 675; testes de navegador só no Chrome, porque não há Edge. **Ver antes de publicar:** com `Dado pessoal` desligado a API ainda devolve e-mails ao delegado, e um delegado sem poderes ainda grava sessão e inscreve outro aluno (detalhes em `_plan/Verificacao/Bloco_22/`, Fases 05 e 09). Nada publicado: rodar `migrate_add_role_permission_removals.py` antes da API nova (VPS: ver Bloco X); o frontend vai depois, à mão.
 

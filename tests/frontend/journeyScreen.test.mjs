@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
+import { describeFailure } from '../../src/utils/serverErrors.js'
 
 let server
 let JourneyView
@@ -94,7 +95,9 @@ test('jornada vazia: frase em cada aba, sem seções nem grade', () => {
 
 test('erro de carga: aviso com "Tentar de novo"; carregando: só o aviso', () => {
   const error = render({ status: 'error' }).html
-  assert.match(error, /role="alert".*Não foi possível carregar sua jornada\..*>Tentar de novo<\/button>/)
+  assert.match(error, /error-screen--compact.*role="alert".*>Tentar de novo<\/button>/)
+  const maintenance = render({ status: 'error', failure: describeFailure({ status: 503 }) }).html
+  assert.match(maintenance, />503<\/p>.*Estamos em manutenção\./)
   assert.doesNotMatch(error, /role="tablist"/)
   const loading = render({ status: 'loading' }).html
   assert.match(loading, /role="status">Carregando sua jornada\.\.\./)

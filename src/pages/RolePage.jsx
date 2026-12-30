@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react'
 import AttendanceTable from '../components/AttendanceTable'
 import CourseComments from '../components/CourseComments'
+import ErrorScreen from '../components/ErrorScreen'
 import { apiErrorMessage } from '../utils/comments'
 import { fetchPanelAccount, followAccess } from '../utils/roles'
+import { describeFailure, describeResponse } from '../utils/serverErrors'
 import './RolePage.css'
 
 const TAB_LABELS = {
@@ -22,23 +24,25 @@ const PROGRESS_LABELS = {
 
 /** Lê um GET da API; `data` é null enquanto a resposta do caminho atual não chega. */
 function useApiData(API_URL, path) {
-  const [result, setResult] = useState({ path: null, data: null, error: '' })
+  const [result, setResult] = useState({ path: null, data: null, failure: null })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!path) return undefined
     let cancelled = false
     async function load() {
-      let next
+      let response
+      let data = null
+      let failure = null
       try {
-        const response = await fetch(`${API_URL}${path}`)
-        const data = await response.json().catch(() => null)
-        next = response.ok && data
-          ? { path, data, error: '' }
-          : { path, data: null, error: apiErrorMessage(data, 'Não foi possível carregar os dados.') }
-      } catch {
-        next = { path, data: null, error: 'Não foi possível conectar ao servidor.' }
+        response = await fetch(`${API_URL}${path}`)
+        if (response.ok) data = await response.json()
+        else failure = await describeResponse(response)
+        if (!data) failure ??= describeFailure({ status: response.status })
+      } catch (error) {
+        failure = describeFailure({ status: response?.status, error })
       }
+      const next = { path, data, failure }
       if (!cancelled) setResult(next)
     }
     load()
@@ -49,15 +53,26 @@ function useApiData(API_URL, path) {
   const current = result.path === path
   return {
     data: current ? result.data : null,
-    error: current ? result.error : '',
+    failure: current ? result.failure : null,
     reload: () => setVersion(value => value + 1)
   }
 }
 
 /** Estado de carregamento ou de falha de uma lista; desenha `children` só com os dados. */
 function Loaded({ resources, children }) {
-  const error = resources.map(resource => resource.error).find(Boolean)
-  if (error) return <p role="alert" className="role-error">{error}</p>
+  const failed = resources.filter(resource => resource.failure)
+  if (failed.length > 0) {
+    const { failure } = failed[0]
+    return (
+      <ErrorScreen
+        compact
+        {...failure}
+        code={failure.status >= 400 ? failure.status : null}
+        actionLabel="Tentar de novo"
+        onAction={() => failed.forEach(resource => resource.reload())}
+      />
+    )
+  }
   if (resources.some(resource => resource.data === null)) return <p className="role-muted">Carregando...</p>
   return children()
 }
@@ -97,10 +112,12 @@ function AttendanceTab({ API_URL, eventId, canMark }) {
         body: JSON.stringify({ status })
       })
       const data = await response.json().catch(() => null)
+      if (!response.ok || !data) {
+        failure = describeFailure({ status: response.status, data, retryAfter: response.headers.get('Retry-After') }).message
       // A rota recusa dado inválido com 200 e `success: false`.
-      if (!response.ok || data?.success === false) failure = apiErrorMessage(data, 'Não foi possível lançar a presença.')
-    } catch {
-      failure = 'Não foi possível conectar ao servidor.'
+      } else if (data.success === false) failure = apiErrorMessage(data, 'Não foi possível lançar a presença.')
+    } catch (error) {
+      failure = describeFailure({ error }).message
     }
     setSaveError(failure)
     setSaving(false)

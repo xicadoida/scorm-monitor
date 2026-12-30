@@ -127,7 +127,7 @@ try {
   assert.equal(await novo.getByLabel('Quem vê').inputValue(), 'admin')
   await novo.getByLabel('Novo comentário').fill('<b>negrito</b>')
   await button('Publicar', novo).click()
-  await section.getByText('O texto não aceita HTML.').waitFor()
+  await section.getByText('Confira os dados informados e tente de novo.').waitFor()
   assert.equal(await novo.getByLabel('Novo comentário').inputValue(), '<b>negrito</b>')
   await novo.getByLabel('Novo comentário').fill('Comentário recém escrito')
   await button('Publicar', novo).click()

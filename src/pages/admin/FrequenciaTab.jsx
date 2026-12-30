@@ -10,6 +10,7 @@ import { LessonWindow, ModuleWindow } from '../../components/admin/AttendanceFor
 import AttendancePicker from '../../components/admin/AttendancePicker'
 import AttendanceReport from '../../components/admin/AttendanceReport'
 import AttendanceWindow from '../../components/admin/AttendanceWindow'
+import LoadFailure from '../../components/admin/LoadFailure'
 import { ClosedBadge } from '../../components/admin/EventWindow'
 import { countStatuses, isLaunched, loadRoster, savedStatuses } from '../../components/admin/attendanceRules.js'
 import { eventForm, formatHours, isClosedEvent, totalHours } from '../../components/admin/eventRules.js'
@@ -36,7 +37,7 @@ function band(event) {
  * Situação de cada ambiente pedido, para os selos `Realizada`/`Pendente` e as contagens.
  * @param {string[]} keys ambientes
  * @param {unknown} version muda quando algo foi gravado
- * @returns {Object<string, {students?: object[], data?: object, error?: string}>}
+ * @returns {Object<string, {students?: object[], data?: object, failure?: object}>}
  */
 function useRosters(API_URL, keys, version) {
   const [rosters, setRosters] = useState({})
@@ -46,7 +47,7 @@ function useRosters(API_URL, keys, version) {
     let cancelled = false
     for (const key of wanted ? wanted.split(',') : []) {
       loadRoster(API_URL, eventIdOf(key))
-        .catch(failure => ({ error: failure.message }))
+        .catch(error => ({ failure: error.failure }))
         .then(result => { if (!cancelled) setRosters(current => ({ ...current, [key]: result })) })
     }
     return () => { cancelled = true }
@@ -179,7 +180,11 @@ function FrequenciaTab({ API_URL, access, modules, events, courses, students, pa
     <AdminButton variant="accent" className="adm-chips-action" onClick={() => setPicking({ date: todayIso() })}>+ Lançar frequência</AdminButton>
   )
 
+  const retryRosters = () => setVersion(value => value + 1)
+
   if (!selected) {
+    // Recusa de um evento aparece ao abri-lo; aqui só a falha que pode passar.
+    const listFailure = rosterKeys.map(key => rosters[key]?.failure).find(failure => failure?.retryable)
     const card = (key, name, event, extra) => {
       const total = lessonsOf(key).length
       const progress = progressOf(lessonsOf(key), rosters[key])
@@ -209,6 +214,12 @@ function FrequenciaTab({ API_URL, access, modules, events, courses, students, pa
           <span className="adm-muted">Escolha um evento para ver o calendário e a frequência das aulas.</span>
           {launchButton}
         </div>
+        {listFailure && (
+          <p role="alert" className="adm-warning">
+            O andamento dos eventos está incompleto. {listFailure.message}{' '}
+            <button type="button" className="adm-link" onClick={retryRosters}>Tentar de novo</button>
+          </p>
+        )}
         {sortedEvents.length === 0 && !showPlatform && <p className="adm-muted">Nenhum evento cadastrado.</p>}
         <div className="adm-events adm-attendance-events">
           {sortedEvents.map(event => {
@@ -275,7 +286,7 @@ function FrequenciaTab({ API_URL, access, modules, events, courses, students, pa
         {!readOnly && !isClosed && launchButton}
       </div>
       {isClosed && <p className="adm-muted">Evento arquivado ou inativo: a presença não pode ser alterada.</p>}
-      {roster?.error && <p role="alert" className="adm-warning">{roster.error}</p>}
+      {roster?.failure && <LoadFailure failure={roster.failure} onRetry={retryRosters} />}
 
       <div className="adm-split">
         <AdminCard title="Calendário">
@@ -316,7 +327,7 @@ function FrequenciaTab({ API_URL, access, modules, events, courses, students, pa
         </AdminCard>
       )}
 
-      {readOnly && eventId !== null && !isClosed && (
+      {readOnly && eventId !== null && !isClosed && !roster?.failure && (
         <AdminCard title="Presença por aluno">
           {!roster && <p className="adm-muted">Carregando...</p>}
           {roster?.data && <AttendanceTable attendance={roster.data} eventId={eventId} className="adm-table-wrap adm-attendance" />}

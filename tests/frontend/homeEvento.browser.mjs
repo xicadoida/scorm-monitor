@@ -189,7 +189,7 @@ try {
 
     await open('?public=fail')
     await loaded()
-    await page.getByRole('alert').filter({ hasText: 'Não foi possível carregar a lista.' }).waitFor()
+    await page.getByRole('alert').filter({ hasText: 'Algo deu errado do nosso lado.' }).waitFor()
     assert.equal(await page.locator('.home-featured').count(), 1)
     assert.equal(await page.locator('.home-side').count(), 2)
     await checkLayout(width, 'erro')
@@ -261,9 +261,9 @@ try {
     console.log(`PASS: 7: ${width}px: esqueleto enquanto os inscritos não chegam; depois, 3 inscritos fora de "Outros módulos"`)
   }
   await open('?courses=fail')
-  await loaded()
-  await page.getByText('Você ainda não acessou nenhum módulo.').waitFor()
-  console.log('PASS: 7: falha na lista do aluno encerra o esqueleto')
+  await page.locator('.error-screen--compact').getByText('Algo deu errado do nosso lado.').waitFor()
+  assert.equal(await page.locator('.home-sk, .home-empty, .home-others').count(), 0)
+  console.log('PASS: 7: falha na lista do aluno encerra o esqueleto e mostra a tela compacta')
 
   // 5: rodapé no pé da página e alinhado à coluna do conteúdo.
   const footer = () => page.evaluate(() => {

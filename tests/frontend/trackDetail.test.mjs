@@ -15,6 +15,7 @@ import {
   trackCodeFromState,
   trackEntryState,
 } from '../../src/utils/appHistory.js'
+import { describeFailure } from '../../src/utils/serverErrors.js'
 
 let server
 let views
@@ -222,7 +223,8 @@ test('tela: carregando, erro com "Tentar de novo" e trilha inexistente', () => {
   const loading = view({ status: 'loading', track: undefined })
   assert.match(loading, /role="status">Carregando trilha\.\.\./)
   const failed = view({ status: 'error', track: undefined })
-  assert.match(failed, /role="alert"><p>Não foi possível carregar a trilha\.<\/p>/)
+  assert.match(failed, /error-screen--compact.*role="alert"/)
+  assert.match(view({ status: 'error', track: undefined, failure: describeFailure({ status: 500 }) }), /Algo deu errado do nosso lado\./)
   assert.match(failed, />Tentar de novo<\/button>/)
   const missing = view({ status: 'not-found', track: undefined })
   assert.match(missing, /role="alert">Trilha não encontrada\./)

@@ -52,7 +52,8 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  * @param {boolean} props.loading true enquanto a lista de inscritos, o progresso ou a lista pública
  *   não chegaram
  * @param {boolean} [props.othersLoading] true durante uma nova tentativa da lista pública
- * @param {boolean} [props.othersError] true se a lista pública falhou e não há o que mostrar
+ * @param {object | null} [props.othersError] falha da lista pública (`describeFailure`) quando não há o
+ *   que mostrar; null caso contrário
  * @param {string | null} props.enrollingCode curso com inscrição em andamento
  * @param {(course: object) => void} props.onOpenCourse abre o curso
  * @param {(course: object) => void} [props.onOpenCourseDetail] clique no cartão, fora do botão: abre o pop-up
@@ -72,7 +73,7 @@ function HomeIAClube({
   summary,
   loading,
   othersLoading = false,
-  othersError = false,
+  othersError = null,
   enrollingCode,
   onOpenCourse,
   onOpenCourseDetail,
@@ -128,7 +129,7 @@ function HomeIAClube({
     if (othersBusy) {
       return <HomeNotice state="loading" variant="grid" count={otherCourses.length || undefined} />
     }
-    if (othersError) return <HomeNotice state="error" onRetry={onRetryOthers} />
+    if (othersError) return <HomeNotice state="error" failure={othersError} onRetry={onRetryOthers} />
     return (
       <CatalogGrid label="Outros cursos">
         {otherCourses.map(course => {

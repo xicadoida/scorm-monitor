@@ -267,7 +267,7 @@ class StudentPreferencesRouteTests(unittest.TestCase):
             with self.subTest(area=area, profile=profile):
                 response = self._put(area, profile)
                 self.assertEqual(response.status_code, 422, response.text)
-                self.assertEqual(response.json(), {"detail": message})
+                self.assertEqual(response.json(), {"success": False, "message": message, "detail": message})
                 self.assertEqual(self._rows(), before)
                 self.assertEqual(self._saved(), NURSE)
 
@@ -282,7 +282,7 @@ class StudentPreferencesRouteTests(unittest.TestCase):
             with self.subTest(areas=areas, profiles=profiles):
                 response = self._put_lists(areas, profiles)
                 self.assertEqual(response.status_code, 422, response.text)
-                self.assertEqual(response.json(), {"detail": message})
+                self.assertEqual(response.json(), {"success": False, "message": message, "detail": message})
                 self.assertEqual(self._rows(), before)
                 self.assertEqual(self._saved(), NURSE)
 

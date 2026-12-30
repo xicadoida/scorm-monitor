@@ -4,11 +4,11 @@
 import { useEffect, useRef, useState } from 'react'
 import AdminCard from './AdminCard'
 import AdminTable from './AdminTable'
+import { adminRequest } from './adminRequest.js'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import PersonRolesModal, { RevokeConfirm, RoleFeedback } from './PersonRolesModal'
 import { grantLabel, groupByPerson, initials, teacherDetails } from '../../utils/roleGroups.js'
-
-const LOAD_FAILED = 'Não foi possível carregar os cargos.'
-const NO_SERVER = 'Não foi possível conectar ao servidor.'
 
 /**
  * Lista quem tem cargo e grava as mudanças, buscando a lista de novo depois de cada uma.
@@ -16,13 +16,12 @@ const NO_SERVER = 'Não foi possível conectar ao servidor.'
  * @param {string} props.API_URL base da API
  * @param {Array<object>} props.events resposta de GET /events
  * @param {Array<object>} props.courses resposta de GET /courses
- * @param {Function} props.apiMessage texto da recusa da API
  * @param {number} props.version muda quando outra parte da aba grava um cargo; a lista é buscada de novo
  */
-function PeopleRoles({ API_URL, events, courses, apiMessage, version }) {
+function PeopleRoles({ API_URL, events, courses, version }) {
   // null até a primeira resposta.
   const [people, setPeople] = useState(null)
-  const [loadError, setLoadError] = useState('')
+  const [loadFailure, setLoadFailure] = useState(null)
   // Pessoa do pop-up: guardada aqui porque some da lista ao perder o último cargo.
   const [opened, setOpened] = useState(null)
   // Concessão que o `×` da tabela quer revogar.
@@ -36,19 +35,15 @@ function PeopleRoles({ API_URL, events, courses, apiMessage, version }) {
 
   async function load() {
     const turn = ++latest.current
-    try {
-      const [grants, masters] = await Promise.all(['/roles', '/roles/masters'].map(async path => {
-        const response = await fetch(`${API_URL}${path}`)
-        const data = await response.json()
-        if (!response.ok || !Array.isArray(data)) throw new Error(apiMessage(data, LOAD_FAILED))
-        return data
-      }))
-      if (turn !== latest.current) return
-      setPeople(groupByPerson(grants, masters))
-      setLoadError('')
-    } catch (error) {
-      if (turn === latest.current) setLoadError(error.message || LOAD_FAILED)
+    const [grants, masters] = await Promise.all(['/roles', '/roles/masters']
+      .map(path => adminRequest(`${API_URL}${path}`)))
+    if (turn !== latest.current) return
+    if (!Array.isArray(grants.data) || !Array.isArray(masters.data)) {
+      setLoadFailure(grants.failure ?? masters.failure ?? describeFailure({ status: 200 }))
+      return
     }
+    setPeople(groupByPerson(grants.data, masters.data))
+    setLoadFailure(null)
   }
 
   useEffect(() => {
@@ -59,28 +54,21 @@ function PeopleRoles({ API_URL, events, courses, apiMessage, version }) {
   }, [version])
 
   /** Grava e, aceito pela API, recarrega a lista antes de responder: o id da concessão pode mudar. */
-  async function write(method, path, body, fallback) {
+  async function write(method, path, body) {
     setBusy(true)
     setFeedback(null)
-    try {
-      const response = await fetch(`${API_URL}${path}`, {
-        method,
-        headers: body ? { 'Content-Type': 'application/json' } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || data.success === false) return { message: apiMessage(data, fallback) }
-      await load()
-      return { data }
-    } catch {
-      return { message: NO_SERVER }
-    } finally {
-      setBusy(false)
-    }
+    const { data, failure } = await adminRequest(`${API_URL}${path}`, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    if (!failure) await load()
+    setBusy(false)
+    return failure ? { message: failure.message } : { data }
   }
 
   async function revoke({ grant }) {
-    const { data, message } = await write('DELETE', `/roles/${grant.id}`, undefined, 'Não foi possível revogar o cargo.')
+    const { data, message } = await write('DELETE', `/roles/${grant.id}`)
     setConfirming(null)
     setFeedback(data ? { ok: true, text: data.message || 'Cargo revogado.' } : { ok: false, text: message })
   }
@@ -97,8 +85,8 @@ function PeopleRoles({ API_URL, events, courses, apiMessage, version }) {
     <div className="adm-people">
       <AdminCard title={<span ref={heading} tabIndex={-1}>Pessoas e cargos</span>}>
         <p className="adm-muted">Uma pessoa pode ter vários cargos; eles se somam. O × tira só aquele cargo. Clique no nome para editar a pessoa.</p>
-        {loadError && <p role="alert" className="adm-rule-error">{loadError}</p>}
-        {people === null && !loadError && <p className="adm-muted">Carregando…</p>}
+        {loadFailure && <LoadFailure failure={loadFailure} onRetry={load} />}
+        {people === null && !loadFailure && <p className="adm-muted">Carregando…</p>}
         {people?.length === 0 && <p className="adm-muted">Ninguém tem cargo ainda.</p>}
         {people?.length > 0 && (
           <AdminTable>

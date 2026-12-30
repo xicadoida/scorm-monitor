@@ -343,7 +343,7 @@ try {
   {
     const page = await newPage('?journey=fail')
     await nav(page, 'Minha jornada').click()
-    await page.getByRole('alert').filter({ hasText: 'Não foi possível carregar sua jornada.' }).waitFor()
+    await page.getByRole('alert').filter({ hasText: 'Algo deu errado do nosso lado.' }).waitFor()
     await page.evaluate(() => { window.failJourney = false })
     await page.getByRole('button', { name: 'Tentar de novo' }).click()
     await page.getByRole('tablist').waitFor()

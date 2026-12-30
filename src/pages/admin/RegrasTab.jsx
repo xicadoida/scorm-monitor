@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import RuleEmail from '../../components/admin/RuleEmail'
 import RuleLayer from '../../components/admin/RuleLayer'
+import LoadFailure from '../../components/admin/LoadFailure'
 import { callEmailRules, ruleUrl } from '../../components/admin/emailRules.js'
 import { eventForm } from '../../components/admin/eventRules.js'
 
@@ -16,7 +17,9 @@ const FIRST_RULE = { eventId: null, rule: 'lembrete_acesso' }
 function RegrasTab({ API_URL, events }) {
   // Resposta de `GET /email-rules`: `{platform: regra[], events: [{id, name, rules}]}`.
   const [data, setData] = useState(null)
-  const [loadError, setLoadError] = useState('')
+  // A leitura das regras falhou; `version` muda no `Tentar de novo`.
+  const [loadFailure, setLoadFailure] = useState(null)
+  const [version, setVersion] = useState(0)
   const [picked, setPicked] = useState(FIRST_RULE)
   const [saving, setSaving] = useState(null)
   const [failure, setFailure] = useState(null)
@@ -26,10 +29,10 @@ function RegrasTab({ API_URL, events }) {
     callEmailRules(fetch, `${API_URL}/email-rules`).then(result => {
       if (cancelled) return
       if (result.data) setData(result.data)
-      else setLoadError(typeof result.detail === 'string' ? result.detail : 'Não foi possível carregar as regras.')
+      setLoadFailure(result.data ? null : result.failure)
     })
     return () => { cancelled = true }
-  }, [API_URL])
+  }, [API_URL, version])
 
   function replaceRule(eventId, saved) {
     const swap = rules => rules.map(rule => (rule.rule === saved.rule ? saved : rule))
@@ -44,10 +47,7 @@ function RegrasTab({ API_URL, events }) {
     const result = await callEmailRules(fetch, ruleUrl(API_URL, rule.rule), 'PUT', { event_id: eventId, enabled: !rule.enabled })
     if (result.data) replaceRule(eventId, result.data)
     else {
-      setFailure({
-        eventId, rule: rule.rule,
-        message: typeof result.detail === 'string' ? result.detail : 'Não foi possível mudar a regra.',
-      })
+      setFailure({ eventId, rule: rule.rule, message: result.failure.message })
     }
     setSaving(null)
   }
@@ -72,8 +72,8 @@ function RegrasTab({ API_URL, events }) {
         <strong>O disparo automático ainda não está ativo.</strong> Ligar uma regra só deixa o sistema pronto para quando o envio automático existir; nada é enviado sozinho.
       </p>
 
-      {loadError && <p role="alert" className="adm-rule-error">{loadError}</p>}
-      {!data && !loadError && <p className="adm-muted">Carregando as regras…</p>}
+      {!data && loadFailure && <LoadFailure failure={loadFailure} onRetry={() => setVersion(value => value + 1)} />}
+      {!data && !loadFailure && <p className="adm-muted">Carregando as regras…</p>}
 
       {data && (
         <div className="adm-rules">

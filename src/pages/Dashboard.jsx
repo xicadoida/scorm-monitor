@@ -7,7 +7,6 @@ import AdminDock from '../components/AdminDock'
 import CourseDetailPopup from '../components/CourseDetailPopup'
 import HomeIAClube from '../components/home/HomeIAClube'
 import HomeEvento from '../components/home/HomeEvento'
-import { HomeNotice } from '../components/home/HomeNotice'
 import { CardOpenButton, CatalogCard } from '../components/catalog/CatalogCard'
 import { CatalogTrackCard } from '../components/catalog/CatalogTrackCard'
 import { CatalogGrid } from '../components/catalog/CatalogGrid'
@@ -22,6 +21,8 @@ import { AccountAttendance } from '../components/account/AccountAttendance'
 import { AccountPreferenceMenus } from '../components/account/AccountPreferenceMenus'
 import { DELETE_ACCOUNT_SUMMARY, attendanceStats, attendanceSummary, preferenceSummary } from '../utils/accountSummary'
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
+import ErrorScreen from "../components/ErrorScreen"
+import { describeFailure, describeResponse } from "../utils/serverErrors"
 import { panelAccess } from '../utils/roles'
 import {
   decideJourneyPopstate,
@@ -127,6 +128,9 @@ function Dashboard({
   courses,
   // true enquanto a lista de cursos da conta não respondeu (ver App.jsx).
   coursesLoading = false,
+  // Falha da lista de cursos da conta (`describeFailure`, ou null) e a nova tentativa.
+  coursesFailure = null,
+  onRetryCourses,
   onOpenCourse,
   onOpenReport,
   onLogout,
@@ -143,6 +147,8 @@ function Dashboard({
   initialTab = "inicio"
 }) {
   const safeCourses = useMemo(() => Array.isArray(courses) ? courses : [], [courses])
+  // Sem a lista de matriculados, o Início e "Meus cursos" do evento não têm o que afirmar.
+  const coursesError = coursesLoading ? null : coursesFailure
   // Sem evento (variante IAClube) a home é a da Fase 07; com evento, a home de evento.
   // A aba inicial é "inicio", ou a chave pedida em `initialTab` (usada ao voltar do curso
   // pelo cabeçalho do player). Só vale na montagem.
@@ -177,14 +183,18 @@ function Dashboard({
   // a home mostra cartões esqueleto.
   const [progressLoadedFor, setProgressLoadedFor] = useState(null)
   const [publicLoaded, setPublicLoaded] = useState(false)
-  // Falha de GET /courses/public e a nova tentativa pedida na segunda seção das duas homes e na aba "Cursos".
-  const [publicError, setPublicError] = useState(false)
+  // Falha de GET /courses/public (`describeFailure`, ou null) e a nova tentativa pedida na segunda seção
+  // das duas homes e na aba "Cursos".
+  const [publicError, setPublicError] = useState(null)
   const [publicRetrying, setPublicRetrying] = useState(false)
   // true entre a troca de aba (ou nova tentativa) e a resposta: nesse meio a falha guardada é do pedido anterior.
   const [publicOutdated, setPublicOutdated] = useState(false)
   const [publicAttempt, setPublicAttempt] = useState(0)
   const [attendance, setAttendance] = useState(null)
   const [attendanceError, setAttendanceError] = useState("")
+  // Preenchida só quando o pedido falhou (não na recusa com 200): aí a tela de erro substitui a carteira.
+  const [attendanceFailure, setAttendanceFailure] = useState(null)
+  const [attendanceAttempt, setAttendanceAttempt] = useState(0)
   const [search, setSearch] = useState("")
 
   const [publicCourses, setPublicCourses] = useState([])
@@ -202,13 +212,16 @@ function Dashboard({
   // não se sabe; `preferenceDraft` ({ areas, profiles }) é o que foi mexido nos menus e ainda não foi salvo.
   const [preferences, setPreferences] = useState(null)
   const [preferenceDraft, setPreferenceDraft] = useState(null)
-  const [preferenceLoadError, setPreferenceLoadError] = useState(false)
+  // Mensagem da falha ao ler a preferência; "" = nenhuma.
+  const [preferenceLoadError, setPreferenceLoadError] = useState("")
   const [preferenceMessage, setPreferenceMessage] = useState(null)
   const [savingPreference, setSavingPreference] = useState(false)
 
   // Aba "Trilhas" (só IAClube). `tracksStatus`: "loading" até a primeira resposta, depois "loaded" ou "error".
   const [tracks, setTracks] = useState([])
   const [tracksStatus, setTracksStatus] = useState("loading")
+  const [tracksFailure, setTracksFailure] = useState(null)
+  const [tracksAttempt, setTracksAttempt] = useState(0)
   const [trackSearch, setTrackSearch] = useState("")
   const [trackPage, setTrackPage] = useState(1)
   // Filtros D4 da aba "Trilhas": estado próprio, separado do da aba "Cursos", com a mesma regra.
@@ -453,28 +466,34 @@ function Dashboard({
       if (!selectedStudent || !event?.id) {
         setAttendance(null)
         setAttendanceError("")
+        setAttendanceFailure(null)
         return
       }
 
       setAttendanceError("")
+      setAttendanceFailure(null)
+      let response
+      let failure
       try {
-        const response = await fetch(
+        response = await fetch(
           `${API_URL}/attendance/students/${selectedStudent.student_code}`
         )
-        const data = await response.json()
-
-        if (!response.ok || !data.success) {
-          throw new Error(data.message || "Não foi possível carregar a frequência.")
+        if (response.ok) {
+          const data = await response.json()
+          if (data.success) setAttendance(data)
+          else setAttendanceError(data.message || "Não foi possível carregar a frequência.")
+          return
         }
-
-        setAttendance(data)
+        failure = await describeResponse(response)
       } catch (error) {
-        setAttendanceError(error.message)
+        failure = describeFailure({ status: response?.status, error })
       }
+      setAttendanceFailure(failure)
+      setAttendanceError(failure.message)
     }
 
     loadAttendance()
-  }, [selectedStudent, event?.id, API_URL])
+  }, [selectedStudent, event?.id, API_URL, attendanceAttempt])
 
   useEffect(() => {
     async function loadEnvironmentEvents() {
@@ -545,19 +564,22 @@ function Dashboard({
       const needsPublicList = activeTab === "todos-cursos" || activeTab === "inicio"
       if (!selectedStudent || !needsPublicList) return
 
+      let response
       try {
-        const response = await fetch(
+        response = await fetch(
           `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`
         )
 
-        if (!response.ok) throw new Error("Resposta inválida de /courses/public.")
-
-        const data = await response.json()
-        setPublicCourses(data.courses || [])
-        setPublicError(false)
-      } catch {
-        // A home não espera para sempre: a segunda seção mostra o aviso com "Tentar de novo".
-        setPublicError(true)
+        if (response.ok) {
+          const data = await response.json()
+          setPublicCourses(data.courses || [])
+          setPublicError(null)
+        } else {
+          // A home não espera para sempre: a segunda seção mostra o aviso com "Tentar de novo".
+          setPublicError(await describeResponse(response))
+        }
+      } catch (error) {
+        setPublicError(describeFailure({ status: response?.status, error }))
       }
       setPublicRetrying(false)
       setPublicLoaded(true)
@@ -610,18 +632,23 @@ function Dashboard({
     const request = ++preferenceRequestRef.current
 
     async function loadPreferences() {
+      let response
       let saved = null
+      let failure = null
       try {
-        const response = await fetch(
+        response = await fetch(
           `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/preferences`
         )
         if (response.ok) saved = readPreferences(await response.json())
-      } catch {
-        // Sem resposta: cai no aviso de falha abaixo.
+        else failure = await describeResponse(response)
+      } catch (error) {
+        failure = describeFailure({ status: response?.status, error })
       }
       if (request !== preferenceRequestRef.current) return
       if (saved) setPreferences(saved)
-      setPreferenceLoadError(!saved)
+      // Resposta 200 em formato desconhecido também é falha, e não tem `failure`.
+      else failure ??= describeFailure({ status: response.status })
+      setPreferenceLoadError(saved ? "" : failure.message)
     }
 
     loadPreferences()
@@ -642,22 +669,29 @@ function Dashboard({
     let cancelled = false
 
     async function loadTracks() {
+      let response
+      let failure
       try {
-        const response = await fetch(`${API_URL}/tracks`)
-        if (!response.ok) throw new Error("Resposta inválida de /tracks.")
-
-        const data = await response.json()
-        if (cancelled) return
-        setTracks(Array.isArray(data.tracks) ? data.tracks : [])
-        setTracksStatus("loaded")
-      } catch {
-        if (!cancelled) setTracksStatus("error")
+        response = await fetch(`${API_URL}/tracks`)
+        if (response.ok) {
+          const data = await response.json()
+          if (cancelled) return
+          setTracks(Array.isArray(data.tracks) ? data.tracks : [])
+          setTracksStatus("loaded")
+          return
+        }
+        failure = await describeResponse(response)
+      } catch (error) {
+        failure = describeFailure({ status: response?.status, error })
       }
+      if (cancelled) return
+      setTracksFailure(failure)
+      setTracksStatus("error")
     }
 
     loadTracks()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, tracksAttempt])
 
   // Abrir a tela de uma trilha, por qualquer caminho (cartão, pré-requisito, navegador ou recarga),
   // conta como passar por ela. A falha é silenciosa.
@@ -847,25 +881,44 @@ function Dashboard({
     setPublicAttempt(attempt => attempt + 1)
   }
 
+  // Lista que não carregou: a tela de erro compacta no lugar dela. Sem status de erro (rede, resposta
+  // ilegível) não há código para destacar.
+  function renderLoadFailure(failure, onRetry) {
+    return (
+      <ErrorScreen
+        compact
+        {...failure}
+        code={failure.status >= 400 ? failure.status : null}
+        actionLabel="Tentar de novo"
+        onAction={onRetry}
+      />
+    )
+  }
+
   // Inscreve e recarrega os cursos do aluno. Devolve "" ou a mensagem de erro, para quem chama mostrar.
   // `enrollingCode` só é solto depois da recarga, para o botão não voltar a ficar clicável antes dela.
   async function enrollCourse(course) {
     const failure = "Não foi possível se inscrever nesse curso."
     setEnrollingCode(course.course_code)
+    let response
+    let data
 
     try {
-      const response = await fetch(
+      response = await fetch(
         `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(course.course_code)}`,
         { method: "POST" }
       )
+      if (!response.ok) return (await describeResponse(response)).message
 
-      const data = await response.json()
+      data = await response.json()
       if (!data.success) return data.message || failure
 
-      await reloadCourses()
-      return ""
-    } catch {
-      return failure
+      // Inscrição feita, mas a lista pode não ter voltado: aí vale o texto da falha dela.
+      const reloadFailure = await reloadCourses()
+      return reloadFailure?.message ?? ""
+    } catch (error) {
+      // Com `data` lido, quem falhou foi a recarga da lista: o status da inscrição não a descreve.
+      return describeFailure({ status: data ? undefined : response?.status, error }).message
     } finally {
       setEnrollingCode(null)
     }
@@ -891,17 +944,23 @@ function Dashboard({
       return
     }
 
-    const response = await fetch(`${API_URL}/auth/change-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        student_code: selectedStudent.student_code,
-        current_password: passwordForm.currentPassword,
-        new_password: passwordForm.newPassword
+    let response
+    let data
+    try {
+      response = await fetch(`${API_URL}/auth/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          student_code: selectedStudent.student_code,
+          current_password: passwordForm.currentPassword,
+          new_password: passwordForm.newPassword
+        })
       })
-    })
-
-    const data = await response.json()
+      // A falha descrita não tem `success`, então cai na mesma mensagem da recusa.
+      data = response.ok ? await response.json() : await describeResponse(response)
+    } catch (error) {
+      data = describeFailure({ status: response?.status, error })
+    }
 
     if (!data.success) {
       setPasswordError(data.message || "Não foi possível trocar a senha.")
@@ -937,16 +996,21 @@ function Dashboard({
 
     setDeleting(true)
 
-    const response = await fetch(
-      `${API_URL}/students/${selectedStudent.student_code}/delete-account`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: deletePassword })
-      }
-    )
-
-    const data = await response.json()
+    let response
+    let data
+    try {
+      response = await fetch(
+        `${API_URL}/students/${selectedStudent.student_code}/delete-account`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: deletePassword })
+        }
+      )
+      data = response.ok ? await response.json() : await describeResponse(response)
+    } catch (error) {
+      data = describeFailure({ status: response?.status, error })
+    }
 
     setDeleting(false)
 
@@ -1124,7 +1188,7 @@ function Dashboard({
       if (!publicLoaded || (publicError && publicOutdated)) {
         return <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
       }
-      if (publicError) return <HomeNotice state="error" isEvent={!isIAClubeHome} onRetry={retryPublicCourses} />
+      if (publicError) return renderLoadFailure(publicError, retryPublicCourses)
     }
 
     const emptyMessage = catalogEmptyMessage(
@@ -1200,8 +1264,7 @@ function Dashboard({
   function renderTrilhas() {
     let emptyMessage = null
     if (tracksStatus === "loading") emptyMessage = "Carregando trilhas..."
-    else if (tracksStatus === "error") emptyMessage = "Não foi possível carregar as trilhas."
-    else if (visibleTracks.length === 0) {
+    else if (tracksStatus === "loaded" && visibleTracks.length === 0) {
       const searching = trackSearch.trim() || hasCatalogFilters(trackFilters)
       emptyMessage = searching ? "Nenhuma trilha encontrada." : "Nenhuma trilha cadastrada ainda."
     }
@@ -1237,15 +1300,20 @@ function Dashboard({
           })}
         />
 
-        {emptyMessage ? (
-          <p className="catalog-empty" role={tracksStatus === "error" ? "alert" : undefined}>{emptyMessage}</p>
+        {tracksStatus === "error" ? (
+          renderLoadFailure(tracksFailure ?? describeFailure(), () => {
+            setTracksStatus("loading")
+            setTracksAttempt(attempt => attempt + 1)
+          })
+        ) : emptyMessage ? (
+          <p className="catalog-empty">{emptyMessage}</p>
         ) : (
           <CatalogGrid label="Trilhas">
             {trackPagination.items.map(renderTrackCard)}
           </CatalogGrid>
         )}
 
-        {!emptyMessage && renderPagination(trackPagination.page, trackPagination.totalPages, setTrackPage)}
+        {tracksStatus !== "error" && !emptyMessage && renderPagination(trackPagination.page, trackPagination.totalPages, setTrackPage)}
       </>
     )
   }
@@ -1255,12 +1323,13 @@ function Dashboard({
     // Sem a preferência lida não se grava: os menus vazios apagariam uma escolha que não apareceu.
     if (!preferences || savingPreference) return
     const body = preferencesBody(choice, filterOptions.profiles)
-    let failure = "Não foi possível salvar. Confira a conexão e tente de novo."
+    let response
+    let failure = null
     setSavingPreference(true)
     setPreferenceMessage(null)
 
     try {
-      const response = await fetch(
+      response = await fetch(
         `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/preferences`,
         {
           method: "PUT",
@@ -1268,22 +1337,27 @@ function Dashboard({
           body: JSON.stringify(body)
         }
       )
-      const data = await response.json()
+      const data = await response.json().catch(() => null)
       const saved = response.ok ? readPreferences(data) : null
 
       if (saved) {
         preferenceRequestRef.current += 1
         setPreferences(saved)
         setPreferenceDraft(null)
-        setPreferenceLoadError(false)
+        setPreferenceLoadError("")
         setPreferenceMessage({ ok: true, text: body.areas.length || body.profiles.length ? "Preferência salva." : "Preferência apagada." })
-        failure = null
-      } else if (response.status === 422 && typeof data.detail === "string") {
+      } else if (response.status === 422 && typeof data?.detail === "string") {
         // Recusa da API, já escrita para o aluno.
         failure = data.detail
+      } else {
+        failure = describeFailure({
+          status: response.status,
+          data,
+          retryAfter: response.headers.get("Retry-After")
+        }).message
       }
-    } catch {
-      // Falha de rede ou resposta ilegível: vale a mensagem padrão.
+    } catch (error) {
+      failure = describeFailure({ status: response?.status, error }).message
     }
 
     if (failure) setPreferenceMessage({ ok: false, text: failure })
@@ -1310,7 +1384,7 @@ function Dashboard({
         {summary && <p className="account-preferences-text" role="status">{summary}</p>}
         {preferenceLoadError && (
           <p className="account-preferences-text account-text-error" role="alert">
-            Não foi possível carregar sua preferência. Abra a Conta de novo para tentar outra vez.
+            Não foi possível carregar sua preferência. {preferenceLoadError}
           </p>
         )}
 
@@ -1407,7 +1481,9 @@ function Dashboard({
             summary={attendanceSummary(knownAttendance)}
             defaultOpen
           >
-            <AccountAttendance attendance={attendance} error={attendanceError} />
+            {attendanceFailure
+              ? renderLoadFailure(attendanceFailure, () => setAttendanceAttempt(attempt => attempt + 1))
+              : <AccountAttendance attendance={attendance} error={attendanceError} />}
           </AccountSection>
 
           <AccountSection id="account-password" title="Alterar senha">
@@ -1481,7 +1557,9 @@ function Dashboard({
             </div>
           )}
 
-          {!isIAClubeHome && activeTab === "inicio" && (
+          {activeTab === "inicio" && coursesError && renderLoadFailure(coursesError, onRetryCourses)}
+
+          {!isIAClubeHome && activeTab === "inicio" && !coursesError && (
             <HomeEvento
               latestCourses={mergeCovers(latestCourses, publicCourses)}
               otherCourses={otherModules}
@@ -1490,7 +1568,7 @@ function Dashboard({
               summary={buildEventSummary(safeCourses, progressData, attendanceError ? null : attendance)}
               loading={eventHomeLoading}
               othersLoading={coursesLoading || !publicLoaded || publicRetrying}
-              othersError={publicError && eventModules.length === 0}
+              othersError={eventModules.length === 0 ? publicError : null}
               showProgress={showProgress}
               itemName={event?.item_name}
               enrollingCode={enrollingCode}
@@ -1501,7 +1579,7 @@ function Dashboard({
               onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
             />
           )}
-          {isIAClubeHome && activeTab === "inicio" && (
+          {isIAClubeHome && activeTab === "inicio" && !coursesError && (
             <HomeIAClube
               latestCourses={mergeCovers(latestCourses, publicCourses)}
               lastTrack={lastTrack}
@@ -1512,7 +1590,7 @@ function Dashboard({
               loading={homeLoading}
               othersLoading={publicRetrying}
               // Com uma lista anterior em mãos, uma falha na recarga não a troca pelo aviso.
-              othersError={publicError && publicCourses.length === 0}
+              othersError={publicCourses.length === 0 ? publicError : null}
               enrollingCode={enrollingCode}
               onOpenCourse={onOpenCourse}
               onOpenCourseDetail={openCourseDetail}
@@ -1537,7 +1615,9 @@ function Dashboard({
               isAdmin={isAdmin}
             />
           )}
-          {!isIAClubeHome && activeTab === "meus-cursos" && renderMeusCursos()}
+          {!isIAClubeHome && activeTab === "meus-cursos" && (
+            coursesError ? renderLoadFailure(coursesError, onRetryCourses) : renderMeusCursos()
+          )}
           {activeTab === "todos-cursos" && renderTodosCursos()}
           {isIAClubeHome && activeTab === "trilhas" && !selectedTrackCode && renderTrilhas()}
           {isIAClubeHome && activeTab === "trilhas" && selectedTrackCode && selectedStudent && (

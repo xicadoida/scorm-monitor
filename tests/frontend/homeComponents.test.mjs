@@ -111,9 +111,10 @@ test('aviso vazio: frase e botão do ambiente', () => {
   assert.match(event, /home-button--event">Ver todos os módulos</)
 })
 
-test('aviso de erro: role="alert", texto fixo e só o botão "Tentar de novo"', () => {
-  const html = render('HomeNotice', { state: 'error' })
-  assert.match(html, /role="alert"><p>Não foi possível carregar a lista\. Tente de novo\.<\/p><button/)
+test('aviso de erro: tela compacta com o texto da falha e só o botão "Tentar de novo"', () => {
+  const failure = { kind: 'server', status: 500, title: 'Erro interno', message: 'Algo deu errado do nosso lado.' }
+  const html = render('HomeNotice', { state: 'error', failure })
+  assert.match(html, /error-screen--compact[\s\S]*role="alert"[\s\S]*>500<[\s\S]*Erro interno[\s\S]*Algo deu errado do nosso lado\./)
   assert.equal(html.match(/<button/g).length, 1)
   assert.match(html, />Tentar de novo</)
   assert.doesNotMatch(html, /administrador/i)

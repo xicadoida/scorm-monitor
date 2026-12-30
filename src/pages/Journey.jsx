@@ -7,6 +7,7 @@ import { JourneyCourseCard } from "../components/journey/JourneyCourseCard"
 import { JourneyPanel } from "../components/journey/JourneyPanel"
 import { JourneyTabs } from "../components/journey/JourneyTabs"
 import { JourneyTrackCard } from "../components/journey/JourneyTrackCard"
+import ErrorScreen from "../components/ErrorScreen"
 import { StatusFilter } from "../components/journey/StatusFilter"
 import { paginate } from "../utils/catalogCards"
 import {
@@ -18,6 +19,7 @@ import {
   sortByLastAccess,
   tabCounts
 } from "../utils/journey"
+import { describeFailure, describeResponse } from "../utils/serverErrors"
 import "../components/catalog/catalog.css"
 import "./Journey.css"
 
@@ -105,6 +107,7 @@ function Carousel({ label, children }) {
  * @param {"loading" | "error" | "loaded"} props.status
  * @param {{courses: Array, tracks: Array, summary?: {hours_converted?: number}} | null} [props.data]
  *   resposta de `GET /students/{código}/journey`
+ * @param {ReturnType<typeof describeFailure>} [props.failure] o que falhou, quando `status` é "error"
  * @param {"tudo" | "trilhas" | "cursos"} [props.tab] aba aberta
  * @param {(tab: "tudo" | "trilhas" | "cursos") => void} props.onTabChange
  * @param {(courseCode: string) => void} props.onOpenCourse
@@ -119,6 +122,7 @@ function Carousel({ label, children }) {
 export function JourneyView({
   status,
   data = null,
+  failure = describeFailure(),
   tab = "tudo",
   onTabChange,
   onOpenCourse,
@@ -253,10 +257,13 @@ export function JourneyView({
       {status === "loading" && <p className="catalog-empty" role="status">Carregando sua jornada...</p>}
 
       {status === "error" && (
-        <div className="journey-error" role="alert">
-          <p className="catalog-empty">Não foi possível carregar sua jornada.</p>
-          <button type="button" className="catalog-button" onClick={onRetry}>Tentar de novo</button>
-        </div>
+        <ErrorScreen
+          compact
+          {...failure}
+          code={failure.status >= 400 ? failure.status : null}
+          actionLabel="Tentar de novo"
+          onAction={onRetry}
+        />
       )}
 
       {status === "loaded" && renderContent()}
@@ -267,7 +274,7 @@ export function JourneyView({
 /**
  * Busca a jornada da pessoa e a desenha com `JourneyView`. Busca uma vez por montagem (voltar do curso
  * remonta a tela e traz o progresso novo) e de novo a cada "Tentar de novo".
- * @param {object} props além das de `JourneyView` (menos `status`, `data` e `onRetry`):
+ * @param {object} props além das de `JourneyView` (menos `status`, `data`, `failure` e `onRetry`):
  * @param {string} props.API_URL
  * @param {string} props.studentCode
  * @param {boolean} [props.waiting] mantém "carregando" enquanto quem usa não está pronto para abrir cursos
@@ -282,15 +289,20 @@ function Journey({ API_URL, studentCode, waiting = false, ...view }) {
     let cancelled = false
 
     async function load() {
+      let response
       let data = null
+      let failure
       try {
-        const response = await fetch(`${API_URL}/students/${encodeURIComponent(studentCode)}/journey`)
-        const body = response.ok ? await response.json() : null
-        if (Array.isArray(body?.courses) && Array.isArray(body?.tracks)) data = body
-      } catch {
-        // Falha de rede ou resposta ilegível: a tela mostra o erro com "Tentar de novo".
+        response = await fetch(`${API_URL}/students/${encodeURIComponent(studentCode)}/journey`)
+        if (response.ok) {
+          const body = await response.json()
+          if (Array.isArray(body?.courses) && Array.isArray(body?.tracks)) data = body
+          else failure = describeFailure({ status: response.status })
+        } else failure = await describeResponse(response)
+      } catch (error) {
+        failure = describeFailure({ status: response?.status, error })
       }
-      if (!cancelled) setResult({ key, data })
+      if (!cancelled) setResult({ key, data, failure })
     }
 
     load()
@@ -305,6 +317,7 @@ function Journey({ API_URL, studentCode, waiting = false, ...view }) {
       {...view}
       status={status}
       data={result?.data}
+      failure={result?.failure}
       onRetry={() => setAttempt(current => current + 1)}
     />
   )

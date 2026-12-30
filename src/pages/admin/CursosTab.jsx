@@ -7,43 +7,44 @@ import AdminButton from '../../components/admin/AdminButton'
 import { CourseCover } from '../../components/admin/CourseFields'
 import { COURSE_FILES_DENIED } from '../../components/admin/courseRules.js'
 import CourseWindow from '../../components/admin/CourseWindow'
+import { adminRequest } from '../../components/admin/adminRequest.js'
 import NewCourseWindow from '../../components/admin/NewCourseWindow'
 import { seesTracks } from '../../utils/adminHome'
 
 /**
  * Nomes das trilhas por código de curso (`GET /tracks` e `GET /tracks/{code}`). `complete` só é
  * true quando todas as fichas responderam: sem isso, não dá para afirmar que um curso não tem trilha.
- * `courses` muda a cada gravação, e a leitura é refeita.
+ * `courses` muda a cada gravação, e a leitura é refeita; `version`, a cada nova tentativa. `failure` é
+ * a primeira falha da última leitura.
  */
-function useCourseTracks(API_URL, enabled, courses) {
-  const [tracks, setTracks] = useState({ byCode: new Map(), complete: false })
+function useCourseTracks(API_URL, enabled, courses, version) {
+  const [tracks, setTracks] = useState({ byCode: new Map(), complete: false, failure: null })
 
   useEffect(() => {
     if (!enabled) return undefined
     let cancelled = false
-    async function get(path) {
-      try {
-        const response = await fetch(`${API_URL}${path}`)
-        return response.ok ? await response.json() : null
-      } catch {
-        return null
-      }
-    }
+    const get = path => adminRequest(`${API_URL}${path}`)
     async function load() {
-      const list = (await get('/tracks'))?.tracks
-      if (!Array.isArray(list)) return
+      const listResult = await get('/tracks')
+      const list = listResult.data?.tracks
+      if (!Array.isArray(list)) {
+        if (!cancelled) setTracks(current => ({ ...current, failure: listResult.failure ?? null }))
+        return
+      }
       const details = await Promise.all(list.map(track => get(`/tracks/${encodeURIComponent(track.code)}`)))
       const byCode = new Map()
-      details.forEach((detail, index) => {
+      details.forEach(({ data: detail }, index) => {
         for (const course of detail?.courses ?? []) {
           byCode.set(course.course_code, [...(byCode.get(course.course_code) ?? []), list[index].name])
         }
       })
-      if (!cancelled) setTracks({ byCode, complete: details.every(detail => Array.isArray(detail?.courses)) })
+      const complete = details.every(({ data }) => Array.isArray(data?.courses))
+      const failure = details.find(detail => detail.failure)?.failure ?? null
+      if (!cancelled) setTracks({ byCode, complete, failure })
     }
     load()
     return () => { cancelled = true }
-  }, [API_URL, enabled, courses])
+  }, [API_URL, enabled, courses, version])
 
   return tracks
 }
@@ -51,30 +52,30 @@ function useCourseTracks(API_URL, enabled, courses) {
 /**
  * O que as janelas de curso oferecem para escolher: `tools`, o catálogo de ferramentas, e `trails`,
  * `[{code, name}]` das trilhas da plataforma, inclusive as sem curso. null enquanto não houver
- * resposta, e `trails` sempre para quem não altera trilha.
+ * resposta, e `trails` sempre para quem não altera trilha. `failure` é a primeira falha da última
+ * leitura.
  */
-function useCourseOptions(API_URL, withTrails) {
+function useCourseOptions(API_URL, withTrails, version) {
   const [tools, setTools] = useState(null)
   const [trails, setTrails] = useState(null)
+  const [failure, setFailure] = useState(null)
 
   useEffect(() => {
     let cancelled = false
+    // Sem a lista, a janela não oferece a escolha.
     async function get(path, keep) {
-      try {
-        const response = await fetch(`${API_URL}${path}`)
-        const data = response.ok ? await response.json() : null
-        if (!cancelled && Array.isArray(data)) keep(data)
-      } catch {
-        // Sem a lista, a janela não oferece a escolha.
-      }
+      const { data, failure: refused } = await adminRequest(`${API_URL}${path}`)
+      if (!cancelled && Array.isArray(data)) keep(data)
+      return refused
     }
-    get('/courses/tools', setTools)
+    const requests = [get('/courses/tools', setTools)]
     // `GET /tracks` omite trilha sem curso ativo; a exportação traz todas.
-    if (withTrails) get('/catalog/export/trails', data => setTrails(data.filter(trail => !trail.event)))
+    if (withTrails) requests.push(get('/catalog/export/trails', data => setTrails(data.filter(trail => !trail.event))))
+    Promise.all(requests).then(failures => { if (!cancelled) setFailure(failures.find(Boolean) ?? null) })
     return () => { cancelled = true }
-  }, [API_URL, withTrails])
+  }, [API_URL, withTrails, version])
 
-  return { tools, trails }
+  return { tools, trails, failure }
 }
 
 /**
@@ -96,8 +97,12 @@ function useCourseOptions(API_URL, withTrails) {
 function CursosTab({ API_URL, access, inEvent, courses, events, creating, onCreatingChange, openCode, onOpenChange, focusTracks, actions }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
-  const trackData = useCourseTracks(API_URL, seesTracks(access, inEvent), courses)
-  const options = useCourseOptions(API_URL, access.shows.platformContent && !access.readOnly)
+  // Muda no `Tentar de novo`, para trilhas e ferramentas serem lidas outra vez.
+  const [version, setVersion] = useState(0)
+  const trackData = useCourseTracks(API_URL, seesTracks(access, inEvent), courses, version)
+  const options = useCourseOptions(API_URL, access.shows.platformContent && !access.readOnly, version)
+  // Recusa de uma ficha (trilha restrita para a consulta) é esperada; só falha que passa é avisada.
+  const partFailure = [trackData.failure, options.failure].find(failure => failure?.retryable)
   const canCreate = access.shows.courseFiles && !access.readOnly
 
   const eventName = id => events.find(event => event.id === id)?.name || 'Público'
@@ -129,6 +134,12 @@ function CursosTab({ API_URL, access, inEvent, courses, events, creating, onCrea
         {canCreate && <AdminButton variant="accent" onClick={() => onCreatingChange(true)}>+ Novo curso</AdminButton>}
       </div>
       {!access.shows.courseFiles && <p className="adm-muted">{COURSE_FILES_DENIED}</p>}
+      {partFailure && (
+        <p role="alert" className="adm-warning">
+          Trilhas e ferramentas dos cursos podem estar incompletas. {partFailure.message}{' '}
+          <button type="button" className="adm-link" onClick={() => setVersion(value => value + 1)}>Tentar de novo</button>
+        </p>
+      )}
 
       {courses.length === 0 ? (
         <p className="adm-muted">Nenhum curso cadastrado.</p>

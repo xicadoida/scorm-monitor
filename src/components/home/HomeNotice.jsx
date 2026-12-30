@@ -1,3 +1,4 @@
+import ErrorScreen from "../ErrorScreen"
 import { HomeButton } from "./HomeParts"
 import '../catalog/catalog.css'
 import './Home.css'
@@ -49,8 +50,10 @@ function HomeSkeleton({ variant, count }) {
  * @param {string} [props.message] só no vazio: frase
  * @param {string} [props.actionLabel] só no vazio: texto do botão
  * @param {() => void} [props.onAction] só no vazio: clique do botão
+ * @param {ReturnType<typeof import("../../utils/serverErrors").describeFailure>} [props.failure] só no
+ *   erro: a falha da lista
  * @param {() => void} [props.onRetry] só no erro: clique de "Tentar de novo"
- * @param {boolean} [props.isEvent] true na home de evento (botão na cor primária)
+ * @param {boolean} [props.isEvent] só no vazio: true na home de evento (botão na cor primária)
  */
 export function HomeNotice({
   state,
@@ -59,17 +62,22 @@ export function HomeNotice({
   message,
   actionLabel,
   onAction,
+  failure,
   onRetry,
   isEvent = false
 }) {
   if (state === "loading") return <HomeSkeleton variant={variant} count={count} />
 
   if (state === "error") {
+    // Sem status de erro (rede, resposta ilegível) não há código para destacar.
     return (
-      <div className="home-error" role="alert">
-        <p>Não foi possível carregar a lista. Tente de novo.</p>
-        <HomeButton isEvent={isEvent} onClick={onRetry}>Tentar de novo</HomeButton>
-      </div>
+      <ErrorScreen
+        compact
+        {...failure}
+        code={failure.status >= 400 ? failure.status : null}
+        actionLabel="Tentar de novo"
+        onAction={onRetry}
+      />
     )
   }
 

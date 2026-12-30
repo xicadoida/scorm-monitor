@@ -10,6 +10,9 @@ import EnvironmentChooser from './pages/EnvironmentChooser'
 import { connectScormBridge, resolveScormLaunch, resolveProtectedLaunch, gatewayFrameSource } from './utils/scormIsolation'
 import { requestEventSwitch, applyEventSession, withFreshEvent } from './utils/switchEvent'
 import PlayerHeader from './components/PlayerHeader'
+import ErrorScreen from './components/ErrorScreen'
+import OfflineBanner from './components/OfflineBanner'
+import { ERROR_TEXTS, describeFailure, describeResponse } from './utils/serverErrors'
 import { buildPlayerNavItems } from './utils/playerNav'
 import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/appHistory'
 import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser } from './utils/environmentChooser'
@@ -38,6 +41,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // Conta cuja lista de cursos já respondeu (com sucesso ou falha). Enquanto for outra, a lista em
   // `courses` está vazia ou é da conta anterior, e o dashboard não pode afirmar nada sobre ela.
   const [coursesLoadedFor, setCoursesLoadedFor] = useState(null)
+  // Falha da última carga da lista (`{ student, failure }`, ou null). Guarda a conta para a falha de
+  // uma não aparecer na outra. "Tentar de novo" muda a tentativa e refaz a carga.
+  const [coursesFailure, setCoursesFailure] = useState(null)
+  const [coursesAttempt, setCoursesAttempt] = useState(0)
 
   const iframeRef = useRef(null)
   const progressRequestRef = useRef(Promise.resolve())
@@ -67,12 +74,19 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   const [idle, setIdle] = useState(false)
   const [loggedStudent, setLoggedStudent] = useState(null)
   const [landingEvent, setLandingEvent] = useState(null)
+  // Falha que impediu abrir o link de evento; "Tentar de novo" muda a tentativa e reinicia o app.
+  const [startupFailure, setStartupFailure] = useState(null)
+  const [startupAttempt, setStartupAttempt] = useState(0)
   const [pendingCourseCode, setPendingCourseCode] = useState(() => new URLSearchParams(window.location.search).get("curso"))
   const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("reset_token"))
   // O token de confirmação fica no fragmento para não ser enviado em logs de
   // servidor, Referer ou requisições de recursos estáticos.
   const [verificationToken, setVerificationToken] = useState(getVerificationTokenFromLocation)
   const [loginNotice, setLoginNotice] = useState("")
+  // Há conta aberta nesta aba: só então um 401 significa "sessão expirada". Senha errada no login,
+  // com um token velho ainda guardado, dispara o mesmo evento; "Sair" também pode disparar.
+  const signedInRef = useRef(false)
+  useEffect(() => { signedInRef.current = Boolean(loggedStudent) }, [loggedStudent])
   // Lista pública de ambientes: alimenta a tela de escolha e a bolinha de troca do login.
   // Fica nula enquanto não houver nenhum item (falha de rede ou lista vazia: sem bolinha).
   const [chooserEnvironments, setChooserEnvironments] = useState(null)
@@ -107,6 +121,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
 
   // Mesma saída para o dashboard e para o cabeçalho do player.
   async function logout() {
+    signedInRef.current = false
     try {
       await endStudyRef.current()
       await fetch(`${API_URL}/auth/logout`, { method: "POST" })
@@ -236,8 +251,18 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       const verificationTokenFromUrl = getVerificationTokenFromLocation()
 
       if (pathSegment) {
+        let response
         try {
-          const response = await fetch(`${API_URL}/events/slug/${encodeURIComponent(pathSegment)}`)
+          response = await fetch(`${API_URL}/events/slug/${encodeURIComponent(pathSegment)}`)
+        } catch (error) {
+          setStartupFailure(describeFailure({ error }))
+          return
+        }
+        if (response.status >= 500) {
+          setStartupFailure(await describeResponse(response))
+          return
+        }
+        try {
           const data = await response.json()
           if (data.success) {
             setLandingEvent(data.event)
@@ -262,7 +287,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
             return
           }
         } catch {
-          // Se a API estiver indisponível, segue para a tela padrão.
+          // Resposta ilegível sem falha de rede nem 5xx: segue para a tela padrão.
         }
       }
 
@@ -328,7 +353,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     }
 
     initializeApp()
-  }, [])
+  }, [startupAttempt])
 
   // O login (IAClube ou evento) precisa da lista de ambientes para a bolinha de troca. Se a
   // tela ainda não a tem, busca em segundo plano; qualquer falha deixa o login como está.
@@ -358,6 +383,9 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
 
   useEffect(() => {
     const returnToLogin = () => {
+      // Vários pedidos podem voltar 401 juntos: só o primeiro escreve o aviso.
+      if (signedInRef.current) setLoginNotice(ERROR_TEXTS[401].message)
+      signedInRef.current = false
       setCourses([])
       setSelectedCourse(null)
       setLoggedStudent(null)
@@ -420,45 +448,74 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     if (stored) localStorage.setItem("loggedStudent", JSON.stringify({ ...stored, ...account }))
   }
 
+  // Busca os cursos matriculados e guarda a lista. Nunca lança: devolve a falha
+  // (`describeFailure`) quando a lista não vem, e a lista quando vem.
+  const loadCourses = useCallback(async () => {
+    let response
+    let failure
+    try {
+      response = await fetch(`${API_URL}/students/${selectedStudent.student_code}/courses`)
+      if (response.ok) {
+        const data = await response.json()
+        if (Array.isArray(data)) {
+          setCourses(data)
+          setCoursesFailure(null)
+          return { data }
+        }
+        failure = describeFailure({ status: response.status })
+      } else failure = await describeResponse(response)
+    } catch (error) {
+      failure = describeFailure({ status: response?.status, error })
+    }
+    setCourses([])
+    setCoursesFailure({ student: selectedStudent, failure })
+    return { failure }
+  }, [selectedStudent, API_URL])
+
+  /**
+   * Recarrega os cursos do aluno e, com a lista em mãos, trata o link de curso pendente. Sem a
+   * lista, o link continua pendente e a falha é devolvida para quem pediu a recarga.
+   */
   const reloadCourses = useCallback(async () => {
     if (!selectedStudent) return
 
-    const response = await fetch(
-      `${API_URL}/students/${selectedStudent.student_code}/courses`
-    )
-
-    if (!response.ok) {
-      setCourses([])
-      return
-    }
-
-    let data = await response.json()
-    if (!Array.isArray(data)) {
-      setCourses([])
-      return
-    }
-
-    setCourses(data)
+    let { data, failure: listFailure } = await loadCourses()
+    if (listFailure) return listFailure
 
     if (pendingCourseCode) {
       let targetCourse = data.find(
         c => c.course_code === pendingCourseCode
       )
 
+      // Falha do servidor ao inscrever: já avisada, e não quer dizer que falte acesso ao curso.
+      let linkFailed = false
+
       if (!targetCourse) {
         // O link inscreve automaticamente somente se a API confirmar que este
         // curso ativo est\u00e1 dispon\u00edvel para a conta e para o evento dela.
-        const enrollmentResponse = await fetch(
-          `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(pendingCourseCode)}`,
-          { method: "POST" }
-        )
-        const enrollmentData = await enrollmentResponse.json()
-        if (enrollmentData.success) {
-          const refreshedResponse = await fetch(
-            `${API_URL}/students/${selectedStudent.student_code}/courses`
+        let enrollmentResponse
+        let enrollmentData
+        let failure = null
+        try {
+          enrollmentResponse = await fetch(
+            `${API_URL}/students/${encodeURIComponent(selectedStudent.student_code)}/enroll/${encodeURIComponent(pendingCourseCode)}`,
+            { method: "POST" }
           )
-          data = await refreshedResponse.json()
-          setCourses(data)
+          if (enrollmentResponse.ok) enrollmentData = await enrollmentResponse.json()
+          else failure = await describeResponse(enrollmentResponse)
+        } catch (error) {
+          // O link continua pendente para a próxima carga da lista.
+          alert(describeFailure({ status: enrollmentResponse?.status, error }).message)
+          return
+        }
+        if (failure) {
+          linkFailed = true
+          alert(failure.message)
+        } else if (enrollmentData.success) {
+          const refreshed = await loadCourses()
+          // A inscrição valeu: a próxima carga da lista encontra o curso e o abre.
+          if (refreshed.failure) return refreshed.failure
+          data = refreshed.data
           targetCourse = data.find(course => course.course_code === pendingCourseCode)
         } else {
           alert(enrollmentData.message || "Este curso não está disponível para sua conta.")
@@ -470,14 +527,20 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         setProtectedLaunch(null)
         setSelectedCourse(targetCourse)
         setCurrentPage("player")
-      } else {
+      } else if (!linkFailed) {
         alert("Você não tem acesso a esse curso, ou ele não existe.")
       }
 
       setPendingCourseCode(null)
       window.history.replaceState({}, "", selectedStudent.event?.slug ? `/${selectedStudent.event.slug}` : "/")
     }
-  }, [selectedStudent, pendingCourseCode, API_URL])
+  }, [selectedStudent, pendingCourseCode, API_URL, loadCourses])
+
+  // Volta ao estado de carregando e refaz a carga pelo efeito abaixo.
+  function retryCourses() {
+    setCoursesLoadedFor(null)
+    setCoursesAttempt(attempt => attempt + 1)
+  }
 
   useEffect(() => {
     // Uma busca substituída (outra conta, link de curso já tratado) não encerra o carregamento.
@@ -488,7 +551,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       if (!cancelled) setCoursesLoadedFor(selectedStudent)
     })
     return () => { cancelled = true }
-  }, [reloadCourses, selectedStudent])
+  }, [reloadCourses, selectedStudent, coursesAttempt])
 
   useEffect(() => {
     if (!selectedCourse || !selectedStudent || currentPage !== "player" || scormLaunch?.mode === 'blocked') return
@@ -870,6 +933,21 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     return () => window.removeEventListener("popstate", forgetTrack)
   }, [currentPage])
 
+  if (startupFailure) {
+    return (
+      <ErrorScreen
+        code={startupFailure.status}
+        kind={startupFailure.kind}
+        title={startupFailure.title}
+        message={startupFailure.message}
+        actionLabel="Tentar de novo"
+        onAction={() => {
+          setStartupFailure(null)
+          setStartupAttempt(attempt => attempt + 1)
+        }}
+      />
+    )
+  }
   if (currentPage === "report" && panel.canOpen) {
     return (
       <ReportPage
@@ -886,7 +964,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
         API_URL={API_URL}
         event={landingEvent}
         onBackToLogin={(message) => {
-          setLoginNotice(message || "Confira seu e-mail para confirmar o cadastro.")
+          // Sem mensagem é cancelamento: o cadastro concluído manda o próprio aviso.
+          setLoginNotice(message || "")
           setCurrentPage("login")
         }}
       />
@@ -1004,6 +1083,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           selectedStudent={selectedStudent}
           courses={courses}
           coursesLoading={coursesLoadedFor !== selectedStudent}
+          coursesFailure={coursesFailure?.student === selectedStudent ? coursesFailure.failure : null}
+          onRetryCourses={retryCourses}
           API_URL={API_URL}
           isAdmin={isAdmin}
           panel={panel}
@@ -1079,4 +1160,14 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   )
 }
 
-export default App
+/** Monta o app com a faixa "sem conexão", que vale para todas as telas. */
+function AppWithOfflineBanner(props) {
+  return (
+    <>
+      <OfflineBanner />
+      <App {...props} />
+    </>
+  )
+}
+
+export default AppWithOfflineBanner

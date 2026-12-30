@@ -4,6 +4,9 @@
 import { useEffect, useState } from 'react'
 import AdminBadge from '../../components/admin/AdminBadge'
 import AdminButton from '../../components/admin/AdminButton'
+import { adminRequest } from '../../components/admin/adminRequest.js'
+import LoadFailure from '../../components/admin/LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import TrackFormWindow from '../../components/admin/TrackFormWindow'
 import TrackWindow from '../../components/admin/TrackWindow'
 import { PUBLICATION_BADGES, catalogPath, coursesLabel, filterOptions, publicationByCode, writerTracks } from '../../components/admin/trackRules.js'
@@ -15,7 +18,7 @@ const IN_EVENT = 'Trilhas existem só no IAClube, e você está no ambiente de u
 /**
  * Trilhas, o estado de publicação de cada uma e as áreas com os perfis. Quem escreve lista as da
  * exportação, que inclui as sem curso ativo; a consulta, as de `GET /tracks`. `tracks` e `states`
- * ficam null quando a leitura falha; `loading` acaba quando as duas rotas respondem. `reload` lê de
+ * ficam null quando a leitura falha, e `failure` diz por quê; `loading` acaba quando as duas rotas respondem. `reload` lê de
  * novo sem apagar o que está na tela.
  */
 function useTracks(API_URL, path, writer, enabled) {
@@ -25,16 +28,11 @@ function useTracks(API_URL, path, writer, enabled) {
   useEffect(() => {
     if (!enabled) return undefined
     let cancelled = false
-    async function get(route) {
-      try {
-        const response = await fetch(`${API_URL}${route}`)
-        return response.ok ? await response.json() : null
-      } catch {
-        return null
-      }
-    }
-    Promise.all([get('/tracks'), get(path)]).then(([list, catalog]) => {
+    const get = route => adminRequest(`${API_URL}${route}`)
+    Promise.all([get('/tracks'), get(path)]).then(([listResult, catalogResult]) => {
       if (cancelled) return
+      const list = listResult.data
+      const catalog = catalogResult.data ?? null
       const listed = Array.isArray(list?.tracks) ? list.tracks : null
       const complete = Array.isArray(catalog?.trails) && Array.isArray(catalog?.areas)
       setData({
@@ -42,6 +40,8 @@ function useTracks(API_URL, path, writer, enabled) {
         tracks: writer ? (listed && complete ? writerTracks(catalog, listed) : null) : listed,
         states: publicationByCode(catalog),
         areas: catalog?.areas ?? [],
+        // Resposta que chegou sem o formato esperado conta como erro do servidor.
+        failure: listResult.failure ?? catalogResult.failure ?? (listed && complete ? null : describeFailure({ status: 200 })),
       })
     })
     return () => { cancelled = true }
@@ -84,7 +84,7 @@ function TrackCover({ code, count }) {
 function TrilhasTab({ API_URL, access, inEvent, courses, creating, onCreatingChange, onOpenCourse, actions }) {
   const enabled = seesTracks(access, inEvent)
   const canWrite = !access.readOnly
-  const { loading, tracks, states, areas, setPublication, reload } = useTracks(API_URL, catalogPath(access), canWrite, enabled)
+  const { loading, tracks, states, areas, failure, setPublication, reload } = useTracks(API_URL, catalogPath(access), canWrite, enabled)
   const [area, setArea] = useState('')
   const [profile, setProfile] = useState('')
   const [openCode, setOpenCode] = useState(null)
@@ -94,7 +94,7 @@ function TrilhasTab({ API_URL, access, inEvent, courses, creating, onCreatingCha
   if (inEvent) return <p className="adm-muted" role="status">{IN_EVENT}</p>
   if (!enabled) return null
   if (loading) return <p className="adm-muted">Carregando...</p>
-  if (!tracks) return <p role="alert" className="adm-warning">Não foi possível carregar as trilhas.</p>
+  if (!tracks) return <LoadFailure failure={failure ?? undefined} onRetry={reload} />
 
   const options = filterOptions(tracks)
   const filters = { areas: area ? [area] : [], profiles: profile ? [profile] : [] }
@@ -127,7 +127,12 @@ function TrilhasTab({ API_URL, access, inEvent, courses, creating, onCreatingCha
 
   return (
     <>
-      {!states && <p role="alert" className="adm-warning">Não foi possível carregar o estado de publicação.</p>}
+      {!states && (
+        <p role="alert" className="adm-warning">
+          Não foi possível carregar o estado de publicação. {failure?.message}{' '}
+          <button type="button" className="adm-link" onClick={reload}>Tentar de novo</button>
+        </p>
+      )}
       <div className="adm-chips">
         <select className="adm-input adm-track-filter" aria-label="Filtrar por área de conhecimento" value={area} onChange={event => setArea(event.target.value)}>
           <option value="">Todas as áreas</option>

@@ -2,6 +2,7 @@ import ReactDOM from 'react-dom/client'
 import '@fontsource-variable/montserrat'
 import './styles/lmsFont.css'
 import App from './App.jsx'
+import ErrorBoundary from './components/ErrorBoundary'
 import { createAuthenticatedFetch } from './utils/authenticatedFetch'
 
 // Todas as chamadas ao backend recebem a sessão atual automaticamente. Assim
@@ -22,5 +23,7 @@ window.fetch = createAuthenticatedFetch({
 })
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
 )

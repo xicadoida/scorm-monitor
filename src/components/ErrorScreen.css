@@ -1,0 +1,72 @@
+/* Tela de erro (desenho de IAClube-Git/errors, sem cabeçalho nem rodapé). As cores são as da marca,
+   com reserva igual à de theme.js. */
+.error-screen {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 120px 24px 48px;
+  background: #fff;
+  font-family: var(--lms-font, 'Segoe UI', Arial, sans-serif);
+  text-align: center;
+}
+
+.error-screen--compact {
+  min-height: 0;
+  padding: 0 16px 24px;
+  background: transparent;
+}
+
+.error-screen-block {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.error-screen-code {
+  margin: 0;
+  color: var(--lms-orange, #E63616);
+  font-size: 120px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.error-screen-title {
+  margin: 16px 0 12px;
+  color: var(--lms-navy, #0F3B6F);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.error-screen-message {
+  margin: 0 0 28px;
+  color: #475569;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.error-screen-button {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 12px;
+  background: var(--lms-orange, #E63616);
+  color: #fff;
+  font: 700 16px/1.2 var(--lms-font, 'Segoe UI', Arial, sans-serif);
+  cursor: pointer;
+}
+
+.error-screen-button:hover {
+  background: #C42D10;
+}
+
+.error-screen-button:focus-visible {
+  outline: 3px solid var(--lms-navy, #0F3B6F);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .error-screen { padding-top: 72px; }
+  .error-screen--compact { padding-top: 0; }
+  .error-screen-code { font-size: 80px; }
+  .error-screen-title { font-size: 24px; }
+  .error-screen-button { width: 100%; }
+}

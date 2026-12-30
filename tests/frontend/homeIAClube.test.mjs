@@ -28,6 +28,9 @@ const render = props => renderToStaticMarkup(createElement(HomeIAClube, {
 }))
 const count = (html, pattern) => (html.match(pattern) ?? []).length
 
+// Falha como `describeFailure` a entrega.
+const FAILURE = { kind: 'server', status: 500, title: 'Erro interno', message: 'Algo deu errado do nosso lado.' }
+
 test('blocos na ordem: destaque e 2 laterais, 4 cartões e Resumo com 3 números', () => {
   const html = render()
   assert.match(html, /Últimos acessos<\/h2>.*Outros cursos<\/h2>.*aria-label="Resumo"/)
@@ -86,10 +89,10 @@ test('carregando: o esqueleto desenha a quantidade de cartões que já se conhec
 })
 
 test('erro da lista pública: aviso com "Tentar de novo" e o resto da home de pé', () => {
-  const html = render({ otherCourses: [], othersError: true })
+  const html = render({ otherCourses: [], othersError: FAILURE })
   assert.match(html, /role="alert">.*Tentar de novo/)
   assert.match(html, /home-featured/)
-  assert.match(render({ otherCourses: [], othersError: true, othersLoading: true }), /home-sk--card/)
+  assert.match(render({ otherCourses: [], othersError: FAILURE, othersLoading: true }), /home-sk--card/)
 })
 
 test('sem outros cursos e sem erro: a seção não aparece', () => {

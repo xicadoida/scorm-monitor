@@ -93,7 +93,7 @@ test('evento: a aba Cursos usa o mesmo passador', () => {
 
 test('aba Trilhas com mensagem de vazio não mostra o passador', () => {
   const html = render('trilhas', { tracks: tracks(80), tracksStatus: 'error' })
-  assert.match(html, /Não foi possível carregar as trilhas\./)
+  assert.match(html, /error-screen--compact.*Tentar de novo/)
   assert.equal(pager(html), undefined)
 })
 

@@ -42,6 +42,18 @@
   cursor: not-allowed;
 }
 
+/* A tela de falha (ErrorScreen) traz o próprio botão; sem isto o estilo base acima o cobriria. */
+.adm button.error-screen-button {
+  padding: 14px 32px;
+  border-radius: 12px;
+  background: var(--lms-orange, #E63616);
+  font: 700 16px/1.2 var(--lms-font, 'Segoe UI', Arial, sans-serif);
+}
+
+.adm button.error-screen-button:hover {
+  background: #C42D10;
+}
+
 .adm h2 {
   margin: 0 0 7px;
   color: #152A47;

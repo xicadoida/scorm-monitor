@@ -135,7 +135,7 @@ try {
   await marker.click()
   await alert.waitFor({ timeout: 5000 })
   assert.equal((await paint()).pressed, 'true')
-  assert.match(await alert.innerText(), /Não foi possível salvar o favorito/)
+  assert.equal(await alert.innerText(), 'Algo deu errado do nosso lado. Tente novamente em instantes.')
   assert.equal(await alert.getAttribute('role'), 'alert')
   assert.ok(parseFloat(await alert.evaluate(node => getComputedStyle(node).fontSize)) >= 15)
   if (screenshots) await page.screenshot({ path: `${screenshots}/favorita-falha-1280.png` })

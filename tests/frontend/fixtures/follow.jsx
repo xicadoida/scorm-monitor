@@ -111,7 +111,8 @@ window.fetch = async (resource, options = {}) => {
     if (method === 'GET') return Response.json({ can_write: isTeacher, can_moderate: canModerate, comments: visibleComments() })
     if (!isTeacher) return forbid(path)
     if (/<[A-Za-z!/?][^>]*>/.test(body.body)) {
-      return Response.json({ detail: [{ msg: 'Value error, O texto não aceita HTML.' }] }, { status: 422 })
+      // Formato da API: `message` em português e a lista original em `detail`.
+      return Response.json({ success: false, message: 'Confira os dados informados e tente de novo.', detail: [{ msg: 'Value error, O texto não aceita HTML.' }] }, { status: 422 })
     }
     comments = [row(nextComment++, 'Conta fictícia', body.visibility, body.about, body.body), ...comments]
     return Response.json({ success: true })

@@ -201,10 +201,15 @@ try {
   await openIAClube('&detalhe=falha')
   await clickCard(page.locator('.home-featured'))
   await page.getByRole('dialog', { name: 'Curso matriculado e fechado' }).waitFor({ timeout: 3000 })
-  await dialog.getByText('Não foi possível carregar os detalhes.').waitFor({ timeout: 3000 })
+  // A fixture responde 404 com texto próprio: a tela compacta mostra o da API.
+  await dialog.locator('.error-screen--compact').getByText('Curso não encontrado.').waitFor({ timeout: 3000 })
+  const before = (await requests(/^GET \/courses\/[^/]+\/detail$/)).length
+  await dialog.getByRole('button', { name: 'Tentar de novo' }).click()
+  await dialog.locator('.error-screen--compact').waitFor({ timeout: 3000 })
+  assert.ok((await requests(/^GET \/courses\/[^/]+\/detail$/)).length > before, 'o detalhe não foi pedido de novo')
   await dialog.getByRole('button', { name: 'Ir para o curso' }).click()
   await inPlayer()
-  console.log('PASS: falha na rota mostra "Não foi possível carregar os detalhes." e mantém o botão de entrar')
+  console.log('PASS: falha na rota mostra a tela compacta, repete a chamada e mantém o botão de entrar')
 
   // ── Larguras ───────────────────────────────────────────────────────────────────────────────────
   for (const width of [1280, 1024, 500]) {

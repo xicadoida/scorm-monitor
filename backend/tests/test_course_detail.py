@@ -84,7 +84,7 @@ class CourseDetailRouteTests(RolesTestCase):
         self._update("curso-plataforma", active=False, archived_at=datetime.utcnow())
         response = self._detail("curso-plataforma", "aluno_plataforma")
         self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.json(), {"detail": "Curso não encontrado."})
+        self.assertEqual(response.json(), {"success": False, "message": "Curso não encontrado.", "detail": "Curso não encontrado."})
 
     def test_course_of_another_environment_returns_404(self):
         # Plataforma não vê curso de evento; evento não vê a plataforma nem outro evento.

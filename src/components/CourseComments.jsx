@@ -1,6 +1,7 @@
 // Comentários de um curso: lista, menu Filtrar, escrita do professor e moderação do administrador.
 // O que aparece segue `can_write` e `can_moderate` da API; sem os dois, é só a lista.
 import { useEffect, useRef, useState } from 'react'
+import ErrorScreen from './ErrorScreen'
 import {
   ABOUT_LABELS,
   COMMENT_MAX_LENGTH,
@@ -13,6 +14,7 @@ import {
   filterComments,
   formatCommentDate
 } from '../utils/comments'
+import { describeFailure, describeResponse } from '../utils/serverErrors'
 
 // Estilos no próprio elemento: o componente entra em telas com folhas de estilo diferentes.
 const buttonStyle = {
@@ -120,7 +122,7 @@ function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
  * @param {string} props.courseCode curso dos comentários
  */
 function CourseComments({ API_URL, courseCode }) {
-  const [result, setResult] = useState({ data: null, error: '' })
+  const [result, setResult] = useState({ data: null, failure: null })
   const [version, setVersion] = useState(0)
   const [filters, setFilters] = useState(EMPTY_COMMENT_FILTERS)
   const [draft, setDraft] = useState(NEW_COMMENT)
@@ -131,15 +133,18 @@ function CourseComments({ API_URL, courseCode }) {
   useEffect(() => {
     let cancelled = false
     async function load() {
+      let response
       let next
       try {
-        const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseCode)}/comments`)
-        const data = await response.json().catch(() => null)
-        next = response.ok && Array.isArray(data?.comments)
-          ? { data, error: '' }
-          : { data: null, error: apiErrorMessage(data, 'Não foi possível carregar os comentários.') }
-      } catch {
-        next = { data: null, error: 'Não foi possível conectar ao servidor.' }
+        response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseCode)}/comments`)
+        if (response.ok) {
+          const data = await response.json()
+          next = Array.isArray(data?.comments)
+            ? { data, failure: null }
+            : { data: null, failure: describeFailure({ status: response.status }) }
+        } else next = { data: null, failure: await describeResponse(response) }
+      } catch (error) {
+        next = { data: null, failure: describeFailure({ status: response?.status, error }) }
       }
       if (!cancelled) setResult(next)
     }
@@ -159,9 +164,11 @@ function CourseComments({ API_URL, courseCode }) {
         body: body ? JSON.stringify(body) : undefined
       })
       const data = await response.json().catch(() => null)
-      if (!response.ok || data?.success === false) failure = apiErrorMessage(data, 'Não foi possível concluir a operação.')
-    } catch {
-      failure = 'Não foi possível conectar ao servidor.'
+      if (!response.ok || !data) {
+        failure = describeFailure({ status: response.status, data, retryAfter: response.headers.get('Retry-After') }).message
+      } else if (data.success === false) failure = apiErrorMessage(data, 'Não foi possível concluir a operação.')
+    } catch (error) {
+      failure = describeFailure({ error }).message
     }
     setActionError(failure)
     setBusy(false)
@@ -183,7 +190,7 @@ function CourseComments({ API_URL, courseCode }) {
     if (await send(`/comments/${comment.id}`, 'DELETE') && editing?.id === comment.id) setEditing(null)
   }
 
-  const { data, error } = result
+  const { data, failure } = result
   const comments = data?.comments || []
   const visible = filterComments(comments, filters)
   const canFilter = Boolean(data && (data.can_write || data.can_moderate))
@@ -195,9 +202,17 @@ function CourseComments({ API_URL, courseCode }) {
         {canFilter && <CommentFilterMenu filters={filters} onChange={setFilters} authors={commentAuthors(comments)} canModerate={data.can_moderate} />}
       </div>
 
-      {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+      {failure && (
+        <ErrorScreen
+          compact
+          {...failure}
+          code={failure.status >= 400 ? failure.status : null}
+          actionLabel="Tentar de novo"
+          onAction={() => setVersion(current => current + 1)}
+        />
+      )}
       {actionError && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{actionError}</p>}
-      {!data && !error && <p style={{ margin: 0, color: '#64748b' }}>Carregando comentários...</p>}
+      {!data && !failure && <p style={{ margin: 0, color: '#64748b' }}>Carregando comentários...</p>}
 
       {data?.can_write && (
         <CommentForm value={draft} onChange={setDraft} onSubmit={publish} busy={busy} submitLabel="Publicar" bodyLabel="Novo comentário" />

@@ -5,31 +5,28 @@ import AdminBadge from './AdminBadge'
 import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import AdminWindow from './AdminWindow'
+import { adminRequest } from './adminRequest.js'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import PencilIcon from './PencilIcon'
 import { PUBLICATION_BADGES, coursesLabel, relationLabel } from './trackRules.js'
 
-const LOAD_FAILED = 'Não foi possível carregar a ficha da trilha.'
-
-/** Ficha da trilha; a API recusa com texto próprio a trilha restrita para quem só consulta. */
-function useTrackDetail(API_URL, code) {
-  const [state, setState] = useState({ detail: null, failure: '' })
+/**
+ * Ficha da trilha; a API recusa com texto próprio a trilha restrita para quem só consulta.
+ * `version` muda para ler de novo.
+ */
+function useTrackDetail(API_URL, code, version) {
+  const [state, setState] = useState({ detail: null, failure: null })
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        const response = await fetch(`${API_URL}/tracks/${encodeURIComponent(code)}`)
-        const data = await response.json().catch(() => ({}))
-        if (cancelled) return
-        if (response.ok && Array.isArray(data.courses)) setState({ detail: data, failure: '' })
-        else setState({ detail: null, failure: typeof data.detail === 'string' ? data.detail : LOAD_FAILED })
-      } catch {
-        if (!cancelled) setState({ detail: null, failure: LOAD_FAILED })
-      }
-    }
-    load()
+    adminRequest(`${API_URL}/tracks/${encodeURIComponent(code)}`).then(({ data, failure }) => {
+      if (cancelled) return
+      if (!failure && Array.isArray(data.courses)) setState({ detail: data, failure: null })
+      else setState({ detail: null, failure: failure ?? describeFailure({ status: 200 }) })
+    })
     return () => { cancelled = true }
-  }, [API_URL, code])
+  }, [API_URL, code, version])
 
   return state
 }
@@ -48,7 +45,8 @@ function useTrackDetail(API_URL, code) {
  * @param {() => void} props.onClose
  */
 function TrackWindow({ API_URL, track, publication, canWrite, onPublish, onEdit, onArchive, openableCodes, onOpenCourse, onClose }) {
-  const { detail, failure } = useTrackDetail(API_URL, track.code)
+  const [version, setVersion] = useState(0)
+  const { detail, failure } = useTrackDetail(API_URL, track.code, version)
   const [saving, setSaving] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [typed, setTyped] = useState('')
@@ -103,7 +101,7 @@ function TrackWindow({ API_URL, track, publication, canWrite, onPublish, onEdit,
         {badge && <span className="adm-badges" role="status"><AdminBadge tone={badge.tone}>{badge.label}</AdminBadge></span>}
       </div>
 
-      {failure && <p role="alert" className="adm-warning">{failure}</p>}
+      {failure && <LoadFailure failure={failure} onRetry={() => setVersion(value => value + 1)} />}
       {!detail && !failure && <p className="adm-muted">Carregando...</p>}
       {detail && (
         <div className="adm-columns adm-columns--preview">

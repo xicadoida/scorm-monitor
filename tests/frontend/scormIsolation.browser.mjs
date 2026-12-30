@@ -20,7 +20,7 @@ async function seeMyCourses(page) {
 // Botão (Iniciar, Continuar ou Revisar) do cartão do curso; o título vem quebrado em linhas.
 function courseButton(page, version) {
   const heading = page.getByRole('heading', { name: new RegExp(`SCORM\\s*fictício\\s*${version}$`) })
-  return page.getByRole('listitem').filter({ has: heading }).getByRole('button')
+  return page.getByRole('listitem').filter({ has: heading }).locator('.catalog-button')
 }
 const lms = process.argv[3]
 const content = process.argv[4]

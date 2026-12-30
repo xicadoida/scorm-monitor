@@ -196,7 +196,7 @@ class TrackFavoriteRouteTests(unittest.TestCase):
             for code in ("nao-existe", "inativa", "vazia", "oculta"):
                 response = self._mark(code, method)
                 self.assertEqual(response.status_code, 404, (method, code, response.text))
-                self.assertEqual(response.json(), {"detail": "Trilha não encontrada."})
+                self.assertEqual(response.json(), {"success": False, "message": "Trilha não encontrada.", "detail": "Trilha não encontrada."})
             self.assertEqual(self._mark("fechada", method).status_code, 403)
             self.assertEqual(
                 self.client.request(method, "/tracks/inativa/favorite").status_code, 401

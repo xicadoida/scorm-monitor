@@ -66,7 +66,8 @@ try {
 
   // 2: carregando, erro com nova tentativa, lista vazia e falha que veio da home.
   const loading = () => page.getByRole('status').filter({ hasText: 'Carregando cursos...' })
-  const alert = () => page.getByRole('alert').filter({ hasText: 'Não foi possível carregar a lista.' })
+  // A home e a aba de cursos usam a tela de erro compacta (a fixture responde 500).
+  const alert = () => page.getByRole('alert').filter({ hasText: 'Algo deu errado do nosso lado.' })
   const retry = () => page.getByRole('button', { name: 'Tentar de novo' })
   const hold = () => page.evaluate(() => { window.publicGate = new Promise(resolve => { window.releasePublic = resolve }) })
   const release = () => page.evaluate(() => window.releasePublic())
@@ -132,8 +133,8 @@ try {
   await open('home-evento', '?public=fail')
   await tab('Todos os Módulos')
   await alert().waitFor()
-  near(await color(retry(), 'backgroundColor'), [91, 42, 134], 'botão do erro no evento usa a primária')
-  console.log('PASS: 2: no evento o erro usa o botão da primária')
+  assert.equal(await page.locator('.error-screen--compact').count(), 1)
+  console.log('PASS: 2: no evento a aba de cursos mostra a tela de erro compacta')
 
   // 3: contorno de foco por teclado no botão do cartão e em "Limpar filtros".
   const tabTo = async locator => {

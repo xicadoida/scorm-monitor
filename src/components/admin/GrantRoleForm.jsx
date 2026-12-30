@@ -4,13 +4,11 @@ import { useState } from 'react'
 import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import CourseChips from './CourseChips'
+import { adminRequest } from './adminRequest.js'
 import {
   EMPTY_GRANT, GRANT_ROLES, changeGrant, grantProblem, grantSubtitle, grantSuccess,
 } from '../../utils/grantForm.js'
 import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest } from '../../utils/roles.js'
-
-const SAVE_FAILED = 'Não foi possível conceder o cargo.'
-const NO_SERVER = 'Não foi possível conectar ao servidor.'
 
 /**
  * Formulário de conceder cargo. A recusa mantém o que foi digitado; o sucesso limpa o formulário e
@@ -19,10 +17,9 @@ const NO_SERVER = 'Não foi possível conectar ao servidor.'
  * @param {string} props.API_URL base da API
  * @param {Array<object>} props.events resposta de GET /events; só os ativos são oferecidos
  * @param {Array<object>} props.courses resposta de GET /courses; o professor vê os ativos do evento
- * @param {Function} props.apiMessage texto da recusa da API
  * @param {() => void} props.onGranted a lista de quem tem cargo mudou
  */
-function GrantRoleForm({ API_URL, events, courses, apiMessage, onGranted }) {
+function GrantRoleForm({ API_URL, events, courses, onGranted }) {
   const [form, setForm] = useState(EMPTY_GRANT)
   // `{ ok, text }` do último envio; some quando o formulário muda.
   const [feedback, setFeedback] = useState(null)
@@ -46,25 +43,19 @@ function GrantRoleForm({ API_URL, events, courses, apiMessage, onGranted }) {
     }
     setSending(true)
     setFeedback(null)
-    try {
-      const response = await fetch(`${API_URL}/roles`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildGrantRequest(form)),
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || data.success === false) {
-        setFeedback({ ok: false, text: apiMessage(data, SAVE_FAILED) })
-        return
-      }
-      setFeedback({ ok: true, text: grantSuccess(form.role, data.grant?.name || form.person.trim()) })
-      setForm(EMPTY_GRANT)
-      onGranted()
-    } catch {
-      setFeedback({ ok: false, text: NO_SERVER })
-    } finally {
-      setSending(false)
+    const { data, failure } = await adminRequest(`${API_URL}/roles`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildGrantRequest(form)),
+    })
+    setSending(false)
+    if (failure) {
+      setFeedback({ ok: false, text: failure.message })
+      return
     }
+    setFeedback({ ok: true, text: grantSuccess(form.role, data.grant?.name || form.person.trim()) })
+    setForm(EMPTY_GRANT)
+    onGranted()
   }
 
   return (

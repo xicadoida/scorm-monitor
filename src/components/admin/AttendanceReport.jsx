@@ -5,6 +5,8 @@ import { formatDate, todayIso } from '../../utils/attendanceCalendar'
 import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import AdminTable from './AdminTable'
+import { adminRequest } from './adminRequest.js'
+import { describeFailure } from '../../utils/serverErrors.js'
 
 /** Uma linha por presença do aluno: módulo, aula, data e de onde veio. */
 function entriesFor(student) {
@@ -72,15 +74,9 @@ function AttendanceReport({ API_URL, events, allStudents }) {
     const range = reportRange(form)
     const params = new URLSearchParams({ start_date: range.start, end_date: range.end })
     if (form.event_id) params.set('event_id', form.event_id)
-    let data
-    try {
-      data = await (await fetch(`${API_URL}/attendance/reports?${params}`)).json()
-    } catch {
-      alert('Não foi possível conectar ao servidor.')
-      return
-    }
-    if (!data.success) {
-      alert(data.message || (typeof data.detail === 'string' ? data.detail : '') || 'Não foi possível gerar o relatório.')
+    const { data, failure } = await adminRequest(`${API_URL}/attendance/reports?${params}`)
+    if (failure || !Array.isArray(data.students)) {
+      alert((failure ?? describeFailure({ status: 200 })).message)
       return
     }
     setReport(data)

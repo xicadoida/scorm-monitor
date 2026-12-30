@@ -5,31 +5,31 @@ import { useCallback, useEffect, useState } from 'react'
 import AdminButton from '../../components/admin/AdminButton'
 import ClassWindow from '../../components/admin/ClassWindow'
 import NewClassWindow from '../../components/admin/NewClassWindow'
+import { adminRequest } from '../../components/admin/adminRequest.js'
+import { describeFailure } from '../../utils/serverErrors.js'
 
 /**
  * Códigos dos alunos de cada turma (`GET /classes/{id}/student-codes`), por id da turma. Turma ainda
- * sem resposta fica sem chave; leitura que falhou fica null. `load(id)` relê uma turma.
+ * sem resposta fica sem chave; leitura que falhou fica null, com o motivo no terceiro retorno.
+ * `load(id)` relê uma turma.
  */
 function useClassMembers(API_URL, classes) {
   const [members, setMembers] = useState({})
 
+  const [failures, setFailures] = useState({})
+
   const load = useCallback(async classId => {
-    let codes = null
-    try {
-      const response = await fetch(`${API_URL}/classes/${classId}/student-codes`)
-      const data = response.ok ? await response.json() : null
-      if (Array.isArray(data)) codes = data
-    } catch {
-      // Sem resposta, fica null e a tela avisa.
-    }
+    const { data, failure } = await adminRequest(`${API_URL}/classes/${classId}/student-codes`)
+    const codes = Array.isArray(data) ? data : null
     setMembers(current => ({ ...current, [classId]: codes }))
+    setFailures(current => ({ ...current, [classId]: codes ? null : failure ?? describeFailure({ status: 200 }) }))
   }, [API_URL])
 
   useEffect(() => {
     classes.forEach(classGroup => load(classGroup.id))
   }, [classes, load])
 
-  return [members, load]
+  return [members, load, failures]
 }
 
 function countLabel(codes, known) {
@@ -52,7 +52,7 @@ function countLabel(codes, known) {
  *   `create(name, eventId)`, `addStudents(classId, studentCodes)`, `enroll(classId, courseCode)`
  */
 function TurmasTab({ API_URL, access, classes, students, courses, events, actions }) {
-  const [members, loadMembers] = useClassMembers(API_URL, classes)
+  const [members, loadMembers, memberFailures] = useClassMembers(API_URL, classes)
   const [creating, setCreating] = useState(false)
   const [openId, setOpenId] = useState(null)
   const locked = access.readOnly
@@ -100,6 +100,8 @@ function TurmasTab({ API_URL, access, classes, students, courses, events, action
           key={openClass.id}
           name={openClass.name}
           memberCodes={members[openClass.id]}
+          memberFailure={memberFailures[openClass.id] ?? undefined}
+          onRetry={() => loadMembers(openClass.id)}
           students={students}
           courses={courses}
           personalData={access.shows.personalData}

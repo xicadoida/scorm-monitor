@@ -5,12 +5,15 @@ import { normalizeSearch } from '../../utils/search'
 import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import AdminWindow from './AdminWindow'
+import LoadFailure from './LoadFailure'
 
 /**
  * @param {object} props
  * @param {string} props.name nome da turma
  * @param {string[]|null|undefined} props.memberCodes quem está na turma; undefined enquanto carrega,
  *   null quando a leitura falhou
+ * @param {object} [props.memberFailure] por que a leitura falhou (ver `LoadFailure`)
+ * @param {() => void} [props.onRetry] lê os alunos da turma de novo
  * @param {object[]} props.students contas que a lista oferece
  * @param {object[]} props.courses resposta de GET /courses
  * @param {boolean} props.personalData mostra o e-mail
@@ -19,7 +22,7 @@ import AdminWindow from './AdminWindow'
  * @param {(courseCode: string) => Promise<boolean>} props.onEnroll o resultado é avisado por quem usa
  * @param {() => void} props.onClose
  */
-function ClassWindow({ name, memberCodes, students, courses, personalData, locked, onAddStudents, onEnroll, onClose }) {
+function ClassWindow({ name, memberCodes, memberFailure, onRetry, students, courses, personalData, locked, onAddStudents, onEnroll, onClose }) {
   const [selected, setSelected] = useState([])
   const [query, setQuery] = useState('')
   const [courseCode, setCourseCode] = useState('')
@@ -63,7 +66,7 @@ function ClassWindow({ name, memberCodes, students, courses, personalData, locke
           <input className="adm-input adm-members-search" aria-label="Pesquisar aluno" placeholder="Pesquisar aluno"
             value={query} onChange={event => setQuery(event.target.value)} />
           {memberCodes === undefined && <p className="adm-muted">Carregando...</p>}
-          {memberCodes === null && <p role="alert" className="adm-att-error">Não foi possível carregar os alunos da turma.</p>}
+          {memberCodes === null && <LoadFailure failure={memberFailure} onRetry={onRetry} />}
           <form onSubmit={add}>
             <fieldset className="adm-fieldset" disabled={locked}>
               {shown.length === 0 ? (

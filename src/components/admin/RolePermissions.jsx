@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import AdminTable from './AdminTable'
+import { adminRequest } from './adminRequest.js'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import {
   MASTER, PERMISSION_COLUMNS, ROLE_SCOPES, cascade, cellText, countPowers, offColumns, powerView,
   toRequestBody, withOff,
 } from '../../utils/permissions.js'
-
-const LOAD_FAILED = 'Não foi possível carregar as permissões.'
-const SAVE_FAILED = 'Não foi possível salvar a permissão.'
-const NO_SERVER = 'Não foi possível conectar ao servidor.'
 
 const people = count => `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`
 
@@ -110,13 +109,14 @@ function PermissionsTable({ roles }) {
  * @param {object} props
  * @param {string} props.API_URL base da API
  * @param {ReturnType<import('../../utils/roles').panelAccess>} props.access
- * @param {Function} props.apiMessage texto da recusa da API
  */
-function RolePermissions({ API_URL, access, apiMessage }) {
+function RolePermissions({ API_URL, access }) {
   const editable = access.shows.roles
   const visible = editable || access.profile === 'delegate'
   const [roles, setRoles] = useState(null)
-  const [loadError, setLoadError] = useState('')
+  // A leitura da matriz falhou; `version` muda no `Tentar de novo`.
+  const [loadFailure, setLoadFailure] = useState(null)
+  const [version, setVersion] = useState(0)
   const [saving, setSaving] = useState({})
   const [failures, setFailures] = useState({})
   // Trava imediata: o estado só muda no próximo desenho e não segura o segundo clique.
@@ -125,25 +125,17 @@ function RolePermissions({ API_URL, access, apiMessage }) {
   useEffect(() => {
     if (!visible) return undefined
     let cancelled = false
-    async function load() {
-      let message = NO_SERVER
-      try {
-        const response = await fetch(`${API_URL}/roles/permissions`)
-        message = LOAD_FAILED
-        const data = await response.json()
-        if (!response.ok || !Array.isArray(data.roles)) throw new Error(apiMessage(data, LOAD_FAILED))
-        if (!cancelled) {
-          setRoles(data.roles)
-          setLoadError('')
-        }
-      } catch (error) {
-        // Só a mensagem da API é mostrada; erro de rede ou de JSON vira o texto em português.
-        if (!cancelled) setLoadError(error.name === 'Error' ? error.message : message)
+    adminRequest(`${API_URL}/roles/permissions`).then(({ data, failure }) => {
+      if (cancelled) return
+      if (failure || !Array.isArray(data.roles)) {
+        setLoadFailure(failure ?? describeFailure({ status: 200 }))
+        return
       }
-    }
-    load()
+      setRoles(data.roles)
+      setLoadFailure(null)
+    })
     return () => { cancelled = true }
-  }, [API_URL, visible, apiMessage])
+  }, [API_URL, visible, version])
 
   if (!visible) return null
 
@@ -162,21 +154,15 @@ function RolePermissions({ API_URL, access, apiMessage }) {
       replace(role)
       setFailures(current => ({ ...current, [key]: message }))
     }
-    try {
-      const response = await fetch(`${API_URL}/roles/permissions/${key}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || data.success === false) refuse(apiMessage(data, SAVE_FAILED))
-      else if (data.role) replace(data.role)
-    } catch {
-      refuse(NO_SERVER)
-    } finally {
-      pending.current.delete(key)
-      setSaving(current => ({ ...current, [key]: false }))
-    }
+    const { data, failure } = await adminRequest(`${API_URL}/roles/permissions/${key}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (failure) refuse(failure.message)
+    else if (data.role) replace(data.role)
+    pending.current.delete(key)
+    setSaving(current => ({ ...current, [key]: false }))
   }
 
   return (
@@ -185,8 +171,8 @@ function RolePermissions({ API_URL, access, apiMessage }) {
         <p className="adm-muted">{editable
           ? 'Um cartão por cargo. Ligue e desligue os poderes; os travados estão acima do teto.'
           : 'Poderes de fábrica de cada cargo (o teto). A coluna amarela é o dado pessoal: só administradores veem e-mail, convites e acessos. Todo cargo também tem o que o aluno tem.'}</p>
-        {loadError && <p role="alert" className="adm-rule-error">{loadError}</p>}
-        {!roles && !loadError && <p className="adm-muted">Carregando permissões…</p>}
+        {!roles && loadFailure && <LoadFailure failure={loadFailure} onRetry={() => setVersion(value => value + 1)} />}
+        {!roles && !loadFailure && <p className="adm-muted">Carregando permissões…</p>}
         {roles && editable && <>
           <p className="adm-perm-note">
             <strong>Regra:</strong> dá para tirar um poder de um cargo e devolver depois, mas só até o <strong>teto</strong> do cargo, o que ele tem de fábrica (o cadeado marca o que está acima). Nenhum cargo chega ao poder total do mestre.

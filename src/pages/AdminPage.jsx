@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchPanelAccount, panelAccess } from '../utils/roles'
 import AdminShell from '../components/admin/AdminShell'
+import LoadFailure from '../components/admin/LoadFailure'
+import { adminRequest, watchFailures } from '../components/admin/adminRequest.js'
+import { describeFailure } from '../utils/serverErrors.js'
 import AdminSearch from '../components/admin/AdminSearch'
 import InicioTab from './admin/InicioTab'
 import AlunosTab from './admin/AlunosTab'
@@ -15,46 +18,42 @@ import RegrasTab from './admin/RegrasTab'
 import AcessosTab from './admin/AcessosTab'
 import { attentionItems, canRemind, fetchHomeData, newMenuItems, runAccessReminder, searchPanel, seesTracks } from '../utils/adminHome'
 
-/** Texto da recusa da API (`message` das rotas ou `detail` dos 403, 404 e 409). */
-function apiMessage(data, fallback) {
-  return data?.message || (typeof data?.detail === "string" ? data.detail : "") || fallback
-}
-
-/** Envia uma escrita; devolve a resposta, ou null depois de mostrar a recusa. */
-async function sendWrite(url, options, fallback = "Não foi possível concluir a operação.") {
-  let response
-  try {
-    response = await fetch(url, options)
-  } catch {
-    alert("Não foi possível conectar ao servidor.")
-    return null
-  }
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok || data?.success === false) {
-    alert(apiMessage(data, fallback))
-    return null
-  }
-  return data
+/** Envia uma escrita; devolve a resposta, ou null depois de avisar a falha. */
+async function sendWrite(url, options) {
+  const { data, failure } = await adminRequest(url, options)
+  if (!failure) return data
+  alert(failure.message)
+  return null
 }
 
 /**
  * Escrita cuja recusa aparece na própria janela: devolve `{ data }` ou `{ message }`. `body` vai
  * como JSON, a menos que já seja um FormData.
  */
-async function requestChange(url, method, body, fallback) {
+async function requestChange(url, method, body) {
   const json = body !== undefined && !(body instanceof FormData)
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: json ? { "Content-Type": "application/json" } : undefined,
-      body: json ? JSON.stringify(body) : body
-    })
-    const data = await response.json().catch(() => ({}))
-    if (!response.ok || data.success === false) return { message: apiMessage(data, fallback) }
-    return { data }
-  } catch {
-    return { message: "Não foi possível conectar ao servidor." }
-  }
+  const { data, failure } = await adminRequest(url, {
+    method,
+    headers: json ? { "Content-Type": "application/json" } : undefined,
+    body: json ? JSON.stringify(body) : body
+  })
+  return failure ? { message: failure.message } : { data }
+}
+
+/** Nome de cada lista do painel no aviso de falha. */
+const LIST_LABELS = {
+  students: "alunos", courses: "cursos", classes: "turmas", events: "eventos",
+  attendance: "frequência", participants: "participantes"
+}
+
+/** Listas sem as quais a aba mentiria: enquanto uma nunca tiver chegado, a aba é a tela de falha. */
+const TAB_LISTS = {
+  inicio: ["students", "courses"],
+  alunos: ["students", "participants"],
+  cursos: ["courses"],
+  turmas: ["classes", "students"],
+  frequencia: ["attendance", "events"],
+  eventos: ["events"]
 }
 
 /** Conta de `GET /views/students` no formato das listas do painel (sem e-mail, tipo nem convite). */
@@ -83,7 +82,9 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   const access = panelAccess(serverAccount ?? account)
   // O ambiente vem da sessão: `GET /roles/me` não o devolve.
   const inEvent = Boolean(account?.event)
-  const [loadError, setLoadError] = useState("")
+  // Falha da última leitura de cada lista e quais já chegaram alguma vez, por chave de `LIST_LABELS`.
+  const [failures, setFailures] = useState({})
+  const [loaded, setLoaded] = useState({})
   const [activeTab, setActiveTab] = useState("inicio")
   const currentTab = access.tabs.includes(activeTab) ? activeTab : access.tabs[0]
   const [students, setStudents] = useState([])
@@ -114,25 +115,24 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   const [homeData, setHomeData] = useState(null)
   const [sendingReminder, setSendingReminder] = useState(false)
 
-  // Null quando a API recusa ou falha: a lista anterior fica e as outras seguem carregando.
+  // `{ data }` ou `{ failure }`: na falha a lista anterior fica e as outras seguem carregando.
   async function fetchList(path) {
-    try {
-      const response = await fetch(`${API_URL}${path}`)
-      if (!response.ok) return null
-      const data = await response.json()
-      return Array.isArray(data) ? data : null
-    } catch {
-      return null
-    }
+    const { data, failure } = await adminRequest(`${API_URL}${path}`)
+    if (failure) return { failure }
+    return Array.isArray(data) ? { data } : { failure: describeFailure({ status: 200 }) }
   }
 
   async function loadData() {
-    const studentsData = await fetchList(access.studentsPath)
-    const coursesData = await fetchList("/courses")
-    const classesData = await fetchList("/classes")
-    const eventsData = await fetchList("/events")
-    const attendanceData = await fetchList("/attendance/modules")
-    const participantsData = access.participantsPath ? await fetchList(access.participantsPath) : []
+    const results = {
+      students: await fetchList(access.studentsPath),
+      courses: await fetchList("/courses"),
+      classes: await fetchList("/classes"),
+      events: await fetchList("/events"),
+      attendance: await fetchList("/attendance/modules"),
+      participants: access.participantsPath ? await fetchList(access.participantsPath) : { data: [] }
+    }
+    const { students: { data: studentsData }, courses: { data: coursesData }, classes: { data: classesData } } = results
+    const { events: { data: eventsData }, attendance: { data: attendanceData }, participants: { data: participantsData } } = results
 
     if (classesData) setClasses(classesData)
     if (studentsData) setStudents(access.shows.personalData ? studentsData : studentsData.map(fromViewStudent))
@@ -141,13 +141,17 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     if (attendanceData) setAttendanceModules(attendanceData)
     if (participantsData) setParticipants(participantsData)
 
-    const failed = [
-      [studentsData, "alunos"], [coursesData, "cursos"], [classesData, "turmas"],
-      [eventsData, "eventos"], [attendanceData, "frequência"],
-      [participantsData, "participantes"]
-    ].filter(([data]) => !data).map(([, label]) => label)
-    setLoadError(failed.length ? `Não foi possível carregar: ${failed.join(", ")}.` : "")
+    const entries = Object.entries(results)
+    setFailures(Object.fromEntries(entries.filter(([, result]) => result.failure).map(([key, result]) => [key, result.failure])))
+    setLoaded(current => ({ ...current, ...Object.fromEntries(entries.filter(([, result]) => result.data).map(([key]) => [key, true])) }))
     setListsLoaded(true)
+  }
+
+  /** O que o Início usa além das listas; `failure` é a primeira recusa, para o texto do aviso. */
+  async function readHomeData() {
+    const watch = watchFailures()
+    const data = await fetchHomeData({ fetchFn: watch.fetchFn, apiUrl: API_URL, access, inEvent })
+    return { ...data, failure: watch.failure }
   }
 
   useEffect(() => {
@@ -181,8 +185,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   useEffect(() => {
     if (!serverAccount) return undefined
     let cancelled = false
-    fetchHomeData({ fetchFn: (...args) => fetch(...args), apiUrl: API_URL, access, inEvent })
-      .then(data => { if (!cancelled) setHomeData(data) })
+    readHomeData().then(data => { if (!cancelled) setHomeData(data) })
     return () => { cancelled = true }
     // Como as listas: uma vez, já com os cargos confirmados.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,7 +198,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         "Content-Type": "application/json"
       },
       body: JSON.stringify(student)
-    }, "Não foi possível cadastrar o aluno.")
+    })
     if (!created) return false
 
     // A conta já existe: um convite recusado é avisado e não desfaz o cadastro.
@@ -239,24 +242,11 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       formData.append("short_description", courseForm.short_description.trim())
     }
 
-    let response
-    let data
-    try {
-      response = await fetch(`${API_URL}/courses/upload`, {
-        method: "POST",
-        body: formData
-      })
-      data = await response.json().catch(() => ({}))
-    } catch {
-      alert("Não foi possível conectar ao servidor para publicar o curso.")
-      return false
-    }
-
-    // FastAPI devolve { detail } para erros HTTP como 409/503, enquanto
-    // validações de pacote usam { success: false, message }. Os dois casos
-    // devem preservar o formulário e nunca aparentar um cadastro concluído.
-    if (!response.ok || data.success === false) {
-      alert(data.detail || data.message || "Não foi possível publicar o curso.")
+    // Recusa HTTP ({ detail }) e recusa do pacote ({ success: false, message }) preservam o
+    // formulário e nunca aparentam um cadastro concluído.
+    const { failure } = await adminRequest(`${API_URL}/courses/upload`, { method: "POST", body: formData })
+    if (failure) {
+      alert(failure.message)
       return false
     }
 
@@ -273,7 +263,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
   // Curso lido de um JSON: nasce pendente e sem arquivo. Devolve a recusa, ou ''.
   async function createPendingCourse(courseForm) {
-    const saved = await requestChange(`${API_URL}/courses/pending`, "POST", pendingCourseBody(courseForm, events), "Não foi possível criar o curso.")
+    const saved = await requestChange(`${API_URL}/courses/pending`, "POST", pendingCourseBody(courseForm, events))
     if (saved.message) return saved.message
     if (!courseForm.event_id && courseForm.tracks.length > 0) {
       await writeCourseContent(saved.data.course_code, { tracks: courseForm.tracks }, "O curso foi criado, mas as trilhas não foram gravadas. Vincule na janela do curso.")
@@ -286,7 +276,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   async function writeCourseContent(courseCode, content, prefix = "") {
     const { message } = await requestChange(
       `${API_URL}/courses/${encodeURIComponent(courseCode)}/content`,
-      "PUT", content, "Não foi possível gravar os capítulos, a ferramenta e as trilhas."
+      "PUT", content
     )
     if (message) alert(`${prefix} ${message}`.trim())
     // O Início lista os cursos sem trilha: relê quando o vínculo muda.
@@ -311,49 +301,31 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     const formData = new FormData()
     formData.append("file", file)
 
-    const response = await fetch(
+    const { data, failure } = await adminRequest(
       `${API_URL}/courses/${encodeURIComponent(course.course_code)}/replace-file`,
       { method: "POST", body: formData }
     )
-    const data = await response.json()
-
-    if (!data.success) {
-      alert(data.message || data.detail || "Não foi possível trocar o arquivo SCORM.")
-      return
-    }
-
-    alert(data.message)
+    alert(failure ? failure.message : data.message)
   }
 
   async function downloadCourseFile(course) {
     const code = course.course_code
     setDownloadingCodes(codes => [...codes, code])
-    const failure = await downloadCoursePackage({
-      fetchFn: (...args) => fetch(...args), apiUrl: API_URL, courseCode: code
-    })
+    const watch = watchFailures({ json: false })
+    const failed = await downloadCoursePackage({ fetchFn: watch.fetchFn, apiUrl: API_URL, courseCode: code })
     setDownloadingCodes(codes => codes.filter(item => item !== code))
-    if (failure) alert(failure)
+    // O texto que vai à tela é o do dicionário; sem falha anotada, a conexão caiu no meio do arquivo.
+    if (failed) alert((watch.failure ?? describeFailure()).message)
   }
 
   const isDownloading = code => downloadingCodes.includes(code)
 
-  async function requestCourseChange(courseCode, method, payload) {
-    try {
-      const response = await fetch(`${API_URL}/courses/${encodeURIComponent(courseCode)}`, {
-        method,
-        headers: payload ? { "Content-Type": "application/json" } : undefined,
-        body: payload ? JSON.stringify(payload) : undefined
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || !data.success) {
-        alert(data.detail || data.message || "Não foi possível alterar o curso.")
-        return null
-      }
-      return data
-    } catch {
-      alert("Não foi possível conectar ao servidor para alterar o curso.")
-      return null
-    }
+  function requestCourseChange(courseCode, method, payload) {
+    return sendWrite(`${API_URL}/courses/${encodeURIComponent(courseCode)}`, {
+      method,
+      headers: payload ? { "Content-Type": "application/json" } : undefined,
+      body: payload ? JSON.stringify(payload) : undefined
+    })
   }
 
   // A confirmação é a da janela do curso (digitar EXCLUIR).
@@ -367,7 +339,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
   // A confirmação é a da ficha do aluno (digitar EXCLUIR).
   async function deleteStudent(student) {
-    const deleted = await sendWrite(`${API_URL}/students/${student.student_code}`, { method: "DELETE" }, "Não foi possível excluir o aluno.")
+    const deleted = await sendWrite(`${API_URL}/students/${student.student_code}`, { method: "DELETE" })
     if (!deleted) return false
     await loadData()
     return true
@@ -383,8 +355,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     if (!window.confirm(`Remover "${student.name}" do evento "${event.name}"? O convite e o acesso ao evento são revogados.`)) return false
     const removed = await sendWrite(
       `${API_URL}/events/${event.id}/emails/${encodeURIComponent(student.email)}`,
-      { method: "DELETE" },
-      "Não foi possível remover o vínculo."
+      { method: "DELETE" }
     )
     if (!removed) return false
     await loadData()
@@ -423,7 +394,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       body: JSON.stringify(needsEvent
         ? { name, event_id: Number(eventId) }
         : { name })
-    }, "Não foi possível criar a turma.")
+    })
     if (!created) return false
 
     await loadData()
@@ -439,7 +410,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       body: JSON.stringify({
         student_codes: studentCodes
       })
-    }, "Não foi possível adicionar os alunos à turma.")
+    })
     if (!added) return false
 
     alert("Alunos adicionados à turma!")
@@ -453,7 +424,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ student_code: studentCode, course_code: courseCode })
-    }, "Não foi possível matricular.")
+    })
     if (!enrolled) return false
 
     alert("Matrícula realizada!")
@@ -470,8 +441,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         body: JSON.stringify({
           course_code: courseCode
         })
-      },
-      "Não foi possível matricular a turma."
+      }
     )
     if (!data) return false
 
@@ -483,13 +453,13 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
   // Escritas da aba Eventos. As que devolvem texto deixam a recusa na janela que pediu.
   async function createEvent(payload) {
-    const { message } = await requestChange(`${API_URL}/events`, "POST", payload, "Não foi possível criar o evento.")
+    const { message } = await requestChange(`${API_URL}/events`, "POST", payload)
     if (!message) await loadData()
     return message ?? ""
   }
 
   async function updateEvent(eventId, payload) {
-    const { message } = await requestChange(`${API_URL}/events/${eventId}`, "PUT", payload, "Não foi possível salvar o evento.")
+    const { message } = await requestChange(`${API_URL}/events/${eventId}`, "PUT", payload)
     if (message) return message
     await loadData()
     alert("Evento atualizado.")
@@ -501,7 +471,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   async function uploadEventImage(eventId, kind, file) {
     const formData = new FormData()
     formData.append("file", file)
-    const { data, message } = await requestChange(`${API_URL}/events/${eventId}/${kind}`, "POST", formData, "Não foi possível enviar a imagem.")
+    const { data, message } = await requestChange(`${API_URL}/events/${eventId}/${kind}`, "POST", formData)
     if (message) return { message }
     await loadData()
     return { url: data[`${kind}_url`] }
@@ -512,20 +482,20 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     const formData = new FormData()
     if (file) formData.append("file", file)
     else formData.append("url", link)
-    const { message } = await requestChange(`${API_URL}/events/${eventId}/footer-logos`, "POST", formData, "Não foi possível adicionar a logo de apoio.")
+    const { message } = await requestChange(`${API_URL}/events/${eventId}/footer-logos`, "POST", formData)
     if (!message) await loadData()
     return message ?? ""
   }
 
   async function removeFooterLogo(eventId, logoId) {
-    const { message } = await requestChange(`${API_URL}/events/${eventId}/footer-logos/${logoId}`, "DELETE", undefined, "Não foi possível remover a logo de apoio.")
+    const { message } = await requestChange(`${API_URL}/events/${eventId}/footer-logos/${logoId}`, "DELETE", undefined)
     if (!message) await loadData()
     return message ?? ""
   }
 
   // A confirmação é a da ficha do evento (digitar EXCLUIR).
   async function archiveEvent(event) {
-    const archived = await sendWrite(`${API_URL}/events/${event.id}`, { method: "DELETE" }, "Não foi possível arquivar o evento.")
+    const archived = await sendWrite(`${API_URL}/events/${event.id}`, { method: "DELETE" })
     if (!archived) return false
     await loadData()
     return true
@@ -537,29 +507,28 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ emails })
-    }, "Não foi possível adicionar os convidados.")
+    })
     return Boolean(added)
   }
 
   async function removeInvite(eventId, email) {
     const removed = await sendWrite(
       `${API_URL}/events/${eventId}/emails/${encodeURIComponent(email)}`,
-      { method: "DELETE" },
-      "Não foi possível remover o convite."
+      { method: "DELETE" }
     )
     return Boolean(removed)
   }
 
   // Escritas da aba Frequência. Devolvem o texto da recusa, mostrado na janela que pediu, ou ''.
-  async function changeAttendance(path, method, body, fallback) {
-    const { message } = await requestChange(`${API_URL}/attendance/${path}`, method, body, fallback)
+  async function changeAttendance(path, method, body) {
+    const { message } = await requestChange(`${API_URL}/attendance/${path}`, method, body)
     if (!message) await loadData()
     return message ?? ""
   }
 
   // Não recarrega as listas: a janela grava um aluno por chamada.
   async function markAttendance(studentCode, partId, status) {
-    const { message } = await requestChange(`${API_URL}/attendance/students/${studentCode}/parts/${partId}`, "PUT", { status }, "Não foi possível registrar a presença.")
+    const { message } = await requestChange(`${API_URL}/attendance/students/${studentCode}/parts/${partId}`, "PUT", { status })
     return message ?? ""
   }
 
@@ -568,7 +537,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name })
-    }, "Não foi possível alterar o nome.")
+    })
     if (!saved) return false
     await loadData()
     return true
@@ -588,7 +557,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ new_password: password })
-    }, "Não foi possível redefinir a senha.")
+    })
     if (!saved) return false
 
     alert(`Senha de ${student.name} redefinida com sucesso.`)
@@ -655,25 +624,30 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ publication })
-    }, "Não foi possível mudar a publicação da trilha.")
+    })
     return Boolean(saved)
   }
 
   // O Início conta as trilhas e a busca as lista: relê depois de criar, editar, apagar ou vincular.
   async function reloadHomeData() {
-    setHomeData(await fetchHomeData({ fetchFn: (...args) => fetch(...args), apiUrl: API_URL, access, inEvent }))
+    setHomeData(await readHomeData())
+  }
+
+  function retryLists() {
+    loadData()
+    reloadHomeData()
   }
 
   // `code` nulo cria. A imagem vai depois, porque a rota dela precisa da trilha gravada: se só ela
   // for recusada, a trilha fica e a recusa é avisada. Devolve a recusa da trilha, ou ''.
   async function saveTrack(code, payload, file) {
     const url = `${API_URL}/tracks`
-    const saved = await requestChange(code ? `${url}/${encodeURIComponent(code)}` : url, code ? "PUT" : "POST", payload, "Não foi possível salvar a trilha.")
+    const saved = await requestChange(code ? `${url}/${encodeURIComponent(code)}` : url, code ? "PUT" : "POST", payload)
     if (saved.message) return saved.message
     if (file) {
       const formData = new FormData()
       formData.append("file", file)
-      const sent = await requestChange(`${url}/${encodeURIComponent(code ?? payload.code)}/image`, "POST", formData, "Não foi possível enviar a imagem.")
+      const sent = await requestChange(`${url}/${encodeURIComponent(code ?? payload.code)}/image`, "POST", formData)
       if (sent.message) alert(`A trilha foi salva, mas a imagem não. ${sent.message}`)
     }
     reloadHomeData()
@@ -682,7 +656,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
   // A confirmação é a da ficha da trilha (digitar EXCLUIR).
   async function archiveTrack(code) {
-    const archived = await sendWrite(`${API_URL}/tracks/${encodeURIComponent(code)}`, { method: "DELETE" }, "Não foi possível apagar a trilha.")
+    const archived = await sendWrite(`${API_URL}/tracks/${encodeURIComponent(code)}`, { method: "DELETE" })
     if (!archived) return false
     reloadHomeData()
     return true
@@ -731,12 +705,12 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       participants={participants}
       actions={{
         mark: markAttendance,
-        createModule: body => changeAttendance("modules", "POST", body, "Não foi possível criar o módulo."),
-        updateModule: (id, body) => changeAttendance(`modules/${id}`, "PUT", body, "Não foi possível salvar o módulo."),
-        removeModule: id => changeAttendance(`modules/${id}`, "DELETE", undefined, "Não foi possível excluir o módulo."),
-        createLesson: (moduleId, body) => changeAttendance(`modules/${moduleId}/parts`, "POST", body, "Não foi possível adicionar a aula."),
-        updateLesson: (id, body) => changeAttendance(`parts/${id}`, "PUT", body, "Não foi possível salvar a aula."),
-        removeLesson: id => changeAttendance(`parts/${id}`, "DELETE", undefined, "Não foi possível excluir a aula."),
+        createModule: body => changeAttendance("modules", "POST", body),
+        updateModule: (id, body) => changeAttendance(`modules/${id}`, "PUT", body),
+        removeModule: id => changeAttendance(`modules/${id}`, "DELETE", undefined),
+        createLesson: (moduleId, body) => changeAttendance(`modules/${moduleId}/parts`, "POST", body),
+        updateLesson: (id, body) => changeAttendance(`parts/${id}`, "PUT", body),
+        removeLesson: id => changeAttendance(`parts/${id}`, "DELETE", undefined),
         replaceFile: replaceCourseFile,
         downloadFile: downloadCourseFile,
         isDownloading
@@ -771,11 +745,13 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
   async function sendReminder() {
     setSendingReminder(true)
+    const watch = watchFailures()
     const remaining = await runAccessReminder({
-      fetchFn: (...args) => fetch(...args),
+      fetchFn: watch.fetchFn,
       apiUrl: API_URL,
       confirmFn: message => window.confirm(message),
-      notify: message => alert(message)
+      // Com pedido recusado ou sem resposta, o aviso é o do dicionário.
+      notify: message => alert(watch.failure?.message ?? message)
     })
     if (remaining !== null) setHomeData(current => ({ ...current, neverAccessed: remaining }))
     setSendingReminder(false)
@@ -796,6 +772,8 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         ? attentionItems({ ...homeData, courses, publishedOnly: access.readOnly, canSend: canRemind(access), canLink: !access.readOnly })
         : null}
       failed={homeData?.failed ?? []}
+      failureMessage={homeData?.failure?.message}
+      onRetry={retryLists}
       sending={sendingReminder}
       onOpenTab={tab => {
         setActiveTab(tab)
@@ -818,6 +796,11 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     />
   }
 
+  // A lista que derruba a aba atual; as outras falhas ficam só no aviso do topo.
+  const tabLists = TAB_LISTS[currentTab] ?? []
+  const blockedBy = tabLists.find(key => failures[key] && !loaded[key])
+  const noticed = Object.keys(failures).filter(key => !blockedBy || !tabLists.includes(key))
+
   return (
     <AdminShell
       tabs={access.tabs}
@@ -839,22 +822,29 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         onChoose={result => setActiveTab(result.key.startsWith("track-") ? "trilhas" : result.tab)}
       />}
     >
-      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
+      {noticed.length > 0 && (
+        <p role="alert" style={{ color: "#b91c1c" }}>
+          Não foi possível carregar: {noticed.map(key => LIST_LABELS[key]).join(", ")}. {failures[noticed[0]].message}{" "}
+          <button type="button" className="adm-link" onClick={retryLists}>Tentar de novo</button>
+        </p>
+      )}
 
-      {currentTab === "inicio" && renderInicioTab()}
-      {currentTab === "alunos" && renderAlunosTab()}
-      {currentTab === "cursos" && renderCursosTab()}
-      {currentTab === "trilhas" && renderTrilhasTab()}
-      {currentTab === "turmas" && renderTurmasTab()}
-      {currentTab === "frequencia" && renderFrequenciaTab()}
-      {currentTab === "eventos" && renderEventosTab()}
+      {blockedBy && <LoadFailure failure={failures[blockedBy]} onRetry={retryLists} />}
+      {!blockedBy && <>
+        {currentTab === "inicio" && renderInicioTab()}
+        {currentTab === "alunos" && renderAlunosTab()}
+        {currentTab === "cursos" && renderCursosTab()}
+        {currentTab === "trilhas" && renderTrilhasTab()}
+        {currentTab === "turmas" && renderTurmasTab()}
+        {currentTab === "frequencia" && renderFrequenciaTab()}
+        {currentTab === "eventos" && renderEventosTab()}
+      </>}
       <AcessosTab
         API_URL={API_URL}
         open={currentTab === "acessos"}
         access={access}
         events={events}
         courses={courses}
-        apiMessage={apiMessage}
       />
       {currentTab === "regras" && <RegrasTab API_URL={API_URL} events={events} />}
     </AdminShell>

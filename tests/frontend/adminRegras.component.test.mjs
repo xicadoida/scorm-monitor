@@ -54,17 +54,23 @@ test('a recusa vai para o campo que tem o problema; sem campo, fica solta', () =
 
 test('chamadas: corpo em JSON, recusa da API e falha de rede', async () => {
   const calls = []
-  const answer = (body, ok = true) => async (url, options) => {
+  const answer = (body, status = 200) => async (url, options) => {
     calls.push({ url, ...options })
-    return { ok, json: async () => body }
+    return { ok: status < 400, status, json: async () => body }
   }
   assert.deepEqual(await callEmailRules(answer({ sent: true }), ruleUrl('/api', 'convite_evento', '/test'), 'POST', { event_id: 7 }), { data: { sent: true } })
   assert.deepEqual(calls[0], {
     url: '/api/email-rules/convite_evento/test', method: 'POST',
     headers: { 'Content-Type': 'application/json' }, body: '{"event_id":7}',
   })
-  assert.deepEqual(await callEmailRules(answer({ detail: 'Sem permissão.' }, false), '/x'), { detail: 'Sem permissão.' })
-  assert.deepEqual(await callEmailRules(async () => { throw new Error('rede') }, '/x'), { detail: 'Não foi possível conectar ao servidor.' })
+  const detail = async (fetchFn) => (await callEmailRules(fetchFn, '/x')).detail
+  assert.equal(await detail(answer({ detail: 'Sem permissão.' }, 403)), 'Sem permissão.')
+  assert.equal(await detail(async () => { throw new Error('rede') }), 'Não foi possível falar com o servidor. Tente de novo em instantes.')
+  assert.equal(await detail(answer({ detail: 'Traceback' }, 500)), 'Algo deu errado do nosso lado. Tente novamente em instantes.')
+  assert.equal(await detail(answer(null)), 'Algo deu errado do nosso lado. Tente novamente em instantes.')
+  // A lista de validação segue inteira, para a recusa ir para junto do campo.
+  const list = [{ loc: ['body', 'fields', 'subject'] }]
+  assert.deepEqual(await detail(answer({ detail: list }, 422)), list)
 })
 
 test('a tela abre com a nota e o aviso de que o envio automático não está ativo', () => {

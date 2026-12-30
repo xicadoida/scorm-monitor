@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { describeFailure, readFailureBody } from '../utils/serverErrors'
 import {
   pageWrapper,
   card,
@@ -44,22 +45,37 @@ function RegisterPage({ API_URL, onBackToLogin, event }) {
       return
     }
 
-    const response = await fetch(`${API_URL}/auth/register`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-        person_type: form.personType,
-        accepted_terms: form.acceptedTerms,
-        event_slug: event?.slug || null
+    let response
+    try {
+      response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          password: form.password,
+          person_type: form.personType,
+          accepted_terms: form.acceptedTerms,
+          event_slug: event?.slug || null
+        })
       })
-    })
+    } catch (error) {
+      setError(describeFailure({ error }).message)
+      return
+    }
 
-    const data = await response.json()
+    const data = await readFailureBody(response)
+
+    if (!data || !response.ok) {
+      setError(describeFailure({
+        status: response.status,
+        data,
+        retryAfter: response.headers.get('Retry-After')
+      }).message)
+      return
+    }
 
     if (!data.success) {
       setError(data.message || "Erro ao cadastrar.")
@@ -137,7 +153,7 @@ function RegisterPage({ API_URL, onBackToLogin, event }) {
         {success && <p style={successMessage}>{success}</p>}
 
         <div style={buttonRow}>
-          <button type="button" onClick={onBackToLogin} style={buttonOutline}>
+          <button type="button" onClick={() => onBackToLogin()} style={buttonOutline}>
             Cancelar
           </button>
 

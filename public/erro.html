@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Página de erro do servidor de hospedagem (403, 404, 500 e 503), escolhida por ?code=. Aberta
+     pelos redirecionadores de erros/. É autônoma de propósito (nada do build, nada externo), porque
+     precisa funcionar com o app quebrado; não trata as falhas da API, que são do próprio app. -->
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Erro 404 | IA Clube LMS</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      min-height: 100vh;
+      margin: 0;
+      padding: 72px 24px 48px;
+      background: #FFFFFF;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      text-align: center;
+    }
+    main { max-width: 560px; margin: 0 auto; }
+    .logo { margin-bottom: 24px; }
+    .codigo {
+      margin: 0;
+      color: #E63616;
+      font-size: 120px;
+      font-style: italic;
+      font-weight: 800;
+      line-height: 1;
+    }
+    h1 {
+      margin: 16px 0 12px;
+      color: #0F3B6F;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .mensagem {
+      margin: 0 0 28px;
+      color: #475569;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .botao {
+      box-sizing: border-box;
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 12px;
+      background: #E63616;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+    }
+    .botao:hover { background: #C42D10; }
+    .botao:focus-visible { outline: 3px solid #0F3B6F; outline-offset: 3px; }
+    @media (max-width: 560px) {
+      body { padding-top: 48px; }
+      .codigo { font-size: 80px; }
+      h1 { font-size: 24px; }
+      .botao { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="logo" width="50" height="64" role="img" aria-label="IA Clube" viewBox="0 0 75 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M32.4042 94.6206C30.6753 94.6206 29.9934 93.9655 29.6282 91.9518C29.3116 90.205 29.1168 87.8758 28.9463 85.6195C28.5567 80.6944 28.2402 77.5889 27.1444 76.7397C26.7791 76.3515 25.732 75.7693 24.3683 75.745H24.2222C23.3943 75.745 22.469 75.8178 21.4949 75.9148C20.3261 76.0119 19.1085 76.1332 17.8423 76.1332C14.6523 76.1332 12.3633 75.3811 10.6344 73.7555C8.5889 71.8389 8.17493 64.7787 7.85837 59.1015C7.78532 57.9369 7.73661 56.8209 7.63921 55.7776L7.61486 55.3409L7.17654 55.3167C3.67 55.1711 1.52711 54.419 0.796578 53.1088C-0.299217 51.0709 1.86802 47.5044 3.96221 44.0592C5.76418 41.0993 7.61486 38.0423 7.76097 35.5191C8.34539 23.9706 9.8308 13.0043 21.4462 5.77429C26.9983 2.30487 33.6217 0.485245 40.6105 0.485245C47.0148 0.485245 53.3947 2.08652 58.6059 4.99792C71.2684 12.0823 76.7474 24.7227 73.6304 39.6679C71.9746 46.7523 69.6856 50.6099 67.6644 54.0308C64.5719 59.2713 62.3316 63.0804 64.4988 74.7745C64.4744 75.1627 64.5719 75.8663 64.7667 77.1279C65.1806 79.9423 65.9355 85.2071 64.4258 86.59C62.7455 88.1185 57.2666 89.1375 53.273 89.8896C51.8119 90.1564 50.5213 90.3991 49.596 90.6417C47.5749 91.1512 45.4807 91.6849 43.4839 92.2187C40.0991 93.0921 36.9335 93.9413 34.5471 94.4022C33.6704 94.5478 32.9886 94.6206 32.4042 94.6206Z" fill="#F6C149"/>
+    <path d="M30.8698 55.3652C24.1002 55.3652 18.5969 49.882 18.5969 43.1373V22.7575C18.5969 16.0127 24.1002 10.5296 30.8698 10.5296H52.6153C59.3849 10.5296 64.8882 16.0127 64.8882 22.7575V43.1373C64.8882 49.882 59.3849 55.3652 52.6153 55.3652H30.8698Z" fill="#0F3B6F"/>
+    <path d="M53.2245 46.3398C50.8625 46.3398 48.9388 44.4231 48.9388 42.0698C48.9388 40.7111 49.5962 39.4252 50.692 38.6246C50.3511 38.1879 49.9858 37.6784 49.5719 37.1204C47.6238 34.4273 47.6238 33.7965 47.5994 32.8746C47.5994 32.7775 47.5994 32.6805 47.5994 32.5834C47.502 30.133 49.0118 28.4104 50.4729 26.979C50.0832 26.3239 49.8641 25.5718 49.8641 24.8197C49.8641 22.4906 51.7635 20.5982 54.1012 20.5982C56.4389 20.5982 58.3382 22.4906 58.3382 24.8197C58.3382 27.1488 56.4389 29.0412 54.1012 29.0412C53.6141 29.0412 53.1515 28.9684 52.6888 28.7986C52.1774 29.2596 51.593 29.8176 50.9842 30.5455C49.8154 33.1657 51.0086 34.4273 52.2505 35.7375C52.8593 36.3683 53.468 37.0233 53.7846 37.824C55.9275 38.0908 57.5347 39.8862 57.5347 42.0698C57.5103 44.4231 55.5866 46.3398 53.2245 46.3398ZM53.1515 41.1963C52.6157 41.1963 52.1531 41.633 52.1531 42.1911C52.1531 42.7491 52.5914 43.1858 53.1515 43.1858C53.7115 43.1858 54.1499 42.7491 54.1499 42.1911C54.1499 41.633 53.6872 41.1963 53.1515 41.1963ZM54.0281 23.8978C53.4924 23.8978 53.0297 24.3345 53.0297 24.8925C53.0297 25.4505 53.468 25.8872 54.0281 25.8872C54.5638 25.8872 55.0265 25.4505 55.0265 24.8925C55.0265 24.3345 54.5882 23.8978 54.0281 23.8978Z" fill="white"/>
+    <path d="M40.7321 51.265V45.8061C40.7321 45.2238 40.4886 44.9812 40.4643 44.9812L38.2727 42.8219L36.3733 44.0835C36.4464 44.3989 36.4707 44.7143 36.4707 45.0054C36.4707 47.4559 34.4739 49.4453 32.0145 49.4453C29.555 49.4453 27.5582 47.4559 27.5582 45.0054C27.5582 42.555 29.555 40.5656 32.0145 40.5656C33.1103 40.5656 34.1574 40.978 34.9853 41.7059C40.1964 38.0666 40.7321 36.7565 40.7321 36.344C40.7321 36.2955 40.7321 36.2712 40.7078 36.247H33.6947C32.4528 36.247 31.5031 35.9073 30.87 35.2037C29.8959 34.1362 30.0177 32.6562 30.0177 32.5835V29.8176C28.2644 29.2596 27.0469 27.5856 27.0469 25.7417C27.0469 23.3883 28.9706 21.4716 31.3327 21.4716C33.6947 21.4716 35.6184 23.3883 35.6184 25.7417C35.6184 27.537 34.4983 29.114 32.8181 29.7448V33.2628H40.6834V23.3883C39.1493 22.7575 38.1509 21.3018 38.1509 19.6277C38.1509 17.3956 39.9773 15.576 42.2176 15.576C44.4578 15.576 46.2842 17.3956 46.2842 19.6277C46.2842 21.326 45.2127 22.8545 43.6299 23.4368V35.5191C43.6299 37.4843 43.1185 38.1637 43.0942 38.1879L40.5373 41.0508C40.8052 41.3177 41.7062 42.1668 42.5585 43.016C43.776 44.2291 43.6299 45.2238 43.6299 45.2723V51.2407H40.7321V51.265ZM32.0388 43.9865C31.5031 43.9865 31.0404 44.4232 31.0404 44.9812C31.0404 45.5392 31.4788 45.9759 32.0388 45.9759C32.5989 45.9759 33.0372 45.5392 33.0372 44.9812C33.0372 44.4232 32.5746 43.9865 32.0388 43.9865ZM31.357 24.6984C30.7726 24.6984 30.3099 25.1594 30.3099 25.7417C30.3099 26.3239 30.7726 26.7849 31.357 26.7849C31.9414 26.7849 32.4041 26.3239 32.4041 25.7417C32.4041 25.1594 31.9414 24.6984 31.357 24.6984Z" fill="white"/>
+    </svg>
+    <p class="codigo" id="codigo">404</p>
+    <h1 id="titulo">Não encontrado</h1>
+    <p class="mensagem" id="mensagem">Não encontramos o que você procurou.</p>
+    <a class="botao" href="/">Voltar para o início</a>
+  </main>
+  <script>
+    // Cópia de ERROR_TEXTS (src/utils/serverErrors.js): a página não pode importar do build, e
+    // tests/frontend/errorPages.test.mjs falha se os textos se desencontrarem.
+    var TEXTOS = {
+      403: ['Acesso negado', 'Você não tem permissão para fazer isso.'],
+      404: ['Não encontrado', 'Não encontramos o que você procurou.'],
+      500: ['Erro interno', 'Algo deu errado do nosso lado. Tente novamente em instantes.'],
+      503: ['Serviço indisponível', 'Estamos em manutenção. Volte a tentar em alguns minutos.']
+    }
+    var codigo = new URLSearchParams(location.search).get('code')
+    if (!Object.prototype.hasOwnProperty.call(TEXTOS, codigo)) codigo = '404'
+    document.title = 'Erro ' + codigo + ' | IA Clube LMS'
+    document.getElementById('codigo').textContent = codigo
+    document.getElementById('titulo').textContent = TEXTOS[codigo][0]
+    document.getElementById('mensagem').textContent = TEXTOS[codigo][1]
+  </script>
+</body>
+</html>

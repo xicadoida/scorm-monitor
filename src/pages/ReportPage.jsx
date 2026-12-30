@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchPanelAccount, panelAccess } from '../utils/roles'
+import LoadFailure from '../components/admin/LoadFailure'
+import { adminRequest } from '../components/admin/adminRequest.js'
+import { describeFailure } from '../utils/serverErrors.js'
 
 /**
  * Relatório das sessões de curso, no alcance do cargo. A consulta o vê sem e-mail.
@@ -16,7 +19,9 @@ function ReportPage({ API_URL, onBack, account, onAccountChange }) {
   const { personalData } = access.shows
   const { sessionsPath } = access
   const [sessions, setSessions] = useState([])
-  const [loadError, setLoadError] = useState("")
+  // As sessões não vieram; `version` muda no `Tentar de novo`.
+  const [failure, setFailure] = useState(null)
+  const [version, setVersion] = useState(0)
   const [studentFilter, setStudentFilter] = useState("")
   const [courseFilter, setCourseFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
@@ -45,19 +50,18 @@ function ReportPage({ API_URL, onBack, account, onAccountChange }) {
   useEffect(() => {
     if (!serverAccount) return
     async function loadSessions() {
-      try {
-        const response = await fetch(`${API_URL}${sessionsPath}`)
-        const data = await response.json()
-        if (!response.ok || !Array.isArray(data)) throw new Error()
-        // `GET /views/sessions` chama o curso de `course_code`.
-        setSessions(data.map(session => ({ ...session, course_id: session.course_id ?? session.course_code })))
-      } catch {
-        setLoadError("Não foi possível carregar o relatório.")
+      const { data, failure: refused } = await adminRequest(`${API_URL}${sessionsPath}`)
+      if (!Array.isArray(data)) {
+        setFailure(refused ?? describeFailure({ status: 200 }))
+        return
       }
+      setFailure(null)
+      // `GET /views/sessions` chama o curso de `course_code`.
+      setSessions(data.map(session => ({ ...session, course_id: session.course_id ?? session.course_code })))
     }
 
     loadSessions()
-  }, [API_URL, serverAccount, sessionsPath])
+  }, [API_URL, serverAccount, sessionsPath, version])
 
   function formatDate(dateString) {
     if (!dateString) return "-"
@@ -192,95 +196,97 @@ function ReportPage({ API_URL, onBack, account, onAccountChange }) {
       <p style={{ color: "#555" }}>
         Acompanhamento geral das sessões dos alunos.
       </p>
-      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-        gap: "16px",
-        marginTop: "24px"
-      }}>
-        <SummaryCard title="Sessões totais" value={totalSessions} />
-        <SummaryCard title="Conclusões" value={completedSessions} />
-        <SummaryCard title="Em andamento" value={inProgressSessions} />
-      </div>
-      <div style={{
-        background: "white",
-        borderRadius: "16px",
-        padding: "20px",
-        marginTop: "24px",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-        gap: "16px"
-      }}>
-        <input
-          placeholder="Filtrar por aluno"
-          value={studentFilter}
-          onChange={e => setStudentFilter(e.target.value)}
-          style={inputStyle}
-        />
+      {failure && <LoadFailure failure={failure} onRetry={() => setVersion(value => value + 1)} />}
+      {!failure && <>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "16px",
+          marginTop: "24px"
+        }}>
+          <SummaryCard title="Sessões totais" value={totalSessions} />
+          <SummaryCard title="Conclusões" value={completedSessions} />
+          <SummaryCard title="Em andamento" value={inProgressSessions} />
+        </div>
+        <div style={{
+          background: "white",
+          borderRadius: "16px",
+          padding: "20px",
+          marginTop: "24px",
+          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "16px"
+        }}>
+          <input
+            placeholder="Filtrar por aluno"
+            value={studentFilter}
+            onChange={e => setStudentFilter(e.target.value)}
+            style={inputStyle}
+          />
 
-        <input
-          placeholder="Filtrar por curso"
-          value={courseFilter}
-          onChange={e => setCourseFilter(e.target.value)}
-          style={inputStyle}
-        />
+          <input
+            placeholder="Filtrar por curso"
+            value={courseFilter}
+            onChange={e => setCourseFilter(e.target.value)}
+            style={inputStyle}
+          />
 
-        <select
-          value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          style={inputStyle}
-        >
-          <option value="">Todos os status</option>
-          <option value="incomplete">Em andamento</option>
-          <option value="completed">Concluído</option>
-          <option value="passed">Aprovado</option>
-          <option value="failed">Reprovado</option>
-        </select>
-      </div>
-      <div style={{
-        background: "white",
-        borderRadius: "16px",
-        padding: "24px",
-        marginTop: "24px",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-        overflowX: "auto"
-      }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ textAlign: "left", borderBottom: "1px solid #ddd" }}>
-              <th style={th}>Nome</th>
-              {personalData && <th style={th}>E-mail</th>}
-              <th style={th}>Curso</th>
-              <th style={th}>Status</th>
-              <th style={th}>Concluiu</th>
-              <th style={th}>Tempo</th>
-              <th style={th}>Início</th>
-              <th style={th}>Fim</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {[...filteredSessions]
-              .sort((a, b) =>
-                new Date(b.started_at) - new Date(a.started_at)
-              )
-              .map(session => (
-              <tr key={session.id} style={{ borderBottom: "1px solid #eee" }}>
-                <td style={td}>{session.student_name}</td>
-                {personalData && <td style={td}>{session.student_email}</td>}
-                <td style={td}>{session.course_id}</td>
-                <td style={td}>{formatStatus(session.status)}</td>
-                <td style={td}>{formatCompleted(session.completed)}</td>
-                <td style={td}>{formatSessionTime(session.session_time)}</td>
-                <td style={td}>{formatDate(session.started_at)}</td>
-                <td style={td}>{formatDate(session.ended_at)}</td>
+          <select
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+            style={inputStyle}
+          >
+            <option value="">Todos os status</option>
+            <option value="incomplete">Em andamento</option>
+            <option value="completed">Concluído</option>
+            <option value="passed">Aprovado</option>
+            <option value="failed">Reprovado</option>
+          </select>
+        </div>
+        <div style={{
+          background: "white",
+          borderRadius: "16px",
+          padding: "24px",
+          marginTop: "24px",
+          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+          overflowX: "auto"
+        }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid #ddd" }}>
+                <th style={th}>Nome</th>
+                {personalData && <th style={th}>E-mail</th>}
+                <th style={th}>Curso</th>
+                <th style={th}>Status</th>
+                <th style={th}>Concluiu</th>
+                <th style={th}>Tempo</th>
+                <th style={th}>Início</th>
+                <th style={th}>Fim</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {[...filteredSessions]
+                .sort((a, b) =>
+                  new Date(b.started_at) - new Date(a.started_at)
+                )
+                .map(session => (
+                <tr key={session.id} style={{ borderBottom: "1px solid #eee" }}>
+                  <td style={td}>{session.student_name}</td>
+                  {personalData && <td style={td}>{session.student_email}</td>}
+                  <td style={td}>{session.course_id}</td>
+                  <td style={td}>{formatStatus(session.status)}</td>
+                  <td style={td}>{formatCompleted(session.completed)}</td>
+                  <td style={td}>{formatSessionTime(session.session_time)}</td>
+                  <td style={td}>{formatDate(session.started_at)}</td>
+                  <td style={td}>{formatDate(session.ended_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>}
     </div>
   )
 }

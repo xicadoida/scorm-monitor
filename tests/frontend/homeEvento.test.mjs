@@ -36,6 +36,9 @@ const render = props => renderToStaticMarkup(createElement(HomeEvento, {
 const count = (html, pattern) => html.match(pattern)?.length ?? 0
 const headings = html => [...html.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(match => match[1])
 
+// Falha como `describeFailure` a entrega.
+const FAILURE = { kind: 'server', status: 500, title: 'Erro interno', message: 'Algo deu errado do nosso lado.' }
+
 test('ordem: Últimos acessos, Outros módulos e Resumo, com destaque, 2 laterais e 4 cartões', () => {
   const html = render()
   assert.deepEqual(headings(html), ['Últimos acessos', 'Outros módulos'])
@@ -90,8 +93,8 @@ test('vazio: frase e botão "Ver todos os módulos"; sem módulos para "Outros" 
 })
 
 test('erro da lista pública: aviso com "Tentar de novo" e o resto da home segue', () => {
-  const html = render({ otherCourses: [], othersError: true })
-  assert.match(html, /role="alert"><p>Não foi possível carregar a lista\. Tente de novo\.<\/p><button type="button" class="home-button home-button--event">Tentar de novo</)
+  const html = render({ otherCourses: [], othersError: FAILURE })
+  assert.match(html, /error-screen--compact[\s\S]*Algo deu errado do nosso lado\.[\s\S]*class="error-screen-button"[^>]*>Tentar de novo</)
   assert.equal(count(html, /home-featured"/g), 1)
   assert.match(html, /aria-label="Resumo"/)
 })

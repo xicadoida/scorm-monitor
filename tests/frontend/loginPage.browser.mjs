@@ -1,5 +1,5 @@
 // Requer Vite em 127.0.0.1:5173 e caminho de playwright-core como argumento.
-// Usa Edge já instalado; não baixa navegador nem envia dados à API real.
+// Usa Edge já instalado (BROWSER_CHANNEL troca o navegador); não baixa navegador nem envia dados à API real.
 import assert from 'node:assert/strict'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -7,7 +7,7 @@ import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
-const browser = await chromium.launch({ channel: 'msedge', headless: true })
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true })
 const results = []
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
@@ -77,7 +77,7 @@ try {
   await page.getByRole('button', { name: 'Não recebeu a confirmação de e-mail?', exact: true }).click()
   await page.getByLabel('E-mail', { exact: true }).fill('fixture@tests.invalid')
   await page.getByRole('button', { name: 'Reenviar link', exact: true }).click()
-  await page.getByRole('alert').filter({ hasText: 'Aguarde 2 minuto(s)' }).waitFor()
+  await page.getByRole('alert').filter({ hasText: 'Muitas tentativas seguidas. Aguarde 90 segundos e tente de novo.' }).waitFor()
   results.push('PASS: limite 429 mostra espera antes de novo pedido')
 
   await open('invalid')

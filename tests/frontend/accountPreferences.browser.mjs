@@ -147,12 +147,12 @@ try {
   // 3: falha de rede mantém o que estava gravado; recusa da API mostra o motivo; "Limpar" apaga.
   await page.evaluate(() => { window.failPreferences = true })
   await clear().click()
-  await section().getByRole('alert').filter({ hasText: 'Não foi possível salvar.' }).waitFor()
+  await section().getByRole('alert').filter({ hasText: 'Não foi possível falar com o servidor.' }).waitFor()
   await text(BOTH).waitFor()
   assert.deepEqual(await labels(), ['2 áreas', '2 perfis'])
   await toggle(0, 'Outra área')
   await save().click()
-  await section().getByRole('alert').filter({ hasText: 'Não foi possível salvar.' }).waitFor()
+  await section().getByRole('alert').filter({ hasText: 'Não foi possível falar com o servidor.' }).waitFor()
   await text(BOTH).waitFor()
 
   // Recarga da preferência falhando: aviso, e o valor conhecido continua.

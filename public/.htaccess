@@ -12,3 +12,9 @@
   # Qualquer outra rota cai no index.html, deixando o React cuidar da navegação
   RewriteRule . /index.html [L]
 </IfModule>
+
+# Erros respondidos pelo próprio servidor. ErrorDocument não aceita "?", por isso um arquivo por código.
+ErrorDocument 403 /erros/403.html
+ErrorDocument 404 /erros/404.html
+ErrorDocument 500 /erros/500.html
+ErrorDocument 503 /erros/503.html

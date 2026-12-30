@@ -5,6 +5,7 @@ import EnvironmentSwitcher from '../components/EnvironmentSwitcher'
 import { environmentInitial } from '../utils/environmentChooser'
 import { discColors, readableInk, safeLoginColor } from '../utils/loginTheme'
 import { pageWrapper } from '../styles/theme'
+import { describeFailure, readFailureBody } from '../utils/serverErrors'
 
 // Título, texto e botão principal de cada tela do cartão. `text` do login é vazio (o login não tem título).
 const VERIFY_PASSWORD_TEXT = "Defina uma senha para concluir a confirmação."
@@ -22,6 +23,40 @@ const SCREENS = {
   },
   reset: { title: "Crie uma nova senha", text: "Escolha uma nova senha para entrar.", submit: "Salvar senha" },
   verify: { title: "Confirmar e-mail", text: "Confirme seu e-mail para ativar o acesso.", submit: "Confirmar e-mail" }
+}
+
+/**
+ * Faz um POST de autenticação sem lançar erro.
+ *
+ * @param {string} url
+ * @param {object} payload corpo enviado como JSON
+ * @returns {Promise<{failure: string}|{ok: boolean, data: object, message?: string}>} `failure` é o
+ *   texto do dicionário para falha de rede ou de servidor (sem resposta, 5xx, 429 ou corpo que não é
+ *   JSON). Nos demais casos, `data` é o corpo da API e `message`, o texto a mostrar numa recusa.
+ */
+async function postAuth(url, payload) {
+  let response
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+  } catch (error) {
+    return { failure: describeFailure({ error }).message }
+  }
+
+  const data = await readFailureBody(response)
+  const describe = () => describeFailure({
+    status: response.status,
+    data,
+    retryAfter: response.headers.get('Retry-After')
+  }).message
+  if (!data || response.status >= 500 || response.status === 429) return { failure: describe() }
+
+  // O 401 daqui é credencial recusada, não sessão expirada: vale o texto da API.
+  const refused = !response.ok && response.status !== 401
+  return { ok: response.ok, data, message: refused ? describe() : data.message }
 }
 
 /**
@@ -79,21 +114,19 @@ function LoginPage({
     setVerificationEmail(null)
 
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email, password, event_slug: event?.slug || null })
-      })
+      const { failure, data, message } = await postAuth(`${API_URL}/auth/login`,
+        { email, password, event_slug: event?.slug || null })
 
-      const data = await response.json()
+      if (failure) {
+        setError(failure, "other")
+        return
+      }
 
       if (!data.success) {
         if (requiresEmailVerification(data)) {
           setVerificationEmail(email.trim().toLowerCase())
         }
-        setError(data.message || "Não foi possível entrar.", requiresEmailVerification(data) ? "verification" : "credentials")
+        setError(message || "Não foi possível entrar.", requiresEmailVerification(data) ? "verification" : "credentials")
         return
       }
 
@@ -120,19 +153,13 @@ function LoginPage({
     setNotice("")
     setLoading(true)
     try {
-      const response = await fetch(`${API_URL}/auth/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, event_slug: event?.slug || null })
-      })
-      const data = await response.json()
-      if (!response.ok || !data.success) {
-        setError(data.message || "Não foi possível solicitar a recuperação. Tente novamente.")
+      const { failure, ok, data, message } = await postAuth(`${API_URL}/auth/forgot-password`,
+        { email, event_slug: event?.slug || null })
+      if (failure || !ok || !data.success) {
+        setError(failure || message || "Não foi possível solicitar a recuperação. Tente novamente.")
         return
       }
       setNotice(data.message || "Se o e-mail estiver cadastrado, enviaremos as instruções.")
-    } catch {
-      setError("Não foi possível solicitar a recuperação. Tente novamente.")
     } finally {
       setLoading(false)
     }
@@ -144,19 +171,13 @@ function LoginPage({
     setNotice("")
     setLoading(true)
     try {
-      const response = await fetch(`${API_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: resetToken, new_password: newPassword })
-      })
-      const data = await response.json()
-      if (!data.success) {
-        setError(data.message || "Não foi possível redefinir a senha.")
+      const { failure, data, message } = await postAuth(`${API_URL}/auth/reset-password`,
+        { token: resetToken, new_password: newPassword })
+      if (failure || !data.success) {
+        setError(failure || message || "Não foi possível redefinir a senha.")
         return
       }
       setNotice(data.message || "Senha redefinida.")
-    } catch {
-      setError("Não foi possível redefinir a senha.")
     } finally {
       setLoading(false)
     }
@@ -168,22 +189,13 @@ function LoginPage({
     setNotice("")
     setLoading(true)
     try {
-      const response = await fetch(`${API_URL}/auth/resend-email-verification`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, event_slug: event?.slug || null })
-      })
-      const data = await response.json()
-      if (!response.ok || !data.success) {
-        const retryAfter = Number(response.headers.get('Retry-After'))
-        setError(response.status === 429 && retryAfter > 0
-          ? `Muitas solicitações. Aguarde ${Math.ceil(retryAfter / 60)} minuto(s) antes de pedir outro link.`
-          : data.message || "Não foi possível solicitar a confirmação. Tente novamente.")
+      const { failure, ok, data, message } = await postAuth(`${API_URL}/auth/resend-email-verification`,
+        { email, event_slug: event?.slug || null })
+      if (failure || !ok || !data.success) {
+        setError(failure || message || "Não foi possível solicitar a confirmação. Tente novamente.")
         return
       }
       setNotice(data.message || "Se houver uma conta elegível, enviaremos as instruções.")
-    } catch {
-      setError("Não foi possível solicitar a confirmação. Tente novamente.")
     } finally {
       setLoading(false)
     }
@@ -198,12 +210,11 @@ function LoginPage({
       const payload = { token: verificationToken }
       if (verificationPassword) payload.new_password = verificationPassword
 
-      const response = await fetch(`${API_URL}/auth/verify-email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      const data = await response.json()
+      const { failure, ok, data, message } = await postAuth(`${API_URL}/auth/verify-email`, payload)
+      if (failure) {
+        setError(failure)
+        return
+      }
 
       // Uma conta pendente não mantém a senha escolhida por quem iniciou o
       // cadastro: somente a pessoa que recebeu o link poderá defini-la.
@@ -213,16 +224,14 @@ function LoginPage({
         return
       }
 
-      if (!response.ok || !data.success) {
-        setError(data.message || "Não foi possível confirmar este e-mail.")
+      if (!ok || !data.success) {
+        setError(message || "Não foi possível confirmar este e-mail.")
         return
       }
 
       setVerificationPassword("")
       setVerificationEmail(null)
       onVerificationFinished?.(data.message || "E-mail confirmado. Agora você já pode entrar.")
-    } catch {
-      setError("Não foi possível confirmar este e-mail.")
     } finally {
       setLoading(false)
     }

@@ -36,7 +36,8 @@ function summaryItems({ inProgress, completed, frequencia }, loading, { singular
  * @param {boolean} props.loading true enquanto a lista de inscritos ou o progresso não chegaram
  * @param {boolean} [props.othersLoading] true enquanto a lista pública ou a de inscritos não chegaram,
  *   inclusive em nova tentativa
- * @param {boolean} [props.othersError] true se a lista pública falhou e não há o que mostrar
+ * @param {object | null} [props.othersError] falha da lista pública (`describeFailure`) quando não há o
+ *   que mostrar; null caso contrário
  * @param {boolean} props.showProgress false esconde status e nota (`show_progress` do evento)
  * @param {string | null} [props.itemName] `item_name` do evento (ex.: "Módulo")
  * @param {string | null} props.enrollingCode módulo com inscrição em andamento
@@ -54,7 +55,7 @@ function HomeEvento({
   summary,
   loading,
   othersLoading = false,
-  othersError = false,
+  othersError = null,
   showProgress,
   itemName,
   enrollingCode,
@@ -112,7 +113,7 @@ function HomeEvento({
     if (othersLoading) {
       return <HomeNotice state="loading" variant="grid" count={otherCourses.length || undefined} />
     }
-    if (othersError) return <HomeNotice state="error" isEvent onRetry={onRetryOthers} />
+    if (othersError) return <HomeNotice state="error" failure={othersError} onRetry={onRetryOthers} />
     return (
       <CatalogGrid label={othersTitle}>
         {otherCourses.map(course => {

@@ -9,6 +9,7 @@ if os.getenv("LMS_STAGING_MODE") == "1":
         raise RuntimeError("Homologacao deve iniciar por staging_main:app, nao main:app.")
 
 from database import engine, Base, SessionLocal
+from error_responses import register_error_handlers
 
 from models import *
 from schemas import *
@@ -51,6 +52,9 @@ app.include_router(roles_router)
 app.include_router(role_views_router)
 app.include_router(comments_router)
 app.include_router(email_rules_router)
+
+# Antes do CORS de proposito: assim a resposta 500 sai com os cabecalhos de CORS.
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

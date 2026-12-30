@@ -55,11 +55,13 @@ function NewMenu({ items, onChoose }) {
  * @param {Array<{value: number|string, one: string, many: string}>} props.stats números em destaque
  * @param {ReturnType<import('../../utils/adminHome').attentionItems>|null} props.attention null enquanto carrega
  * @param {string[]} props.failed o que não carregou para o cartão
+ * @param {string} [props.failureMessage] por que não carregou
+ * @param {() => void} [props.onRetry] lê de novo; sem ele não há o botão
  * @param {boolean} [props.sending] o lembrete está em andamento: o botão dele fica desligado
  * @param {(tab: string) => void} props.onOpenTab
  * @param {(item: {tab?: string, course?: object, remind?: boolean, linkTrack?: boolean}) => void} props.onAttention
  */
-function InicioTab({ newItems, stats, attention, failed, sending = false, onOpenTab, onAttention }) {
+function InicioTab({ newItems, stats, attention, failed, failureMessage, onRetry, sending = false, onOpenTab, onAttention }) {
   return (
     <>
       {newItems.length > 0 && <NewMenu items={newItems} onChoose={onOpenTab} />}
@@ -69,7 +71,12 @@ function InicioTab({ newItems, stats, attention, failed, sending = false, onOpen
         ))}
       </div>
       <AdminCard title="Precisa de atenção hoje">
-        {failed.length > 0 && <p role="alert" className="adm-att-error">Não foi possível carregar: {failed.join(', ')}.</p>}
+        {failed.length > 0 && (
+          <p role="alert" className="adm-att-error">
+            Não foi possível carregar: {failed.join(', ')}. {failureMessage}{' '}
+            {onRetry && <button type="button" className="adm-link" onClick={onRetry}>Tentar de novo</button>}
+          </p>
+        )}
         {!attention && <p className="adm-att-empty">Carregando...</p>}
         {attention?.length === 0 && failed.length === 0 && <p className="adm-att-empty">Nada pede atenção agora.</p>}
         {attention?.length > 0 && (

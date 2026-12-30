@@ -1,5 +1,7 @@
 // Regras do lançamento de presença no modo admin: a lista de alunos de um ambiente, o rascunho da
 // janela e o que precisa ser gravado. `loadRoster` é a única função que busca na API; nada grava.
+import { describeFailure } from '../../utils/serverErrors.js'
+import { adminRequest } from './adminRequest.js'
 
 /** Situações que a janela lança, com o valor que a API grava. */
 export const MARKS = [
@@ -37,21 +39,16 @@ export function rosterFromReport(data) {
  * @param {string} apiUrl
  * @param {?number} eventId `null` é a plataforma: todos os alunos, pelo relatório
  * @returns {Promise<{students: object[], data: object}>} `data` é a resposta da API
- * @throws {Error} com a mensagem da API ou uma genérica
+ * @throws {Error} com a mensagem de serverErrors.js e a falha inteira em `failure`
  */
 export async function loadRoster(apiUrl, eventId) {
-  const failure = 'Não foi possível carregar a frequência.'
-  let response
-  try {
-    response = await fetch(eventId === null ? `${apiUrl}/attendance/reports` : `${apiUrl}/views/events/${eventId}/attendance`)
-  } catch {
-    throw new Error(failure)
+  const url = eventId === null ? `${apiUrl}/attendance/reports` : `${apiUrl}/views/events/${eventId}/attendance`
+  const { data, failure } = await adminRequest(url)
+  if (!failure && Array.isArray(data.students)) {
+    return { students: (eventId === null ? rosterFromReport : rosterFromView)(data), data }
   }
-  const data = await response.json().catch(() => null)
-  if (!response.ok || !data || data.success === false) {
-    throw new Error(data?.message || (typeof data?.detail === 'string' ? data.detail : '') || failure)
-  }
-  return { students: (eventId === null ? rosterFromReport : rosterFromView)(data), data }
+  const reason = failure ?? describeFailure({ status: 200 })
+  throw Object.assign(new Error(reason.message), { failure: reason })
 }
 
 /** Situação gravada de cada aluno na aula: `{student_code: status}`. */

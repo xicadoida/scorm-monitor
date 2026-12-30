@@ -8,6 +8,9 @@ import AdminPick from '../../components/admin/AdminPick'
 import AdminStat from '../../components/admin/AdminStat'
 import AdminTable from '../../components/admin/AdminTable'
 import AdminWindow from '../../components/admin/AdminWindow'
+import { adminRequest } from '../../components/admin/adminRequest.js'
+import LoadFailure from '../../components/admin/LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import NewStudentWindow from './NewStudentWindow'
 import { hasConfirmedEvent, studentEventAssociations } from '../../utils/accessSupport'
 import { viewOnlyParticipants } from '../../utils/roles'
@@ -79,17 +82,18 @@ function StudentTable({ students, personalData, onOpen }) {
  * delegado; quem usa não monta este bloco para os outros cargos.
  */
 function StudentCourses({ studentCode, loadJourney, version }) {
-  const [journey, setJourney] = useState({ courses: null, failed: false })
+  const [journey, setJourney] = useState({ courses: null, failure: null })
+  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    loadJourney(studentCode).then(courses => {
-      if (!cancelled) setJourney({ courses, failed: !courses })
+    loadJourney(studentCode).then(result => {
+      if (!cancelled) setJourney(result)
     })
     return () => { cancelled = true }
-  }, [studentCode, loadJourney, version])
+  }, [studentCode, loadJourney, version, retry])
 
-  const { courses, failed } = journey
+  const { courses, failure } = journey
   const done = courses?.filter(course => course.status === 'completed').length
 
   return (
@@ -99,8 +103,8 @@ function StudentCourses({ studentCode, loadJourney, version }) {
         <AdminStat value={done ?? '—'} label={done === 1 ? 'concluído' : 'concluídos'} />
       </div>
       <AdminCard title="Cursos do aluno">
-        {failed && <p role="alert" className="adm-att-error">Não foi possível carregar os cursos.</p>}
-        {!courses && !failed && <p className="adm-muted">Carregando...</p>}
+        {failure && <LoadFailure failure={failure} onRetry={() => setRetry(value => value + 1)} />}
+        {!courses && !failure && <p className="adm-muted">Carregando...</p>}
         {courses?.length === 0 && <p className="adm-muted">Nenhum curso matriculado ainda.</p>}
         {courses?.length > 0 && (
           <ul className="adm-att">
@@ -293,14 +297,11 @@ function AlunosTab({ API_URL, access, students, participants, events, courses, c
   const [filter, setFilter] = useState('all')
   const [openCode, setOpenCode] = useState(null)
 
+  // `{ courses, failure }`, um dos dois null.
   const loadJourney = useCallback(async code => {
-    try {
-      const response = await fetch(`${API_URL}/students/${encodeURIComponent(code)}/journey`)
-      const data = await response.json()
-      return response.ok && Array.isArray(data.courses) ? data.courses : null
-    } catch {
-      return null
-    }
+    const { data, failure } = await adminRequest(`${API_URL}/students/${encodeURIComponent(code)}/journey`)
+    if (!failure && Array.isArray(data.courses)) return { courses: data.courses, failure: null }
+    return { courses: null, failure: failure ?? describeFailure({ status: 200 }) }
   }, [API_URL])
 
   const filters = [

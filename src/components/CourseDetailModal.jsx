@@ -4,11 +4,13 @@
 // `GET /tracks/{code}` e o estado de matrícula e progresso, do Dashboard.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import CourseDetailComments from "./CourseDetailComments"
+import ErrorScreen from "./ErrorScreen"
 import Modal from "./Modal"
 import { RestrictedBadge } from "./catalog/CatalogCard"
 import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
 import { apiErrorMessage, mergeCourseComments, showsCommentBubble } from "../utils/comments"
 import { courseDetailTitle, courseTypeLabel, formatHours, pairRoleLabel, versionProgressLabel } from "../utils/courseDetail"
+import { describeFailure, describeResponse } from "../utils/serverErrors"
 import "./CourseDetailModal.css"
 
 const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso. Feche e tente de novo pela sua lista de cursos."
@@ -78,8 +80,11 @@ function CourseEntry({ course, enrolledCourse, enrolling, onEnroll, onOpenCourse
  * @param {object} props.course item de `courses[]` da trilha
  * @param {object} [props.enrolledCourse] ver `CourseEntry`
  * @param {object} [props.progress] item de `progressData` deste curso
+ * @param {ReturnType<typeof describeFailure> | null} [props.detailFailure] o detalhe não carregou: a
+ *   tela de erro ocupa o lugar da descrição
+ * @param {() => void} [props.onRetryDetail] "Tentar de novo" do detalhe
  */
-function CourseVersion({ course, enrolledCourse, progress, ...entryProps }) {
+function CourseVersion({ course, enrolledCourse, progress, detailFailure, onRetryDetail, ...entryProps }) {
   const version = pairRoleLabel(course.pair_role)
   const type = courseTypeLabel(course.course_type)
   const hours = formatHours(course.duration_hours)
@@ -101,7 +106,15 @@ function CourseVersion({ course, enrolledCourse, progress, ...entryProps }) {
       </div>
 
       <div className="course-detail-cell">
-        {description && <p className="course-detail-description">{description}</p>}
+        {detailFailure ? (
+          <ErrorScreen
+            compact
+            {...detailFailure}
+            code={detailFailure.status >= 400 ? detailFailure.status : null}
+            actionLabel="Tentar de novo"
+            onAction={onRetryDetail}
+          />
+        ) : description && <p className="course-detail-description">{description}</p>}
       </div>
 
       <div className="course-detail-cell">
@@ -129,14 +142,18 @@ function CourseVersion({ course, enrolledCourse, progress, ...entryProps }) {
 
 /**
  * Busca os comentários das versões do pop-up, uma vez ao abrir e de novo depois de cada gravação. Quem
- * pode ler é decidido pela API: versão recusada (403) ou que falhou fica de fora, sem aviso.
+ * pode ler é decidido pela API: versão recusada (403 e demais 4xx sem nova tentativa possível) fica de
+ * fora, sem aviso; a que não carregou por falha de servidor ou de rede vira `failure`.
  * @param {string | undefined} API_URL endereço base da API; sem ele nada é buscado
  * @param {object[]} courses cursos do pop-up
- * @returns {{comments: ReturnType<typeof mergeCourseComments> | null, send: (path: string, method: string, body?: object) => Promise<string>}}
- *   `comments` é `null` enquanto carrega; `send` grava, relê a lista e resolve com "" ou com o erro
+ * @returns {{comments: ReturnType<typeof mergeCourseComments> | null,
+ *   failure: ReturnType<typeof describeFailure> | null, reload: () => void,
+ *   send: (path: string, method: string, body?: object) => Promise<string>}}
+ *   `comments` é `null` enquanto carrega; `reload` busca de novo; `send` grava, relê a lista e resolve
+ *   com "" ou com o erro
  */
 function useCourseComments(API_URL, courses) {
-  const [comments, setComments] = useState(null)
+  const [result, setResult] = useState({ comments: null, failure: null })
   const [version, setVersion] = useState(0)
   // Texto, e não a lista, para o efeito não rodar a cada renderização de quem chama.
   const codes = courses.map(course => course.course_code).join("\n")
@@ -146,17 +163,26 @@ function useCourseComments(API_URL, courses) {
     let cancelled = false
     async function load() {
       const responses = await Promise.all(codes.split("\n").map(async course_code => {
+        let response
         let data = null
+        let failure = null
         try {
-          const response = await fetch(`${API_URL}/courses/${encodeURIComponent(course_code)}/comments`)
-          const body = response.ok ? await response.json() : null
-          if (Array.isArray(body?.comments)) data = body
-        } catch {
-          // Falha de rede ou corpo inválido: esta versão fica sem comentários.
+          response = await fetch(`${API_URL}/courses/${encodeURIComponent(course_code)}/comments`)
+          if (response.ok) {
+            // JSON sem a lista fica de fora sem aviso; corpo que não é JSON cai no `catch`.
+            const body = await response.json()
+            if (Array.isArray(body?.comments)) data = body
+          } else failure = await describeResponse(response)
+        } catch (error) {
+          failure = describeFailure({ status: response?.status, error })
         }
-        return { course_code, data }
+        return { course_code, data, failure }
       }))
-      if (!cancelled) setComments(mergeCourseComments(responses))
+      if (cancelled) return
+      setResult({
+        comments: mergeCourseComments(responses),
+        failure: responses.find(item => item.failure?.retryable)?.failure ?? null
+      })
     }
     load()
     return () => { cancelled = true }
@@ -171,15 +197,21 @@ function useCourseComments(API_URL, courses) {
         body: body ? JSON.stringify(body) : undefined
       })
       const data = await response.json().catch(() => null)
-      if (!response.ok || data?.success === false) failure = apiErrorMessage(data, "Não foi possível concluir a operação.")
-    } catch {
-      failure = "Não foi possível conectar ao servidor."
+      if (!response.ok || !data) {
+        failure = describeFailure({ status: response.status, data, retryAfter: response.headers.get("Retry-After") }).message
+      } else if (data.success === false) failure = apiErrorMessage(data, "Não foi possível concluir a operação.")
+    } catch (error) {
+      failure = describeFailure({ error }).message
     }
-    setVersion(current => current + 1)
+    reload()
     return failure
   }
 
-  return { comments, send }
+  function reload() {
+    setVersion(current => current + 1)
+  }
+
+  return { ...result, reload, send }
 }
 
 /**
@@ -226,7 +258,8 @@ function BackArrow() {
  * Mostra o detalhe de um item da lista da trilha. Com as duas versões do par, o cartão fica largo e
  * elas aparecem lado a lado; com um curso só, uma coluna no mesmo padrão. Havendo comentários para quem
  * abriu (ou podendo ele escrever ou moderar), um balão no canto troca os detalhes pela tela de
- * comentários, sem a janela mudar de tamanho.
+ * comentários, sem a janela mudar de tamanho. Se os comentários não carregaram por falha de servidor ou
+ * de rede, o balão aparece do mesmo jeito (com "!") e a tela deles mostra o erro com "Tentar de novo".
  * @param {object} props
  * @param {string} [props.API_URL] endereço base da API, para os comentários; sem ele não há balão
  * @param {object[]} props.courses cursos do item (`groupCoursePairs`): um, ou as duas versões do par
@@ -237,6 +270,9 @@ function BackArrow() {
  *   resolve com "" ou com a mensagem de erro
  * @param {(course: object) => void} props.onOpenCourse abre o player
  * @param {() => void} props.onClose
+ * @param {ReturnType<typeof describeFailure> | null} [props.detailFailure] ver `CourseVersion`; usado
+ *   pelo pop-up de um curso só
+ * @param {() => void} [props.onRetryDetail] ver `CourseVersion`
  * @param {boolean} [props.isAdmin] curso na vitrine: o administrador vê o cadeado e entra
  */
 function CourseDetailModal({
@@ -248,15 +284,19 @@ function CourseDetailModal({
   onEnroll,
   onOpenCourse,
   onClose,
+  detailFailure = null,
+  onRetryDetail,
   isAdmin = false
 }) {
   const titleId = useId()
   const bubbleRef = useRef(null)
   const [onComments, setOnComments] = useState(false)
-  const { comments, send } = useCourseComments(API_URL, courses)
+  const { comments, failure, reload, send } = useCourseComments(API_URL, courses)
   const hasComments = showsCommentBubble(comments)
-  const showComments = hasComments && onComments
-  useCardCorner(bubbleRef, hasComments)
+  // Há segunda tela: com comentários para mostrar ou com a falha que impediu de saber deles.
+  const hasCommentsPage = hasComments || Boolean(failure)
+  const showComments = hasCommentsPage && onComments
+  useCardCorner(bubbleRef, hasCommentsPage)
 
   const paired = courses.length > 1
   const title = courseDetailTitle(courses[0])
@@ -284,7 +324,7 @@ function CourseDetailModal({
         // Os dois títulos ocupam a mesma célula, para a troca de tela não mudar a altura da janela.
         <div className="course-detail-heads">
           <h2 id={titleId} className="course-detail-title" inert={showComments}>{title}</h2>
-          {hasComments && (
+          {hasCommentsPage && (
             <h2 className="course-detail-title" inert={!showComments}>
               {/* `disabled` além de `inert`: o Modal conta os botões não desabilitados ao prender o foco. */}
               <button type="button" className="course-detail-back" aria-label={BACK_LABEL} disabled={!showComments} onClick={backToDetails}>
@@ -301,14 +341,29 @@ function CourseDetailModal({
         <div className="course-detail-page" inert={showComments}>
           <div className={paired ? "course-detail-versions" : "course-detail-versions course-detail-versions--single"}>
             {courses.map(course => (
-              <CourseVersion key={course.course_code} progress={progressData[course.course_code]} {...entryProps(course)} />
+              <CourseVersion
+                key={course.course_code}
+                progress={progressData[course.course_code]}
+                detailFailure={detailFailure}
+                onRetryDetail={onRetryDetail}
+                {...entryProps(course)}
+              />
             ))}
           </div>
         </div>
 
-        {hasComments && (
+        {hasCommentsPage && (
           <div className="course-detail-page" inert={!showComments}>
-            <CourseDetailComments courses={courses} comments={comments} send={send} />
+            {failure && (
+              <ErrorScreen
+                compact
+                {...failure}
+                code={failure.status >= 400 ? failure.status : null}
+                actionLabel="Tentar de novo"
+                onAction={reload}
+              />
+            )}
+            {hasComments && <CourseDetailComments courses={courses} comments={comments} send={send} />}
             <div className="course-detail-foot">
               {courses.map(course => (
                 <div key={course.course_code}><CourseEntry {...entryProps(course)} /></div>
@@ -318,12 +373,12 @@ function CourseDetailModal({
         )}
       </div>
 
-      {hasComments && (
+      {hasCommentsPage && (
         <button
           ref={bubbleRef}
           type="button"
           className={paired ? "course-detail-bubble course-detail-bubble--pair" : "course-detail-bubble"}
-          aria-label={showComments ? BACK_LABEL : `Ver comentários do curso (${comments.comments.length})`}
+          aria-label={showComments ? BACK_LABEL : `Ver comentários do curso (${hasComments ? comments.comments.length : "não carregaram"})`}
           onClick={() => setOnComments(!showComments)}
         >
           {showComments ? <BackArrow /> : (
@@ -331,7 +386,7 @@ function CourseDetailModal({
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 5h16v11H9l-5 4z" />
               </svg>
-              <span className="course-detail-bubble-count" aria-hidden="true">{comments.comments.length}</span>
+              <span className="course-detail-bubble-count" aria-hidden="true">{hasComments ? comments.comments.length : "!"}</span>
             </>
           )}
         </button>

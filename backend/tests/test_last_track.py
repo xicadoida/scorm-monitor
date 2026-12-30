@@ -244,7 +244,7 @@ class LastTrackRouteTests(unittest.TestCase):
         for code in ("nao-existe", "inativa"):
             response = self._visit(code)
             self.assertEqual(response.status_code, 404, response.text)
-            self.assertEqual(response.json(), {"detail": "Trilha não encontrada."})
+            self.assertEqual(response.json(), {"success": False, "message": "Trilha não encontrada.", "detail": "Trilha não encontrada."})
 
 
 class MigrateTrackVisitsTests(unittest.TestCase):

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { formatDate } from '../../utils/attendanceCalendar'
 import AdminButton from './AdminButton'
 import AdminWindow from './AdminWindow'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import {
   MARKS, applyEmails, changedStatuses, countStatuses, isLaunched, loadRoster, markAll, savedStatuses,
 } from './attendanceRules.js'
@@ -41,6 +43,9 @@ function AttendanceWindow({ API_URL, lesson, environment, students, events, lock
   const [roster, setRoster] = useState(null)
   const [draft, setDraft] = useState({})
   const [error, setError] = useState('')
+  // A lista não veio; `version` muda no `Tentar de novo`.
+  const [loadFailure, setLoadFailure] = useState(null)
+  const [version, setVersion] = useState(0)
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [eventFilter, setEventFilter] = useState('')
@@ -55,12 +60,13 @@ function AttendanceWindow({ API_URL, lesson, environment, students, events, lock
     loadRoster(API_URL, lesson.eventId)
       .then(result => {
         if (cancelled) return
+        setLoadFailure(null)
         setRoster(result.students)
         setDraft(savedStatuses(result.students, lesson.id))
       })
-      .catch(failure => { if (!cancelled) setError(failure.message) })
+      .catch(reason => { if (!cancelled) setLoadFailure(reason.failure ?? describeFailure({ status: 200 })) })
     return () => { cancelled = true }
-  }, [API_URL, lesson.eventId, lesson.id])
+  }, [API_URL, lesson.eventId, lesson.id, version])
 
   const accounts = new Map(students.map(student => [student.student_code, student]))
   const people = (roster || [])
@@ -164,7 +170,8 @@ function AttendanceWindow({ API_URL, lesson, environment, students, events, lock
       <p className="adm-muted">{subtitle}</p>
       {notice && <p role="status" className="adm-note">{notice}</p>}
       {error && <p role="alert" className="adm-warning">{error}</p>}
-      {!roster && !error && <p className="adm-muted">Carregando...</p>}
+      {!roster && loadFailure && <LoadFailure failure={loadFailure} onRetry={() => setVersion(value => value + 1)} />}
+      {!roster && !loadFailure && <p className="adm-muted">Carregando...</p>}
 
       {roster && <>
         {lesson.eventId === null && events.length > 0 && students.length > 0 && (

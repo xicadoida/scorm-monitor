@@ -8,6 +8,9 @@ import AdminCard from './AdminCard'
 import AdminStat from './AdminStat'
 import AdminTable from './AdminTable'
 import AdminWindow from './AdminWindow'
+import { adminRequest } from './adminRequest.js'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import PencilIcon from './PencilIcon'
 import EventFormWindow from './EventFormWindow'
 import { formatHours, isClosedEvent, parseEmails, viewEventBlockReason } from './eventRules.js'
@@ -21,30 +24,25 @@ export function ClosedBadge({ event }) {
   return <AdminBadge tone="warn">{event.archived_at ? 'Arquivado' : 'Inativo'}</AdminBadge>
 }
 
-/** Corpo de um GET; null quando a API recusa ou não responde. */
-async function getJson(url) {
-  try {
-    const response = await fetch(url)
-    return response.ok ? await response.json() : null
-  } catch {
-    return null
-  }
-}
-
 /**
  * Convites (`GET /events/{id}/emails`) e atividades substitutivas
- * (`GET /attendance/event-progress`). Cada lista é `undefined` enquanto carrega e null se falhar.
+ * (`GET /attendance/event-progress`). Cada lista é `undefined` enquanto carrega e null se falhar, com
+ * o motivo em `emailsFailure` e `progressFailure`.
  */
 function useEventData(API_URL, eventId, enabled) {
   const [data, setData] = useState({ emails: undefined, progress: undefined })
   // Muda para ler os convites de novo depois de convidar.
   const [emailsVersion, setEmailsVersion] = useState(0)
+  const [progressVersion, setProgressVersion] = useState(0)
 
   useEffect(() => {
     if (!enabled) return undefined
     let cancelled = false
-    getJson(`${API_URL}/events/${eventId}/emails`).then(list => {
-      if (!cancelled) setData(current => ({ ...current, emails: Array.isArray(list) ? list : null }))
+    adminRequest(`${API_URL}/events/${eventId}/emails`).then(({ data: list, failure }) => {
+      if (cancelled) return
+      const emails = Array.isArray(list) ? list : null
+      const emailsFailure = emails ? null : failure ?? describeFailure({ status: 200 })
+      setData(current => ({ ...current, emails, emailsFailure }))
     })
     return () => { cancelled = true }
   }, [API_URL, eventId, enabled, emailsVersion])
@@ -52,15 +50,18 @@ function useEventData(API_URL, eventId, enabled) {
   useEffect(() => {
     if (!enabled) return undefined
     let cancelled = false
-    getJson(`${API_URL}/attendance/event-progress?event_id=${eventId}`).then(result => {
-      if (!cancelled) setData(current => ({ ...current, progress: result ? result.rows || [] : null }))
+    adminRequest(`${API_URL}/attendance/event-progress?event_id=${eventId}`).then(({ data: result, failure }) => {
+      if (cancelled) return
+      const progress = result ? result.rows || [] : null
+      setData(current => ({ ...current, progress, progressFailure: failure }))
     })
     return () => { cancelled = true }
-  }, [API_URL, eventId, enabled])
+  }, [API_URL, eventId, enabled, progressVersion])
 
   return {
     ...data,
     reloadEmails: () => setEmailsVersion(value => value + 1),
+    reloadProgress: () => setProgressVersion(value => value + 1),
     dropEmail: email => setData(current => ({ ...current, emails: current.emails.filter(item => item.email !== email) })),
   }
 }
@@ -188,7 +189,7 @@ function EventWindow({ API_URL, access, event, people, courseCount, workload, co
             </form>
           )}
           {data.emails === undefined && <p className="adm-muted">Carregando...</p>}
-          {data.emails === null && <p role="alert" className="adm-warning">Não foi possível carregar os convites.</p>}
+          {data.emails === null && <LoadFailure failure={data.emailsFailure} onRetry={data.reloadEmails} />}
           {data.emails?.length === 0 && <p className="adm-muted">Nenhum e-mail convidado nesse evento ainda.</p>}
           {data.emails?.length > 0 && (
             <ul className="adm-event-invites">
@@ -221,7 +222,7 @@ function EventWindow({ API_URL, access, event, people, courseCount, workload, co
         <AdminCard title="Atividades substitutivas">
           <p className="adm-muted">Mostra apenas quem iniciou ou concluiu o curso vinculado a uma parte do módulo.</p>
           {data.progress === undefined && <p className="adm-muted">Carregando...</p>}
-          {data.progress === null && <p role="alert" className="adm-warning">Não foi possível carregar as atividades.</p>}
+          {data.progress === null && <LoadFailure failure={data.progressFailure} onRetry={data.reloadProgress} />}
           {data.progress?.length === 0 && <p className="adm-muted">Nenhuma atividade iniciada ainda.</p>}
           {data.progress?.length > 0 && (
             <AdminTable>

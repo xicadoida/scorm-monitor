@@ -8,6 +8,9 @@ import AdminButton from './AdminButton'
 import AdminCard from './AdminCard'
 import AdminStat from './AdminStat'
 import AdminWindow from './AdminWindow'
+import { adminRequest } from './adminRequest.js'
+import LoadFailure from './LoadFailure'
+import { describeFailure } from '../../utils/serverErrors.js'
 import PencilIcon from './PencilIcon'
 import { ChapterFields, CourseTrackFields, LinkTrackForm } from './CourseContentFields'
 import { ChapterList, CourseCover, CourseFields, CoursePreview, DownloadFileButton, ReplaceFileButton, RetentionChart } from './CourseFields'
@@ -15,20 +18,15 @@ import { COURSE_FILES_DENIED, contentChanges, courseFieldsRefusal, initialToolCh
 
 /** Capítulos, retenção, ferramenta, trilhas e contagens do curso; `version` muda para ler de novo. */
 function useCoursePanel(API_URL, code, version) {
-  const [state, setState] = useState({ data: null, failed: false })
+  const [state, setState] = useState({ data: null, failed: false, failure: null })
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        const response = await fetch(`${API_URL}/courses/${encodeURIComponent(code)}/panel`)
-        const data = response.ok ? await response.json() : null
-        if (!cancelled) setState(Array.isArray(data?.chapters) ? { data, failed: false } : { data: null, failed: true })
-      } catch {
-        if (!cancelled) setState({ data: null, failed: true })
-      }
-    }
-    load()
+    adminRequest(`${API_URL}/courses/${encodeURIComponent(code)}/panel`).then(({ data, failure }) => {
+      if (cancelled) return
+      if (Array.isArray(data?.chapters)) setState({ data, failed: false, failure: null })
+      else setState({ data: null, failed: true, failure: failure ?? describeFailure({ status: 200 }) })
+    })
     return () => { cancelled = true }
   }, [API_URL, code, version])
 
@@ -202,7 +200,7 @@ function CourseWindow({ API_URL, access, course, eventName, tracks, events, tool
               )}
               {form.chapters
                 ? <ChapterFields chapters={form.chapters} onChange={chapters => { setForm({ ...form, chapters }); setFailure('') }} />
-                : <p className="adm-muted">Não foi possível carregar os capítulos e as trilhas; eles ficam como estão.</p>}
+                : <p className="adm-muted">{panel.failure?.message} Os capítulos e as trilhas ficam como estão.</p>}
             </form>
             <p className="adm-label">Arquivo SCORM</p>
             {canSwapFile ? fileButtons : denied}
@@ -265,7 +263,7 @@ function CourseWindow({ API_URL, access, course, eventName, tracks, events, tool
               {!course.event_id && <AdminStat value={data.tracks.length} label={data.tracks.length === 1 ? 'trilha' : 'trilhas'} />}
             </div>
           )}
-          {panel.failed && <p role="alert" className="adm-warning">Não foi possível carregar os capítulos e as contagens do curso.</p>}
+          {panel.failed && <LoadFailure failure={panel.failure} onRetry={() => setVersion(value => value + 1)} />}
           <div className="adm-columns adm-columns--preview">
             <div>
               <AdminCard title="Dados do curso">

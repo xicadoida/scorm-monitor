@@ -62,6 +62,7 @@ test('a janela traz quem já está na turma primeiro, marcado e desligado', () =
 test('sem dado pessoal não há e-mail, e a falha de leitura é avisada', () => {
   const html = renderWindow({ memberCodes: null, personalData: false, locked: true })
   assert.doesNotMatch(html, /@exemplo/)
-  assert.match(html, /Não foi possível carregar os alunos da turma/)
+  assert.match(html, /Não foi possível falar com o servidor/)
+  assert.match(html, />Tentar de novo</)
   assert.equal(html.match(/<fieldset class="adm-fieldset" disabled="">/g).length, 2)
 })

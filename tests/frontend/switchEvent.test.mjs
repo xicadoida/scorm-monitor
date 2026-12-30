@@ -72,7 +72,7 @@ test('plataforma padrao envia event_slug nulo', async () => {
 test('erros de rede, 403 e evento indisponivel viram mensagem curta', async () => {
   await assert.rejects(
     requestEventSwitch({ apiUrl: '', eventSlug: 'a', fetchFn: async () => { throw new TypeError('falha') } }),
-    /Sem conexão/,
+    /Não foi possível falar com o servidor\./,
   )
   await assert.rejects(
     requestEventSwitch({ apiUrl: '', eventSlug: 'a', fetchFn: async () => jsonResponse(403, { detail: 'x' }) }),
@@ -92,8 +92,15 @@ test('erros de rede, 403 e evento indisponivel viram mensagem curta', async () =
       eventSlug: 'a',
       fetchFn: async () => ({ status: 502, ok: false, json: async () => { throw new SyntaxError('html') } }),
     }),
-    /Não foi possível trocar/,
+    /O servidor não respondeu\./,
   )
+  // 5xx não repassa o texto do corpo; 200 ilegível também é falha do servidor.
+  for (const fetchFn of [
+    async () => jsonResponse(500, { success: false, message: 'Traceback' }),
+    async () => ({ status: 200, ok: true, json: async () => { throw new SyntaxError('html') } }),
+  ]) {
+    await assert.rejects(requestEventSwitch({ apiUrl: '', eventSlug: 'a', fetchFn }), /^Error: Algo deu errado do nosso lado\./)
+  }
 })
 
 test('resposta ok sem token nao e aceita', async () => {

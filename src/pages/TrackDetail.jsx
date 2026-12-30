@@ -4,15 +4,15 @@
 import { useEffect, useState } from "react"
 import CourseDetailModal from "../components/CourseDetailModal"
 import { RestrictedBadge } from "../components/catalog/CatalogCard"
+import ErrorScreen from "../components/ErrorScreen"
 import { pageBackground } from "../styles/theme"
 import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
+import { describeFailure, describeResponse } from "../utils/serverErrors"
 import { buildTrackDetail, groupCoursePairs } from "../utils/trackDetail"
 import "./TrackDetail.css"
 
 // Os chips da ficha usam a cor de fundo da página.
 const themeVars = { "--track-chip-bg": pageBackground.background }
-
-const FAVORITE_ERROR = "Não foi possível salvar o favorito. A trilha voltou ao estado anterior; tente de novo."
 
 function noop() {}
 
@@ -134,6 +134,7 @@ function CourseEntry({ item, isAdmin, onOpen }) {
  * @param {object} [props.track] resposta de `GET /tracks/{code}` quando `status` é "loaded"
  * @param {() => void} [props.onBack] "← Voltar às trilhas"
  * @param {() => void} [props.onRetry] "Tentar de novo" (só no erro)
+ * @param {ReturnType<typeof describeFailure>} [props.failure] o que falhou, quando `status` é "error"
  * @param {(code: string) => void} [props.onOpenTrack] chip do pré-requisito
  * @param {(item: object) => void} [props.onOpenCourseDetail] pílula ou "Acessar" de um item da lista
  *   (`groupCoursePairs`: um curso, ou o par Essentials e Hands On como um só)
@@ -145,6 +146,7 @@ function CourseEntry({ item, isAdmin, onOpen }) {
 export function TrackDetailView({
   status,
   track,
+  failure = describeFailure(),
   onBack = noop,
   onRetry = noop,
   onOpenTrack = noop,
@@ -170,10 +172,13 @@ export function TrackDetailView({
       {status === "not-found" && <p className="track-message" role="alert">Trilha não encontrada.</p>}
 
       {status === "error" && (
-        <div className="track-message" role="alert">
-          <p>Não foi possível carregar a trilha.</p>
-          <button type="button" className="track-button" onClick={onRetry}>Tentar de novo</button>
-        </div>
+        <ErrorScreen
+          compact
+          {...failure}
+          code={failure.status >= 400 ? failure.status : null}
+          actionLabel="Tentar de novo"
+          onAction={onRetry}
+        />
       )}
 
       {detail && (
@@ -252,13 +257,15 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enroll
     let cancelled = false
 
     async function loadTrack() {
-      let next = { status: "error" }
+      let response
+      let next
       try {
-        const response = await fetch(`${API_URL}/tracks/${encodeURIComponent(code)}`)
+        response = await fetch(`${API_URL}/tracks/${encodeURIComponent(code)}`)
         if (response.status === 404) next = { status: "not-found" }
         else if (response.ok) next = { status: "loaded", track: await response.json() }
-      } catch {
-        // Falha de rede ou corpo inválido: fica o estado de erro.
+        else next = { status: "error", failure: await describeResponse(response) }
+      } catch (error) {
+        next = { status: "error", failure: describeFailure({ status: response?.status, error }) }
       }
       if (!cancelled) setResult({ ...next, code })
     }
@@ -279,18 +286,18 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enroll
     if (ownFavorite?.saving) return
     const next = !favorite
     setFavoriteState({ code, value: next, saving: true, error: null })
-    let saved = false
+    let failure = null
     try {
       const response = await fetch(`${API_URL}/tracks/${encodeURIComponent(code)}/favorite`, {
         method: next ? "PUT" : "DELETE"
       })
-      saved = response.ok
-    } catch {
-      // Falha de rede: vale como recusa.
+      if (!response.ok) failure = (await describeResponse(response)).message
+    } catch (error) {
+      failure = describeFailure({ error }).message
     }
-    setFavoriteState(saved
-      ? { code, value: next, saving: false, error: null }
-      : { code, value: !next, saving: false, error: FAVORITE_ERROR })
+    setFavoriteState(failure
+      ? { code, value: !next, saving: false, error: failure }
+      : { code, value: next, saving: false, error: null })
   }
 
   return (
@@ -300,6 +307,7 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enroll
         isAdmin={isAdmin}
         status={current.status}
         track={current.track}
+        failure={current.failure}
         favorite={favorite}
         onToggleFavorite={toggleFavorite}
         favoriteError={ownFavorite?.error ?? null}

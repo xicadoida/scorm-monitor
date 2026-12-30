@@ -1,6 +1,7 @@
 // Tela de uma trilha de aprendizagem (estilo V4): título, ficha, lista de cursos, pop-up do curso e o
 // marcador de favorita. Lê `GET /tracks/{code}` e grava só a marca de favorita
-// (`PUT`/`DELETE /tracks/{code}/favorite`); o histórico do navegador e a matrícula ficam com o Dashboard.
+// (`PUT`/`DELETE /tracks/{code}/favorite`); o histórico do navegador, a matrícula e o cancelamento dela
+// ficam com o Dashboard.
 import { useEffect, useState } from "react"
 import CourseDetailModal from "../components/CourseDetailModal"
 import { RestrictedBadge } from "../components/catalog/CatalogCard"
@@ -240,10 +241,11 @@ export function TrackDetailView({
  * @param {Record<string, object>} [props.progressData] progresso por `course_code`, para o pop-up
  * @param {string | null} [props.enrollingCode] curso com inscrição em andamento
  * @param {(course: object) => Promise<string>} props.onEnroll ver `CourseDetailModal`
+ * @param {(course: object) => Promise<string>} [props.onUnenroll] ver `CourseDetailModal`
  * @param {(course: object) => void} props.onOpenCourse abre o player
  * @param {boolean} [props.isAdmin] ver `TrackDetailView` e `CourseDetailModal`
  */
-function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enrollingCode, onEnroll, onOpenCourse, isAdmin = false, ...viewProps }) {
+function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enrollingCode, onEnroll, onUnenroll, onOpenCourse, isAdmin = false, ...viewProps }) {
   // Item da lista (`key`) com o pop-up aberto. Sai junto com a tela quando o navegador volta à lista.
   const [detailKey, setDetailKey] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -324,6 +326,7 @@ function TrackDetail({ code, API_URL, enrolledCourses = [], progressData, enroll
           progressData={progressData}
           enrollingCode={enrollingCode}
           onEnroll={onEnroll}
+          onUnenroll={onUnenroll}
           onOpenCourse={onOpenCourse}
           onClose={() => setDetailKey(null)}
         />

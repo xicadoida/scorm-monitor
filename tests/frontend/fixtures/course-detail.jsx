@@ -9,6 +9,13 @@ const student = { id: 1, student_code: 'S1', name: 'Aluno', email: 'aluno@exempl
 const enrolled = new Set(['C1'])
 const studentCourse = code => ({ course_code: code, title: `Curso ${code}`, scorm_path: '/x/index.html' })
 
+// `?cancelar=1` (unenroll.browser.mjs) marca os matriculados com `can_unenroll` (menos o concluído) e
+// liga o `DELETE` de inscrição. O teste segura a resposta em `window.unenrollGate` e liga
+// `window.failUnenroll` para a recusa.
+const cancellable = new URLSearchParams(window.location.search).get('cancelar') !== null
+const cancelled = new Set()
+const unenrollable = course => ({ ...course, ...(cancellable && { can_unenroll: course.course_code !== 'E3' }) })
+
 const chapters = count => Array.from({ length: count }, (_, i) => ({ position: i + 1, title: `Capítulo de teste número ${i + 1}` }))
 const trackCourses = [
   { course_code: 'C1', title: 'Curso matriculado', description: 'Descrição do curso.', course_type: 'theoretical', duration_hours: 3, chapters: chapters(4) },
@@ -200,6 +207,14 @@ window.fetch = async (url, options = {}) => {
   if (pathname === '/tracks/T2') {
     return Response.json({ id: 2, code: 'T2', name: 'Trilha exigida', theme: null, target_audience: [], prerequisite: null, exit_competencies: [], courses: [] })
   }
+  if (options.method === 'DELETE' && pathname.startsWith('/students/S1/enrollments/')) {
+    await window.unenrollGate
+    if (window.failUnenroll) return Response.json({ detail: 'Curso concluído não pode ser cancelado.' }, { status: 409 })
+    const code = pathname.split('/').pop()
+    cancelled.add(code)
+    enrolled.delete(code)
+    return Response.json({ success: true, message: 'Inscrição cancelada.' })
+  }
   if (pathname.includes('/enroll/')) {
     // O teste segura a resposta (promessa em `window.enrollGate`) e liga `window.failEnroll` para a recusa.
     await window.enrollGate
@@ -208,11 +223,12 @@ window.fetch = async (url, options = {}) => {
     return Response.json({ success: true })
   }
   if (home && pathname === '/students/S1/courses') {
-    return Response.json(homeCourses.map(course => ({ ...studentCourse(course.course_code), title: course.title, access: course.access, event_id: null })))
+    return Response.json(homeCourses.filter(course => !cancelled.has(course.course_code))
+      .map(course => unenrollable({ ...studentCourse(course.course_code), title: course.title, access: course.access, event_id: null })))
   }
   if (home && pathname === '/students/S1/journey') {
     return Response.json({
-      courses: homeCourses,
+      courses: homeCourses.filter(course => !cancelled.has(course.course_code)),
       tracks: [journeyTrack(1, 'open', 3, 0), journeyTrack(2, 'closed', 8, 25), journeyTrack(3, 'paid', 12, 0)],
       summary: { in_progress: 1, completed: 1, hours_converted: 2 },
     })
@@ -224,7 +240,7 @@ window.fetch = async (url, options = {}) => {
     const course = homeCourses.find(item => pathname.endsWith(`/${item.course_code}`))
     return Response.json({ completed: course?.progress === 100, sessions_count: course?.progress ? 1 : 0, last_access_at: course?.last_access_at })
   }
-  if (pathname === '/students/S1/courses') return Response.json([...enrolled].map(studentCourse))
+  if (pathname === '/students/S1/courses') return Response.json([...enrolled].map(code => unenrollable(studentCourse(code))))
   if (pathname === '/courses/public') return Response.json({ courses: publicCourses })
   if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
   if (pathname.startsWith('/progress/')) {

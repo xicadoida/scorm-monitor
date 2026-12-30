@@ -1,6 +1,6 @@
 // Pop-up de detalhes de um curso aberto por um cartão fora da trilha (Minha jornada, Início e aba
 // Cursos). Busca o detalhe em `GET /courses/{code}/detail` e o mostra no `CourseDetailModal`, sempre
-// em uma coluna: fora da trilha não há par. Não inscreve nem abre o curso: repassa a quem usa.
+// em uma coluna: fora da trilha não há par. Não inscreve, não cancela nem abre o curso: repassa a quem usa.
 import { useEffect, useState } from "react"
 import CourseDetailModal from "./CourseDetailModal"
 import { describeFailure, describeResponse } from "../utils/serverErrors"

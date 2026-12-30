@@ -23,6 +23,7 @@ import { DELETE_ACCOUNT_SUMMARY, attendanceStats, attendanceSummary, preferenceS
 import { buildAdminDockEnvironments, buildSwitchErrorView } from '../utils/adminDock'
 import ErrorScreen from "../components/ErrorScreen"
 import { describeFailure, describeResponse } from "../utils/serverErrors"
+import { requestUnenroll } from '../utils/unenroll'
 import { panelAccess } from '../utils/roles'
 import {
   decideJourneyPopstate,
@@ -205,6 +206,8 @@ function Dashboard({
   const [publicChoice, setPublicChoice] = useState(null)
   const [filterOptions, setFilterOptions] = useState({ areas: [], profiles: [] })
   const [enrollingCode, setEnrollingCode] = useState(null)
+  // Inscrições canceladas nesta tela: cada uma pede de novo a jornada, a última trilha e o tempo de estudo.
+  const [unenrollCount, setUnenrollCount] = useState(0)
   // Curso com o pop-up de detalhes aberto, como o cartão clicado o conhece; null = fechado.
   const [detailCourse, setDetailCourse] = useState(null)
 
@@ -732,7 +735,7 @@ function Dashboard({
 
     loadLastTrack()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount])
 
   // Fica fora de `homeLoading`: a home não espera nem quebra por causa das horas de estudo.
   useEffect(() => {
@@ -754,7 +757,7 @@ function Dashboard({
 
     loadStudyTime()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount])
 
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
@@ -922,6 +925,23 @@ function Dashboard({
     } finally {
       setEnrollingCode(null)
     }
+  }
+
+  // Cancela a inscrição e recarrega o que dependia dela. Devolve "" ou a mensagem de erro. Cancelada a
+  // inscrição, uma falha na recarga da lista não é erro do cancelamento: a tela da lista a mostra.
+  async function unenrollCourse(course) {
+    const error = await requestUnenroll(API_URL, selectedStudent.student_code, course.course_code)
+    if (error) return error
+
+    await reloadCourses()
+    // A "Minha jornada" não refaz o laço do progresso: sem isto, uma nova inscrição mostraria o antigo.
+    setProgressData(current => {
+      const next = { ...current }
+      delete next[course.course_code]
+      return next
+    })
+    setUnenrollCount(count => count + 1)
+    return ""
   }
 
   async function handleEnroll(course) {
@@ -1603,6 +1623,8 @@ function Dashboard({
           )}
           {journeyOpen && selectedStudent && (
             <Journey
+              // A jornada busca uma vez por montagem: a chave nova a remonta.
+              key={unenrollCount}
               API_URL={API_URL}
               studentCode={selectedStudent.student_code}
               waiting={coursesLoading}
@@ -1630,6 +1652,7 @@ function Dashboard({
               progressData={progressData}
               enrollingCode={enrollingCode}
               onEnroll={enrollCourse}
+              onUnenroll={unenrollCourse}
               onOpenCourse={onOpenCourse}
               isAdmin={isAdmin}
             />
@@ -1643,6 +1666,7 @@ function Dashboard({
               progressData={progressData}
               enrollingCode={enrollingCode}
               onEnroll={enrollCourse}
+              onUnenroll={unenrollCourse}
               onOpenCourse={openCourseFromDetail}
               onClose={() => setDetailCourse(null)}
             />

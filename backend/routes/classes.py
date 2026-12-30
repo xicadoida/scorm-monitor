@@ -202,6 +202,9 @@ def enroll_class(class_id: int, data: dict, scope: Scope = Depends(require_capab
 
     Para o administrador de evento, o curso precisa ser do evento da turma, e só
     os alunos desse evento são matriculados e contados.
+
+    A origem gravada é ``class``, também em quem já tinha a matrícula ativa,
+    que continua contado em ``skipped``.
     """
     db = SessionLocal()
 
@@ -250,6 +253,7 @@ def enroll_class(class_id: int, data: dict, scope: Scope = Depends(require_capab
         ).first()
 
         if existing:
+            existing.source = "class"
             if not existing.active:
                 existing.active = True
                 added += 1
@@ -261,6 +265,7 @@ def enroll_class(class_id: int, data: dict, scope: Scope = Depends(require_capab
             student_code=student.student_code,
             course_code=course_code,
             active=True,
+            source="class",
             assigned_at=datetime.utcnow()
         )
 

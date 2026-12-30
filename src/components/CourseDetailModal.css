@@ -85,6 +85,29 @@
   color: white;
 }
 
+/* Etiqueta "Cancelar inscrição": na linha das etiquetas, encostada à direita. */
+.course-detail-unenroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 11px;
+  border: 1.5px solid var(--lms-navy);
+  border-radius: 32px;
+  background: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--lms-navy);
+  cursor: pointer;
+}
+
+.course-detail-unenroll:hover {
+  border-color: var(--lms-orange-hover);
+  color: var(--lms-orange-hover);
+}
+
 .course-detail-title {
   margin: 0;
   font-size: 32px;

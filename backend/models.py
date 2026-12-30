@@ -41,6 +41,10 @@ COMMENT_ABOUT = ("curso", "essentials", "hands_on")
 COMMENT_VISIBILITY = ("admin", "public")  # só administradores, ou também os alunos
 COMMENT_MAX_LENGTH = 1000
 
+# ``enrollments.source``, de onde veio a inscrição: o próprio aluno, um
+# administrador ou uma turma. ``legacy`` = anterior à coluna, origem desconhecida.
+ENROLLMENT_SOURCES = ("self", "admin", "class", "legacy")
+
 # Regras de e-mail automático, por camada: as do IAClube têm um texto só; as de
 # evento têm texto e liga/desliga por evento.
 PLATFORM_EMAIL_RULES = ("lembrete_acesso", "proximo_curso_trilha")
@@ -583,12 +587,19 @@ class EventMembership(Base):
 
 class Enrollment(Base):
     __tablename__ = "enrollments"
+    __table_args__ = (
+        # migrate_add_enrollment_source.py repete este CHECK e o padrão da coluna.
+        CheckConstraint(f"source IN {ENROLLMENT_SOURCES}", name="ck_enrollments_source"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     student_code = Column(String(100), index=True)
     course_code = Column(String(100), index=True)
     active = Column(Boolean, default=True)
     assigned_at = Column(DateTime, default=datetime.utcnow)
+    # O padrão é ``legacy`` para que um caminho que esqueça a origem nunca
+    # libere o cancelamento pelo aluno.
+    source = Column(String(20), nullable=False, default="legacy", server_default="legacy")
 
 
 class ClassGroup(Base):

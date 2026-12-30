@@ -29,6 +29,7 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 24 (Fase 01) | Publicar o backend (respostas de erro padronizadas, `backend/error_responses.py`); sem migração; pode ir antes ou depois do frontend do Bloco 24 |
 | 25 (Fase 01) | Publicar o backend (trilhas da jornada só por favorita ou visita); sem migração; antes do frontend da Fase 02 |
 | 18 (Fases 02 e 04) | Backup; `migrate_add_session_archive.py --database <caminho absoluto> --confirm-target <o mesmo>` **antes** de reiniciar a API (sem ela `POST /sessions/start` falha); publicar o backend antes do frontend das Fases 03 e 05 |
+| 26 (Fases 01 e 02) | Backup; `migrate_add_enrollment_source.py` (depois da migração do Bloco 18) **antes** de reiniciar a API; publicar o backend antes do frontend da Fase 03 |
 
 Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py`, `migrate_add_estado_acesso.py`, `migrate_add_contrato_catalogo.py` e `migrate_add_student_preferences.py`, e só então reiniciar a API.
 

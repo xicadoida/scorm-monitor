@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 18 implementado: progresso real do curso e zerar progresso
+## 2026-12-30 · Bloco 26 implementado: cancelar inscrição pelo pop-up do curso
 **Estado:** pendente
+
+O aluno cancela a própria inscrição num curso que ele mesmo escolheu e não concluiu, apagando os registros dele naquele curso. Curso de evento, de turma, dado por administrador e inscrições antigas ficam travados. Fase 01 APROVADO; 02 e 03 APROVADO COM RESSALVAS. Backend com 968 testes e frontend com 734. Nada publicado: rodar `migrate_add_enrollment_source.py` antes da API nova (também no banco local); o frontend vai depois, à mão.
+
+```
+git add CHANGELOG.md backend/models.py backend/routes/classes.py backend/routes/enrollments.py backend/migrate_add_enrollment_source.py backend/tests/ src/components/CourseDetailModal.css src/components/CourseDetailModal.jsx src/components/CourseDetailPopup.jsx src/components/CourseUnenrollConfirm.css src/components/CourseUnenrollConfirm.jsx src/components/Modal.css src/components/Modal.jsx src/pages/Dashboard.jsx src/pages/TrackDetail.jsx src/utils/modalStack.js src/utils/unenroll.js tests/frontend/ _plan/Implementacao/Bloco_26/ _plan/_duvidas/Bloco_26_cancelar_inscricao.md _plan/Retorno/Bloco_26/ _plan/Verificacao/Bloco_26/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: cancelar inscricao pelo pop-up do curso (Bloco 26)
+
+- cada inscricao guarda a origem; as antigas ficam travadas
+- cancelar apaga os registros do aluno naquele curso
+- confirmacao em pop-up com etiqueta no topo do curso
+- migracao da origem da inscricao vai antes da API nova"
+git push
+```
+
+---
+
+## 2026-12-30 · Bloco 18 implementado: progresso real do curso e zerar progresso
+**Estado:** commitado (c23a037)
 
 O percentual passa a ser o que o pacote Rise 360 calcula (capítulos e quiz aprovado em partes iguais); o mestre ou o delegado com `Contas de aluno` zera o progresso de um aluno num curso, guardando cópia. Roteiro em `docs/TESTE_PROGRESSO.md`. As cinco fases APROVADO COM RESSALVAS. Backend com 944 testes e frontend com 725; testes de navegador só no Chrome. Nada publicado: rodar `migrate_add_session_archive.py` antes da API nova; o frontend vai depois, à mão.
 

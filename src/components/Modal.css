@@ -57,6 +57,11 @@
   cursor: pointer;
 }
 
+.modal-close:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .modal-card button:focus-visible {
   outline: 3px solid var(--lms-navy);
   outline-offset: 2px;

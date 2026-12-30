@@ -1,9 +1,10 @@
 // Pop-up do curso na tela da trilha: uma coluna por versão (Essentials e Hands On lado a lado, ou a
 // única que existe), cada uma com o seu detalhe e o seu botão de entrada, e uma segunda tela, na mesma
 // janela, com os comentários do professor. Só busca os comentários: os cursos vêm de
-// `GET /tracks/{code}` e o estado de matrícula e progresso, do Dashboard.
+// `GET /tracks/{code}`, e o estado de matrícula e progresso, a inscrição e o cancelamento, do Dashboard.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import CourseDetailComments from "./CourseDetailComments"
+import CourseUnenrollConfirm from "./CourseUnenrollConfirm"
 import ErrorScreen from "./ErrorScreen"
 import Modal from "./Modal"
 import { RestrictedBadge } from "./catalog/CatalogCard"
@@ -11,6 +12,7 @@ import { RESTRICTED_LABEL, isRestricted } from "../utils/catalogCards"
 import { apiErrorMessage, mergeCourseComments, showsCommentBubble } from "../utils/comments"
 import { courseDetailTitle, courseTypeLabel, formatHours, pairRoleLabel, versionProgressLabel } from "../utils/courseDetail"
 import { describeFailure, describeResponse } from "../utils/serverErrors"
+import { colors } from "../styles/theme"
 import "./CourseDetailModal.css"
 
 const NOT_OPENED = "Inscrição confirmada, mas não foi possível abrir o curso. Feche e tente de novo pela sua lista de cursos."
@@ -72,6 +74,24 @@ function CourseEntry({ course, enrolledCourse, enrolling, onEnroll, onOpenCourse
   )
 }
 
+/** Etiqueta "Cancelar inscrição", na linha do tipo e das horas. */
+function UnenrollChip({ onClick }) {
+  return (
+    <button
+      type="button"
+      className="course-detail-unenroll"
+      style={{ "--lms-orange-hover": colors.orangeHover }}
+      onClick={onClick}
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9l6 6M15 9l-6 6" />
+      </svg>
+      Cancelar inscrição
+    </button>
+  )
+}
+
 /**
  * Coluna de uma versão do curso: tipo, horas, nome da versão, progresso, descrição, capítulos e o
  * botão de entrada (`CourseEntry`, que recebe os demais `props`). Informação ausente some junto com o
@@ -83,21 +103,28 @@ function CourseEntry({ course, enrolledCourse, enrolling, onEnroll, onOpenCourse
  * @param {ReturnType<typeof describeFailure> | null} [props.detailFailure] o detalhe não carregou: a
  *   tela de erro ocupa o lugar da descrição
  * @param {() => void} [props.onRetryDetail] "Tentar de novo" do detalhe
+ * @param {(course: object, trigger: HTMLElement) => void} [props.onAskUnenroll] clique na etiqueta
+ *   "Cancelar inscrição", que só aparece com `enrolledCourse.can_unenroll` verdadeiro e o curso não
+ *   concluído
  */
-function CourseVersion({ course, enrolledCourse, progress, detailFailure, onRetryDetail, ...entryProps }) {
+function CourseVersion({ course, enrolledCourse, progress, detailFailure, onRetryDetail, onAskUnenroll, ...entryProps }) {
   const version = pairRoleLabel(course.pair_role)
   const type = courseTypeLabel(course.course_type)
   const hours = formatHours(course.duration_hours)
   const description = course.description || course.short_description
   const chapters = (course.chapters ?? []).filter(chapter => chapter?.title)
+  // A lista de cursos não é pedida de novo na volta do player, mas o progresso é: sem olhar para ele,
+  // o curso recém-concluído ainda ofereceria o cancelamento.
+  const canUnenroll = Boolean(onAskUnenroll) && enrolledCourse?.can_unenroll === true && !progress?.completed
 
   return (
     <section className="course-detail-version" aria-label={version ?? undefined}>
       <div className="course-detail-cell">
-        {(type || hours) && (
+        {(type || hours || canUnenroll) && (
           <div className="course-detail-chips">
             {type && <span className="course-detail-chip course-detail-chip--type">{type}</span>}
             {hours && <span className="course-detail-chip">{hours}</span>}
+            {canUnenroll && <UnenrollChip onClick={event => onAskUnenroll(course, event.currentTarget)} />}
           </div>
         )}
         {version && <h3 className="course-detail-version-title">{version}</h3>}
@@ -260,6 +287,7 @@ function BackArrow() {
  * abriu (ou podendo ele escrever ou moderar), um balão no canto troca os detalhes pela tela de
  * comentários, sem a janela mudar de tamanho. Se os comentários não carregaram por falha de servidor ou
  * de rede, o balão aparece do mesmo jeito (com "!") e a tela deles mostra o erro com "Tentar de novo".
+ * O cancelamento da inscrição é confirmado num segundo pop-up, por cima deste, que continua aberto.
  * @param {object} props
  * @param {string} [props.API_URL] endereço base da API, para os comentários; sem ele não há balão
  * @param {object[]} props.courses cursos do item (`groupCoursePairs`): um, ou as duas versões do par
@@ -268,6 +296,8 @@ function BackArrow() {
  * @param {string | null} [props.enrollingCode] curso com inscrição em andamento
  * @param {(course: object) => Promise<string>} props.onEnroll inscreve e recarrega a lista do aluno;
  *   resolve com "" ou com a mensagem de erro
+ * @param {(course: object) => Promise<string>} [props.onUnenroll] cancela a inscrição e recarrega os
+ *   dados do aluno; resolve com "" ou com a mensagem de erro. Sem ele não há etiqueta de cancelar
  * @param {(course: object) => void} props.onOpenCourse abre o player
  * @param {() => void} props.onClose
  * @param {ReturnType<typeof describeFailure> | null} [props.detailFailure] ver `CourseVersion`; usado
@@ -282,6 +312,7 @@ function CourseDetailModal({
   progressData = {},
   enrollingCode = null,
   onEnroll,
+  onUnenroll,
   onOpenCourse,
   onClose,
   detailFailure = null,
@@ -297,6 +328,25 @@ function CourseDetailModal({
   const hasCommentsPage = hasComments || Boolean(failure)
   const showComments = hasCommentsPage && onComments
   useCardCorner(bubbleRef, hasCommentsPage)
+
+  // Versão com a confirmação de cancelamento aberta; null = fechada.
+  const [leaving, setLeaving] = useState(null)
+  // Etiqueta que abriu a confirmação e a coluna dela, para devolver o foco quando ela fechar.
+  const returnFocusRef = useRef(null)
+
+  // Depois do `Modal` da confirmação, que só sabe devolver o foco a quem ainda está na tela.
+  useEffect(() => {
+    if (leaving || !returnFocusRef.current) return
+    const { chip, column } = returnFocusRef.current
+    returnFocusRef.current = null
+    const target = chip.isConnected ? chip : column.querySelector(".course-detail-go")
+    target?.focus()
+  }, [leaving])
+
+  function askUnenroll(course, chip) {
+    returnFocusRef.current = { chip, column: chip.closest(".course-detail-version") }
+    setLeaving(course)
+  }
 
   const paired = courses.length > 1
   const title = courseDetailTitle(courses[0])
@@ -315,7 +365,15 @@ function CourseDetailModal({
     bubbleRef.current?.focus()
   }
 
-  return (
+  const confirmation = leaving && (
+    <CourseUnenrollConfirm
+      courseName={[courseDetailTitle(leaving), pairRoleLabel(leaving.pair_role)].filter(Boolean).join(" · ")}
+      onConfirm={() => onUnenroll(leaving)}
+      onClose={() => setLeaving(null)}
+    />
+  )
+
+  const detail = (
     <Modal
       labelledBy={titleId}
       onClose={onClose}
@@ -346,6 +404,7 @@ function CourseDetailModal({
                 progress={progressData[course.course_code]}
                 detailFailure={detailFailure}
                 onRetryDetail={onRetryDetail}
+                onAskUnenroll={onUnenroll ? askUnenroll : undefined}
                 {...entryProps(course)}
               />
             ))}
@@ -392,6 +451,13 @@ function CourseDetailModal({
         </button>
       )}
     </Modal>
+  )
+
+  return (
+    <>
+      {detail}
+      {confirmation}
+    </>
   )
 }
 

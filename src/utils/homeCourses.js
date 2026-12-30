@@ -1,8 +1,9 @@
-// Regras puras da home (Dashboard): progresso aproximado, listas com destaque e capas,
+// Regras puras da home (Dashboard): percentual de progresso, listas com destaque e capas,
 // Resumo em números e "Outros módulos" do evento. Sem React nem DOM, para testar com Node.
 // Compartilhado pelas homes do IAClube e de evento; não busca nem guarda dados.
 
 import { isRestricted } from "./catalogCards.js"
+import { courseStatus } from "./homeEvent.js"
 import { completedLast } from "./journey.js"
 
 /**
@@ -29,13 +30,16 @@ export const HOME_OTHERS_LIMIT = 4
 export const HOME_PATH_LIMIT = 6
 
 /**
- * Estima a porcentagem de progresso a partir do status e do número de sessões.
- * Ainda não há % real no backend; quando houver, troque só esta função.
- * @param {{completed?: boolean, sessions_count?: number} | null | undefined} progress
- * @returns {number} 0, 50 ou 100
+ * Devolve o percentual de progresso de um curso: o medido pela API (`progress_percent`) ou, sem ele
+ * (API antiga), a estimativa pelo status e pelo número de sessões.
+ * O número não diz o status (curso aberto pode estar em 0%): para isso use `courseStatus`.
+ * @param {{progress_percent?: number, completed?: boolean, sessions_count?: number} | null | undefined}
+ *   progress resposta de `GET /progress/{student_id}/{course_id}`
+ * @returns {number} de 0 a 100; a estimativa só dá 0, 50 ou 100
  */
 export function estimateProgress(progress) {
   if (!progress) return 0
+  if (Number.isFinite(progress.progress_percent)) return progress.progress_percent
   if (progress.completed) return 100
   if (progress.sessions_count > 0) return 50
   return 0
@@ -174,10 +178,10 @@ function formatDuration(totalSeconds) {
 
 /** Quantos cursos inscritos estão em andamento e quantos concluídos. */
 function countByProgress(courses, progressData) {
-  const percents = courses.map(c => estimateProgress(progressData?.[c.course_code]))
+  const statuses = courses.map(c => courseStatus(progressData?.[c.course_code]))
   return {
-    inProgress: percents.filter(percent => percent === 50).length,
-    completed: percents.filter(percent => percent === 100).length
+    inProgress: statuses.filter(status => status === "Em andamento").length,
+    completed: statuses.filter(status => status === "Concluído").length
   }
 }
 

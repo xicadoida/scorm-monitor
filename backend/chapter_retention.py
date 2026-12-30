@@ -1,4 +1,4 @@
-"""Retenção por capítulo: lê o ``suspend_data`` do Rise 360 e conta quem concluiu cada capítulo.
+"""Lê o ``suspend_data`` do Rise 360: percentual do curso e retenção por capítulo.
 
 Só funções puras: não consulta o banco nem devolve dado de pessoa. O formato lido e os limites
 da leitura estão em ``docs/RISE360_PROGRESSO.md``.
@@ -6,6 +6,7 @@ da leitura estão em ``docs/RISE360_PROGRESSO.md``.
 
 import json
 import re
+from datetime import datetime
 
 # O Rise não marca o quiz como concluído, e antes da primeira resposta o registro não diz onde ele
 # está: o título do capítulo na ficha é o único sinal. Sem isto ele aparece como 0% e queda falsa.
@@ -38,22 +39,68 @@ def _unpack(codes) -> str:
     return "".join(parts)
 
 
+def _load_progress(suspend_data: str | None):
+    """Descompacta o registro e devolve o ``progress`` do Rise; levanta erro se não der."""
+    if not suspend_data or len(suspend_data) > MAX_SUSPEND_CHARS:
+        raise ValueError("registro vazio ou grande demais")
+    return json.loads(_unpack(json.loads(suspend_data)["d"]))["progress"]
+
+
+def _is_quiz(lesson) -> bool:
+    """Diz se a lição do registro é um quiz: só ele grava nota (``ps``) e feito (``qd``)."""
+    return "qd" in lesson or "ps" in lesson
+
+
+def latest_record(sessions):
+    """Devolve a sessão com o ``suspend_data`` não vazio mais recente, ou ``None``."""
+    return max(
+        (session for session in sessions if session.suspend_data),
+        key=lambda session: session.updated_at or session.started_at or datetime.min,
+        default=None,
+    )
+
+
+def read_percent(suspend_data: str | None, passing_score: int) -> int | None:
+    """Lê o percentual do curso (0 a 100) que o pacote Rise gravou; ``None`` se não der para ler.
+
+    É o ``progress.p`` do pacote, que dá uma parte igual a cada capítulo e ao quiz aprovado; sem
+    ``p``, 0. Quiz que o pacote aprovou com nota abaixo de ``passing_score`` perde a parte dele.
+    """
+    try:
+        progress = _load_progress(suspend_data)
+        percent = progress.get("p", 0)
+        done = [lesson for lesson in progress.get("lessons", {}).values() if lesson.get("c")]
+        rejected = sum(
+            _is_quiz(lesson) and type(lesson.get("s")) in (int, float) and lesson["s"] < passing_score
+            for lesson in done
+        )
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+    # ``p`` vem do navegador; ``not percent >= 1`` também barra o NaN, que o JSON aceita.
+    if type(percent) not in (int, float) or not percent >= 1:
+        return 0
+    percent = min(percent, 100)
+    if rejected:
+        # O registro não diz quantas partes o pacote tem: sai de ``p``, que vem arredondado, e das
+        # concluídas. Com um quiz, a conta é exata até 15 partes.
+        parts = max(len(done), int(100 * len(done) / percent + 0.5))
+        percent = 100 * (len(done) - rejected) / parts
+    return int(percent + 0.5)
+
+
 def read_progress(suspend_data: str | None) -> tuple[frozenset[int], frozenset[int]] | None:
     """Lê um ``suspend_data`` do Rise 360.
 
     Devolve ``(concluídos, quizzes)``: posições das lições no pacote, a partir de 1. ``concluídos``
     não inclui quiz. Devolve ``None`` quando o texto é vazio, cortado ou de outro formato.
     """
-    if not suspend_data or len(suspend_data) > MAX_SUSPEND_CHARS:
-        return None
     try:
-        progress = json.loads(_unpack(json.loads(suspend_data)["d"]))["progress"]
-        lessons = progress.get("lessons", {})
+        lessons = _load_progress(suspend_data).get("lessons", {})
         done, quizzes = set(), set()
         for key, lesson in lessons.items():
             position = int(key) + 1
-            # O quiz grava nota (``ps``) e feito (``qd``), e não a marca ``c`` do capítulo.
-            if "qd" in lesson or "ps" in lesson:
+            # O quiz aprovado também recebe ``c``, mas não conta como capítulo.
+            if _is_quiz(lesson):
                 quizzes.add(position)
             elif lesson.get("c"):
                 done.add(position)
@@ -79,9 +126,8 @@ def chapter_retention(titles: list[str], students) -> list[dict] | None:
     readable = []
     nothing_done = 0
     for sessions in students:
-        records = [session for session in sessions if session.suspend_data]
-        if records:
-            latest = max(records, key=lambda session: session.updated_at or session.started_at)
+        latest = latest_record(sessions)
+        if latest is not None:
             progress = read_progress(latest.suspend_data)
             if progress is not None:
                 readable.append(progress)

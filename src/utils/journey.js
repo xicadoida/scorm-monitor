@@ -3,11 +3,14 @@
 // busca dados nem pagina (paginação: `paginate`, em `catalogCards.js`).
 //
 // Situação de um item (também o filtro do menu): "nao" não iniciado, "and" em andamento, "con" concluído.
-// Ela sai sempre de `progress`; o `status` que a API manda não é lido.
+// Ela sai do `status` que a API manda; só o item sem `status` (API antiga) é julgado pelo `progress`.
 
 import { searchItems } from "./search.js"
 
 const ACTION_LABELS = { nao: "Iniciar", and: "Continuar", con: "Revisar" }
+
+// Valores de `status` da API (`backend/journey.py`) na situação usada pela tela.
+const API_STATUS = { not_started: "nao", in_progress: "and", completed: "con" }
 
 // Texto de cada aba quando ela não tem nada, sem busca nem filtro.
 const EMPTY_MESSAGES = {
@@ -34,12 +37,15 @@ function accessTime(item) {
 }
 
 /**
- * Converte o percentual na situação do item.
- * @param {number} [progress] de 0 a 100; fora da faixa é limitado, ausente vale 0
+ * Devolve a situação do item. O `status` da API manda: curso aberto em 0% está em andamento. Sem ele,
+ * ou com valor desconhecido, vale o percentual.
+ * @param {{status?: "not_started" | "in_progress" | "completed", progress?: number}} item curso ou
+ *   trilha; `progress` de 0 a 100, fora da faixa é limitado, ausente vale 0
  * @returns {"nao" | "and" | "con"}
  */
-export function journeyStatus(progress) {
-  const value = clampProgress(progress)
+export function journeyStatus(item) {
+  if (Object.hasOwn(API_STATUS, item.status)) return API_STATUS[item.status]
+  const value = clampProgress(item.progress)
   if (value >= 100) return "con"
   if (value <= 0) return "nao"
   return "and"
@@ -47,11 +53,11 @@ export function journeyStatus(progress) {
 
 /**
  * Devolve o texto do botão do cartão: "Iniciar", "Continuar" ou "Revisar".
- * @param {number} [progress] mesmo formato de `journeyStatus`
+ * @param {{status?: string, progress?: number}} item mesmo formato de `journeyStatus`
  * @returns {string}
  */
-export function actionLabel(progress) {
-  return ACTION_LABELS[journeyStatus(progress)]
+export function actionLabel(item) {
+  return ACTION_LABELS[journeyStatus(item)]
 }
 
 /**
@@ -75,10 +81,10 @@ export function sortByLastAccess(items) {
  * Joga os concluídos para o fim da fila de cursos, sem alterar a lista recebida. Concluídos e demais
  * mantêm, cada grupo, a ordem de entrada.
  * @param {Array} items fila já ordenada
- * @param {(item: any) => boolean} [isCompleted] onde a tela lê a conclusão (padrão: `progress` em 100)
+ * @param {(item: any) => boolean} [isCompleted] onde a tela lê a conclusão (padrão: `journeyStatus`)
  * @returns {Array} nova lista com os mesmos objetos
  */
-export function completedLast(items, isCompleted = item => journeyStatus(item.progress) === "con") {
+export function completedLast(items, isCompleted = item => journeyStatus(item) === "con") {
   return [...items.filter(item => !isCompleted(item)), ...items.filter(item => isCompleted(item))]
 }
 
@@ -105,7 +111,8 @@ function trackCodesByCourse(tracks) {
 
 /**
  * Filtra por situação e pela busca (nome e código; regras e ordem em `searchItems`).
- * @param {Array<{title?: string, name?: string, course_code?: string, code?: string, progress?: number}>} items
+ * @param {Array<{title?: string, name?: string, course_code?: string, code?: string, status?: string,
+ *   progress?: number}>} items
  *   cursos (`title`, `course_code`) e trilhas (`name`, `code`)
  * @param {{status?: "todas" | "nao" | "and" | "con", query?: string, tracks?: Array}} [filters] busca vazia
  *   não filtra. `tracks` são as trilhas da jornada: passadas, o código de uma trilha traz também os
@@ -113,7 +120,7 @@ function trackCodesByCourse(tracks) {
  * @returns {Array} nova lista com os mesmos objetos; sem busca, na ordem original
  */
 export function filterJourney(items, { status = "todas", query = "", tracks = [] } = {}) {
-  const byStatus = status === "todas" ? items : items.filter(item => journeyStatus(item.progress) === status)
+  const byStatus = status === "todas" ? items : items.filter(item => journeyStatus(item) === status)
   const trackCodes = trackCodesByCourse(tracks)
   return searchItems(byStatus, query, item => ({
     name: itemName(item),
@@ -154,12 +161,12 @@ export function journeyPathPoints(courses = []) {
 
 /**
  * Conta os itens por situação, para o menu "Situação".
- * @param {Array<{progress?: number}>} items
+ * @param {Array<{status?: string, progress?: number}>} items
  * @returns {{todas: number, and: number, nao: number, con: number}}
  */
 export function countByStatus(items) {
   const counts = { todas: items.length, and: 0, nao: 0, con: 0 }
-  for (const item of items) counts[journeyStatus(item.progress)] += 1
+  for (const item of items) counts[journeyStatus(item)] += 1
   return counts
 }
 

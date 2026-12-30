@@ -3,13 +3,19 @@
 Não monta a resposta; isso fica na rota ``GET /students/{student_code}/journey``
 (``routes/students.py``). Só ``completed_course_hours`` consulta o banco, por
 ser a conta de horas que a jornada e o Início dividem. "Sessões" são quaisquer
-objetos com ``status``, ``updated_at`` e ``started_at``.
+objetos com ``status``, ``updated_at`` e ``started_at``; ``course_progress`` pede
+também ``suspend_data``.
 """
+from chapter_retention import latest_record, read_percent
 from models import Course
 
 STATUS_NOT_STARTED = "not_started"
 STATUS_IN_PROGRESS = "in_progress"
 STATUS_COMPLETED = "completed"
+
+DEFAULT_PASSING_SCORE = 80
+# Registro de pacote que não é Rise: houve progresso, mas não dá para medir quanto.
+UNREADABLE_PROGRESS = 50
 
 
 def is_course_completed(sessions):
@@ -17,15 +23,35 @@ def is_course_completed(sessions):
     return any(session.status == "passed" for session in sessions)
 
 
-def course_progress(sessions):
-    """Estima o percentual (0, 50 ou 100) de um curso pelas sessões do aluno.
+def course_progress(sessions, passing_score):
+    """Calcula o percentual (0 a 100) de um curso pelas sessões do aluno.
 
-    100 se concluído, 0 se nunca aberto, 50 nos demais casos. É a única função a
-    trocar quando houver a medida real do pacote.
+    100 só com sessão ``passed``. Sem ela vale o registro não vazio mais recente
+    (``chapter_retention.read_percent``), no máximo 99: sem registro, 0; registro
+    que não dá para ler, ``UNREADABLE_PROGRESS``. ``passing_score`` é a nota
+    mínima do curso; ``None`` vale ``DEFAULT_PASSING_SCORE``.
     """
     if is_course_completed(sessions):
         return 100
-    return 50 if sessions else 0
+    latest = latest_record(sessions)
+    if latest is None:
+        return 0
+    percent = read_percent(
+        latest.suspend_data,
+        DEFAULT_PASSING_SCORE if passing_score is None else passing_score,
+    )
+    return UNREADABLE_PROGRESS if percent is None else min(percent, 99)
+
+
+def course_status(sessions):
+    """Devolve o status do curso pelas sessões, qualquer que seja o percentual.
+
+    ``completed`` com sessão ``passed``; ``in_progress`` com alguma sessão, mesmo
+    em 0%; ``not_started`` sem nenhuma.
+    """
+    if is_course_completed(sessions):
+        return STATUS_COMPLETED
+    return STATUS_IN_PROGRESS if sessions else STATUS_NOT_STARTED
 
 
 def track_progress(completed_courses, total_courses):
@@ -42,7 +68,10 @@ def track_progress(completed_courses, total_courses):
 
 
 def progress_status(progress):
-    """Converte o percentual em ``not_started``, ``in_progress`` ou ``completed``."""
+    """Converte o percentual de uma trilha em ``not_started``, ``in_progress`` ou ``completed``.
+
+    Para curso use ``course_status``: curso aberto pode estar em 0%.
+    """
     if progress >= 100:
         return STATUS_COMPLETED
     if progress <= 0:

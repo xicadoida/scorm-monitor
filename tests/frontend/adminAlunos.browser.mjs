@@ -145,7 +145,7 @@ try {
   await window_.getByText('Outro curso').waitFor()
   assert.deepEqual(await window_.locator('.adm-stat-value').allTextContents(), ['2', '1'])
   await page.getByLabel('Matricular em curso').click()
-  await window_.getByRole('button', { name: 'Curso do evento' }).click()
+  await window_.getByRole('button', { name: 'Curso do evento', exact: true }).click()
   assert.deepEqual((await sent('POST', '/enrollments')).body, { student_code: 'ALU1', course_code: 'C1' })
   await page.getByLabel('Eventos vinculados').click()
   await page.keyboard.press('Escape')
@@ -202,6 +202,104 @@ try {
   await page.getByText('Nada encontrado.').waitFor()
   assert.equal((await page.evaluate(() => window.fixtureRequests)).some(item => item.path === '/students'), false)
   console.log('PASS: consulta sem e-mail em lista, ficha e busca')
+
+  // ── Zerar progresso ─────────────────────────────────────────────────
+  const resetButtons = window_.getByRole('button', { name: /^Zerar progresso/ })
+  const percents = () => window_.locator('.adm-course-progress').allTextContents()
+  const resets = async () => (await writes()).filter(item => item.path.endsWith('/reset-progress'))
+  const journeys = () => page.evaluate(() => window.fixtureRequests.filter(item => item.path === '/students/ALU1/journey').length)
+  const openFicha = async () => {
+    await button('Abrir ficha de Ana Teste').click()
+    await window_.getByText('Curso parado').waitFor()
+  }
+  const smallText = () => window_.locator('.adm-course-progress, .adm-btn--reset, .adm-reset, .adm-reset *').evaluateAll(
+    nodes => nodes.filter(node => Number.parseFloat(getComputedStyle(node).fontSize) < 15).map(node => node.textContent))
+
+  await openTab('role=master&al=1&rs=1')
+  await openFicha()
+  assert.deepEqual(await percents(), ['100%', '50%', '0%'])
+  assert.deepEqual(await resetButtons.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))),
+    ['Zerar progresso de Curso do evento', 'Zerar progresso de Outro curso'])
+  assert.deepEqual(await smallText(), [])
+  console.log('PASS: percentual por curso e botão só nos cursos em andamento ou concluídos')
+
+  const read = await journeys()
+  const openPopup = () => button('Zerar progresso de Outro curso').click()
+  for (const close of [() => button('Cancelar').click(), () => page.keyboard.press('Escape'), () => window_.locator('.modal-close').click()]) {
+    await openPopup()
+    await window_.getByRole('heading', { name: 'Zerar progresso' }).waitFor()
+    assert.equal(await window_.count(), 1, 'uma janela por vez')
+    await close()
+    await window_.getByText('Curso parado').waitFor()
+  }
+  assert.deepEqual(await resets(), [])
+  assert.equal(await journeys(), read, 'cancelar não relê a lista')
+  console.log('PASS: Cancelar, Esc e X voltam à ficha sem pedido')
+
+  await openPopup()
+  const text = await window_.locator('.adm-reset').textContent()
+  for (const part of ['Ana Teste', 'Outro curso', 'conclusão', 'nota', 'retomada', 'tempo de estudo', 'atividade substitutiva na frequência', 'matrícula continua']) {
+    assert.ok(text.includes(part), part)
+  }
+  assert.deepEqual(await smallText(), [])
+  const submit = button('Zerar progresso')
+  const seen = dialogs.length
+  for (const [failure, message] of [[403, 'Esta conta é protegida.'], [500, 'Algo deu errado do nosso lado. Tente novamente em instantes.'], ['rede', 'Não foi possível falar com o servidor. Tente de novo em instantes.']]) {
+    await page.evaluate(failure => { window.resetFailure = failure }, failure)
+    await submit.click()
+    await window_.getByRole('alert').getByText(message).waitFor()
+    assert.equal(await submit.isDisabled(), false, `${failure}: dá para tentar de novo`)
+  }
+  assert.equal((await resets()).length, 3)
+  assert.equal(dialogs.length, seen, 'falha não abre aviso fora do pop-up')
+  await button('Cancelar').click()
+  await window_.getByText('Curso parado').waitFor()
+  assert.deepEqual(await percents(), ['100%', '50%', '0%'])
+  assert.equal(await journeys(), read, 'falha não muda a lista')
+  console.log('PASS: 403, 500 e queda de rede aparecem no pop-up e a lista não muda')
+
+  await openPopup()
+  await page.evaluate(() => { window.resetFailure = null; window.resetHold = true })
+  await submit.click()
+  await page.waitForFunction(() => window.resetRelease)
+  assert.equal(await submit.isDisabled(), true, 'sem segundo pedido')
+  assert.equal(await button('Cancelar').isDisabled(), true)
+  await page.keyboard.press('Escape')
+  await window_.getByRole('heading', { name: 'Zerar progresso' }).waitFor()
+  await page.evaluate(() => window.resetRelease())
+  await window_.locator('.adm-att-row').filter({ hasText: 'Outro curso' }).getByText('Não iniciado').waitFor()
+  assert.deepEqual(await percents(), ['100%', '0%', '0%'])
+  assert.equal(await resetButtons.count(), 1)
+  assert.equal(dialogs.at(-1), 'Progresso zerado. Registros guardados: 2.')
+  assert.deepEqual((await resets()).at(-1), { method: 'POST', path: '/students/ALU1/courses/C3/reset-progress', body: null })
+  assert.equal(await journeys(), read + 1)
+  console.log('PASS: sucesso volta à ficha, relê a lista e avisa a quantidade')
+
+  await openTab('role=delegate&al=1&rs=1')
+  await openFicha()
+  assert.equal(await resetButtons.count(), 2)
+  for (const role of ['viewer', 'eventAdmin']) {
+    await openTab(`role=${role}&al=1&rs=1`)
+    await button('Abrir ficha de Ana Teste').click()
+    await window_.getByText('só aparece para o administrador mestre ou delegado').waitFor()
+    assert.equal(await resetButtons.count(), 0, role)
+  }
+  console.log('PASS: delegado vê o botão; consulta e administrador de evento não')
+
+  for (const width of [1280, 500, 375]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openTab('role=master&al=1&rs=1&long=1')
+    await page.locator('.adm-row-open').first().click()
+    await window_.getByText('Curso parado').waitFor()
+    for (const step of ['ficha', 'popup']) {
+      if (step === 'popup') await resetButtons.first().click()
+      const spill = await window_.evaluate(node => node.scrollWidth - node.clientWidth)
+      assert.ok(spill <= 0, `${width} ${step}: janela passa ${spill} px`)
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-zerar-${step}.png` })
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
+  console.log('PASS: ficha e pop-up de zerar sem rolagem horizontal em 1280, 500 e 375 px')
 
   // ── Larguras ────────────────────────────────────────────────────────
   for (const width of [1280, 500, 375]) {

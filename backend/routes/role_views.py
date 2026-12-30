@@ -17,7 +17,7 @@ from auth_utils import (
 )
 from database import SessionLocal
 from event_utils import current_participants
-from journey import course_progress, progress_status
+from journey import course_progress, course_status
 from models import (
     AttendanceModule,
     AttendanceModulePart,
@@ -215,10 +215,16 @@ def get_event_course_progress(
     with SessionLocal() as db:
         _require_event(db, scope, event_id)
         students = current_participants(db, event_id)
-        codes = [course.course_code for course in _visible_courses(db, current_user, event_id)]
+        passing_scores = {
+            course.course_code: course.passing_score
+            for course in _visible_courses(db, current_user, event_id)
+        }
+        codes = list(passing_scores)
         sessions = {}
+        # ``suspend_data`` só entra na conta do percentual; não vai na resposta.
         for session in db.query(
             CourseSession.student_id, CourseSession.course_id, CourseSession.status,
+            CourseSession.updated_at, CourseSession.started_at, CourseSession.suspend_data,
         ).filter(
             CourseSession.student_id.in_([student.student_code for student in students]),
             CourseSession.course_id.in_(codes),
@@ -229,11 +235,11 @@ def get_event_course_progress(
         for student in students:
             courses = []
             for code in codes:
-                progress = course_progress(sessions.get((student.student_code, code), []))
+                items = sessions.get((student.student_code, code), [])
                 courses.append({
                     "course_code": code,
-                    "status": progress_status(progress),
-                    "progress": progress,
+                    "status": course_status(items),
+                    "progress": course_progress(items, passing_scores[code]),
                 })
             result.append({
                 "student_code": student.student_code,

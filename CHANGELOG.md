@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 25 implementado: jornada por favorita ou visita e concluídos no fim
+## 2026-12-30 · Bloco 18 implementado: progresso real do curso e zerar progresso
 **Estado:** pendente
+
+O percentual passa a ser o que o pacote Rise 360 calcula (capítulos e quiz aprovado em partes iguais); o mestre ou o delegado com `Contas de aluno` zera o progresso de um aluno num curso, guardando cópia. Roteiro em `docs/TESTE_PROGRESSO.md`. As cinco fases APROVADO COM RESSALVAS. Backend com 944 testes e frontend com 725; testes de navegador só no Chrome. Nada publicado: rodar `migrate_add_session_archive.py` antes da API nova; o frontend vai depois, à mão.
+
+```
+git add CHANGELOG.md backend/chapter_retention.py backend/journey.py backend/migrate_c1_02.py backend/migrate_add_session_archive.py backend/models.py backend/routes/role_views.py backend/routes/sessions.py backend/routes/students.py backend/tests/ docs/RISE360_PROGRESSO.md docs/TESTE_PROGRESSO.md src/components/admin/admin.css src/components/journey/ src/pages/AdminPage.jsx src/pages/admin/AlunosTab.jsx src/utils/courseDetail.js src/utils/homeCourses.js src/utils/journey.js tests/frontend/ _plan/Implementacao/Bloco_18/ _plan/_duvidas/Bloco_18_progresso_real.md _plan/Retorno/Bloco_18/ _plan/Verificacao/Bloco_18/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: progresso real do curso e zerar progresso (Bloco 18)
+
+- o percentual passa a ser o que o pacote calcula, com quiz aprovado
+- zerar o progresso de um aluno num curso, guardando uma copia
+- botao na ficha do aluno e roteiro de teste em docs
+- migracao do arquivo de sessoes vai antes da API nova"
+git push
+```
+
+---
+
+## 2026-12-30 · Bloco 25 implementado: jornada por favorita ou visita e concluídos no fim
+**Estado:** commitado (10fd4e8)
 
 A jornada traz as trilhas favoritas e as 3 últimas visitadas; a última trilha do Início vem só de visita; os cursos concluídos vão para o fim das filas e cada aba vazia tem texto próprio. Fases 01 e 02 APROVADO. Backend com 916 testes e frontend com 722; testes de navegador só no Chrome. Nada publicado: backend na VPS antes do frontend, sem migração (VPS: ver Bloco X).
 

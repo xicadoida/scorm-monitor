@@ -79,6 +79,39 @@ class CourseSession(Base):
     last_heartbeat_at = Column(DateTime, nullable=True)
 
 
+class CourseSessionArchive(Base):
+    """Sessão tirada de ``course_sessions`` quando o progresso do curso é zerado.
+
+    Guarda as mesmas colunas, o id original em ``session_id``, quando foi
+    (``reset_at``, UTC) e quem zerou (``reset_by``, ``student_code``). Nenhuma
+    leitura de progresso passa por aqui. ``session_id`` também impede que o
+    número volte a ser usado (``POST /sessions/start``). Criada por
+    ``migrate_add_session_archive.py``, que repete este esquema.
+    """
+    __tablename__ = "course_sessions_archive"
+
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, nullable=False, index=True)
+    # As colunas copiadas aceitam vazio e não têm padrão: uma linha pode guardar
+    # só o número de uma sessão apagada.
+    student_id = Column(String(100))
+    course_id = Column(String(100))
+    status = Column(String(50))
+    completed = Column(Boolean)
+    session_time = Column(String(50))
+    score_raw = Column(Integer)
+    suspend_data = Column(String(5000))
+    lesson_location = Column(String(255))
+    started_at = Column(DateTime)
+    updated_at = Column(DateTime)
+    completed_at = Column(DateTime)
+    ended_at = Column(DateTime)
+    active_seconds = Column(Integer)
+    last_heartbeat_at = Column(DateTime)
+    reset_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    reset_by = Column(String(100), nullable=False)
+
+
 class Course(Base):
     __tablename__ = "courses"
     __table_args__ = (

@@ -37,16 +37,24 @@ from routes import tracks as tracks_routes
 NO_PAIR = {"pair_key": None, "pair_role": None, "pair_name": None}
 
 
-def _session(status="incomplete", updated_at=None, started_at=None):
-    return SimpleNamespace(status=status, updated_at=updated_at, started_at=started_at)
+def _session(status="incomplete", updated_at=None, started_at=None, suspend_data=""):
+    return SimpleNamespace(
+        status=status, updated_at=updated_at, started_at=started_at, suspend_data=suspend_data
+    )
 
 
 class JourneyRulesTests(unittest.TestCase):
-    def test_course_progress_is_zero_half_or_full(self):
-        self.assertEqual(journey.course_progress([]), 0)
-        self.assertEqual(journey.course_progress([_session()]), 50)
-        self.assertEqual(journey.course_progress([_session("completed"), _session("failed")]), 50)
-        self.assertEqual(journey.course_progress([_session("passed"), _session()]), 100)
+    def test_course_progress_without_record_is_zero_or_full(self):
+        self.assertEqual(journey.course_progress([], 80), 0)
+        self.assertEqual(journey.course_progress([_session()], 80), 0)
+        self.assertEqual(journey.course_progress([_session("completed"), _session("failed")], 80), 0)
+        self.assertEqual(journey.course_progress([_session("passed"), _session()], 80), 100)
+
+    def test_course_status_comes_from_the_sessions(self):
+        self.assertEqual(journey.course_status([]), "not_started")
+        self.assertEqual(journey.course_status([_session()]), "in_progress")
+        self.assertEqual(journey.course_status([_session("failed")]), "in_progress")
+        self.assertEqual(journey.course_status([_session("passed"), _session()]), "completed")
 
     def test_status_limits(self):
         expected = {0: "not_started", 1: "in_progress", 99: "in_progress", 100: "completed"}
@@ -239,7 +247,7 @@ class JourneyRouteTests(unittest.TestCase):
                 },
                 {
                     "course_code": "c2", "title": "Curso c2", "access": "open", "tool": None,
-                    "duration_hours": 6, "thumbnail_url": None, "progress": 50,
+                    "duration_hours": 6, "thumbnail_url": None, "progress": 0,
                     "status": "in_progress", "last_access_at": last_c2,
                 },
             ],
@@ -249,7 +257,7 @@ class JourneyRouteTests(unittest.TestCase):
                 "favorite": False,
                 "courses": [
                     {"course_code": "c1", "progress": 100, **NO_PAIR},
-                    {"course_code": "c2", "progress": 50, **NO_PAIR},
+                    {"course_code": "c2", "progress": 0, **NO_PAIR},
                 ],
             }],
             "summary": {"in_progress": 1, "completed": 1, "hours_converted": 4},

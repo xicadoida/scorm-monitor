@@ -20,7 +20,31 @@ import {
 
 const course = (code, title) => ({ course_code: code, title })
 
-test('estimateProgress e formatHours mantêm o cálculo atual', () => {
+test('estimateProgress usa progress_percent quando vem número', () => {
+  assert.equal(estimateProgress({ progress_percent: 40, completed: false, sessions_count: 2 }), 40)
+  assert.equal(estimateProgress({ progress_percent: 0, completed: false, sessions_count: 3 }), 0)
+  assert.equal(estimateProgress({ progress_percent: 100, completed: true, sessions_count: 1 }), 100)
+  for (const progress_percent of [null, undefined, '40', NaN]) {
+    assert.equal(estimateProgress({ progress_percent, sessions_count: 1 }), 50, String(progress_percent))
+  }
+})
+
+test('o Resumo conta como em andamento o curso aberto, mesmo em 0% ou com percentual qualquer', () => {
+  const courses = ['a', 'b', 'c', 'd', 'e'].map(course_code => ({ course_code }))
+  const progress = {
+    a: { completed: false, sessions_count: 1, progress_percent: 0 },
+    b: { completed: false, sessions_count: 2, progress_percent: 17 },
+    c: { completed: false, sessions_count: 4, progress_percent: 99 },
+    d: { completed: true, sessions_count: 1, progress_percent: 100 },
+    e: { completed: false, sessions_count: 0, progress_percent: 0 },
+  }
+  for (const summary of [buildHomeSummary(courses, progress, null), buildEventSummary(courses, progress, null)]) {
+    assert.equal(summary.inProgress, 3)
+    assert.equal(summary.completed, 1)
+  }
+})
+
+test('estimateProgress sem progress_percent e formatHours mantêm o cálculo antigo', () => {
   assert.equal(estimateProgress(null), 0)
   assert.equal(estimateProgress({ completed: true }), 100)
   assert.equal(estimateProgress({ completed: false, sessions_count: 2 }), 50)

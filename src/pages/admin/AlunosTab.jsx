@@ -1,5 +1,6 @@
-// Aba Alunos do painel: lista com filtro por evento, ficha do aluno e janela `Novo aluno`. Não chama
-// as rotas de escrita nem decide permissão: recebe as ações de AdminPage e o `access` de utils/roles.js.
+// Aba Alunos do painel: lista com filtro por evento, ficha do aluno (com o pop-up de zerar
+// progresso) e janela `Novo aluno`. Não chama as rotas de escrita nem decide permissão: recebe as
+// ações de AdminPage e o `access` de utils/roles.js.
 import { useCallback, useEffect, useState } from 'react'
 import AdminBadge from '../../components/admin/AdminBadge'
 import AdminButton from '../../components/admin/AdminButton'
@@ -78,22 +79,36 @@ function StudentTable({ students, personalData, onOpen }) {
 }
 
 /**
- * Cursos matriculados e concluídos (`GET /students/{code}/journey`). A API só responde a mestre e
- * delegado; quem usa não monta este bloco para os outros cargos.
+ * Lê os cursos do aluno. Fica na ficha, e não no bloco que os mostra, para a lista não se perder
+ * enquanto o pop-up de zerar toma o lugar dela.
+ *
+ * @param {boolean} enabled sem isso não pede nada (cargo que a API recusa)
+ * @returns {{courses: ?object[], failure: ?object, reload: () => void}}
  */
-function StudentCourses({ studentCode, loadJourney, version }) {
+function useJourney(studentCode, loadJourney, enabled) {
   const [journey, setJourney] = useState({ courses: null, failure: null })
-  const [retry, setRetry] = useState(0)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
+    if (!enabled) return undefined
     let cancelled = false
     loadJourney(studentCode).then(result => {
       if (!cancelled) setJourney(result)
     })
     return () => { cancelled = true }
-  }, [studentCode, loadJourney, version, retry])
+  }, [studentCode, loadJourney, enabled, version])
 
-  const { courses, failure } = journey
+  const reload = useCallback(() => setVersion(value => value + 1), [])
+  return { ...journey, reload }
+}
+
+/**
+ * Cursos matriculados e concluídos (`GET /students/{code}/journey`). A API só responde a mestre e
+ * delegado; quem usa não monta este bloco para os outros cargos. Sem `onReset`, nenhum curso tem o
+ * botão de zerar.
+ */
+function StudentCourses({ journey, onReset }) {
+  const { courses, failure, reload } = journey
   const done = courses?.filter(course => course.status === 'completed').length
 
   return (
@@ -103,7 +118,7 @@ function StudentCourses({ studentCode, loadJourney, version }) {
         <AdminStat value={done ?? '—'} label={done === 1 ? 'concluído' : 'concluídos'} />
       </div>
       <AdminCard title="Cursos do aluno">
-        {failure && <LoadFailure failure={failure} onRetry={() => setRetry(value => value + 1)} />}
+        {failure && <LoadFailure failure={failure} onRetry={reload} />}
         {!courses && !failure && <p className="adm-muted">Carregando...</p>}
         {courses?.length === 0 && <p className="adm-muted">Nenhum curso matriculado ainda.</p>}
         {courses?.length > 0 && (
@@ -113,7 +128,12 @@ function StudentCourses({ studentCode, loadJourney, version }) {
               return (
                 <li key={course.course_code} className="adm-att-row">
                   <span>{course.title}</span>
+                  {typeof course.progress === 'number' && <b className="adm-course-progress">{course.progress}%</b>}
                   <AdminBadge tone={status.tone}>{status.label}</AdminBadge>
+                  {onReset && (course.status === 'in_progress' || course.status === 'completed') && (
+                    <AdminButton variant="secondary" className="adm-btn--reset" aria-label={`Zerar progresso de ${course.title}`}
+                      onClick={() => onReset(course)}>Zerar progresso</AdminButton>
+                  )}
                 </li>
               )
             })}
@@ -125,8 +145,58 @@ function StudentCourses({ studentCode, loadJourney, version }) {
 }
 
 /**
+ * Pop-up que confirma zerar o progresso de um curso. Enquanto o pedido está no ar, não fecha.
+ *
+ * @param {object} props
+ * @param {object} props.student
+ * @param {object} props.course item de `GET /students/{code}/journey`
+ * @param {() => Promise<string>} props.onConfirm zera; devolve o texto da recusa, ou '' se deu certo
+ * @param {() => void} props.onClose volta à ficha (cancelamento ou sucesso)
+ */
+function ResetProgressWindow({ student, course, onConfirm, onClose }) {
+  const [sending, setSending] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function submit() {
+    setSending(true)
+    setMessage('')
+    const refusal = await onConfirm()
+    if (!refusal) return onClose()
+    setMessage(refusal)
+    setSending(false)
+  }
+
+  return (
+    <AdminWindow
+      narrow
+      title="Zerar progresso"
+      // Fechar no meio do pedido daria a entender que ele foi cancelado.
+      onClose={() => { if (!sending) onClose() }}
+      footer={<>
+        <AdminButton variant="secondary" className="adm-btn--reset" disabled={sending} onClick={onClose}>Cancelar</AdminButton>
+        <AdminButton variant="accent" className="adm-btn--reset" disabled={sending} onClick={submit}>Zerar progresso</AdminButton>
+      </>}
+    >
+      <div className="adm-reset">
+        <p>Zerar o progresso de <b>{student.name}</b> no curso <b>{course.title}</b>?</p>
+        <p>Neste curso, somem:</p>
+        <ul>
+          <li>a conclusão e a nota;</li>
+          <li>o ponto de retomada;</li>
+          <li>o tempo de estudo;</li>
+          <li>a atividade substitutiva na frequência.</li>
+        </ul>
+        <p>A matrícula continua.</p>
+        {message && <p role="alert" className="adm-warning">{message}</p>}
+      </div>
+    </AdminWindow>
+  )
+}
+
+/**
  * Ficha do aluno em janela. Cada ação só aparece para quem pode; com `readOnly`, aparece desligada.
- * Nome, senha e exclusão abrem na própria janela (não há janela sobre janela).
+ * Nome, senha e exclusão abrem na própria janela; zerar progresso troca a ficha pelo pop-up de
+ * confirmação (não há janela sobre janela).
  */
 function StudentWindow({ student, access, events, courses, actions, loadJourney, onClose }) {
   const { personalData, accountActions } = access.shows
@@ -136,11 +206,11 @@ function StudentWindow({ student, access, events, courses, actions, loadJourney,
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [typed, setTyped] = useState('')
-  // Muda a cada matrícula, para a lista de cursos ser lida de novo.
-  const [version, setVersion] = useState(0)
+  const [resetting, setResetting] = useState(null) // curso do pop-up de zerar
 
   const linked = studentEventAssociations(student)
   const canSeeCourses = access.shows.platformContent && !locked
+  const journey = useJourney(student.student_code, loadJourney, canSeeCourses)
 
   // A API só mexe em convite de evento ativo; fora disso o vínculo fica sem botão de remover.
   const canChangeLink = linkedEvent => {
@@ -183,11 +253,23 @@ function StudentWindow({ student, access, events, courses, actions, loadJourney,
   }
 
   async function enroll(courseCode) {
-    if (await actions.enroll(student.student_code, courseCode)) setVersion(value => value + 1)
+    if (await actions.enroll(student.student_code, courseCode)) journey.reload()
+  }
+
+  async function resetProgress() {
+    const refusal = await actions.resetProgress(student, resetting.course_code)
+    if (!refusal) journey.reload()
+    return refusal
+  }
+
+  // As `key` fazem cada janela montar do zero, com o foco e o Esc dela.
+  if (resetting) {
+    return <ResetProgressWindow key="reset" student={student} course={resetting} onConfirm={resetProgress} onClose={() => setResetting(null)} />
   }
 
   return (
     <AdminWindow
+      key="ficha"
       narrow
       title={student.name}
       onClose={onClose}
@@ -220,7 +302,7 @@ function StudentWindow({ student, access, events, courses, actions, loadJourney,
       )}
 
       {canSeeCourses
-        ? <StudentCourses studentCode={student.student_code} loadJourney={loadJourney} version={version} />
+        ? <StudentCourses journey={journey} onReset={accountActions && !locked ? setResetting : undefined} />
         : <p className="adm-muted">A lista de cursos do aluno só aparece para o administrador mestre ou delegado.</p>}
 
       <div className="adm-columns">
@@ -289,7 +371,8 @@ function StudentWindow({ student, access, events, courses, actions, loadJourney,
  * @param {object} props.actions escritas de AdminPage; cada uma devolve true quando a API aceitou:
  *   `create(student, eventIds)`, `rename(student, name)`, `resetPassword(student, password, confirmation)`,
  *   `remove(student)`, `enroll(studentCode, courseCode)`, `linkEvent(email, eventId)`,
- *   `unlinkEvent(student, event)`
+ *   `unlinkEvent(student, event)`. `resetProgress(student, courseCode)` devolve o texto da recusa,
+ *   mostrado no pop-up, ou ''
  */
 function AlunosTab({ API_URL, access, students, participants, events, courses, creating, onCreatingChange, actions }) {
   const { personalData, accountActions, platformContent } = access.shows

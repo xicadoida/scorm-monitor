@@ -29,12 +29,13 @@ C1_TABLES = frozenset({
 })
 # Criadas depois da C1-02, por migrate_add_trilha_ficha.py,
 # migrate_add_estado_acesso.py, migrate_add_student_preferences.py,
-# migrate_add_role_grants.py, migrate_add_course_comments.py e
-# migrate_add_role_permission_removals.py: não podem ser exigidas de um banco
-# que ainda vai passar pela C1-02.
+# migrate_add_role_grants.py, migrate_add_course_comments.py,
+# migrate_add_role_permission_removals.py e migrate_add_session_archive.py:
+# não podem ser exigidas de um banco que ainda vai passar pela C1-02.
 LATER_TABLES = frozenset({
     "track_competencies", "course_chapters", "track_planned_courses", "student_area_preferences",
     "role_grants", "role_grant_courses", "course_comments", "role_permission_removals",
+    "course_sessions_archive",
 })
 LATER_COLUMNS = {
     "courses": frozenset({"description", "course_type", "publication", "access", "source_key"}),

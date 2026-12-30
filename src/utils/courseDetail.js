@@ -1,5 +1,6 @@
 // Rótulos do pop-up de um curso. Sem React nem DOM, para testar com Node. Não busca dados.
 import { estimateProgress } from "./homeCourses.js"
+import { courseStatus } from "./homeEvent.js"
 
 const COURSE_TYPE_LABELS = { theoretical: "Teórico", workshop: "Prático" }
 // Valores de `pair_role` da API (`backend/course_pairs.py`).
@@ -25,15 +26,15 @@ export function courseDetailTitle(course) {
 }
 
 /**
- * Diz o progresso de uma versão, pela mesma estimativa do resto do site (`estimateProgress`).
- * @param {{completed?: boolean, sessions_count?: number} | null | undefined} progress item de
- *   `progressData`; ausente quando o aluno não está matriculado
- * @returns {string} "Concluído", "Em andamento · 50%" ou "Não iniciado"
+ * Diz o progresso de uma versão, com o status e o percentual do resto do site (`courseStatus` e
+ * `estimateProgress`).
+ * @param {{progress_percent?: number, completed?: boolean, sessions_count?: number} | null | undefined}
+ *   progress item de `progressData`; ausente quando o aluno não está matriculado
+ * @returns {string} "Concluído", "Em andamento · N%" (N pode ser 0) ou "Não iniciado"
  */
 export function versionProgressLabel(progress) {
-  const percent = estimateProgress(progress)
-  if (percent >= 100) return "Concluído"
-  return percent > 0 ? `Em andamento · ${percent}%` : "Não iniciado"
+  const status = courseStatus(progress)
+  return status === "Em andamento" ? `${status} · ${estimateProgress(progress)}%` : status
 }
 
 /**

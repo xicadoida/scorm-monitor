@@ -1,13 +1,14 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func
+from sqlalchemy import DateTime, func, insert, literal, select
 
 from access_control import Scope
 from database import SessionLocal
 from models import (
     Course,
     CourseSession,
+    CourseSessionArchive,
     EmailVerificationToken,
     Enrollment,
     Event,
@@ -16,6 +17,7 @@ from models import (
     PasswordResetToken,
     RegistrationProfile,
     RoleGrant,
+    ScormContentGrant,
     Student,
     Track,
     TrackCourse,
@@ -57,6 +59,7 @@ from journey import (
     STATUS_IN_PROGRESS,
     completed_course_hours,
     course_progress,
+    course_status,
     is_course_completed,
     last_access,
     progress_status,
@@ -371,6 +374,57 @@ def self_delete_account(
     return {"success": True, "message": "Conta desativada e histórico preservado."}
 
 
+def _archive_course_sessions(db, student_code: str, course_code: str, reset_by: str) -> int:
+    """Move as sessões do aluno no curso para o arquivo e devolve quantas foram.
+
+    Apaga também os ``ScormContentGrant`` delas. Não confirma a transação.
+    """
+    pair = (
+        CourseSession.student_id == student_code,
+        CourseSession.course_id == course_code,
+    )
+    columns = [column for column in CourseSession.__table__.columns if column.name != "id"]
+    # A cópia vem primeiro e já é uma escrita (INSERT ... SELECT): nenhuma
+    # gravação na sessão consegue entrar entre copiar e apagar.
+    db.execute(insert(CourseSessionArchive).from_select(
+        ["session_id", *(column.name for column in columns), "reset_at", "reset_by"],
+        select(
+            CourseSession.id, *columns,
+            literal(datetime.utcnow(), DateTime), literal(reset_by),
+        ).where(*pair),
+    ))
+    db.query(ScormContentGrant).filter(
+        ScormContentGrant.session_id.in_(select(CourseSession.id).where(*pair)),
+    ).delete(synchronize_session=False)
+    return db.query(CourseSession).filter(*pair).delete(synchronize_session=False)
+
+
+# Controlada pela coluna ``contas``.
+@router.post("/students/{student_code}/courses/{course_code}/reset-progress")
+def reset_course_progress(
+    student_code: str,
+    course_code: str,
+    current_user: CurrentUser = Depends(require_admin_capability("manage_accounts")),
+):
+    """Zera o progresso do aluno em um curso, movendo as sessões para o arquivo.
+
+    Devolve ``{"archived": <quantas>}``, com 0 quando não há sessões. Matrícula e
+    presenças lançadas à mão não mudam. Aluno inexistente ou desativado responde
+    404; conta protegida só o mestre zera, inclusive a própria.
+    """
+    db = SessionLocal()
+    try:
+        student = db.query(Student).filter(Student.student_code == student_code).first()
+        if not student or not student.active:
+            raise HTTPException(status_code=404, detail="Aluno não encontrado.")
+        _guard_account(db, student, current_user, allow_self=False)
+        archived = _archive_course_sessions(db, student_code, course_code, current_user.student_code)
+        db.commit()
+    finally:
+        db.close()
+    return {"archived": archived}
+
+
 def _require_self(
     student_code: str,
     current_user: CurrentUser = Depends(get_current_user),
@@ -486,7 +540,7 @@ def _journey_tracks(db, student_code, sessions_by_course, is_admin):
     rows = (
         db.query(
             Track.id, Track.code, Track.name, Track.access,
-            Course.course_code, Course.duration_hours, Course.title,
+            Course.course_code, Course.duration_hours, Course.title, Course.passing_score,
         )
         .join(TrackCourse, TrackCourse.track_id == Track.id)
         .join(Course, Course.id == TrackCourse.course_id)
@@ -495,7 +549,9 @@ def _journey_tracks(db, student_code, sessions_by_course, is_admin):
         .all()
     )
     tracks = {}
-    for track_id, code, name, access, course_code, duration_hours, title in rows:
+    passing_scores = {}
+    for track_id, code, name, access, course_code, duration_hours, title, passing_score in rows:
+        passing_scores[course_code] = passing_score
         track = tracks.setdefault(
             track_id, {"code": code, "name": name, "access": access, "courses": []}
         )
@@ -537,7 +593,11 @@ def _journey_tracks(db, student_code, sessions_by_course, is_admin):
             )),
             "favorite": favorite,
             "courses": [
-                {"course_code": course_code, "progress": course_progress(items), **pair}
+                {
+                    "course_code": course_code,
+                    "progress": course_progress(items, passing_scores[course_code]),
+                    **pair,
+                }
                 for course_code, items, pair in zip(codes, sessions, pairs)
             ],
         })
@@ -562,8 +622,10 @@ def get_student_journey(
 
     - ``progress`` vai de 0 a 100; ``status`` é ``not_started``, ``in_progress``
       ou ``completed``; ``last_access_at`` é ISO 8601 UTC com "Z" ou ``null``.
-    - O percentual do curso é a estimativa de ``course_progress``; o da trilha é
-      unidades concluídas sobre o total, sem depender do percentual de cada um.
+    - O percentual do curso é o de ``journey.course_progress`` e o ``status``
+      dele o de ``journey.course_status``: curso aberto em 0% é
+      ``in_progress``. O percentual da trilha é unidades concluídas sobre o
+      total, sem depender do percentual de cada curso.
     - Na trilha, o par Essentials e Hands On vale uma unidade em
       ``courses_count`` e ``completed_courses`` e só conta como concluído com os
       dois concluídos; ``duration_hours`` soma os dois. Os campos ``pair_*`` de
@@ -594,6 +656,7 @@ def get_student_journey(
                 CourseSession.status,
                 CourseSession.updated_at,
                 CourseSession.started_at,
+                CourseSession.suspend_data,
             )
             .filter(CourseSession.student_id == student_code)
             .all()
@@ -611,7 +674,6 @@ def get_student_journey(
     items = []
     for course in sorted(courses, key=lambda item: ((item.title or "").casefold(), item.id)):
         sessions = sessions_by_course.get(course.course_code, [])
-        progress = course_progress(sessions)
         items.append({
             "course_code": course.course_code,
             "title": course.title,
@@ -619,8 +681,8 @@ def get_student_journey(
             "tool": course.tool or None,
             "duration_hours": course.duration_hours,
             "thumbnail_url": course.thumbnail_url or None,
-            "progress": progress,
-            "status": progress_status(progress),
+            "progress": course_progress(sessions, course.passing_score),
+            "status": course_status(sessions),
             "last_access_at": utc_iso(last_access(sessions)),
         })
 

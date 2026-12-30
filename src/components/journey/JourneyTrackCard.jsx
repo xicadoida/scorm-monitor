@@ -32,8 +32,8 @@ function StarIcon() {
  * último maior), não a conclusão: quem diz o andamento é o anel. Só apresenta: não busca nem navega. É um
  * item de lista (`role="listitem"`).
  * @param {object} props
- * @param {{code?: string, name?: string, courses_count?: number, progress?: number, favorite?: boolean,
- *   courses?: Array<{course_code: string, pair_key?: string | null}>}} props.track item de `tracks` em
+ * @param {{code?: string, name?: string, courses_count?: number, progress?: number, status?: string,
+ *   favorite?: boolean, courses?: Array<{course_code: string, pair_key?: string | null}>}} props.track item de `tracks` em
  *   `GET /students/{código}/journey`; `courses` na ordem da trilha; `favorite` põe a estrela na capa
  * @param {(track: object) => void} [props.onOpen] clique do botão: abrir a trilha é de quem usa
  * @param {boolean} [props.canEnter] administrador: abre mesmo a trilha de acesso restrito
@@ -86,7 +86,7 @@ export function JourneyTrackCard({ track, onOpen, canEnter = false }) {
         {restricted && <RestrictedBadge variant="inline" />}
         {restricted && !canEnter ? <RestrictedButton /> : (
           <button type="button" className="catalog-button" onClick={() => onOpen?.(track)}>
-            {actionLabel(track.progress)}
+            {actionLabel(track)}
           </button>
         )}
       </div>

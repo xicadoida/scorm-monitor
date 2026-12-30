@@ -267,7 +267,7 @@ class EventViewTests(ViewsTestCase):
         }
         self.assertEqual(rows["aluno_a"], {
             "student_code": "aluno_a", "name": "aluno_a", "courses": [
-                {"course_code": "curso-a", "status": "in_progress", "progress": 50},
+                {"course_code": "curso-a", "status": "in_progress", "progress": 0},
                 {"course_code": "curso-a2", "status": "not_started", "progress": 0},
             ],
         })

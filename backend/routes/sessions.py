@@ -6,10 +6,11 @@ Não entrega o conteúdo SCORM; isso fica em ``routes/scorm_access.py``.
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Header
+from sqlalchemy import func
 
 from access_control import Scope
 from database import SessionLocal
-from models import CourseSession, Student, Course, Enrollment, Event
+from models import CourseSession, CourseSessionArchive, Student, Course, Enrollment, Event
 from schemas import (
     SessionStartRequest,
     SessionUpdateRequest
@@ -22,7 +23,7 @@ from auth_utils import (
     require_self_or_admin,
 )
 from event_utils import student_can_access_course
-from journey import completed_course_hours
+from journey import completed_course_hours, course_progress
 from routes.students import _journey_courses
 from routes.tracks import PUBLISHED, is_entry_restricted
 
@@ -120,6 +121,13 @@ def start_session(data: SessionStartRequest, current_user: CurrentUser = Depends
     )
 
     db.add(session)
+    db.flush()
+    # O SQLite reaproveita o maior id apagado, e uma aba velha do curso gravaria
+    # na sessão nova: o número fica sempre acima dos arquivados. O flush já travou
+    # a escrita, então ninguém mais pega o mesmo.
+    archived_max = db.query(func.max(CourseSessionArchive.session_id)).scalar()
+    if archived_max is not None and session.id <= archived_max:
+        session.id = archived_max + 1
     db.commit()
     db.refresh(session)
     db.close()
@@ -283,6 +291,7 @@ def get_progress(
     "Z") e `score` (maior nota entre as sessões); ambos são `null` sem dados.
     `suspend_data` e `lesson_location` vêm juntos da sessão mais recente que
     tem um dos dois preenchido; sem nenhuma, são vazios.
+    `progress_percent` (0 a 100) é o de `journey.course_progress`; sem sessão, 0.
     """
     if not current_user.is_admin and current_user.student_code != student_id:
         raise HTTPException(status_code=403, detail="Você não tem acesso ao progresso de outra pessoa.")
@@ -312,7 +321,8 @@ def get_progress(
             "access_count": 0,
             "total_session_time": "",
             "last_access_at": None,
-            "score": None
+            "score": None,
+            "progress_percent": 0
         }
 
     def recency(session):
@@ -341,6 +351,8 @@ def get_progress(
     # para revisar ou inicia uma nova tentativa.
     completed = any(session.status == "passed" for session in sessions)
 
+    passing_score = db.query(Course.passing_score).filter(Course.course_code == course_id).scalar()
+
     result = {
         "suspend_data": (resume_session.suspend_data or "") if resume_session else "",
         "lesson_location": (resume_session.lesson_location or "") if resume_session else "",
@@ -354,7 +366,8 @@ def get_progress(
         "access_count": len(sessions),
         "total_session_time": latest_session.session_time,
         "last_access_at": last_access_at,
-        "score": best_score
+        "score": best_score,
+        "progress_percent": course_progress(sessions, passing_score)
     }
 
     db.close()

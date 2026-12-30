@@ -564,12 +564,26 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     return true
   }
 
+  // A recusa volta para o pop-up da ficha, que pede a confirmação; o que deu certo é avisado aqui.
+  async function resetStudentProgress(student, courseCode) {
+    const { data, message } = await requestChange(
+      `${API_URL}/students/${encodeURIComponent(student.student_code)}/courses/${encodeURIComponent(courseCode)}/reset-progress`,
+      "POST"
+    )
+    if (message) return message
+    // O progresso entra na frequência, que vem com as listas.
+    await loadData()
+    alert(`Progresso zerado. Registros guardados: ${data.archived}.`)
+    return ""
+  }
+
   // Eventos ao alcance de escrita; são os que os formulários oferecem.
   const scopedEvents = events.filter(event => access.coversEvent(event.id))
   const studentActions = {
     create: createStudent,
     rename: renameStudent,
     resetPassword: resetStudentPassword,
+    resetProgress: resetStudentProgress,
     remove: deleteStudent,
     enroll: enrollStudent,
     linkEvent: linkStudentEvent,

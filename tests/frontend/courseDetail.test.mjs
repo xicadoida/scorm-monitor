@@ -60,6 +60,9 @@ test('título do pop-up: nome-base da versão; curso sem versão usa o próprio 
 test('progresso da versão: concluído, em andamento com percentual e não iniciado', () => {
   assert.equal(versionProgressLabel({ completed: true, sessions_count: 3 }), 'Concluído')
   assert.equal(versionProgressLabel({ completed: false, sessions_count: 2 }), 'Em andamento · 50%')
+  assert.equal(versionProgressLabel({ completed: false, sessions_count: 1, progress_percent: 0 }), 'Em andamento · 0%')
+  assert.equal(versionProgressLabel({ completed: false, sessions_count: 1, progress_percent: 17 }), 'Em andamento · 17%')
+  assert.equal(versionProgressLabel({ completed: false, sessions_count: 0, progress_percent: 0 }), 'Não iniciado')
   assert.equal(versionProgressLabel({ completed: false, sessions_count: 0 }), 'Não iniciado')
   for (const value of [null, undefined, {}]) assert.equal(versionProgressLabel(value), 'Não iniciado')
 })

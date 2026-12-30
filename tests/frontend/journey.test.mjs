@@ -36,9 +36,27 @@ const LIMITS = [
 
 test('journeyStatus e actionLabel respondem nos limites, fora da faixa e sem valor', () => {
   for (const [progress, status, label] of LIMITS) {
-    assert.equal(journeyStatus(progress), status, `status de ${progress}`)
-    assert.equal(actionLabel(progress), label, `botão de ${progress}`)
+    assert.equal(journeyStatus({ progress }), status, `status de ${progress}`)
+    assert.equal(actionLabel({ progress }), label, `botão de ${progress}`)
   }
+})
+
+test('o status da API manda sobre o percentual na situação, no botão, no filtro e nas contagens', () => {
+  const opened = { ...course('Aberto em zero', 0, '2026-12-02T10:00:00Z'), status: 'in_progress' }
+  const done = { ...course('Concluído', 100), status: 'completed' }
+  const untouched = { ...course('Nunca aberto', 0), status: 'not_started' }
+  const items = [done, opened, untouched]
+
+  assert.deepEqual(items.map(journeyStatus), ['con', 'and', 'nao'])
+  assert.deepEqual(items.map(actionLabel), ['Revisar', 'Continuar', 'Iniciar'])
+  assert.deepEqual(names(filterJourney(items, { status: 'and' })), ['Aberto em zero'])
+  assert.deepEqual(countByStatus(items), { todas: 3, and: 1, nao: 1, con: 1 })
+  assert.equal(buildSummary(items, [], 0).featured, opened)
+  assert.equal(buildSummary(items, [], 0).inProgress, 1)
+  assert.deepEqual(names(completedLast(items)), ['Aberto em zero', 'Nunca aberto', 'Concluído'])
+  // Valor desconhecido não inventa situação: volta ao percentual.
+  assert.equal(journeyStatus({ status: 'outro', progress: 40 }), 'and')
+  assert.equal(journeyStatus({ status: 'toString', progress: 0 }), 'nao')
 })
 
 test('buildSummary escolhe o item em andamento de acesso mais recente entre cursos e trilhas', () => {

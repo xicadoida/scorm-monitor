@@ -1,6 +1,8 @@
+<link rel="stylesheet" href="duvidas.css">
+
 # Bloco 18 · Progresso real e zerar progresso: dúvidas e decisões
 
-Contexto: bloco planejado em 23/12/2026 a partir da sua resposta à dúvida 1 do Bloco 10. Nenhuma pergunta aberta; os itens abaixo foram resolvidos pelo planejador (🤖) e podem ser revertidos.
+Contexto: bloco planejado em 23/12/2026 a partir da sua resposta à dúvida 1 do Bloco 10 e revisado em 30/12/2026. Nenhuma pergunta aberta; os itens abaixo foram resolvidos pelo planejador (🤖) e podem ser revertidos.
 
 <a id="indice"></a>
 ## Índice
@@ -23,13 +25,13 @@ Contexto: bloco planejado em 23/12/2026 a partir da sua resposta à dúvida 1 do
 <a id="d2"></a>
 ## 2 · 🤖 Quem pode zerar
 
-**🤖 Resolvida por mim:** só administrador, um aluno e um curso por vez, com **POP-UP** de confirmação. Vale para qualquer conta. ⚠️ Zerar um curso aprovado tira também a atividade substitutiva na frequência daquele aluno, até ele refazer. Se quiser limitar a contas de teste, me diga.
+🤖 **Resolvida por mim:** o mestre, ou o delegado com o poder `Contas de aluno` (poderes por cargo do Bloco 22), um aluno e um curso por vez, com **POP-UP** de confirmação. Vale para qualquer conta, menos as protegidas. ⚠️ Zerar um curso aprovado tira também a atividade substitutiva na frequência daquele aluno e o tempo de estudo do curso, até ele refazer. Se quiser limitar ao mestre ou a contas de teste, me diga.
 
 [⬆️ Voltar ao índice](#indice)
 
 <a id="d3"></a>
 ## 3 · 🤖 Como a conta do percentual funciona
 
-**🤖 Resolvida por mim:** curso sem quiz conta só os capítulos; quiz reprovado não conta; quem já foi aprovado continua em 100% numa revisão; pacote de outra ferramenta continua com a estimativa de hoje (0, 50 ou 100). ⚠️ Se a medição (Fase 01) mostrar que o pacote não informa capítulo concluído, a Fase 04 para e a decisão volta para você.
+🤖 **Resolvida por mim:** o percentual é o que o próprio pacote calcula (medido no Bloco 23: capítulos e quiz aprovado em partes iguais, quiz reprovado fora). Aprovado fica em 100%, mesmo numa revisão; sem aprovação, no máximo 99%; só aberto, 0% e "Em andamento"; pacote de outra ferramenta, 50%. ⚠️ Se a medição que falta (Fase 01) mostrar que curso sem quiz não avisa a conclusão, a Fase 04 para e a decisão volta para você.
 
 [⬆️ Voltar ao índice](#indice)

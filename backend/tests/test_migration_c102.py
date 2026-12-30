@@ -119,10 +119,12 @@ class MigrationC102Tests(unittest.TestCase):
         """Devolve o banco legado ao esquema anterior a migrate_add_trilha_ficha.
 
         Desfaz também migrate_add_estado_acesso, migrate_add_student_preferences,
-        migrate_add_role_grants, migrate_add_course_comments e
-        migrate_add_role_permission_removals, que são posteriores.
+        migrate_add_role_grants, migrate_add_course_comments,
+        migrate_add_role_permission_removals e migrate_add_session_archive, que são
+        posteriores.
         """
         with closing(sqlite3.connect(self.db_path)) as db:
+            db.execute("DROP TABLE course_sessions_archive")
             db.execute("DROP TABLE role_permission_removals")
             db.execute("DROP TABLE course_comments")
             db.execute("DROP TABLE role_grant_courses")

@@ -18,6 +18,9 @@ import { permissionMatrix, permissionRole } from './permissions-matrix.js'
 // trilha (criar, editar, apagar, publicar e imagem) vai para o `sessionStorage`, para sobreviver ao
 // recarregamento; `&tr=1` acrescenta dois cursos sem evento, para pôr em trilha, e uma trilha T5 sem
 // curso, que só a exportação traz (adminTrilhas.browser.mjs).
+// `&rs=1` dá à ficha de Ana três cursos com percentual (concluído, em andamento e não iniciado) e a rota
+// de zerar o progresso: `window.resetFailure` (403, 500 ou `rede`) a faz falhar e `window.resetHold` a
+// segura até `window.resetRelease()` (adminAlunos.browser.mjs).
 // Turmas e quem está nelas guardam o que se grava até recarregar; nome repetido é recusado, como na API
 // (adminTurmas.browser.mjs).
 // O lembrete de acesso vai para `window.reminderRequests`, fora das escritas: a contagem é um `POST` que
@@ -241,6 +244,23 @@ const forbid = path => {
 const ADMIN_WRITE = [/^\/students$/, /^\/sessions$/, /^\/attendance\/(reports|event-progress)$/, /^\/events\/\d+\/emails$/, /^\/admin\/insights\//]
 const ADMIN_READ = [/^\/courses$/, /^\/classes/, /^\/events$/, /^\/attendance\/modules$/, /^\/views\/(students|sessions)$/]
 
+// Cursos da ficha de Ana com `&rs=1`; zerar muda o curso aqui, para a leitura seguinte vir diferente.
+const journeyCourses = [
+  { course_code: 'C1', title: 'Curso do evento', status: 'completed', progress: 100 },
+  { course_code: 'C3', title: 'Outro curso', status: 'in_progress', progress: 50 },
+  { course_code: 'C4', title: 'Curso parado', status: 'not_started', progress: 0 },
+]
+
+/** Resposta de `POST /students/ALU1/courses/{code}/reset-progress`. */
+async function resetProgress(code) {
+  if (window.resetHold) await new Promise(resolve => { window.resetRelease = resolve })
+  if (window.resetFailure === 'rede') throw new TypeError('Failed to fetch')
+  if (window.resetFailure === 403) return Response.json({ detail: 'Esta conta é protegida.' }, { status: 403 })
+  if (window.resetFailure === 500) return new Response('Internal Server Error', { status: 500 })
+  Object.assign(journeyCourses.find(course => course.course_code === code), { status: 'not_started', progress: 0 })
+  return Response.json({ archived: 2 })
+}
+
 const classes = [{ id: 3, name: 'Turma A' }]
 const classMembers = { 3: ['ALU1'] }
 
@@ -406,6 +426,8 @@ window.fetch = async (resource, options = {}) => {
     for (const code of body.tracks ?? []) writeTrack(code, { courses: ['C2'] })
     return Response.json({ success: true })
   }
+  const reset = params.has('rs') && method === 'POST' && path.match(/^\/students\/ALU1\/courses\/([^/]+)\/reset-progress$/)
+  if (reset) return resetProgress(reset[1])
   if (method !== 'GET') {
     if (path === '/classes' || path.startsWith('/classes/')) return Response.json(writeClass(path, body))
     if (path.startsWith('/attendance/')) writeAttendance(method, path, body)
@@ -415,6 +437,7 @@ window.fetch = async (resource, options = {}) => {
   if (is(ADMIN_READ) && !writes && role !== 'viewer') return forbid(path)
 
   if (path === '/students') return Response.json(students)
+  if (params.has('rs') && path === '/students/ALU1/journey') return Response.json({ courses: journeyCourses })
   if (path === '/students/ALU1/journey') {
     return Response.json({ courses: [
       { course_code: 'C1', title: 'Curso do evento', status: 'completed' },

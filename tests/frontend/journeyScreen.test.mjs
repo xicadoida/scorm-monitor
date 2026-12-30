@@ -84,10 +84,44 @@ test('aba Trilhas: só cartões de trilha, 8 por página', () => {
   assert.deepEqual(pages, [[1, 2]])
 })
 
-test('jornada vazia: frase em cada aba, sem seções nem grade', () => {
-  for (const tab of ['tudo', 'trilhas', 'cursos']) {
+// C1 concluído e com o acesso mais recente, C2 em andamento, C3 não iniciado e C4 concluído.
+const withCompleted = () => ({
+  ...data(4, 0),
+  courses: courses(4).map((course, i) => ({
+    ...course,
+    progress: [100, 50, 0, 100][i],
+    last_access_at: ['2026-03-20T10:00:00Z', '2026-03-10T10:00:00Z', null, '2026-03-15T10:00:00Z'][i],
+  })),
+})
+
+test('abas Tudo e Cursos: concluídos no fim, ainda com 100%, sem mudar o painel nem os contadores', () => {
+  for (const tab of ['tudo', 'cursos']) {
+    const { html } = render({ data: withCompleted(), tab })
+    const cards = html.split('<article ').slice(1)
+    assert.deepEqual(cards.map(card => card.match(/Curso \d/)[0]), ['Curso 2', 'Curso 3', 'Curso 1', 'Curso 4'], tab)
+    assert.match(cards[2], />100%</, tab)
+    assert.match(cards[3], />100%</, tab)
+  }
+  const { html } = render({ data: withCompleted(), tab: 'tudo' })
+  assert.match(html, /class="journey-panel-name">Curso 2</)
+  assert.match(html, />1<\/b> em andamento.*>2<\/b> concluídos/)
+})
+
+test('aba Trilhas sem trilhas, com cursos inscritos: texto próprio das trilhas', () => {
+  const { html } = render({ data: data(3, 0), tab: 'trilhas' })
+  assert.match(html, /<p class="catalog-empty">Nenhuma trilha por aqui\. Abra uma trilha ou marque como favorita\.<\/p>/)
+  assert.doesNotMatch(html, /journey-grid/)
+})
+
+test('jornada vazia: frase de cada aba, sem seções nem grade', () => {
+  const messages = {
+    tudo: /Você ainda não começou nenhum curso ou trilha\./,
+    trilhas: /Nenhuma trilha por aqui\. Abra uma trilha ou marque como favorita\./,
+    cursos: /Você ainda não começou nenhum curso\./,
+  }
+  for (const [tab, message] of Object.entries(messages)) {
     const { html, pages } = render({ data: data(0, 0), tab })
-    assert.match(html, /Você ainda não começou nenhum curso ou trilha\./, tab)
+    assert.match(html, message, tab)
     assert.doesNotMatch(html, /journey-section|journey-grid/, tab)
     assert.deepEqual(pages, [], tab)
   }

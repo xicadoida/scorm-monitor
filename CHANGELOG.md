@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 24 implementado: mensagens de erro de servidor
+## 2026-12-30 · Bloco 25 implementado: jornada por favorita ou visita e concluídos no fim
 **Estado:** pendente
+
+A jornada traz as trilhas favoritas e as 3 últimas visitadas; a última trilha do Início vem só de visita; os cursos concluídos vão para o fim das filas e cada aba vazia tem texto próprio. Fases 01 e 02 APROVADO. Backend com 916 testes e frontend com 722; testes de navegador só no Chrome. Nada publicado: backend na VPS antes do frontend, sem migração (VPS: ver Bloco X).
+
+```
+git add CHANGELOG.md backend/routes/students.py backend/routes/tracks.py backend/tests/ src/pages/Journey.jsx src/utils/homeCourses.js src/utils/journey.js tests/frontend/ _plan/Implementacao/Bloco_25/ _plan/Retorno/Bloco_25/ _plan/Verificacao/Bloco_25/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: jornada por favorita ou visita e concluidos no fim (Bloco 25)
+
+- trilhas da jornada vem de favorita ou das 3 ultimas visitas
+- cursos concluidos vao para o fim das filas do inicio e da jornada
+- cada aba vazia da jornada tem seu proprio texto"
+git push
+```
+
+---
+
+## 2026-12-30 · Bloco 24 implementado: mensagens de erro de servidor
+**Estado:** commitado (e3d57c8)
 
 A API padroniza 500, 404, 405 e 422; o app tem um dicionário de falhas, tela de erro com "Tentar de novo", faixa sem conexão e páginas de erro para a Hostinger; catálogo em `docs/ERROS_E_MENSAGENS.md`. Corrige o "Cancelar" do cadastro, que derrubava o app. Fases 01 a 03 APROVADO; 04 a 08 APROVADO COM RESSALVAS (detalhes em `_plan/Verificacao/Bloco_24/`). Backend com 913 testes e frontend com 716; testes de navegador só no Chrome, porque não há Edge. Nada publicado: backend na VPS sem migração; no frontend subir `assets/`, `index.html`, `erro.html` e `erros/`, e acrescentar as 4 linhas `ErrorDocument` ao `.htaccess` do servidor sem substituí-lo.
 

@@ -112,7 +112,7 @@ try {
     for (const text of ['T4', 't4', 'T 4']) {
       await search(page, bar, text)
       assert.deepEqual(await titles(page, '.journey'),
-        ['IA para gestores', 'Revisão Bibliográfica com IA', 'NotebookLM Essentials', 'Ética e IA'], text)
+        ['IA para gestores', 'Revisão Bibliográfica com IA', 'Ética e IA', 'NotebookLM Essentials'], text)
     }
     await search(page, bar, 't4')
     assert.deepEqual(await page.locator('.journey-section h2').allTextContents(), ['Minhas trilhas', 'Meus cursos'])

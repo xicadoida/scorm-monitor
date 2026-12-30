@@ -27,9 +27,11 @@ from models import (
     Student,
     Track,
     TrackCourse,
+    TrackFavorite,
     TrackVisit,
 )
 from routes import students as students_routes
+from routes import tracks as tracks_routes
 
 
 NO_PAIR = {"pair_key": None, "pair_role": None, "pair_name": None}
@@ -104,7 +106,7 @@ class JourneyRouteTests(unittest.TestCase):
         environment_patch.start()
         self.addCleanup(environment_patch.stop)
 
-        for target in (auth_utils, students_routes):
+        for target in (auth_utils, students_routes, tracks_routes):
             database_patch = patch.object(target, "SessionLocal", self.sessions)
             database_patch.start()
             self.addCleanup(database_patch.stop)
@@ -157,6 +159,14 @@ class JourneyRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
 
+    def _last_track(self, student_code="aluno", event_id=None):
+        response = self.client.get(
+            f"/students/{student_code}/last-track",
+            headers=self._headers(student_code, event_id),
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()["track"]
+
     def _add_course(self, code, **fields):
         fields.setdefault("title", f"Curso {code}")
         with self.sessions() as db:
@@ -194,6 +204,17 @@ class JourneyRouteTests(unittest.TestCase):
             db.add(TrackVisit(student_code=student_code, track_id=track_id, visited_at=when))
             db.commit()
 
+    def _favorite(self, code, student_code="aluno"):
+        with self.sessions() as db:
+            track_id = db.query(Track.id).filter(Track.code == code).scalar()
+            db.add(TrackFavorite(
+                student_code=student_code, track_id=track_id, created_at=self.day
+            ))
+            db.commit()
+
+    def _track_codes(self, **kwargs):
+        return sorted(track["code"] for track in self._journey(**kwargs)["tracks"])
+
     def test_courses_tracks_and_summary_follow_the_contract(self):
         self._add_course("c1", tool="Claude", duration_hours=4, thumbnail_url="/capa.png")
         self._add_course("c2", duration_hours=6)
@@ -205,6 +226,7 @@ class JourneyRouteTests(unittest.TestCase):
         self._study("c1", self.day + timedelta(days=1), "failed")
         self._study("c2", self.day + timedelta(days=2))
         self._study("c2", self.day + timedelta(days=9), "passed", student_code="outro")
+        self._visit("t", self.day)
 
         last_c1 = (self.day + timedelta(days=1)).isoformat() + "Z"
         last_c2 = (self.day + timedelta(days=2)).isoformat() + "Z"
@@ -233,24 +255,59 @@ class JourneyRouteTests(unittest.TestCase):
             "summary": {"in_progress": 1, "completed": 1, "hours_converted": 4},
         })
 
-    def test_only_visited_or_enrolled_tracks_appear(self):
-        for code in ("c1", "c2", "c3"):
-            self._add_course(code)
-        self._add_track("visitada", ["c1"])
-        self._add_track("matriculada", ["c2"])
-        self._add_track("alheia", ["c3"])
-        self._visit("visitada", self.day)
+    def test_enrollment_and_study_alone_do_not_bring_the_track(self):
+        self._add_course("c1")
+        self._add_course("c2")
+        self._add_track("matriculada", ["c1"])
+        self._add_track("alheia", ["c2"])
+        self._enroll("c1")
+        self._study("c1", self.day)
         self._visit("alheia", self.day, student_code="outro")
-        self._enroll("c2")
-        self._enroll("c3", active=False)
+        self._favorite("alheia", student_code="outro")
 
-        tracks = {track["code"]: track for track in self._journey()["tracks"]}
-        self.assertEqual(sorted(tracks), ["matriculada", "visitada"])
-        self.assertEqual(tracks["visitada"]["progress"], 0)
-        self.assertEqual(tracks["visitada"]["status"], "not_started")
-        self.assertEqual(tracks["visitada"]["last_access_at"], self.day.isoformat() + "Z")
-        self.assertEqual(tracks["matriculada"]["progress"], 0)
-        self.assertIsNone(tracks["matriculada"]["last_access_at"])
+        data = self._journey()
+        self.assertEqual([course["course_code"] for course in data["courses"]], ["c1"])
+        self.assertEqual(data["tracks"], [])
+        self.assertIsNone(self._last_track())
+
+    def test_all_favorites_and_the_three_latest_visits_appear(self):
+        self._add_course("c1")
+        for code in ("fav1", "fav2", "v1", "v2", "v3", "v4", "v5"):
+            self._add_track(code, ["c1"])
+        self._favorite("fav1")
+        self._favorite("fav2")
+        # Visitas fora da ordem dos nomes: vale a data, não o nome.
+        for days, code in enumerate(("v2", "v5", "v1", "v4", "v3")):
+            self._visit(code, self.day + timedelta(days=days))
+
+        self.assertEqual(self._track_codes(), ["fav1", "fav2", "v1", "v3", "v4"])
+        track = next(t for t in self._journey()["tracks"] if t["code"] == "v3")
+        self.assertEqual(
+            (track["progress"], track["status"], track["last_access_at"]),
+            (0, "not_started", (self.day + timedelta(days=4)).isoformat() + "Z"),
+        )
+
+    def test_visited_favorite_does_not_take_a_recent_slot(self):
+        self._add_course("c1")
+        for code in ("fav", "v1", "v2", "v3"):
+            self._add_track(code, ["c1"])
+        for days, code in enumerate(("v1", "v2", "v3", "fav")):
+            self._visit(code, self.day + timedelta(days=days))
+        self._favorite("fav")
+
+        self.assertEqual(self._track_codes(), ["fav", "v1", "v2", "v3"])
+
+    def test_track_that_cannot_appear_does_not_take_a_recent_slot(self):
+        self._add_course("c1")
+        self._add_course("inativo", active=False)
+        for code in ("v1", "v2", "v3"):
+            self._add_track(code, ["c1"])
+        self._add_track("oculta", ["c1"], publication="hidden")
+        self._add_track("sem-curso", ["inativo"])
+        for days, code in enumerate(("v1", "v2", "v3", "oculta", "sem-curso")):
+            self._visit(code, self.day + timedelta(days=days))
+
+        self.assertEqual(self._track_codes(), ["v1", "v2", "v3"])
 
     def test_track_last_access_is_the_newest_of_visit_and_sessions(self):
         self._add_course("c1")
@@ -312,6 +369,8 @@ class JourneyRouteTests(unittest.TestCase):
         self.assertEqual([course["course_code"] for course in student["courses"]], ["de-evento"])
         self.assertEqual(student["tracks"], [])
         self.assertEqual(self._journey("admin", event_id=self.alpha_id)["tracks"], [])
+        for student_code in ("aluno-alpha", "admin"):
+            self.assertIsNone(self._last_track(student_code, event_id=self.alpha_id))
 
     def test_only_the_student_or_an_admin_can_read(self):
         self._add_course("c1")

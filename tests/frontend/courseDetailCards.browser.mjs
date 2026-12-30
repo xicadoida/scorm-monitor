@@ -244,8 +244,9 @@ try {
   assert.doesNotMatch(await dialog.innerText(), /Acesso restrito/)
   await shot('cartoes-evento-popup')
   await closePopup()
+  // M2 está concluído na fixture: fica no fim da fila, e a primeira lateral é M3.
   await clickCard(page.locator('.home-highlight-side .home-side').first())
-  await expectPopup('M2', 'Módulo 2', 'Capítulo um')
+  await expectPopup('M3', 'Módulo 3', 'Capítulo um')
   await closePopup()
   const eventOther = page.locator('.home-others .catalog-card').first()
   const eventOtherTitle = (await eventOther.locator('.catalog-card-title').innerText()).replace(/\s+/g, ' ').trim()

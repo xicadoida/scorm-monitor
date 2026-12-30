@@ -201,6 +201,15 @@ class VisibilityRulesTests(unittest.TestCase):
             path, headers=self._headers(user), json={"publication": publication}
         )
 
+    def _record_visits(self):
+        """Grava direto a visita de "aluno" a todas as trilhas, mesmo as que ele não abre."""
+        with self.sessions() as db:
+            for track_id, in db.query(Track.id).all():
+                db.add(TrackVisit(
+                    student_code="aluno", track_id=track_id, visited_at=datetime.utcnow()
+                ))
+            db.commit()
+
     # -- publicação -------------------------------------------------------
 
     def test_student_never_sees_pending_or_hidden_courses(self):
@@ -273,6 +282,8 @@ class VisibilityRulesTests(unittest.TestCase):
             self.assertEqual(self._get(f"/tracks/{code}").status_code, 404)
             visit = self.client.post(f"/tracks/{code}/visit", headers=self._headers())
             self.assertEqual(visit.status_code, 404, visit.text)
+        # Visita antiga a trilha que depois saiu do ar não a traz de volta.
+        self._record_visits()
         self.assertEqual(
             [track["code"] for track in self._json("/students/aluno/journey")["tracks"]],
             ["visivel"],
@@ -284,12 +295,7 @@ class VisibilityRulesTests(unittest.TestCase):
     def test_track_without_published_course_is_not_presented(self):
         self._add_track("vazia", ["pendente", "oculto"])
         self._add_track("mista", ["pendente", "aberto", "oculto"])
-        with self.sessions() as db:
-            for track_id, in db.query(Track.id).all():
-                db.add(TrackVisit(
-                    student_code="aluno", track_id=track_id, visited_at=datetime.utcnow()
-                ))
-            db.commit()
+        self._record_visits()
 
         tracks = self._track_codes()
         self.assertEqual(set(tracks), {"mista"})
@@ -560,6 +566,7 @@ class VisibilityRulesTests(unittest.TestCase):
         for user in ("aluno", "admin"):
             self.assertEqual(self._track_codes(user), {})
             self.assertEqual(self._get("/tracks/de-evento", user).status_code, 404)
+        self._record_visits()
         self.assertEqual(self._json("/students/aluno/journey")["tracks"], [])
         self.assertEqual(
             self._json("/tracks", "membro", self.alpha_id), {"tracks": []}

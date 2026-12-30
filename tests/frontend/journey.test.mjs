@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   actionLabel,
   buildSummary,
+  completedLast,
   countByStatus,
   favoritesFirst,
   filterJourney,
@@ -182,6 +183,32 @@ test('journeyEmptyMessage cobre sem itens, busca sem resultado e sem mensagem', 
   assert.equal(journeyEmptyMessage({ hasAny: false, hasQuery: true }), nothing)
   assert.equal(journeyEmptyMessage({ hasAny: true, hasQuery: true }), 'Nenhum resultado para esta busca.')
   assert.equal(journeyEmptyMessage({ hasAny: true, hasQuery: false }), null)
+})
+
+test('journeyEmptyMessage tem um texto para cada aba sem itens', () => {
+  const empty = tab => journeyEmptyMessage({ tab, hasAny: false, hasQuery: false })
+
+  assert.equal(empty('tudo'), 'Você ainda não começou nenhum curso ou trilha.')
+  assert.equal(empty('trilhas'), 'Nenhuma trilha por aqui. Abra uma trilha ou marque como favorita.')
+  assert.equal(empty('cursos'), 'Você ainda não começou nenhum curso.')
+  assert.equal(journeyEmptyMessage({ tab: 'trilhas', hasAny: true, hasQuery: true }), 'Nenhum resultado para esta busca.')
+})
+
+test('completedLast joga os concluídos para o fim, sem mudar a ordem de cada grupo nem a entrada', () => {
+  const items = [
+    course('Pronto recente', 100, '2026-12-20T10:00:00Z'),
+    course('Andando', 50, '2026-12-10T10:00:00Z'),
+    course('Pronto antigo', 100, '2026-12-05T10:00:00Z'),
+    course('Nunca aberto', 0),
+  ]
+  const copy = [...items]
+
+  assert.deepEqual(names(completedLast(items)), ['Andando', 'Nunca aberto', 'Pronto recente', 'Pronto antigo'])
+  assert.deepEqual(items, copy)
+  assert.deepEqual(names(completedLast([items[0], items[2]])), ['Pronto recente', 'Pronto antigo'])
+  assert.deepEqual(completedLast([]), [])
+  assert.deepEqual(names(completedLast(items, item => item.title === 'Andando')),
+    ['Pronto recente', 'Pronto antigo', 'Nunca aberto', 'Andando'])
 })
 
 const pathCourses = total => Array.from({ length: total }, (_, index) => ({ course_code: `C${index}`, pair_key: null }))

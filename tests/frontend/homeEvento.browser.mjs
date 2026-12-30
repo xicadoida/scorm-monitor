@@ -66,7 +66,7 @@ try {
     else assert.ok(sides[0].y >= featured.y + featured.height, 'laterais abaixo')
     assert.equal(columns(cards), width >= 1100 ? 4 : width > 560 ? 2 : 1)
     assert.deepEqual(await page.locator('.home-status').allInnerTexts().then(list => list.map(t => t.replace(/\s+/g, ' '))),
-      ['Em andamento 40/100', 'Concluído 90/100', 'Não iniciado 0/100'])
+      ['Em andamento 40/100', 'Não iniciado 0/100', 'Concluído 90/100'])
     assert.equal(await page.locator('.home-others .home-status, .home-others .catalog-status').count(), 0)
     assert.deepEqual(await page.locator('.home-summary-item').allInnerTexts().then(list => list.map(t => t.replace(/\s+/g, ' '))),
       ['1 Módulo em andamento', '1 Concluído', '87% Frequência'])

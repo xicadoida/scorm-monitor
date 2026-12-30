@@ -3,6 +3,7 @@
 // Compartilhado pelas homes do IAClube e de evento; não busca nem guarda dados.
 
 import { isRestricted } from "./catalogCards.js"
+import { completedLast } from "./journey.js"
 
 /**
  * Abas do menu do IAClube, no dashboard e no cabeçalho do curso, na ordem do desenho.
@@ -85,13 +86,15 @@ export function sortByLastAccess(courses, progressData) {
 }
 
 /**
- * Cursos da seção "Últimos acessos": inscritos, por último acesso, até `limit`.
+ * Cursos da seção "Últimos acessos": inscritos, por último acesso e com os concluídos no fim, até `limit`.
+ * A ordem vale antes do corte: um concluído só entra se sobrar lugar.
  * @param {Array} enrolledCourses cursos em que a pessoa está inscrita
  * @param {Record<string, object>} progressData progresso por `course_code`
  * @param {number} [limit]
  */
 export function buildLatestAccess(enrolledCourses, progressData, limit = HOME_LATEST_LIMIT) {
-  return sortByLastAccess(enrolledCourses, progressData).slice(0, limit)
+  const byAccess = sortByLastAccess(enrolledCourses, progressData)
+  return completedLast(byAccess, course => Boolean(progressData?.[course.course_code]?.completed)).slice(0, limit)
 }
 
 /**

@@ -73,6 +73,34 @@ test('buildLatestAccess limita a 3 cursos', () => {
   assert.equal(result[0].course_code, 'c8')
 })
 
+test('buildLatestAccess põe o concluído mais recente depois dos demais, antes do corte', () => {
+  const courses = ['pronto', 'b', 'c', 'novo'].map(code => course(code, code))
+  const progress = {
+    pronto: { completed: true, last_access_at: '2026-04-01T10:00:00Z' },
+    b: { completed: false, last_access_at: '2026-03-01T10:00:00Z' },
+    c: { completed: false, last_access_at: '2026-02-01T10:00:00Z' },
+  }
+  const codes = items => items.map(item => item.course_code)
+
+  const latest = buildLatestAccess(courses, progress)
+  assert.deepEqual(codes(latest), ['b', 'c', 'novo'])
+  assert.equal(splitFeatured(latest).featured.course_code, 'b')
+  // Com lugar sobrando, o concluído continua na lista, por último.
+  assert.deepEqual(codes(buildLatestAccess(courses, progress, 4)), ['b', 'c', 'novo', 'pronto'])
+})
+
+test('buildLatestAccess só com concluídos mantém a lista e destaca o de acesso mais recente', () => {
+  const courses = [course('a', 'A'), course('b', 'B')]
+  const progress = {
+    a: { completed: true, last_access_at: '2026-01-01T10:00:00Z' },
+    b: { completed: true, last_access_at: '2026-02-01T10:00:00Z' },
+  }
+  const latest = buildLatestAccess(courses, progress)
+
+  assert.deepEqual(latest.map(item => item.course_code), ['b', 'a'])
+  assert.equal(splitFeatured(latest).featured.course_code, 'b')
+})
+
 test('buildOtherCourses devolve só os sem inscrição, até 4, e vazio quando não há', () => {
   const all = Array.from({ length: 10 }, (_, i) => course(`c${i}`, `Curso ${i}`))
   const enrolled = new Set(['c0', 'c1'])

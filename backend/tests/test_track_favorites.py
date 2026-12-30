@@ -20,7 +20,6 @@ import migrate_add_track_favorites as migration
 from database import Base
 from models import (
     Course,
-    Enrollment,
     Event,
     EventEmail,
     EventMembership,
@@ -211,14 +210,13 @@ class TrackFavoriteRouteTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 404, response.text)
         self.assertEqual(self._rows(), [])
 
-    def test_journey_brings_favorite_and_includes_favorite_without_enrolled_course(self):
+    def test_journey_brings_favorite_and_includes_favorite_without_visit(self):
         self._add_track("favorita", ["c1"], name="Zeta")
-        self._add_track("matriculada", ["c2"], name="Alfa")
+        self._add_track("visitada", ["c2"], name="Alfa")
         self._add_track("alheia", ["c3"])
         self._add_track("sem-curso", ["c4"])
-        with self.sessions() as db:
-            db.add(Enrollment(student_code="aluno", course_code="c2", active=True))
-            db.commit()
+        visit = self.client.post("/tracks/visitada/visit", headers=self._headers())
+        self.assertEqual(visit.status_code, 200, visit.text)
         self._mark("favorita")
         self._mark("sem-curso")
         with self.sessions() as db:
@@ -229,7 +227,7 @@ class TrackFavoriteRouteTests(unittest.TestCase):
         # Por nome, como antes: pôr as favoritas na frente é da tela.
         self.assertEqual(
             [(track["code"], track["favorite"]) for track in tracks],
-            [("matriculada", False), ("favorita", True)],
+            [("visitada", False), ("favorita", True)],
         )
         favorite = tracks[1]
         self.assertEqual(
@@ -238,7 +236,7 @@ class TrackFavoriteRouteTests(unittest.TestCase):
         )
 
         self._mark("favorita", "delete")
-        self.assertEqual([track["code"] for track in self._journey_tracks()], ["matriculada"])
+        self.assertEqual([track["code"] for track in self._journey_tracks()], ["visitada"])
 
 
 class MigrateTrackFavoritesTests(unittest.TestCase):

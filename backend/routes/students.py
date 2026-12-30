@@ -457,14 +457,22 @@ def _journey_courses(db, student_code, current_user):
     ]
 
 
-def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_admin):
-    """Trilhas que o aluno abriu, favoritou ou em que tem curso matriculado, por nome.
+# Trilhas não favoritas que a jornada traz: as de visita mais recente.
+_RECENT_TRACKS = 3
+
+
+def _journey_tracks(db, student_code, sessions_by_course, is_admin):
+    """Trilhas favoritas do aluno e as últimas visitadas por ele, por nome.
+
+    Entram todas as favoritas e, das outras, as ``_RECENT_TRACKS`` de visita
+    mais recente (``TrackVisit``); matrícula e sessão de curso não põem trilha
+    na lista.
 
     Só contam os cursos de ``countable_course_filters``; trilha sem nenhum fica
-    de fora, mesmo favorita. ``is_admin`` é o de quem pede, não o do aluno
-    consultado; ``favorite`` é a marca do aluno consultado. A contagem e o
-    percentual são por unidade (``course_pairs.count_units``); a carga horária
-    soma todos os cursos.
+    de fora, mesmo favorita, e não ocupa vaga entre as visitadas. ``is_admin``
+    é o de quem pede, não o do aluno consultado; ``favorite`` é a marca do aluno
+    consultado. A contagem e o percentual são por unidade
+    (``course_pairs.count_units``); a carga horária soma todos os cursos.
     """
     favorites = {
         track_id for track_id, in
@@ -493,14 +501,22 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_adm
         )
         track["courses"].append((course_code, duration_hours, title))
 
-    result = []
-    for track_id, track in sorted(
+    ordered = sorted(
         tracks.items(), key=lambda item: (item[1]["name"].casefold(), item[1]["code"])
-    ):
-        codes = [course_code for course_code, _, _ in track["courses"]]
+    )
+    # Escolhidas só entre as que podem aparecer; a favorita não ocupa vaga.
+    recent = set(sorted(
+        (track_id for track_id, _ in ordered if track_id in visits and track_id not in favorites),
+        key=visits.get,
+        reverse=True,
+    )[:_RECENT_TRACKS])
+
+    result = []
+    for track_id, track in ordered:
         favorite = track_id in favorites
-        if not favorite and track_id not in visits and enrolled_codes.isdisjoint(codes):
+        if not favorite and track_id not in recent:
             continue
+        codes = [course_code for course_code, _, _ in track["courses"]]
         sessions = [sessions_by_course.get(course_code, []) for course_code in codes]
         pairs = pair_fields(title for _, _, title in track["courses"])
         courses_count, completed_courses = count_units(
@@ -552,8 +568,9 @@ def get_student_journey(
       ``courses_count`` e ``completed_courses`` e só conta como concluído com os
       dois concluídos; ``duration_hours`` soma os dois. Os campos ``pair_*`` de
       cada curso são os de ``course_pairs.pair_fields``.
-    - ``tracks`` traz as trilhas que o aluno abriu, favoritou ou em que tem
-      curso matriculado; ``favorite`` é a marca dele
+    - ``tracks`` traz todas as favoritas do aluno e as 3 não favoritas que ele
+      visitou por último (``POST /tracks/{code}/visit``); curso matriculado não
+      põe trilha na lista. ``favorite`` é a marca dele
       (``PUT /tracks/{code}/favorite``). A ordem é por nome: pôr as favoritas
       na frente é da tela.
     - ``courses``, ``in_progress`` e ``completed`` seguem as matrículas ativas e
@@ -585,10 +602,7 @@ def get_student_journey(
         tracks = (
             []
             if current_user.active_event_id is not None
-            else _journey_tracks(
-                db, student_code, {course.course_code for course in courses}, sessions_by_course,
-                current_user.is_admin,
-            )
+            else _journey_tracks(db, student_code, sessions_by_course, current_user.is_admin)
         )
         converted_hours = completed_course_hours(db, sessions_by_course, current_user)
     finally:

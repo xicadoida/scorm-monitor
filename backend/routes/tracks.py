@@ -466,7 +466,7 @@ def unfavorite_track(code: str, current_user: CurrentUser = Depends(get_current_
 
 @router.get("/students/{student_code}/last-track")
 def get_last_track(student_code: str, current_user: CurrentUser = Depends(require_self_or_admin)):
-    """Devolve a última trilha por onde o aluno passou e o andamento nela.
+    """Devolve a última trilha que o aluno visitou e o andamento nela.
 
     Resposta: ``{"track": null}`` ou ``{"track": {"code", "name", "access",
     "courses_count", "completed_courses", "last_access_at", "courses":
@@ -480,10 +480,9 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
       conta como concluído com os dois concluídos. ``courses`` continua com um
       item por curso, com os campos de ``course_pairs.pair_fields``.
     - Trilha e curso não publicados só contam para o administrador.
-    - A data de cada trilha ativa é a mais recente entre a visita à tela e o
-      ``updated_at`` das sessões dos cursos dela.
-    - Empate (curso em várias trilhas): vence a visitada mais recentemente; sem
-      visita, a de menor código (ordem de texto).
+    - Só a visita à tela conta (``track_visits``): ``last_access_at`` é a data
+      dela. Sessão de curso não põe nem promove trilha, e trilha nunca visitada
+      não aparece. Empate de data: a de menor código (ordem de texto).
     - Trilha sem curso contável não entra, como em ``GET /tracks``.
     - Sessão de evento recebe ``{"track": null}``: trilhas só existem no IAClube.
 
@@ -499,19 +498,16 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
             .filter(TrackVisit.student_code == student_code)
             .all()
         )
-        sessions = (
-            db.query(
-                CourseSession.course_id,
-                CourseSession.status,
-                CourseSession.updated_at,
-                CourseSession.started_at,
-            )
-            .filter(CourseSession.student_id == student_code)
-            .all()
-        )
-        if not visits and not sessions:
+        if not visits:
             return {"track": None}
 
+        passed = {
+            course_code for course_code, in
+            db.query(CourseSession.course_id).filter(
+                CourseSession.student_id == student_code,
+                CourseSession.status == "passed",
+            )
+        }
         rows = (
             db.query(
                 Track.id, Track.code, Track.name, Track.access,
@@ -529,15 +525,6 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
     finally:
         db.close()
 
-    studied_at = {}
-    passed = set()
-    for course_code, status, updated_at, started_at in sessions:
-        if status == "passed":
-            passed.add(course_code)
-        accessed = updated_at or started_at
-        if accessed and (course_code not in studied_at or accessed > studied_at[course_code]):
-            studied_at[course_code] = accessed
-
     tracks = {}
     for track_id, code, name, access, course_code, title in rows:
         track = tracks.setdefault(
@@ -545,18 +532,15 @@ def get_last_track(student_code: str, current_user: CurrentUser = Depends(requir
         )
         track["courses"].append((course_code, title))
 
-    candidates = []
-    # Em ordem de código: no empate total, ``max`` fica com o primeiro.
-    for track_id, track in sorted(tracks.items(), key=lambda item: item[1]["code"]):
-        visited_at = visits.get(track_id)
-        dates = [studied_at.get(course_code) for course_code, _ in track["courses"]]
-        dates = [date for date in (visited_at, *dates) if date is not None]
-        if dates:
-            candidates.append((max(dates), visited_at or datetime.min, track))
-    if not candidates:
+    # Em ordem de código: no empate de data, ``max`` fica com o primeiro.
+    visited = sorted(
+        ((visits[track_id], track) for track_id, track in tracks.items() if track_id in visits),
+        key=lambda item: item[1]["code"],
+    )
+    if not visited:
         return {"track": None}
 
-    last_access, _, track = max(candidates, key=lambda item: item[:2])
+    last_access, track = max(visited, key=lambda item: item[0])
     pairs = pair_fields(title for _, title in track["courses"])
     courses = [
         {"title": title, "completed": course_code in passed, **pair}

@@ -246,9 +246,10 @@ try {
   // Última trilha: abrir e voltar ao Início põe a trilha no lugar de baixo (visita ainda em voo).
   const sideTitles = () => page.locator('.home-highlight-side .home-side-title').allTextContents()
   const goHome = () => page.getByRole('button', { name: 'Início', exact: true }).click()
+  // "Curso dois" está concluído na fixture: vai para o fim da fila, e é o que sai quando a trilha entra.
   await open('?track=1&short=1')
   await loaded()
-  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  assert.deepEqual(await sideTitles(), ['Curso três', 'Curso dois'])
   await page.getByRole('button', { name: 'Trilhas', exact: true }).click()
   await page.getByRole('button', { name: 'Acessar' }).click()
   await page.getByRole('heading', { name: trackName }).waitFor()
@@ -256,7 +257,7 @@ try {
   await page.locator('.home-stack').waitFor({ timeout: 5000 })
   await loaded()
   assert.equal(await page.locator('.home-featured-title').textContent(), 'Curso um')
-  assert.deepEqual(await sideTitles(), ['Curso dois', trackName])
+  assert.deepEqual(await sideTitles(), ['Curso três', trackName])
   const trackCard = page.locator('.home-side--track')
   assert.equal(await page.locator('.home-track-seal, .home-track-count').count(), 0)
   assert.doesNotMatch(await trackCard.innerText(), /Trilha T1|\d+ de \d+ cursos?/)
@@ -277,7 +278,7 @@ try {
   for (const query of ['?track=fail&short=1', '?short=1']) {
     await open(query)
     await loaded()
-    assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+    assert.deepEqual(await sideTitles(), ['Curso três', 'Curso dois'])
     assert.equal(await page.locator('.home-stack').count(), 0)
   }
   await open('?track=fail&short=1')
@@ -287,7 +288,7 @@ try {
   await page.getByRole('heading', { name: trackName }).waitFor()
   await goHome()
   await loaded()
-  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  assert.deepEqual(await sideTitles(), ['Curso três', 'Curso dois'])
   console.log('PASS: sem trilha ou com as rotas falhando, o terceiro curso ocupa o lugar')
 
   const openTrackFromTab = async () => {
@@ -309,18 +310,18 @@ try {
   await page.evaluate(() => window.releaseVisit())
   await page.waitForTimeout(800)
   assert.equal(await busy(), 'false', 'Início preso no esqueleto depois da visita antiga')
-  assert.deepEqual(await sideTitles(), ['Curso dois', trackName])
+  assert.deepEqual(await sideTitles(), ['Curso três', trackName])
   console.log('PASS: visita antiga que termina depois da nova não prende o Início no esqueleto')
 
   // Rotas da trilha sem resposta: os pedidos expiram e a home não fica em esqueleto.
   const settled = () => page.locator('[aria-label="Resumo"][aria-busy="false"]').waitFor({ timeout: 15000 })
   await open('?track=hang&short=1')
   await settled()
-  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  assert.deepEqual(await sideTitles(), ['Curso três', 'Curso dois'])
   await openTrackFromTab()
   await goHome()
   await settled()
-  assert.deepEqual(await sideTitles(), ['Curso dois', 'Curso três'])
+  assert.deepEqual(await sideTitles(), ['Curso três', 'Curso dois'])
   console.log('PASS: rotas da trilha sem resposta expiram e o terceiro curso ocupa o lugar')
 
   for (const width of [1440, 1100, 1099, 1024, 768, 700, 699, 500]) {

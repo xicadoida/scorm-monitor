@@ -9,6 +9,13 @@ import { searchItems } from "./search.js"
 
 const ACTION_LABELS = { nao: "Iniciar", and: "Continuar", con: "Revisar" }
 
+// Texto de cada aba quando ela não tem nada, sem busca nem filtro.
+const EMPTY_MESSAGES = {
+  tudo: "Você ainda não começou nenhum curso ou trilha.",
+  trilhas: "Nenhuma trilha por aqui. Abra uma trilha ou marque como favorita.",
+  cursos: "Você ainda não começou nenhum curso."
+}
+
 /** Percentual limitado a 0–100; ausente ou não numérico vale 0. */
 function clampProgress(progress) {
   const value = Number(progress)
@@ -62,6 +69,17 @@ export function sortByLastAccess(items) {
     if (timeB !== null) return 1
     return itemName(a).localeCompare(itemName(b), "pt-BR")
   })
+}
+
+/**
+ * Joga os concluídos para o fim da fila de cursos, sem alterar a lista recebida. Concluídos e demais
+ * mantêm, cada grupo, a ordem de entrada.
+ * @param {Array} items fila já ordenada
+ * @param {(item: any) => boolean} [isCompleted] onde a tela lê a conclusão (padrão: `progress` em 100)
+ * @returns {Array} nova lista com os mesmos objetos
+ */
+export function completedLast(items, isCompleted = item => journeyStatus(item.progress) === "con") {
+  return [...items.filter(item => !isCompleted(item)), ...items.filter(item => isCompleted(item))]
 }
 
 /**
@@ -179,11 +197,11 @@ export function buildSummary(courses = [], tracks = [], hoursConverted) {
 
 /**
  * Texto do estado vazio; chame quando a lista visível estiver vazia.
- * @param {{hasAny: boolean, hasQuery: boolean}} state `hasAny`: a pessoa tem algum curso ou trilha;
- *   `hasQuery`: há texto na busca
+ * @param {{tab?: "tudo" | "trilhas" | "cursos", hasAny: boolean, hasQuery: boolean}} state `tab`: aba aberta;
+ *   `hasAny`: a aba tem algum item antes da busca e da Situação; `hasQuery`: há busca ou Situação escolhida
  * @returns {string | null} null quando há itens e não há busca
  */
-export function journeyEmptyMessage({ hasAny, hasQuery }) {
-  if (!hasAny) return "Você ainda não começou nenhum curso ou trilha."
+export function journeyEmptyMessage({ tab = "tudo", hasAny, hasQuery }) {
+  if (!hasAny) return EMPTY_MESSAGES[tab]
   return hasQuery ? "Nenhum resultado para esta busca." : null
 }

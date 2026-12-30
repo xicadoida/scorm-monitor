@@ -142,6 +142,13 @@ class LastTrackRouteTests(unittest.TestCase):
             ))
             db.commit()
 
+    def _visited(self, code, when, student_code="aluno"):
+        """Grava a visita com data escolhida, sem passar pela rota."""
+        with self.sessions() as db:
+            track_id = db.query(Track.id).filter(Track.code == code).scalar()
+            db.add(TrackVisit(student_code=student_code, track_id=track_id, visited_at=when))
+            db.commit()
+
     def test_last_visit_wins_and_repeated_visit_updates_the_same_row(self):
         self._add_track("a", ["c1"])
         self._add_track("b", ["c2"])
@@ -166,6 +173,7 @@ class LastTrackRouteTests(unittest.TestCase):
         self._study("c2", self.past + timedelta(days=1), "failed")
         self._study("c3", self.past + timedelta(days=2), "completed")
         self._study("c1", self.past, "passed", student_code="outro")
+        self._visited("a", self.past)
 
         no_pair = {"pair_key": None, "pair_role": None, "pair_name": None}
         self.assertEqual(self._last(), {
@@ -174,7 +182,7 @@ class LastTrackRouteTests(unittest.TestCase):
             "access": "open",
             "courses_count": 3,
             "completed_courses": 1,
-            "last_access_at": (self.past + timedelta(days=2)).isoformat() + "Z",
+            "last_access_at": self.past.isoformat() + "Z",
             "courses": [
                 {"title": "Curso c2", "completed": True, **no_pair},
                 {"title": "Curso c3", "completed": False, **no_pair},
@@ -182,31 +190,29 @@ class LastTrackRouteTests(unittest.TestCase):
             ],
         })
 
-    def test_study_without_visit_shows_the_track_and_newest_date_wins(self):
+    def test_newer_study_in_another_track_does_not_change_the_last_visit(self):
         self._add_track("a", ["c1"])
         self._add_track("b", ["c2"])
+        self._study("c2", self.past)
         self.assertIsNone(self._last())
 
-        self._study("c2", self.past)
-        self.assertEqual(self._last()["code"], "b")
+        self._visited("a", self.past + timedelta(days=1))
+        self._study("c2", self.past + timedelta(days=2))
+        track = self._last()
+        self.assertEqual(
+            (track["code"], track["last_access_at"]),
+            ("a", (self.past + timedelta(days=1)).isoformat() + "Z"),
+        )
 
-        self.assertEqual(self._visit("a").status_code, 200)
+    def test_same_visit_date_prefers_the_smallest_code(self):
+        for code in ("c", "a", "b"):
+            self._add_track(code, ["comum"])
+        for code in ("c", "a", "b"):
+            self._visited(code, self.past)
+
         self.assertEqual(self._last()["code"], "a")
-
-        self._study("c2", datetime.utcnow() + timedelta(minutes=1))
-        self.assertEqual(self._last()["code"], "b")
-
-    def test_shared_course_tie_prefers_last_visit_then_smallest_code(self):
-        self._add_track("c", ["comum"])
-        self._add_track("a", ["comum"])
-        self._add_track("b", ["comum"])
-        self._study("comum", datetime.utcnow() + timedelta(minutes=1))
-        self.assertEqual(self._last()["code"], "a")
-
         self._visit("c")
         self.assertEqual(self._last()["code"], "c")
-        self._visit("b")
-        self.assertEqual(self._last()["code"], "b")
 
     def test_nothing_to_show_returns_null(self):
         self.assertIsNone(self._last())
@@ -215,6 +221,8 @@ class LastTrackRouteTests(unittest.TestCase):
         self._add_track("vazia", [])
         self._study("c1", self.past)
         self._study("solto", self.past)
+        self._visited("a", self.past)
+        self._visited("vazia", self.past)
         self.assertEqual(self._visit("vazia").status_code, 404)
         self.assertIsNone(self._last())
 

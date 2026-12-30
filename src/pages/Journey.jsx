@@ -12,6 +12,7 @@ import { StatusFilter } from "../components/journey/StatusFilter"
 import { paginate } from "../utils/catalogCards"
 import {
   buildSummary,
+  completedLast,
   countByStatus,
   favoritesFirst,
   filterJourney,
@@ -171,7 +172,7 @@ export function JourneyView({
   }
 
   function renderContent() {
-    const courses = sortByLastAccess(data.courses)
+    const courses = completedLast(sortByLastAccess(data.courses))
     // Favoritas na frente; dentro de cada grupo, do acesso mais recente ao mais antigo.
     const tracks = favoritesFirst(sortByLastAccess(data.tracks))
     const filters = { status: situation, query }
@@ -183,6 +184,7 @@ export function JourneyView({
     const tabItems = { tudo: [...tracks, ...courses], trilhas: tracks, cursos: courses }[tab]
     const visible = { tudo: [...visibleTracks, ...visibleCourses], trilhas: visibleTracks, cursos: visibleCourses }[tab]
     const emptyMessage = visible.length > 0 ? null : journeyEmptyMessage({
+      tab,
       hasAny: tabItems.length > 0,
       hasQuery: Boolean(query.trim()) || situation !== "todas"
     })

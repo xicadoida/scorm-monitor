@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from auth_utils import CurrentUser, get_current_user, require_admin
+from auth_utils import CurrentUser, get_current_user, require_admin_capability
 from database import SessionLocal
 from models import (
     Course,
@@ -373,29 +373,33 @@ def get_course(slug: str, current_user: CurrentUser = Depends(get_current_user))
         return _course_items(db, current_user, courses[:1])[0]
 
 
+# Controlada pela coluna ``painel``.
 @router.get("/catalog/export/areas")
-def export_areas(_: CurrentUser = Depends(require_admin)):
+def export_areas(_: CurrentUser = Depends(require_admin_capability("admin_read"))):
     """Exporta todas as áreas ativas, no formato de ``areas.json``."""
     with SessionLocal() as db:
         return _areas(db, None)
 
 
+# Controlada pela coluna ``painel``.
 @router.get("/catalog/export/trails")
-def export_trails(_: CurrentUser = Depends(require_admin)):
+def export_trails(_: CurrentUser = Depends(require_admin_capability("admin_read"))):
     """Exporta as trilhas ativas e não arquivadas, no formato de ``trails.json``."""
     with SessionLocal() as db:
         return _trails(db, None)
 
 
+# Controlada pela coluna ``painel``.
 @router.get("/catalog/export/courses")
-def export_courses(_: CurrentUser = Depends(require_admin)):
+def export_courses(_: CurrentUser = Depends(require_admin_capability("admin_read"))):
     """Exporta todos os cursos não arquivados, no formato de ``courses_merge.json``."""
     with SessionLocal() as db:
         return _courses(db, None)
 
 
+# Controlada pela coluna ``painel``.
 @router.get("/catalog/export")
-def export_catalog(_: CurrentUser = Depends(require_admin)):
+def export_catalog(_: CurrentUser = Depends(require_admin_capability("admin_read"))):
     """Exporta áreas, trilhas e cursos num objeto só, com a data de geração."""
     with SessionLocal() as db:
         courses = _visible_courses(db, None)

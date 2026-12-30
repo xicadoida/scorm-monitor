@@ -301,6 +301,11 @@ class EventViewTests(ViewsTestCase):
         self.add(RoleGrant(student_code="professor", role="empresa",
                            event_id=self.event_ids["a"], created_by="mestre"))
         self.assertEqual(codes("professor"), ["curso-a", "curso-a2"])
+        # Sem ``freq`` no outro cargo, ele deixa de dar o evento inteiro.
+        for off, listed in ((["freq"], ["curso-a2"]), ([], ["curso-a", "curso-a2"])):
+            response = self.call("PUT", "/roles/permissions/empresa", "mestre", json={"off": off})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(codes("professor"), listed)
 
     def test_platform_lists_are_for_consulta_and_administrators(self):
         a, b = self.event_ids["a"], self.event_ids["b"]
@@ -359,7 +364,7 @@ class WriteTests(ViewsTestCase):
             "event_id": self.event_ids["a"], "module_id": 1, "part_id": self.part_ids["a"],
             "class_id": self.class_ids[0], "grant_id": self.grant_ids["empresa"],
             "logo_id": 1, "email": email_of("aluno_a"), "code": "T1", "session_id": 1,
-            "comment_id": 1, "rule": "lembrete_acesso",
+            "comment_id": 1, "rule": "lembrete_acesso", "role": "empresa",
         }
         found = []
         for route in self.app.routes:

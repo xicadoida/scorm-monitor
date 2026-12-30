@@ -403,6 +403,29 @@ def require_capability(capability: str):
     return dependency
 
 
+def has_admin_capability(current_user: CurrentUser, capability: str) -> bool:
+    """Diz se é mestre ou delegado com a capacidade em todos os ambientes.
+
+    O cargo continua exigido: consulta tem ``admin_read`` na plataforma sem ser
+    administrador, e o administrador de evento só alcança os eventos dele.
+    """
+    return current_user.is_admin and user_scope(current_user, capability).all_environments
+
+
+@lru_cache
+def require_admin_capability(capability: str):
+    """Devolve a dependência que aplica ``has_admin_capability``; 403 se falso.
+
+    Exemplo: ``_: CurrentUser = Depends(require_admin_capability("admin_write"))``.
+    """
+    def dependency(current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+        if not has_admin_capability(current_user, capability):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ADMIN_REQUIRED_DETAIL)
+        return current_user
+
+    return dependency
+
+
 def require_in_scope(scope: Scope, event_id: int | None, db=None) -> None:
     """Levanta 403 se o evento está fora do alcance; ``None`` é a plataforma.
 
@@ -426,7 +449,26 @@ def require_master(current_user: CurrentUser = Depends(get_current_user)) -> Cur
     return current_user
 
 
+_NOT_YOUR_DATA_DETAIL = "Você não tem acesso a estes dados."
+
+
 def require_self_or_admin(student_code: str, current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+    """A própria conta, ou mestre e delegado pelo cargo, sem olhar os poderes."""
     if current_user.is_admin or current_user.student_code == student_code:
         return current_user
-    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Você não tem acesso a estes dados.")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_NOT_YOUR_DATA_DETAIL)
+
+
+@lru_cache
+def require_self_or_admin_capability(capability: str):
+    """``require_self_or_admin`` em que o administrador também precisa do poder.
+
+    A própria conta passa sempre; para agir sobre outra, vale
+    ``has_admin_capability``. A rota precisa ter ``student_code`` no caminho.
+    """
+    def dependency(student_code: str, current_user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+        if current_user.student_code == student_code or has_admin_capability(current_user, capability):
+            return current_user
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_NOT_YOUR_DATA_DETAIL)
+
+    return dependency

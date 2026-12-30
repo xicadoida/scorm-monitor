@@ -39,6 +39,7 @@ O mestre vai poder tirar poderes de um cargo e devolvê-los depois, só até o t
 - 🤖 **`is_admin` passa a vir do cargo**, não de uma capacidade: hoje `_acts_as_admin` usa `admin_write` com alcance total, e retirar `editar` do delegado o deixaria sem `is_admin`, quebrando leituras (curso não publicado, abrir qualquer curso). Passa a valer: mestre, ou concessão válida de `admin_delegado`. Quem escreve é decidido pelas capacidades (Fase 05).
 - O mestre nunca é afetado por retiradas.
 - 🤖 Cada pedido autenticado lê as retiradas do banco (tabela pequena), como já lê as concessões, para valer na hora.
+- Decisão do usuário (30/12/2026): `backend/routes/role_views.py` ainda chama `capability_scopes` sem as retiradas. Isso é corrigido na **Fase 05**; **não é pendência desta fase** e não impede o `Status: implementada`.
 
 ## Depende de
 - nada (o Bloco 20, Fases 02 e 03, já está implementado)

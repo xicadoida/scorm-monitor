@@ -16,8 +16,7 @@
 }
 
 /* ---- Base ----
-   Vale para todo o painel; as regras com duas classes, adiante, passam por cima. A aba `Acessos e
-   perfis` e a seção `Cargos` (AdminPage.jsx) usam quase só isto, com as cores fixas de antes. */
+   Vale para todo o painel; as regras com duas classes, adiante, passam por cima. */
 
 .adm * {
   box-sizing: border-box;
@@ -55,32 +54,6 @@
 
 .adm table {
   min-width: 620px;
-}
-
-/* Só `Acessos e perfis` e `Cargos`: revogar, tabelas que rolam e listas recolhidas. */
-
-.adm button.danger-action {
-  border: 1px solid #fecdd3 !important;
-  background: #fff1f2 !important;
-  color: #b91c1c !important;
-}
-
-.adm .admin-table-wrap {
-  overflow-x: auto;
-}
-
-.adm details.admin-collapse {
-  padding: 0 16px;
-  border: 1px solid #dbe4ef;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.adm details.admin-collapse summary {
-  padding: 14px 0;
-  color: #152A47;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 /* ---- Barra ---- */
@@ -2271,5 +2244,531 @@
 @media (max-width: 1100px) {
   .adm .adm-rules {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Acessos e perfis ---- */
+
+.adm .adm-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.adm .adm-filters .adm-field {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Quatro números cabem numa linha já em 1024 px, sem sobrar um sozinho. */
+.adm .adm-stats--four {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.adm .adm-access-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 16px;
+}
+
+.adm .adm-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--adm-line);
+  color: var(--adm-navy);
+}
+
+.adm .adm-lines li:first-child {
+  border-top: 0;
+}
+
+.adm .adm-lines li > span {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-lines small,
+.adm .adm-lines time {
+  color: var(--adm-mut);
+  font-size: 13px;
+}
+
+.adm .adm-lines small {
+  display: block;
+}
+
+.adm .adm-collapse summary {
+  color: var(--adm-navy);
+  font: 700 16px/1.4 var(--adm-title-font);
+  cursor: pointer;
+}
+
+.adm .adm-collapse[open] summary {
+  margin-bottom: 12px;
+}
+
+.adm .adm-table td.adm-hash {
+  font-family: monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 800px) {
+  .adm .adm-access-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Acessos e perfis: o que cada cargo pode ---- */
+
+.adm .adm-perm-note {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--adm-yellow);
+  border-radius: 16px;
+  background: var(--adm-soft);
+  color: var(--adm-navy);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.adm .adm-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.adm .adm-perm-role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--adm-line);
+  border-radius: 20px;
+  color: var(--adm-navy);
+}
+
+.adm .adm-perm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 8px;
+}
+
+.adm .adm-perm-name {
+  margin: 0;
+  color: var(--adm-navy);
+  font: 700 15px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-perm-scope {
+  margin: 2px 0 0;
+  color: var(--adm-mut);
+  font-size: 13px;
+}
+
+.adm .adm-perm-count {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--adm-navy);
+  color: var(--adm-white);
+  font: 700 13px/18px var(--adm-title-font);
+}
+
+.adm .adm-perm-list {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-perm-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 41px;
+  padding: 8px 0;
+  border-top: 1px solid var(--adm-line);
+  font-size: 14px;
+}
+
+.adm .adm-perm-list li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-perm-list small {
+  display: block;
+  color: var(--adm-mut);
+  font-size: 12px;
+}
+
+.adm .adm-perm-locked,
+.adm .adm-perm-fixed {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--adm-mut);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.adm .adm-perm-locked svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.adm .adm-perm-switch {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--adm-line);
+}
+
+.adm .adm-perm-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--adm-white);
+  transition: left 0.15s;
+}
+
+.adm .adm-perm-switch[aria-checked='true'] {
+  background: var(--adm-navy);
+}
+
+.adm .adm-perm-switch[aria-checked='true']::after {
+  left: 21px;
+}
+
+.adm .adm-perm-switch[aria-disabled='true'],
+.adm .adm-perm-role .adm-btn[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.adm .adm-perm-switch:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-perm-table .adm-table {
+  min-width: 960px;
+  color: var(--adm-navy);
+  font-size: 13px;
+}
+
+.adm .adm-perm-table .adm-table th,
+.adm .adm-perm-table .adm-table td {
+  padding: 9px 8px;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+}
+
+.adm .adm-perm-table .adm-table tbody th {
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.adm .adm-perm-table .adm-table th:first-child {
+  text-align: left;
+}
+
+.adm .adm-perm-table th small {
+  display: block;
+  color: var(--adm-mut);
+  font: 500 12px/1.4 var(--lms-font);
+}
+
+.adm .adm-perm-table .adm-table .adm-perm-personal {
+  background: color-mix(in srgb, var(--adm-yellow) 24%, var(--adm-white));
+}
+
+.adm .adm-perm-table .adm-table td.adm-perm-no {
+  color: var(--adm-mut);
+}
+
+@media (max-width: 1023px) {
+  .adm .adm-perm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Acessos e perfis: conceder um cargo ---- */
+
+.adm .adm-grant {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+  gap: 0 18px;
+}
+
+.adm .adm-grant-full {
+  grid-column: 1 / -1;
+}
+
+.adm .adm-grant-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--adm-navy);
+  font: 600 14px/20px var(--lms-font);
+}
+
+.adm .adm-grant-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--adm-navy);
+}
+
+/* O `successText` do tema é claro demais sobre o cartão branco. */
+.adm .adm-grant-ok,
+.adm .adm-grant-error {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-grant-ok {
+  color: #15803d;
+}
+
+.adm .adm-course-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm .adm-course-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 14px;
+  border-radius: 999px;
+  background: var(--adm-soft);
+  color: var(--adm-navy);
+  font: 600 14px/20px var(--lms-font);
+  overflow-wrap: anywhere;
+}
+
+/* Sobre o fundo do balão, o realce padrão do `×` não aparece. */
+.adm .adm-course-chip .adm-unlink:hover {
+  background: var(--adm-white);
+}
+
+@media (max-width: 1023px) {
+  .adm .adm-grant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Acessos e perfis: pessoas e cargos ---- */
+
+.adm .adm-people .adm-table {
+  min-width: 720px;
+}
+
+.adm .adm-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm .adm-person-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--adm-yellow);
+  color: var(--adm-navy);
+  font: 700 14px/1 var(--adm-title-font);
+}
+
+.adm .adm-person-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-person-text small {
+  display: block;
+  color: var(--adm-mut);
+  font-size: 12px;
+}
+
+.adm .adm-person-name {
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--adm-navy);
+  font: 700 15px/20px var(--lms-font);
+  text-align: left;
+}
+
+.adm .adm-person-name:hover {
+  background: var(--adm-soft);
+  filter: none;
+  text-decoration: underline;
+}
+
+.adm .adm-person-name:focus-visible {
+  outline: 3px solid var(--adm-navy);
+  outline-offset: 2px;
+}
+
+.adm .adm-role-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm .adm-role-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 3px 6px 3px 12px;
+  border-radius: 999px;
+  background: var(--adm-soft);
+  color: var(--adm-navy);
+  font: 600 13px/18px var(--lms-font);
+}
+
+.adm .adm-role-tag:last-child:not(:has(button)) {
+  padding-right: 12px;
+}
+
+.adm .adm-role-tag--teacher {
+  box-shadow: inset 0 0 0 1.5px var(--adm-orange);
+}
+
+.adm .adm-role-tag--fixed {
+  padding-right: 12px;
+  background: var(--adm-navy);
+  color: var(--adm-white);
+}
+
+.adm .adm-role-tag .adm-unlink:hover {
+  background: var(--adm-white);
+}
+
+.adm .adm-revoke {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--adm-orange);
+  border-radius: 16px;
+  color: var(--adm-navy);
+}
+
+.adm .adm-revoke p {
+  flex: 1 1 260px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.adm .adm-revoke-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.adm .adm-role-heading {
+  margin: 20px 0 10px;
+  color: var(--adm-navy);
+  font: 700 16px/1.3 var(--adm-title-font);
+}
+
+.adm .adm-role-box {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: 16px;
+}
+
+.adm .adm-role-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.adm .adm-role-box-head .adm-role-tag {
+  padding-right: 12px;
+}
+
+.adm .adm-role-box .adm-revoke {
+  margin: 0 0 12px;
+}
+
+.adm .adm-role-note {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--adm-soft);
+  color: var(--adm-navy);
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .adm .adm-person-window .modal-overlay {
+    padding: 8px;
+  }
+
+  .adm .adm-person-window .modal-card {
+    width: 100%;
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .adm .adm-person-window .adm-window-body {
+    padding: 16px;
   }
 }

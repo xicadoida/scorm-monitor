@@ -9,7 +9,13 @@ from unittest.mock import patch
 from fastapi import HTTPException
 
 from access_control import MASTER, ROLE_PRIORITY, capability_scopes
-from auth_utils import get_current_user, require_admin, require_capability, require_master
+from auth_utils import (
+    get_current_user,
+    require_admin,
+    require_admin_capability,
+    require_capability,
+    require_master,
+)
 from models import (
     EVENT_ROLES,
     ROLES,
@@ -564,7 +570,10 @@ class DelegatedAdminTests(RolesHelpers):
 
     def test_other_roles_get_403_on_every_admin_route(self):
         tokens = {account: self.token(account) for account in NON_ADMINS}
-        closed = (require_admin, require_master)
+        closed = (require_admin, require_master, *(
+            require_admin_capability(name)
+            for name in ("admin_read", "admin_write", "manage_accounts")
+        ))
         scoped = (require_capability("admin_write"),)
         routes = [
             route for route in self.app.routes

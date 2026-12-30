@@ -27,7 +27,7 @@ from auth_utils import (
     is_admin_student,
     login_principal,
     login_rate_limit,
-    require_admin,
+    require_admin_capability,
 )
 from database import SessionLocal
 from email_service import send_email
@@ -527,11 +527,12 @@ def login(data: LoginRequest, request: Request):
         db.close()
 
 
+# Controlada pela coluna ``painel``.
 @router.post("/auth/switch-event")
 def switch_event(
     data: SwitchEventRequest,
     request: Request,
-    current_user: CurrentUser = Depends(require_admin),
+    current_user: CurrentUser = Depends(require_admin_capability("admin_read")),
 ):
     """Emite um novo token do administrador no ambiente escolhido.
 

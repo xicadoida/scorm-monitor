@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/montserrat'
 import '/src/styles/lmsFont.css'
 import App from '/src/App.jsx'
+import { permissionMatrix, permissionRole } from './permissions-matrix.js'
 
 // Painel por cargo sobre uma API fictícia que recusa com 403 o que a real recusa.
 // `?role=master|delegate|eventAdmin|viewer|mixed|professor|student|revoked` (`mixed` administra o
@@ -25,6 +26,13 @@ import App from '/src/App.jsx'
 // `/email-rules` é uma imitação com o que a tela `Regras automáticas` usa (adminRegras.browser.mjs): o
 // texto próprio e o liga/desliga valem até recarregar, `{trilha}` é recusada no evento e `{evento}` no
 // IAClube, e o HTML da prévia não é o do e-mail de verdade.
+// `/roles/permissions` é lido por mestre e delegado e gravado só pelo mestre; o gravado vale até
+// recarregar. `&refuse=perm` recusa a gravação com 422 (rolePermissions.browser.mjs).
+// `POST /roles` recusa com 409 o cargo repetido no mesmo evento; `&grant=1` acrescenta cursos com
+// acento nos dois eventos e um desativado (grantRole.browser.mjs).
+// Como na API, `PATCH /roles/{id}` com cargo ou evento novo devolve concessão de id novo, e
+// `/roles/masters` lista o mestre (`Mestre Teste`). `&people=1` começa com três concessões, de Ana e de
+// Bruno (peopleRoles.browser.mjs).
 const params = new URLSearchParams(location.search)
 const role = params.get('role') || 'master'
 const grant = (name, eventId = null) => ({
@@ -180,8 +188,35 @@ function writeTrack(code, data) {
   applyTrack(code, data)
 }
 for (const [code, data] of Object.entries(written)) applyTrack(code, data)
+if (params.has('grant')) {
+  const course = (id, code, title, eventId, active = true) => ({ id, course_code: code, title, active, event_id: eventId, passing_score: 80, tool: '' })
+  courses.push(
+    course(21, 'E1', 'Ética em IA', 7), course(22, 'P1', 'Introdução à Programação', 7),
+    course(23, 'X1', 'Ética desativada', 7, false), course(24, 'E2', 'Ética no Evento Dois', 8),
+  )
+}
+const removed = {}
 let grants = []
 let nextGrant = 1
+const eventName = id => ({ 7: 'Evento Um', 8: 'Evento Dois' })[id] ?? null
+const PEOPLE = [
+  { student_code: 'ALU1', name: 'Ana Teste', email: 'ana@exemplo.invalid' },
+  { student_code: 'ALU2', name: 'Bruno Dois', email: 'bruno@exemplo.invalid' },
+]
+function addGrant(person, role, eventId = null, attendance = false, codes = []) {
+  grants.push({
+    id: nextGrant++, ...person, role, event_id: eventId, event_name: eventName(eventId),
+    can_mark_attendance: attendance, course_codes: codes,
+  })
+  return grants.at(-1)
+}
+const hasGrant = (code, role, eventId) => grants.some(item => item.student_code === code && item.role === role && item.event_id === eventId)
+const repeated = () => Response.json({ success: false, message: 'Esta pessoa já tem este cargo.' }, { status: 409 })
+if (params.has('people')) {
+  addGrant(PEOPLE[0], 'professor', 7, true, ['C1'])
+  addGrant(PEOPLE[0], 'consulta')
+  addGrant(PEOPLE[1], 'empresa', 7)
+}
 
 const accessLog = []
 const ipHashes = []
@@ -289,18 +324,47 @@ window.fetch = async (resource, options = {}) => {
 
   if (path.startsWith('/events/slug/')) return Response.json({ success: false })
   if (path === '/roles/me') return Response.json(SERVER)
+  if (path === '/roles/permissions' && method === 'GET') {
+    return ['master', 'delegate'].includes(role) ? Response.json(permissionMatrix(removed)) : forbid(path)
+  }
+  if (path.startsWith('/roles/permissions/')) {
+    if (role !== 'master' || method !== 'PUT') return forbid(path)
+    if (params.get('refuse') === 'perm') {
+      return Response.json({ success: false, message: 'Ligue primeiro «Ver o painel».' }, { status: 422 })
+    }
+    const target = path.split('/')[3]
+    removed[target] = body.off
+    return Response.json({ success: true, role: permissionRole(target, body.off) })
+  }
   if (path === '/roles' || path.startsWith('/roles/')) {
     if (role !== 'master') return forbid(path)
+    if (path === '/roles/masters') {
+      return Response.json([{ student_code: 'MST', name: 'Mestre Teste', email: 'mestre@exemplo.invalid' }])
+    }
     const id = Number(path.split('/')[2])
     if (method === 'GET') return Response.json(grants)
-    if (method === 'DELETE') grants = grants.filter(item => item.id !== id)
-    if (method === 'PATCH') grants = grants.map(item => (item.id === id ? { ...item, ...body } : item))
+    if (method === 'DELETE') {
+      grants = grants.filter(item => item.id !== id)
+      return Response.json({ success: true, message: 'Cargo revogado.' })
+    }
+    if (method === 'PATCH') {
+      const current = grants.find(item => item.id === id)
+      const nextRole = body.role ?? current.role
+      const eventId = 'event_id' in body ? body.event_id : current.event_id
+      if (nextRole === current.role && eventId === current.event_id) {
+        Object.assign(current, body)
+        return Response.json({ success: true, grant: { ...current } })
+      }
+      if (hasGrant(current.student_code, nextRole, eventId)) return repeated()
+      grants = grants.filter(item => item.id !== id)
+      const person = { student_code: current.student_code, name: current.name, email: current.email }
+      return Response.json({ success: true, grant: addGrant(person, nextRole, eventId, Boolean(body.can_mark_attendance), body.course_codes || []) })
+    }
     if (method === 'POST') {
-      grants.push({
-        id: nextGrant++, student_code: 'ALU1', name: 'Ana Teste', email: 'ana@exemplo.invalid',
-        role: body.role, event_id: body.event_id ?? null, event_name: body.event_id ? 'Evento Um' : null,
-        can_mark_attendance: Boolean(body.can_mark_attendance), course_codes: body.course_codes || [],
-      })
+      const person = PEOPLE.find(item => item.student_code === body.student_code || item.email === body.email) ?? PEOPLE[0]
+      if (hasGrant(person.student_code, body.role, body.event_id ?? null)) return repeated()
+      const added = addGrant(person, body.role, body.event_id ?? null, Boolean(body.can_mark_attendance), body.course_codes || [])
+      return Response.json({ success: true, grant: added })
     }
     return Response.json({ success: true })
   }

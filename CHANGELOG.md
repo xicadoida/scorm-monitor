@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-29 · Bloco 21 implementado: baixar o pacote SCORM publicado
+## 2026-12-30 · Bloco 22 implementado: poderes por cargo e aba Acessos e perfis
 **Estado:** pendente
+
+O mestre tira e devolve poderes de cada cargo, concede cargo e administra pessoas e cargos na aba `Acessos e perfis`. Este commit traz as Fases 03 a 10 (01 e 02 entraram em d4839c7): 04 APROVADO, as demais APROVADO COM RESSALVAS. Backend com 903 testes e frontend com 675; testes de navegador só no Chrome, porque não há Edge. **Ver antes de publicar:** com `Dado pessoal` desligado a API ainda devolve e-mails ao delegado, e um delegado sem poderes ainda grava sessão e inscreve outro aluno (detalhes em `_plan/Verificacao/Bloco_22/`, Fases 05 e 09). Nada publicado: rodar `migrate_add_role_permission_removals.py` antes da API nova (VPS: ver Bloco X); o frontend vai depois, à mão.
+
+```
+git add CHANGELOG.md backend/auth_utils.py backend/routes/auth.py backend/routes/catalog_contract.py backend/routes/events.py backend/routes/role_views.py backend/routes/roles.py backend/routes/students.py backend/schemas.py backend/tests/test_role_views.py backend/tests/test_roles.py backend/tests/test_admin_powers.py backend/tests/test_role_permissions.py src/components/admin/ src/pages/AdminPage.jsx src/pages/admin/AcessosTab.jsx src/utils/grantForm.js src/utils/permissions.js src/utils/roleGroups.js tests/frontend/ _plan/Implementacao/Bloco_22/ _plan/Retorno/Bloco_22/ _plan/Verificacao/Bloco_22/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: poderes por cargo e aba Acessos e perfis (Bloco 22)
+
+- o mestre tira e devolve poderes de cada cargo, ate o padrao de fabrica
+- rotas de administrador passam a obedecer aos poderes retirados
+- aba com conceder cargo, matriz de poderes e pessoas e cargos
+- migracao das retiradas vai antes da API nova; frontend depois"
+git push
+```
+
+---
+
+## 2026-12-29 · Bloco 21 implementado: baixar o pacote SCORM publicado
+**Estado:** commitado (d16c886)
 
 O mestre baixa o `.zip` do que está no ar, pela janela do curso, pela edição e pela aula (`GET /courses/{course_code}/package`). Fase 03 APROVADO COM RESSALVAS e Fase 04 APROVADO; 01 e 02 dispensadas. Backend com 888 testes e frontend com 652. Nada publicado: backend antes do frontend, sem migração (VPS: ver Bloco X).
 

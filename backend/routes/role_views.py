@@ -54,7 +54,7 @@ def _visible_courses(db, current_user: CurrentUser, event_id: int) -> list:
     """Cursos ativos e publicados do evento que quem pede acompanha, por título.
 
     A lista de cursos do professor só restringe quando nenhum outro cargo dele dá
-    o progresso do evento inteiro.
+    o progresso do evento inteiro, já descontadas as colunas retiradas desse cargo.
     """
     query = db.query(Course).filter(
         Course.event_id == event_id,
@@ -62,7 +62,9 @@ def _visible_courses(db, current_user: CurrentUser, event_id: int) -> list:
         Course.publication == PUBLISHED,
     )
     other_grants = [grant for grant in current_user.grants if grant.role != "professor"]
-    whole_event = capability_scopes(current_user.is_master, other_grants)["progress_read"]
+    whole_event = capability_scopes(
+        current_user.is_master, other_grants, current_user.removals,
+    )["progress_read"]
     if not whole_event.allows(event_id):
         assigned = teacher_courses(current_user.grants).get(event_id)
         if assigned is not None:

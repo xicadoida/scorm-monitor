@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import AdminPage from '/src/pages/AdminPage.jsx'
+import { permissionMatrix } from './permissions-matrix.js'
 
 // Dados fictícios; nenhuma requisição chega ao backend real.
 // `?courses=1` cadastra cursos, um deles arquivado (search.browser.mjs).
@@ -18,6 +19,7 @@ window.fetch = async url => {
   if (path.pathname.endsWith('/admin/insights/profile-stats')) return Response.json({ by_person_type: { pf: 3 }, by_event: [] })
   if (path.pathname.endsWith('/admin/insights/access-log')) return Response.json({ entries: [] })
   if (path.pathname.endsWith('/admin/insights/ip-activity')) return Response.json({ hashes: [] })
+  if (path.pathname.endsWith('/roles/permissions')) return Response.json(permissionMatrix())
   if (path.pathname.endsWith('/events')) return Response.json([{ id: 12, name: 'Evento fictício' }])
   if (path.pathname.endsWith('/courses')) return Response.json(courses)
   if (path.pathname.includes('/email-rules/')) return Response.json({ count: 0, will_send: 0, remaining: 0 })

@@ -37,7 +37,7 @@ from schemas import (
 from auth_utils import (
     CurrentUser,
     get_current_user,
-    require_admin,
+    require_admin_capability,
     require_capability,
     require_in_scope,
 )
@@ -210,8 +210,9 @@ async def _host_upload(event_id, kind, label, file, current_user):
         raise ImageValidationError(f"Não foi possível enviar {label}: {error}") from error
 
 
+# Controlada pela coluna ``editar``.
 @router.post("/events")
-def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admin)):
+def create_event(data: EventCreateRequest, _: CurrentUser = Depends(require_admin_capability("admin_write"))):
     try:
         logo_url = _clean_image_link(data.logo_url, "Logo")
         icon_url = _clean_image_link(data.icon_url, "Ícone")
@@ -511,8 +512,9 @@ def delete_event_footer_logo(
     return {"success": True, "footer_logos": footer_logos}
 
 
+# Controlada pela coluna ``editar``.
 @router.delete("/events/{event_id}")
-def delete_event(event_id: int, _: CurrentUser = Depends(require_admin)):
+def delete_event(event_id: int, _: CurrentUser = Depends(require_admin_capability("admin_write"))):
     db = SessionLocal()
     event = db.query(Event).filter(Event.id == event_id).first()
     if not event or not event.active:

@@ -1,10 +1,11 @@
 // Executar com Vite local e playwright-core; não acessa serviços externos.
-// Uso: node tests/frontend/adminRoles.browser.mjs <playwright-core/index.mjs> <url do Vite>
+// Uso: node tests/frontend/adminRoles.browser.mjs <playwright-core/index.mjs> <url do Vite> [pasta das capturas]
 import assert from 'node:assert/strict'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 const { chromium } = await import(pathToFileURL(process.argv[2]).href)
+const shots = process.argv[4]
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
@@ -71,7 +72,47 @@ try {
   }
   const closeCourse = () => page.getByRole('dialog').getByRole('button', { name: 'Fechar', exact: true }).last().click()
 
-  // ── Mestre: tudo como antes, mais a seção Cargos ────────────────────
+  // Aba Acessos e perfis: os blocos de permissões ficam abaixo dos indicadores.
+  const INSIGHTS = ['Cadastros', 'Perfis de cadastro', 'Cadastros por evento', 'Últimos acessos']
+  const GRANT = 'Conceder um cargo'
+  const MATRIX = 'O que cada cargo pode'
+  const PEOPLE = 'Pessoas e cargos'
+  const cardOf = title => page.locator('.adm-card', { has: page.getByRole('heading', { level: 2, name: title, exact: true }) })
+  // Indicadores e cartões na ordem do documento (o primeiro número, `Cadastros`, representa a faixa).
+  const blocks = () => page.evaluate(() => [...document.querySelectorAll('.adm main .adm-stats, .adm main h2.adm-card-title')]
+    .map(node => node.matches('h2') ? node.textContent : 'Cadastros'))
+  const openAccessTab = async () => {
+    await tab('Acessos e perfis')
+    await page.getByRole('heading', { level: 1, name: 'Acessos e perfis', exact: true }).waitFor()
+    await page.getByText('Logins bem-sucedidos', { exact: true }).waitFor()
+  }
+  // Em cada largura: sem rolagem lateral da página, nenhum bloco em cima de outro nem fora da tela,
+  // e nenhum pedido recusado com 403.
+  const fits = async who => {
+    for (const width of [1280, 1024, 500]) {
+      await page.setViewportSize({ width, height: 900 })
+      const problems = await page.evaluate(() => {
+        const nodes = [...document.querySelector('.adm main').children].filter(node => node.getBoundingClientRect().height > 0)
+        const found = []
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) found.push('rolagem lateral')
+        nodes.forEach((node, index) => {
+          const box = node.getBoundingClientRect()
+          if (box.left < -0.5 || box.right > document.documentElement.clientWidth + 0.5) found.push(`fora da tela: ${index}`)
+          if (index > 0 && box.top < nodes[index - 1].getBoundingClientRect().bottom - 0.5) found.push(`sobreposto: ${index}`)
+        })
+        return found
+      })
+      assert.deepEqual(problems, [], `${who} em ${width}`)
+      if (shots) await page.screenshot({ path: `${shots}/acessos-${who}-${width}.png`, fullPage: true })
+    }
+    await page.setViewportSize({ width: 1280, height: 900 })
+    assert.deepEqual(await forbidden(), [], who)
+    assert.equal(await page.locator('.adm main [role=alert]').count(), 0, who)
+  }
+  const rolePaths = async () => (await requests()).filter(item => item.path === '/roles' || item.path.startsWith('/roles/'))
+    .map(item => item.path).filter(path => path !== '/roles/me')
+
+  // ── Mestre: tudo como antes, mais os blocos de permissões ───────────
   await open('role=master')
   await dock.getByRole('group', { name: 'Ambiente' }).waitFor({ timeout: 8000 })
   await dock.getByRole('button', { name: 'Evento Um', exact: true }).waitFor()
@@ -103,11 +144,18 @@ try {
     await button('Visualizar ambiente').waitFor()
     await closeCourse()
   }
-  await tab('Acessos e perfis')
-  await heading('Cargos').waitFor()
-  console.log('PASS: mestre vê todas as abas, a seção Cargos e a troca de ambiente')
+  // `grant=1` dá ao Evento Um mais cursos para o professor, sem mexer na aba Cursos vista acima.
+  await openPanel('role=master&grant=1')
+  await openAccessTab()
+  for (const title of [GRANT, MATRIX, PEOPLE]) await cardOf(title).waitFor()
+  await page.getByRole('article', { name: 'Empresa', exact: true }).waitFor()
+  assert.deepEqual(await blocks(), [...INSIGHTS, GRANT, MATRIX, PEOPLE])
+  const tops = await Promise.all([page.locator('.adm-stats'), page.locator('.adm-access-columns'), cardOf(GRANT), cardOf(MATRIX), cardOf(PEOPLE)]
+    .map(async locator => (await locator.boundingBox()).y))
+  assert.deepEqual(tops, [...tops].sort((one, other) => one - other))
+  assert.equal(await heading('Cargos').count(), 0)
+  console.log('PASS: mestre vê os indicadores e, abaixo, Conceder, matriz e Pessoas e cargos; troca de ambiente')
 
-  const grantRow = label => page.getByRole('row').filter({ has: page.getByRole('cell', { name: label, exact: true }) })
   const cases = [
     ['admin_delegado', 'Administrador delegado', false],
     ['admin_evento', 'Administrador de evento', true],
@@ -115,42 +163,59 @@ try {
     ['empresa', 'Empresa', true],
     ['consulta', 'Consulta', false],
   ]
+  const grantCard = cardOf(GRANT)
+  const people = cardOf(PEOPLE)
+  const ana = people.locator('tbody tr', { has: page.locator('.adm-person-name', { hasText: 'Ana Teste' }) })
+  const tagName = (label, needsEvent) => needsEvent ? `${label} · Evento Um` : label
   for (const [value, label, needsEvent] of cases) {
-    await page.getByLabel('E-mail ou código da pessoa').fill('ana@exemplo.invalid')
-    await page.getByLabel(/^Cargo/).selectOption(value)
-    assert.equal(await page.getByLabel(/^Evento do cargo/).count(), needsEvent ? 1 : 0)
-    assert.equal(await page.getByLabel('Lança frequência').count(), value === 'professor' ? 1 : 0)
-    if (needsEvent) await page.getByLabel(/^Evento do cargo/).selectOption('7')
+    await grantCard.getByLabel('Pessoa (e-mail ou código)').fill('ana@exemplo.invalid')
+    await grantCard.getByLabel(/^Cargo/).selectOption(value)
+    assert.equal(await grantCard.getByLabel(/^Evento/).count(), needsEvent ? 1 : 0)
+    assert.equal(await grantCard.getByLabel(/^Liberar para lançar frequência/).count(), value === 'professor' ? 1 : 0)
+    if (needsEvent) await grantCard.getByLabel(/^Evento/).selectOption('7')
     if (value === 'professor') {
-      await page.getByLabel('Lança frequência').check()
-      await page.getByLabel('Curso do evento').check()
+      await grantCard.getByLabel(/^Liberar para lançar frequência/).check()
+      await grantCard.getByLabel('Cursos que ele acompanha e comenta').fill('curso do')
+      await page.keyboard.press('Enter')
     }
-    await button('Conceder cargo').click()
-    await grantRow(label).waitFor()
+    await grantCard.getByRole('button', { name: 'Conceder cargo', exact: true }).click()
+    await people.getByRole('button', { name: `Revogar ${tagName(label, needsEvent)} de Ana Teste`, exact: true }).waitFor()
     const body = (await sent('POST', '/roles')).body
     assert.equal(body.role, value)
     assert.equal(body.event_id, needsEvent ? 7 : undefined)
     assert.equal(body.email, 'ana@exemplo.invalid')
     if (value === 'professor') assert.deepEqual([body.can_mark_attendance, body.course_codes], [true, ['C1']])
   }
-  console.log('PASS: mestre concede os cinco cargos')
+  assert.equal(await ana.locator('.adm-role-tag').count(), 5)
+  console.log('PASS: mestre concede os cinco cargos, que aparecem em Pessoas e cargos')
 
-  await grantRow('Professor').getByRole('button', { name: 'Editar' }).click()
-  await page.getByLabel('Lança frequência').uncheck()
-  await page.getByLabel('Curso do evento').uncheck()
-  await button('Salvar cargo').click()
-  assert.deepEqual((await sent('PATCH', '/roles/3')).body, { can_mark_attendance: false, course_codes: [] })
-  await grantRow('Professor').getByRole('cell', { name: 'Todos do evento' }).waitFor()
-  assert.equal(await page.getByRole('button', { name: 'Editar', exact: true }).count(), 1)
+  await people.getByRole('button', { name: 'Ana Teste', exact: true }).click()
+  const teacher = page.getByRole('dialog').getByRole('region', { name: 'Professor · Evento Um', exact: true })
+  await teacher.getByLabel('Liberado para lançar frequência').uncheck()
+  await teacher.getByRole('button', { name: 'Tirar Curso do evento' }).click()
+  await teacher.getByLabel('Cursos que ele acompanha e comenta').fill('etica')
+  await page.keyboard.press('Enter')
+  await teacher.getByLabel('Cursos que ele acompanha e comenta').fill('programacao')
+  await page.keyboard.press('Enter')
+  await teacher.getByRole('button', { name: 'Salvar mudança' }).click()
+  await teacher.getByRole('status').filter({ hasText: 'Detalhes salvos.' }).waitFor()
+  assert.deepEqual((await sent('PATCH', '/roles/3')).body, { can_mark_attendance: false, course_codes: ['E1', 'P1'] })
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  await ana.getByRole('cell').nth(2).filter({ hasText: '2 cursos' }).waitFor()
+  assert.doesNotMatch(await ana.getByRole('cell').nth(2).textContent(), /lança frequência/)
   console.log('PASS: mestre altera frequência e cursos do professor')
+  await fits('mestre')
+  console.log('PASS: a aba do mestre fecha em 1280, 1024 e 500 px, sem sobreposição nem 403')
 
-  for (const [index, [, label]] of cases.entries()) {
-    await grantRow(label).getByRole('button', { name: 'Revogar' }).click()
+  for (const [index, [, label, needsEvent]] of cases.entries()) {
+    const cross = people.getByRole('button', { name: `Revogar ${tagName(label, needsEvent)} de Ana Teste`, exact: true })
+    await cross.click()
+    await people.getByRole('alertdialog').getByRole('button', { name: 'Revogar', exact: true }).click()
     await sent('DELETE', `/roles/${index + 1}`)
-    await grantRow(label).waitFor({ state: 'detached' })
-    assert.match(dialogs.at(-1), /Revogar o cargo/)
+    await cross.waitFor({ state: 'detached' })
   }
-  await page.getByText('Nenhum cargo concedido.').waitFor()
+  await ana.waitFor({ state: 'detached' })
   assert.deepEqual(await forbidden(), [])
   console.log('PASS: mestre revoga os cinco cargos, com confirmação')
 
@@ -170,12 +235,13 @@ try {
   await tab('Cursos')
   await noCourseFiles()
   await closeCourse()
-  await tab('Acessos e perfis')
-  await page.getByRole('heading', { level: 2, name: 'Acessos e perfis', exact: true }).waitFor()
-  assert.equal(await heading('Cargos').count(), 0)
-  assert.equal((await requests()).some(item => item.path === '/roles'), false)
-  assert.deepEqual(await forbidden(), [])
-  console.log('PASS: delegado sem a seção Cargos; conta protegida mostra a recusa da API')
+  await openAccessTab()
+  await cardOf(MATRIX).getByRole('table').waitFor()
+  assert.deepEqual(await blocks(), [...INSIGHTS, MATRIX])
+  assert.equal(await cardOf(MATRIX).locator('input, select, button, [role=switch]').count(), 0)
+  assert.deepEqual([...new Set(await rolePaths())], ['/roles/permissions'])
+  await fits('delegado')
+  console.log('PASS: delegado vê só a matriz em tabela abaixo dos indicadores; conta protegida mostra a recusa da API')
 
   // ── Administrador de evento ─────────────────────────────────────────
   await open('role=eventAdmin')
@@ -241,10 +307,10 @@ try {
   await button('Salvar evento').waitFor()
   await button('Cancelar').click()
   await closeCourse()
-  await tab('Acessos e perfis')
-  await page.getByRole('heading', { level: 2, name: 'Acessos e perfis', exact: true }).waitFor()
-  assert.equal(await heading('Cargos').count(), 0)
-  assert.deepEqual(await forbidden(), [])
+  await openAccessTab()
+  assert.deepEqual(await blocks(), INSIGHTS)
+  assert.deepEqual(await rolePaths(), [])
+  await fits('admin-evento')
   await backToStudent()
   await dock.getByRole('button', { name: 'Relatório' }).click()
   await page.getByRole('cell', { name: 'ana@exemplo.invalid' }).waitFor({ timeout: 5000 })
@@ -257,6 +323,8 @@ try {
   assert.equal(await dock.getByRole('group', { name: 'Ambiente' }).count(), 0)
   await openPanel('role=viewer')
   assert.deepEqual(await tabs(), ALL.slice(0, 6))
+  assert.equal(await page.locator('.adm-menu-item', { hasText: 'Acessos e perfis' }).count(), 0)
+  assert.deepEqual(await rolePaths(), [])
   assert.equal((await chip('Evento Um').textContent()).trim(), 'Evento Um 1')
   const enabledControls = () => page.evaluate(() => [...document.querySelectorAll('.adm main input, .adm main select, .adm main textarea, .adm main button')]
     .filter(node => !node.matches(':disabled') && !node.closest('nav') && !node.matches('.adm-course:not(.adm-track), .adm-event') && !node.closest('header, .adm-search, .adm-chips') && !node.matches('.adm-link'))

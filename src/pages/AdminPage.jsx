@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest, fetchPanelAccount, panelAccess } from '../utils/roles'
+import { fetchPanelAccount, panelAccess } from '../utils/roles'
 import AdminShell from '../components/admin/AdminShell'
 import AdminSearch from '../components/admin/AdminSearch'
 import InicioTab from './admin/InicioTab'
@@ -12,6 +12,7 @@ import TurmasTab from './admin/TurmasTab'
 import EventosTab from './admin/EventosTab'
 import FrequenciaTab from './admin/FrequenciaTab'
 import RegrasTab from './admin/RegrasTab'
+import AcessosTab from './admin/AcessosTab'
 import { attentionItems, canRemind, fetchHomeData, newMenuItems, runAccessReminder, searchPanel, seesTracks } from '../utils/adminHome'
 
 /** Texto da recusa da API (`message` das rotas ou `detail` dos 403, 404 e 409). */
@@ -66,180 +67,6 @@ function fromViewStudent(student) {
   }
 }
 
-const EMPTY_GRANT_FORM = {
-  person: "",
-  role: "admin_delegado",
-  event_id: "",
-  can_mark_attendance: false,
-  course_codes: []
-}
-
-/**
- * Seção Cargos, só do mestre: lista, concede, altera (professor) e revoga.
- * @param {object} props
- * @param {string} props.API_URL base da API
- * @param {Array<object>} props.events resposta de GET /events
- * @param {Array<object>} props.courses resposta de GET /courses
- */
-function RolesSection({ API_URL, events, courses }) {
-  const [grants, setGrants] = useState([])
-  const [form, setForm] = useState(EMPTY_GRANT_FORM)
-  // Concessão de professor em alteração; a API só deixa mudar frequência e cursos.
-  const [editing, setEditing] = useState(null)
-  const [loadError, setLoadError] = useState("")
-
-  async function loadGrants() {
-    try {
-      const response = await fetch(`${API_URL}/roles`)
-      const data = await response.json()
-      if (!response.ok || !Array.isArray(data)) throw new Error(apiMessage(data, ""))
-      setGrants(data)
-      setLoadError("")
-    } catch (error) {
-      setLoadError(error.message || "Não foi possível carregar os cargos.")
-    }
-  }
-
-  useEffect(() => {
-    // Carrega a lista externa ao montar; os setters seguem a resposta HTTP.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadGrants()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const needsEvent = EVENT_ROLES.includes(form.role)
-  const isTeacher = form.role === "professor"
-  const openEvents = events.filter(event => event.active !== false && !event.archived_at)
-  const eventCourses = courses.filter(course =>
-    String(course.event_id) === String(form.event_id) &&
-    (course.active || form.course_codes.includes(course.course_code))
-  )
-  const courseTitle = code => courses.find(course => course.course_code === code)?.title || code
-
-  function closeForm() {
-    setEditing(null)
-    setForm(EMPTY_GRANT_FORM)
-  }
-
-  function editGrant(grant) {
-    setEditing(grant)
-    setForm({
-      person: grant.email || grant.student_code,
-      role: grant.role,
-      event_id: String(grant.event_id),
-      can_mark_attendance: grant.can_mark_attendance,
-      course_codes: grant.course_codes
-    })
-  }
-
-  async function saveGrant(e) {
-    e.preventDefault()
-    if (!editing && !form.person.trim()) {
-      alert("Informe o e-mail ou o código da pessoa.")
-      return
-    }
-    if (!editing && needsEvent && !form.event_id) {
-      alert("Selecione o evento do cargo.")
-      return
-    }
-    const data = await sendWrite(
-      editing ? `${API_URL}/roles/${editing.id}` : `${API_URL}/roles`,
-      {
-        method: editing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editing
-          ? { can_mark_attendance: form.can_mark_attendance, course_codes: form.course_codes }
-          : buildGrantRequest(form))
-      },
-      "Não foi possível salvar o cargo."
-    )
-    if (!data) return
-    closeForm()
-    loadGrants()
-  }
-
-  async function revokeGrant(grant) {
-    const where = grant.event_name ? ` no evento "${grant.event_name}"` : ""
-    if (!window.confirm(`Revogar o cargo ${ROLE_LABELS[grant.role]} de "${grant.name || grant.student_code}"${where}?`)) return
-    const data = await sendWrite(`${API_URL}/roles/${grant.id}`, { method: "DELETE" }, "Não foi possível revogar o cargo.")
-    if (!data) return
-    if (editing?.id === grant.id) closeForm()
-    loadGrants()
-  }
-
-  return (
-    <div style={containerStyle}>
-      <h2>Cargos</h2>
-      <p style={{ color: "#64748b", marginTop: 0 }}>Concede cargos a contas já cadastradas. A revogação vale na hora.</p>
-
-      <form onSubmit={saveGrant} style={subsectionStyle}>
-        <h3 style={subsectionTitle}>{editing ? `Alterar cargo de ${editing.name || editing.student_code}` : "Conceder cargo"}</h3>
-        <label style={labelStyle}>E-mail ou código da pessoa
-          <input value={form.person} disabled={Boolean(editing)} onChange={e => setForm({ ...form, person: e.target.value })} style={inputStyle} />
-        </label>
-        <label style={labelStyle}>Cargo
-          <select value={form.role} disabled={Boolean(editing)} onChange={e => setForm({ ...form, role: e.target.value, event_id: "", can_mark_attendance: false, course_codes: [] })} style={inputStyle}>
-            {Object.entries(ROLE_LABELS).map(([role, label]) => <option key={role} value={role}>{label}</option>)}
-          </select>
-        </label>
-        {needsEvent && (
-          <label style={labelStyle}>Evento do cargo
-            <select value={form.event_id} disabled={Boolean(editing)} onChange={e => setForm({ ...form, event_id: e.target.value, course_codes: [] })} style={inputStyle}>
-              <option value="">Selecione o evento</option>
-              {(editing ? events : openEvents).map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
-            </select>
-          </label>
-        )}
-        {isTeacher && <>
-          <label style={{ display: "block", marginBottom: "12px" }}>
-            <input type="checkbox" checked={form.can_mark_attendance} onChange={e => setForm({ ...form, can_mark_attendance: e.target.checked })} />
-            {" "}Lança frequência
-          </label>
-          {form.event_id && (
-            <div style={{ marginBottom: "12px" }}>
-              <p style={{ color: "#64748b", fontSize: "13px", margin: "0 0 6px" }}>Cursos do professor (nenhum marcado = todos os do evento)</p>
-              {eventCourses.length === 0 && <span style={{ color: "#64748b", fontSize: "13px" }}>Este evento não tem curso.</span>}
-              {eventCourses.map(course => (
-                <label key={course.course_code} style={{ display: "block", padding: "3px 0" }}>
-                  <input
-                    type="checkbox"
-                    checked={form.course_codes.includes(course.course_code)}
-                    onChange={e => setForm({ ...form, course_codes: e.target.checked ? [...form.course_codes, course.course_code] : form.course_codes.filter(code => code !== course.course_code) })}
-                  />
-                  {" "}{course.title}
-                </label>
-              ))}
-            </div>
-          )}
-        </>}
-        <button type="submit">{editing ? "Salvar cargo" : "Conceder cargo"}</button>
-        {editing && <button type="button" onClick={closeForm} style={{ marginLeft: "8px" }}>Cancelar alteração</button>}
-      </form>
-
-      {loadError && <p role="alert" style={{ color: "#b91c1c" }}>{loadError}</p>}
-
-      {grants.length === 0 ? <p style={{ color: "#64748b" }}>Nenhum cargo concedido.</p> : (
-        <div className="admin-table-wrap"><table style={{ ...tableStyle, marginTop: "16px" }}>
-          <thead><tr><th style={th}>Pessoa</th><th style={th}>Cargo</th><th style={th}>Evento</th><th style={th}>Lança frequência</th><th style={th}>Cursos</th><th style={th}>Ações</th></tr></thead>
-          <tbody>{grants.map(grant => (
-            <tr key={grant.id}>
-              <td style={td}>{grant.name || grant.student_code}{grant.email && <><br /><small>{grant.email}</small></>}</td>
-              <td style={td}>{ROLE_LABELS[grant.role] || grant.role}</td>
-              <td style={td}>{grant.event_name || "—"}</td>
-              <td style={td}>{grant.role === "professor" ? (grant.can_mark_attendance ? "Sim" : "Não") : "—"}</td>
-              <td style={td}>{grant.role === "professor" ? (grant.course_codes.map(courseTitle).join(", ") || "Todos do evento") : "—"}</td>
-              <td style={td}>
-                {grant.role === "professor" && <button type="button" onClick={() => editGrant(grant)} style={{ marginRight: "8px" }}>Editar</button>}
-                <button type="button" className="danger-action" onClick={() => revokeGrant(grant)}>Revogar</button>
-              </td>
-            </tr>
-          ))}</tbody>
-        </table></div>
-      )}
-    </div>
-  )
-}
-
 /**
  * Painel do administrador (início, alunos, cursos, turmas, frequência, eventos, acessos, regras).
  * @param {object} props
@@ -286,20 +113,6 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   // Sessões, trilhas e contagem do lembrete (ver `fetchHomeData`); null enquanto carregam.
   const [homeData, setHomeData] = useState(null)
   const [sendingReminder, setSendingReminder] = useState(false)
-
-  const [insightsFilters, setInsightsFilters] = useState({
-    start_date: "",
-    end_date: "",
-    event_id: "",
-    person_type: "",
-    success: ""
-  })
-  const [insightsSummary, setInsightsSummary] = useState(null)
-  const [profileStats, setProfileStats] = useState(null)
-  const [accessLog, setAccessLog] = useState([])
-  const [ipActivity, setIpActivity] = useState([])
-  const [insightsLoading, setInsightsLoading] = useState(false)
-  const [insightsError, setInsightsError] = useState("")
 
   // Null quando a API recusa ou falha: a lista anterior fica e as outras seguem carregando.
   async function fetchList(path) {
@@ -375,44 +188,6 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverAccount])
 
-  async function loadInsights() {
-    setInsightsLoading(true)
-    setInsightsError("")
-    const params = new URLSearchParams()
-    Object.entries(insightsFilters).forEach(([key, value]) => {
-      if (value !== "") params.set(key, value)
-    })
-    params.set("limit", "100")
-    const query = params.toString()
-    try {
-      const [summaryResponse, profilesResponse, logResponse, ipResponse] = await Promise.all([
-        fetch(`${API_URL}/admin/insights/summary?${query}`),
-        fetch(`${API_URL}/admin/insights/profile-stats?${query}`),
-        fetch(`${API_URL}/admin/insights/access-log?${query}`),
-        fetch(`${API_URL}/admin/insights/ip-activity?${query}`)
-      ])
-      if (![summaryResponse, profilesResponse, logResponse, ipResponse].every(response => response.ok)) {
-        throw new Error("Não foi possível carregar os indicadores.")
-      }
-      const [summaryData, profilesData, logData, ipData] = await Promise.all([
-        summaryResponse.json(), profilesResponse.json(), logResponse.json(), ipResponse.json()
-      ])
-      setInsightsSummary(summaryData.summary || null)
-      setProfileStats(profilesData)
-      setAccessLog(logData.entries || [])
-      setIpActivity(ipData.hashes || [])
-    } catch (error) {
-      setInsightsError(error.message || "Não foi possível carregar os indicadores.")
-    } finally {
-      setInsightsLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    // O indicador de carregamento acompanha uma requisicao externa ao abrir a aba.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (currentTab === "acessos") loadInsights()
-  }, [currentTab])
   async function createStudent(student, eventIds) {
     const created = await sendWrite(`${API_URL}/students`, {
       method: "POST",
@@ -994,68 +769,6 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     />
   }
 
-  function renderAcessosTab() {
-    const formatDateTime = value => value ? new Date(value).toLocaleString("pt-BR") : "—"
-    const personTypeLabel = value => ({ pf: "Pessoa física", pj: "Pessoa jurídica", not_informed: "Não informado" }[value] || "Não informado")
-    const eventOptions = scopedEvents.map(event => <option key={event.id} value={event.id}>{event.name}</option>)
-
-    return (
-      <>
-      <div style={containerStyle}>
-        <h2>Acessos e perfis</h2>
-        <p style={{ color: "#64748b", marginTop: 0 }}>Indicadores administrativos sem armazenar IPs reais. O identificador de origem abaixo é um hash irreversível.</p>
-
-        <form onSubmit={e => { e.preventDefault(); loadInsights() }} style={{ ...subsectionStyle, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "12px", alignItems: "end" }}>
-          <label style={labelStyle}>Início<input type="date" value={insightsFilters.start_date} onChange={e => setInsightsFilters(prev => ({ ...prev, start_date: e.target.value }))} style={inputStyle} /></label>
-          <label style={labelStyle}>Fim<input type="date" value={insightsFilters.end_date} onChange={e => setInsightsFilters(prev => ({ ...prev, end_date: e.target.value }))} style={inputStyle} /></label>
-          <label style={labelStyle}>Evento<select value={insightsFilters.event_id} onChange={e => setInsightsFilters(prev => ({ ...prev, event_id: e.target.value }))} style={inputStyle}><option value="">Todos</option>{eventOptions}</select></label>
-          <label style={labelStyle}>Perfil<select value={insightsFilters.person_type} onChange={e => setInsightsFilters(prev => ({ ...prev, person_type: e.target.value }))} style={inputStyle}><option value="">Todos</option><option value="pf">Pessoa física</option><option value="pj">Pessoa jurídica</option><option value="not_informed">Não informado</option></select></label>
-          <label style={labelStyle}>Resultado<select value={insightsFilters.success} onChange={e => setInsightsFilters(prev => ({ ...prev, success: e.target.value }))} style={inputStyle}><option value="">Todos</option><option value="true">Sucesso</option><option value="false">Falha</option></select></label>
-          <button type="submit" disabled={insightsLoading}>{insightsLoading ? "Atualizando…" : "Aplicar filtros"}</button>
-        </form>
-
-        {insightsError && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{insightsError}</p>}
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", margin: "20px 0" }}>
-          {[
-            ["Cadastros", insightsSummary?.total_registrations ?? "—"],
-            ["Logins bem-sucedidos", insightsSummary?.total_successful_logins ?? "—"],
-            ["Pessoas que acessaram", insightsSummary?.unique_people_accessed ?? "—"],
-            ["Eventos de origem", ipActivity.length]
-          ].map(([label, value]) => <div key={label} style={{ background: "#e9f0f8", borderRadius: "12px", padding: "16px" }}><strong style={{ display: "block", color: "#152A47", fontSize: "26px" }}>{value}</strong><span style={{ color: "#526579", fontSize: "13px" }}>{label}</span></div>)}
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "16px" }}>
-          <section style={subsectionStyle}>
-            <h3 style={subsectionTitle}>Perfis de cadastro</h3>
-            {["pf", "pj", "not_informed"].map(type => <div key={type} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #e2e8f0", padding: "8px 0" }}><span>{personTypeLabel(type)}</span><strong>{profileStats?.by_person_type?.[type] ?? 0}</strong></div>)}
-          </section>
-          <section style={subsectionStyle}>
-            <h3 style={subsectionTitle}>Cadastros por evento</h3>
-            {(profileStats?.by_event || []).length === 0 ? <p style={{ color: "#64748b" }}>Ainda não há dados de perfil.</p> : profileStats.by_event.map(row => <div key={row.event} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #e2e8f0", padding: "8px 0" }}><span>{row.event}</span><strong>{row.count}</strong></div>)}
-          </section>
-        </div>
-
-        <div style={{ ...subsectionStyle, marginTop: "16px" }}>
-          <h3 style={subsectionTitle}>Últimos acessos</h3>
-          {(insightsSummary?.last_accesses || []).length === 0 ? <p style={{ color: "#64748b" }}>Nenhum login registrado para este filtro.</p> : <div className="admin-table-wrap"><table style={tableStyle}><thead><tr><th style={th}>Nome</th><th style={th}>E-mail</th><th style={th}>Data e hora</th></tr></thead><tbody>{insightsSummary.last_accesses.map((row, index) => <tr key={`${row.student_code}-${index}`}><td style={td}>{row.name || "—"}</td><td style={td}>{row.email || "—"}</td><td style={td}>{formatDateTime(row.at)}</td></tr>)}</tbody></table></div>}
-        </div>
-
-        <details className="admin-collapse" style={{ marginTop: "16px" }}>
-          <summary>Ver trilha de auditoria ({accessLog.length} registros)</summary>
-          <div className="admin-table-wrap" style={{ paddingBottom: "16px" }}><table style={tableStyle}><thead><tr><th style={th}>Quando</th><th style={th}>Ação</th><th style={th}>Resultado</th><th style={th}>Pessoa</th><th style={th}>Perfil</th><th style={th}>Evento</th><th style={th}>Origem anonimizada</th></tr></thead><tbody>{accessLog.map(entry => <tr key={entry.id}><td style={td}>{formatDateTime(entry.created_at)}</td><td style={td}>{entry.event_type}</td><td style={td}>{entry.success ? "Sucesso" : "Falha"}</td><td style={td}>{entry.name || "Não identificado"}{entry.email ? <><br /><small>{entry.email}</small></> : null}</td><td style={td}>{personTypeLabel(entry.person_type)}</td><td style={td}>{entry.event || "Padrão/legado"}</td><td style={{ ...td, fontFamily: "monospace", fontSize: "11px" }}>{entry.ip_hash || "Não configurado"}</td></tr>)}</tbody></table></div>
-        </details>
-
-        <details className="admin-collapse" style={{ marginTop: "12px" }}>
-          <summary>Ver origens com mais atividade</summary>
-          <div className="admin-table-wrap" style={{ paddingBottom: "16px" }}><table style={tableStyle}><thead><tr><th style={th}>Identificador anonimizado</th><th style={th}>Eventos</th><th style={th}>Sinal</th></tr></thead><tbody>{ipActivity.length === 0 ? <tr><td style={td} colSpan="3">Nenhuma origem anonimizada registrada.</td></tr> : ipActivity.map(row => <tr key={row.ip_hash}><td style={{ ...td, fontFamily: "monospace", fontSize: "11px" }}>{row.ip_hash}</td><td style={td}>{row.count}</td><td style={td}>{row.suspicious ? "Acima do limite" : "Normal"}</td></tr>)}</tbody></table></div>
-        </details>
-      </div>
-      {access.shows.roles && <RolesSection API_URL={API_URL} events={events} courses={courses} />}
-      </>
-    )
-  }
-
   async function sendReminder() {
     setSendingReminder(true)
     const remaining = await runAccessReminder({
@@ -1135,61 +848,17 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       {currentTab === "turmas" && renderTurmasTab()}
       {currentTab === "frequencia" && renderFrequenciaTab()}
       {currentTab === "eventos" && renderEventosTab()}
-      {currentTab === "acessos" && renderAcessosTab()}
+      <AcessosTab
+        API_URL={API_URL}
+        open={currentTab === "acessos"}
+        access={access}
+        events={events}
+        courses={courses}
+        apiMessage={apiMessage}
+      />
       {currentTab === "regras" && <RegrasTab API_URL={API_URL} events={events} />}
     </AdminShell>
   )
 }
 
-const containerStyle = {
-  background: "white",
-  padding: "24px",
-  borderRadius: "16px",
-  marginTop: "24px",
-  boxShadow: "0 4px 16px rgba(0,0,0,0.08)"
-}
-
-const inputStyle = {
-  width: "100%",
-  padding: "10px",
-  marginBottom: "12px",
-  borderRadius: "8px",
-  border: "1px solid #cbd5e1",
-  boxSizing: "border-box"
-}
-
-const labelStyle = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "6px",
-  color: "#475569",
-  fontSize: "13px",
-  fontWeight: 600
-}
-
-const subsectionStyle = {
-  background: "#f8fafc",
-  border: "1px solid #e2e8f0",
-  borderRadius: "12px",
-  padding: "18px"
-}
-
-const subsectionTitle = { marginTop: 0, fontSize: "16px", color: "#1e293b" }
-
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse"
-}
-
-const th = {
-  textAlign: "left",
-  padding: "10px",
-  borderBottom: "1px solid #ddd",
-  color: "#555"
-}
-
-const td = {
-  padding: "10px",
-  borderBottom: "1px solid #eee"
-}
 export default AdminPage

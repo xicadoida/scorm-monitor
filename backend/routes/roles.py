@@ -1,12 +1,13 @@
 """Rotas de cargos: o mestre concede, troca e revoga; cada pessoa vê os próprios.
 
 O que cada cargo pode fazer está em ``access_control``; nada aqui decide permissão
-de outras rotas.
+de outras rotas. ``/roles/permissions`` mostra essa matriz (mestre e delegado) e
+grava o que o mestre tirou de cada cargo, sempre dentro do teto dele.
 
-Conceder, alterar e revogar passam ainda pela trava de prioridade
-(``access_control.can_alter_role``): só se mexe em cargo de prioridade menor que a
-de quem age, na ordem mestre > administrador delegado > administrador de evento >
-consulta > professor = empresa. Recusa: 403.
+Conceder, alterar, revogar e mudar os poderes de um cargo passam ainda pela trava
+de prioridade (``access_control.can_alter_role``): só se mexe em cargo de
+prioridade menor que a de quem age, na ordem mestre > administrador delegado >
+administrador de evento > consulta > professor = empresa. Recusa: 403.
 
 Trocar o cargo ou o evento de alguém não edita a linha: revoga a concessão antiga
 e cria outra, para o histórico de quem concedeu e revogou ficar inteiro. O mestre
@@ -19,20 +20,63 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from access_control import Grant, can_alter_role
+from access_control import (
+    COLUMN_DEPENDENCIES,
+    PERMISSION_COLUMNS,
+    ROLE_COLUMNS,
+    Grant,
+    can_alter_role,
+    validate_removals,
+)
 from auth_utils import (
     CurrentUser,
+    active_removals,
     get_current_user,
     is_admin_email,
+    require_admin,
     require_master,
 )
 from database import SessionLocal
 from event_utils import normalize_email
-from models import EVENT_ROLES, Course, Event, RoleGrant, RoleGrantCourse, Student
-from schemas import RoleGrantCreateRequest, RoleGrantUpdateRequest
+from models import (
+    EVENT_ROLES,
+    Course,
+    Event,
+    RoleGrant,
+    RoleGrantCourse,
+    RolePermissionRemoval,
+    Student,
+)
+from schemas import (
+    RoleGrantCreateRequest,
+    RoleGrantUpdateRequest,
+    RolePermissionsUpdateRequest,
+)
 
 
 router = APIRouter()
+
+# Textos da matriz de poderes; a ordem das colunas e dos cargos é a de ``access_control``.
+_COLUMN_LABELS = {
+    "painel": "Ver o painel",
+    "editar": "Criar e editar cursos, trilhas e eventos",
+    "scorm": "Baixar o pacote SCORM",
+    "contas": "Contas de aluno",
+    "freq": "Ver frequência e progresso",
+    "lanca": "Lançar frequência",
+    "pessoal": "Dado pessoal (e-mail, convites, acessos)",
+    "coment": "Comentários dos cursos",
+    "conceder": "Conceder e revogar cargos",
+}
+# Colunas que a tela marca como acesso a dado pessoal.
+_PERSONAL_DATA_COLUMNS = frozenset({"pessoal"})
+_ROLE_LABELS = {
+    "admin_delegado": "Administrador delegado",
+    "admin_evento": "Administrador de evento",
+    "consulta": "Consulta",
+    "professor": "Professor",
+    "empresa": "Empresa",
+}
 
 
 def serialize_roles(db, grants: tuple[Grant, ...]) -> list[dict]:
@@ -386,5 +430,144 @@ def revoke_role(grant_id: int, current_user: CurrentUser = Depends(require_maste
         row.revoked_by = current_user.student_code
         db.commit()
         return {"success": True, "message": "Cargo revogado."}
+    finally:
+        db.close()
+
+
+def _people_by_role(db) -> dict[str, int]:
+    """Conta as pessoas com concessão não revogada de cada cargo.
+
+    Quem tem o mesmo cargo em dois eventos conta uma vez; cargo sem ninguém não
+    aparece.
+    """
+    rows = (
+        db.query(RoleGrant.role, func.count(func.distinct(RoleGrant.student_code)))
+        .filter(RoleGrant.revoked_at.is_(None))
+        .group_by(RoleGrant.role)
+        .all()
+    )
+    return dict(rows)
+
+
+def _serialize_role_permissions(role: str, people: int, removed: frozenset[str]) -> dict:
+    """Linha da matriz: o cargo, quantas pessoas o têm e uma célula por coluna.
+
+    ``editable`` diz se a coluna está no teto do cargo; ``on``, se está no teto e
+    não foi retirada.
+    """
+    ceiling = ROLE_COLUMNS[role]
+    return {
+        "role": role,
+        "label": _ROLE_LABELS[role],
+        "people": people,
+        "cells": {
+            column: {
+                "editable": column in ceiling,
+                "on": column in ceiling and column not in removed,
+            }
+            for column in PERMISSION_COLUMNS
+        },
+    }
+
+
+def _refuse_removals(role: str, columns: set[str]) -> JSONResponse | None:
+    """Recusa 422 o conjunto que ``validate_removals`` não aceita; senão ``None``.
+
+    Quem decide é ``validate_removals``; aqui só se troca o motivo, que ela dá com
+    as chaves internas, pelo texto que a tela mostra.
+    """
+    if validate_removals(role, columns) is None:
+        return None
+    unknown = sorted(columns - set(PERMISSION_COLUMNS))
+    if unknown:
+        return _refuse(422, f"Poder desconhecido: {', '.join(unknown)}.")
+    ceiling = ROLE_COLUMNS[role]
+    if columns - set(ceiling):
+        return _refuse(422, "Este poder está acima do teto do cargo.")
+    # Sobra só a dependência quebrada.
+    required = next(
+        required for dependent, required in COLUMN_DEPENDENCIES.items()
+        if required in columns and dependent in ceiling and dependent not in columns
+    )
+    return _refuse(422, f"Ligue primeiro «{_COLUMN_LABELS[required]}».")
+
+
+@router.get("/roles/permissions")
+def get_role_permissions(_: CurrentUser = Depends(require_admin)):
+    """Devolve a matriz do que cada cargo pode: ``{"columns": [...], "roles": [...]}``.
+
+    ``columns`` traz ``key``, ``label`` e ``personal_data``; cada item de ``roles``,
+    ``role``, ``label``, ``people`` e ``cells`` (``{coluna: {"editable", "on"}}``).
+    O mestre não aparece: nada dele se altera.
+    """
+    db = SessionLocal()
+    try:
+        people = _people_by_role(db)
+        removals = active_removals(db)
+        return {
+            "columns": [
+                {
+                    "key": column,
+                    "label": _COLUMN_LABELS[column],
+                    "personal_data": column in _PERSONAL_DATA_COLUMNS,
+                }
+                for column in PERMISSION_COLUMNS
+            ],
+            "roles": [
+                _serialize_role_permissions(
+                    role, people.get(role, 0), removals.get(role, frozenset()),
+                )
+                for role in ROLE_COLUMNS
+            ],
+        }
+    finally:
+        db.close()
+
+
+@router.put("/roles/permissions/{role}")
+def update_role_permissions(
+    role: str,
+    data: RolePermissionsUpdateRequest,
+    current_user: CurrentUser = Depends(require_master),
+):
+    """Grava as colunas desligadas de um cargo e devolve a linha dele na matriz.
+
+    ``off`` substitui a lista anterior: o que saiu dela volta a valer e o que já
+    estava mantém quando e por quem foi retirado. Vale na requisição seguinte.
+
+    Recusas, sempre com ``{"success": false, "message"}``, nesta ordem: 404 cargo
+    desconhecido (o mestre incluído); 403 cargo de prioridade igual ou maior que a
+    de quem altera; 422 coluna desconhecida, acima do teto ou que quebra
+    dependência.
+    """
+    if role not in ROLE_COLUMNS:
+        return _refuse(404, "Cargo desconhecido.")
+    refusal = _refuse_priority(current_user, role)
+    if refusal:
+        return refusal
+    columns = set(data.off)
+    refusal = _refuse_removals(role, columns)
+    if refusal:
+        return refusal
+
+    db = SessionLocal()
+    try:
+        stored = {
+            row.column_key: row
+            for row in db.query(RolePermissionRemoval).filter(RolePermissionRemoval.role == role)
+        }
+        for column in stored.keys() - columns:
+            db.delete(stored[column])
+        db.add_all(
+            RolePermissionRemoval(role=role, column_key=column, removed_by=current_user.student_code)
+            for column in columns - stored.keys()
+        )
+        db.commit()
+        return {
+            "success": True,
+            "role": _serialize_role_permissions(
+                role, _people_by_role(db).get(role, 0), frozenset(columns),
+            ),
+        }
     finally:
         db.close()

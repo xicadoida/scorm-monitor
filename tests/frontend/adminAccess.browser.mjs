@@ -22,7 +22,7 @@ try {
   await page.goto(`${process.argv[3]}/tests/frontend/fixtures/admin-access.html`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Acompanhamento', exact: true }).click()
   await page.getByRole('button', { name: 'Acessos e perfis', exact: true }).click()
-  await page.getByRole('heading', { level: 2, name: 'Acessos e perfis' }).waitFor({ timeout: 5000 })
+  await page.getByRole('heading', { level: 1, name: 'Acessos e perfis' }).waitFor({ timeout: 5000 })
   await page.getByText('Logins bem-sucedidos', { exact: true }).waitFor()
   await page.getByLabel(/^Evento/).selectOption('12')
   await page.getByLabel(/^Perfil/).selectOption('pf')

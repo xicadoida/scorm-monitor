@@ -41,9 +41,9 @@ from auth_utils import (
     event_student_codes,
     get_current_user,
     is_admin_email,
-    require_admin,
+    require_admin_capability,
     require_capability,
-    require_self_or_admin,
+    require_self_or_admin_capability,
 )
 from student_preferences import (
     EMPTY_PREFERENCES,
@@ -90,8 +90,9 @@ def _guard_account(db, student: Student, current_user: CurrentUser, *, allow_sel
         raise HTTPException(status_code=403, detail=_PROTECTED_ACCOUNT_DETAIL)
 
 
+# Controlada pela coluna ``contas``.
 @router.post("/students")
-def create_student(data: StudentCreateRequest, current_user: CurrentUser = Depends(require_admin)):
+def create_student(data: StudentCreateRequest, current_user: CurrentUser = Depends(require_admin_capability("manage_accounts"))):
     db = SessionLocal()
 
     normalized_email = normalize_email(data.email)
@@ -206,11 +207,12 @@ def list_students(scope: Scope = Depends(require_capability("admin_write"))):
     return result
 
 
+# Outra conta: coluna ``contas``. A própria passa sempre.
 @router.put("/students/{student_code}")
 def update_student(
     student_code: str,
     data: StudentUpdateRequest,
-    current_user: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(require_self_or_admin_capability("manage_accounts")),
 ):
     db = SessionLocal()
     student = db.query(Student).filter(Student.student_code == student_code).first()
@@ -233,11 +235,12 @@ def update_student(
     return {"success": True}
 
 
+# Controlada pela coluna ``contas``.
 @router.post("/students/{student_code}/reset-password")
 def reset_student_password(
     student_code: str,
     data: AdminResetPasswordRequest,
-    current_user: CurrentUser = Depends(require_admin),
+    current_user: CurrentUser = Depends(require_admin_capability("manage_accounts")),
 ):
     """Redefinição feita exclusivamente pela área administrativa."""
     password = data.new_password.strip()
@@ -308,8 +311,9 @@ def _deactivate_student(db, student, revoked_by: str):
     db.commit()
 
 
+# Controlada pela coluna ``contas``.
 @router.delete("/students/{student_code}")
-def delete_student(student_code: str, current_user: CurrentUser = Depends(require_admin)):
+def delete_student(student_code: str, current_user: CurrentUser = Depends(require_admin_capability("manage_accounts"))):
     """Desativa a conta pelo admin, preservando o histórico acadêmico."""
     db = SessionLocal()
 
@@ -334,11 +338,12 @@ def delete_student(student_code: str, current_user: CurrentUser = Depends(requir
     return {"success": True, "message": "Conta desativada e histórico preservado."}
 
 
+# Outra conta: coluna ``contas``. A própria passa sempre.
 @router.post("/students/{student_code}/delete-account")
 def self_delete_account(
     student_code: str,
     data: DeleteAccountRequest,
-    current_user: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(require_self_or_admin_capability("manage_accounts")),
 ):
     """Auto-exclusão pelo próprio aluno, exige a senha atual como confirmação."""
     db = SessionLocal()
@@ -523,10 +528,11 @@ def _journey_tracks(db, student_code, enrolled_codes, sessions_by_course, is_adm
     return result
 
 
+# Jornada de outra pessoa: coluna ``painel``. A própria passa sempre.
 @router.get("/students/{student_code}/journey")
 def get_student_journey(
     student_code: str,
-    current_user: CurrentUser = Depends(require_self_or_admin),
+    current_user: CurrentUser = Depends(require_self_or_admin_capability("admin_read")),
 ):
     """Devolve em uma chamada os cursos, as trilhas e o resumo da "Minha jornada".
 

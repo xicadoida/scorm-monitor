@@ -368,6 +368,19 @@ class RoleGrantUpdateRequest(BaseModel):
     course_codes: Optional[list[str]] = None
 
 
+class RolePermissionsUpdateRequest(BaseModel):
+    """Corpo de ``PUT /roles/permissions/{role}``.
+
+    ``off`` é a lista completa das colunas desligadas do cargo e substitui a
+    anterior; vazia restaura o padrão. É obrigatória, para um corpo vazio não
+    restaurar nada por engano. Chave desconhecida é recusada.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    off: list[str]
+
+
 class CourseCommentCreateRequest(BaseModel):
     """Corpo de ``POST /courses/{code}/comments``.
 

@@ -66,6 +66,7 @@ try {
     await button('Ver como aluno').waitFor()
     assert.equal(await page.getByText(DENIED).count(), 2)
     assert.equal(await button('Trocar SCORM').count(), 0)
+    assert.equal(await button('Baixar SCORM').count(), 0)
     assert.equal(await page.locator('.adm input[type=file]').count(), 0)
   }
   const closeCourse = () => page.getByRole('dialog').getByRole('button', { name: 'Fechar', exact: true }).last().click()
@@ -91,6 +92,7 @@ try {
   await closeCourse()
   await page.locator('.adm-course').click()
   assert.equal(await button('Trocar SCORM').count(), 1)
+  assert.equal(await button('Baixar SCORM').count(), 1)
   assert.equal(await page.locator('.adm-window input[type=file]').count(), 1)
   assert.equal(await page.getByText(DENIED).count(), 0)
   await closeCourse()

@@ -114,6 +114,11 @@ class Remote:
         self.ftp.retrbinary(f'RETR {path}/{MARKER}', receive)
         return bytes(data) == token.encode('ascii')
 
+    def download(self, path, target):
+        """Grava o arquivo publicado ``path`` no arquivo local ``target``, substituindo-o."""
+        with open(target, 'wb') as output:
+            self.ftp.retrbinary(f'RETR {path}', output.write)
+
     def mkdir(self, path):
         self.ftp.mkd(path)
 
@@ -218,6 +223,10 @@ class LocalFolder(Remote):
     def owned(self, path, token):
         marker = self._path(path) / MARKER
         return marker.is_file() and marker.read_bytes() == token.encode('ascii')
+
+    def download(self, path, target):
+        """O mesmo que ``Remote.download``, por cópia."""
+        shutil.copyfile(self._path(path), target)
 
     def mkdir(self, path):
         self._path(path).mkdir()

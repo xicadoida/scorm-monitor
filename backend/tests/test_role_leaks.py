@@ -8,12 +8,17 @@ parâmetro que a varredura não sabe preencher, o teste falha pedindo o valor em
 ``_path_values`` ou ``_query_values``.
 """
 import itertools
+import os
 import re
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.routing import APIRoute
 from starlette.routing import Route
 
+import scorm_publication
 from roles_fixtures import COURSES, IP_HASHES, STUDENTS, RolesTestCase, email_of
 
 
@@ -27,6 +32,20 @@ EMAIL_PATTERN = re.compile(r"[\w.+-]+(?:@|%40)tests\.invalid", re.IGNORECASE)
 
 
 class RoleLeakTests(RolesTestCase):
+    def setUp(self):
+        super().setUp()
+        # A rota do pacote SCORM lê o destino da publicação, e o padrão do código é o
+        # FTP de produção: a varredura como mestre usa o modo local, em pasta vazia.
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for patcher in (
+            patch.dict(os.environ, {"SCORM_FTP_HOST": "127.0.0.1", "FTP_PASSWORD": ""}),
+            patch.object(scorm_publication, "LOCAL_SCORM_DIR", Path(folder.name) / "public"),
+            patch.object(scorm_publication, "LOCAL_WORK_DIR", Path(folder.name) / "work"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def _path_values(self, own_code):
         students = [*STUDENTS, own_code]
         return {

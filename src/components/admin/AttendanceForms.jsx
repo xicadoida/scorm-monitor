@@ -2,6 +2,7 @@
 // AdminPage, que devolvem o texto da recusa ou ''.
 import { useState } from 'react'
 import AdminButton from './AdminButton'
+import { DownloadFileButton } from './CourseFields'
 import AdminPick from './AdminPick'
 import AdminWindow from './AdminWindow'
 
@@ -92,9 +93,9 @@ export function ModuleWindow({ module, eventId, events, allowPlatform, actions, 
  * @param {number} [props.moduleId] módulo já escolhido para a aula nova
  * @param {object[]} props.modules módulos do ambiente
  * @param {object[]} props.courses resposta de GET /courses
- * @param {boolean} props.allowFile pode trocar o arquivo SCORM do curso vinculado
+ * @param {boolean} props.allowFile pode trocar e baixar o arquivo SCORM do curso vinculado
  * @param {{createLesson: Function, updateLesson: Function, removeLesson: Function,
- *   replaceFile: Function}} props.actions
+ *   replaceFile: Function, downloadFile: Function, isDownloading: Function}} props.actions
  * @param {() => void} props.onClose
  */
 export function LessonWindow({ lesson, moduleId, modules, courses, allowFile, actions, onClose }) {
@@ -172,12 +173,17 @@ export function LessonWindow({ lesson, moduleId, modules, courses, allowFile, ac
             <input className="adm-input" type="number" min="0" value={form.position} onChange={input => setForm({ ...form, position: input.target.value })} />
           </label>
           {lesson && allowFile && linked && (
-            <label className="adm-field">Trocar SCORM do curso vinculado
-              <input type="file" accept=".zip,application/zip" onChange={input => {
-                actions.replaceFile(linked, input.target.files?.[0])
-                input.target.value = ''
-              }} />
-            </label>
+            <>
+              <label className="adm-field">Trocar SCORM do curso vinculado
+                <input type="file" accept=".zip,application/zip" onChange={input => {
+                  actions.replaceFile(linked, input.target.files?.[0])
+                  input.target.value = ''
+                }} />
+              </label>
+              <div className="adm-file-actions adm-file-actions--field">
+                <DownloadFileButton busy={actions.isDownloading?.(linked.course_code)} onClick={() => actions.downloadFile(linked)} />
+              </div>
+            </>
           )}
           {error && <p role="alert" className="adm-warning">{error}</p>}
         </div>

@@ -994,6 +994,16 @@
   margin-right: auto;
 }
 
+.adm .adm-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm .adm-file-actions--field {
+  margin-bottom: 12px;
+}
+
 .adm .adm-warning {
   align-self: center;
   color: var(--adm-orange);

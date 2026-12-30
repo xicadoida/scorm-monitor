@@ -10,7 +10,7 @@ import AdminStat from './AdminStat'
 import AdminWindow from './AdminWindow'
 import PencilIcon from './PencilIcon'
 import { ChapterFields, CourseTrackFields, LinkTrackForm } from './CourseContentFields'
-import { ChapterList, CourseCover, CourseFields, CoursePreview, ReplaceFileButton, RetentionChart } from './CourseFields'
+import { ChapterList, CourseCover, CourseFields, CoursePreview, DownloadFileButton, ReplaceFileButton, RetentionChart } from './CourseFields'
 import { COURSE_FILES_DENIED, contentChanges, courseFieldsRefusal, initialToolChoice } from './courseRules.js'
 
 /** Capítulos, retenção, ferramenta, trilhas e contagens do curso; `version` muda para ler de novo. */
@@ -79,7 +79,7 @@ function changes(form, course, hasCatalog) {
  *   se pode marcar (`trails` null para quem não altera trilha)
  * @param {object} props.actions `update(code, payload, content)`, `saveContent(code, content)`,
  *   `setActive(course, active)` e `archive(course)` devolvem true quando a API aceitou;
- *   `replaceFile(course, file)`
+ *   `replaceFile(course, file)`, `downloadFile(course)` e `isDownloading(code)`
  * @param {boolean} [props.focusTracks] ao carregar, leva a tela e o foco às trilhas do curso
  * @param {() => void} props.onClose
  */
@@ -97,7 +97,12 @@ function CourseWindow({ API_URL, access, course, eventName, tracks, events, tool
   const locked = access.readOnly
   const canSwapFile = access.shows.courseFiles
   const hours = course.duration_hours ? `${course.duration_hours} h` : null
-  const swapFile = <ReplaceFileButton onFile={file => actions.replaceFile(course, file)} />
+  const fileButtons = (
+    <div className="adm-file-actions">
+      <ReplaceFileButton onFile={file => actions.replaceFile(course, file)} />
+      <DownloadFileButton busy={actions.isDownloading?.(course.course_code)} onClick={() => actions.downloadFile(course)} />
+    </div>
+  )
   const denied = <p className="adm-muted">{COURSE_FILES_DENIED}</p>
   const data = panel.data
   const hasCatalog = Boolean(options.tools?.length)
@@ -200,7 +205,7 @@ function CourseWindow({ API_URL, access, course, eventName, tracks, events, tool
                 : <p className="adm-muted">Não foi possível carregar os capítulos e as trilhas; eles ficam como estão.</p>}
             </form>
             <p className="adm-label">Arquivo SCORM</p>
-            {canSwapFile ? swapFile : denied}
+            {canSwapFile ? fileButtons : denied}
           </div>
           <CoursePreview form={form} />
         </div>
@@ -270,7 +275,7 @@ function CourseWindow({ API_URL, access, course, eventName, tracks, events, tool
                   <dt>Carga horária</dt><dd>{hours || '—'}</dd>
                   <dt>Nota mínima</dt><dd>{course.passing_score ?? '—'}</dd>
                 </dl>
-                {canSwapFile ? swapFile : denied}
+                {canSwapFile ? fileButtons : denied}
               </AdminCard>
             </div>
             <div>

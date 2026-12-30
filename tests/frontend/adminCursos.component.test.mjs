@@ -76,6 +76,18 @@ test('a janela do curso só oferece a troca de arquivo ao mestre', () => {
   }
 })
 
+test('só o mestre baixa o pacote, ao lado de Trocar SCORM', () => {
+  assert.match(render(MASTER, { openCode: 'C1' }), />Trocar SCORM<\/button><input[^>]*><button[^>]*>Baixar SCORM<\/button>/)
+  for (const account of OTHERS) assert.doesNotMatch(render(account, { openCode: 'C1' }), /Baixar SCORM/)
+})
+
+test('enquanto baixa, o botão do curso mostra Baixando… desligado', () => {
+  const html = render(MASTER, { openCode: 'C1', actions: { isDownloading: code => code === 'C1' } })
+  assert.match(html, /<button[^>]*disabled=""[^>]*>Baixando…<\/button>/)
+  assert.doesNotMatch(html, /Baixar SCORM/)
+  assert.match(render(MASTER, { openCode: 'C1', actions: { isDownloading: code => code === 'C2' } }), />Baixar SCORM</)
+})
+
 test('na consulta, editar, desativar e arquivar aparecem desligados', () => {
   const html = render(OTHERS[2], { openCode: 'C1' })
   for (const label of ['Desativar', 'Arquivar curso']) assert.match(html, new RegExp(`<button[^>]*disabled=""[^>]*>${label}<`))

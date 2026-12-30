@@ -91,7 +91,7 @@ function useCourseOptions(API_URL, withTrails) {
  * @param {boolean} [props.focusTracks] a janela do curso abre na parte de trilhas
  * @param {object} props.actions escritas de AdminPage: `create(course)`, `createPending(course)`,
  *   `update(code, payload)`, `saveContent(code, content)`, `setActive(course, active)`, `archive(course)` e
- *   `replaceFile(course, file)`
+ *   `replaceFile(course, file)`; para o arquivo, também `downloadFile(course)` e `isDownloading(code)`
  */
 function CursosTab({ API_URL, access, inEvent, courses, events, creating, onCreatingChange, openCode, onOpenChange, focusTracks, actions }) {
   const [search, setSearch] = useState('')

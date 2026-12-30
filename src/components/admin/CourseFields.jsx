@@ -133,6 +133,19 @@ export function CoursePreview({ form }) {
 }
 
 /**
+ * Botão `Baixar SCORM`; enquanto `busy`, mostra `Baixando…` e não aceita clique.
+ * Só monte para o administrador mestre.
+ * @param {object} props
+ * @param {boolean} [props.busy]
+ * @param {() => void} props.onClick
+ */
+export function DownloadFileButton({ busy = false, onClick }) {
+  return (
+    <AdminButton variant="secondary" disabled={busy} onClick={onClick}>{busy ? 'Baixando…' : 'Baixar SCORM'}</AdminButton>
+  )
+}
+
+/**
  * Botão `Trocar SCORM`: escolhe o .zip e entrega o arquivo; a confirmação é de quem recebe.
  * Só monte para o administrador mestre.
  * @param {object} props

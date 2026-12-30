@@ -50,15 +50,32 @@ from event_utils import (
 from routes.tracks import listable_track_filters, published_filters, visible_scorm_path
 
 import os
-from scorm_package import InvalidPackage, prepare_package, validate_course_code
+from scorm_package import InvalidPackage, limit, prepare_package, validate_course_code
 import ftplib
+import logging
+import shutil
 import tempfile
+import zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from scorm_publication import PublicationError, PublicationBusy, RecoveryRequired, publish_course, Remote
+from scorm_publication import (
+    PublicationError,
+    PublicationBusy,
+    RecoveryRequired,
+    publish_course,
+    Remote,
+    config as publication_config,
+    open_ftp,
+)
 
 router = APIRouter()
+# O logger do Uvicorn é o que aparece no log do serviço em nível INFO: a
+# aplicação não configura ``logging``, e um logger próprio ficaria mudo.
+logger = logging.getLogger("uvicorn.error")
 
 FTP_HOST = "147.93.37.72"
 FTP_USER = "u124251760.lms.iaclube.help"
@@ -196,6 +213,157 @@ async def replace_course_file(
             return {"success": False, "message": str(error)}
     return {"success": True, "recovery_pending": result["recovery_pending"],
             "message": "Arquivo SCORM substituído. Progresso, conclusões e presenças foram preservados."}
+
+
+def _package_folder(scorm_path):
+    """Pasta do pacote em ``/scorm/`` (ou ``/scorm/_local/``); ``None`` se o caminho não aponta uma."""
+    try:
+        path = urlsplit(scorm_path or "").path
+        if not path.startswith("/scorm/"):
+            return None
+        folder = path.removeprefix("/scorm/").removeprefix("_local/").split("/")[0]
+        validate_course_code(folder)
+    except ValueError:  # inclui ``InvalidPackage``
+        return None
+    return folder
+
+
+def _published_package(course_code):
+    """``(pasta, marcas)`` do pacote no ar; 404 sem o curso e 409 com publicação pendente.
+
+    ``marcas`` é o ``updated_at`` do curso e o do dono da pasta, que pode ser
+    outro (``POST /courses`` aceita apontar para um pacote já publicado). Se o
+    valor devolvido mudar entre duas chamadas, o pacote pode ter sido trocado.
+    """
+    with SessionLocal() as db:
+        course = db.query(Course.scorm_path).filter(Course.course_code == course_code).first()
+        if course is None:
+            raise HTTPException(status_code=404, detail="Curso não encontrado.")
+        folder = _package_folder(course.scorm_path)
+        codes = [course_code, folder or course_code]
+        if db.query(ScormPublication.course_code).filter(ScormPublication.course_code.in_(codes)).first():
+            raise HTTPException(status_code=409, detail="Curso possui publicação pendente.")
+        stamps = (
+            db.query(Course.course_code, Course.updated_at)
+            .filter(Course.course_code.in_(codes))
+            .order_by(Course.course_code)
+            .all()
+        )
+    return folder, stamps
+
+
+def _store_overcompressed(archive):
+    """Devolve um ``.zip`` que a validação do envio não recusa pela taxa de compressão.
+
+    ``extract_package`` barra o arquivo que comprime além de
+    ``SCORM_MAX_EXPANSION_RATIO``; esse vai sem compressão numa cópia de ``archive``.
+    """
+    ratio = limit("SCORM_MAX_EXPANSION_RATIO", 200)
+
+    def too_compressed(item):
+        return item.file_size > max(item.compress_size, 1) * ratio
+
+    with zipfile.ZipFile(archive) as source:
+        if not any(map(too_compressed, source.infolist())):
+            return archive
+        adjusted = archive.with_name("adjusted.zip")
+        with zipfile.ZipFile(adjusted, "w") as target:
+            for item in source.infolist():
+                method = zipfile.ZIP_STORED if too_compressed(item) else zipfile.ZIP_DEFLATED
+                target.writestr(item.filename, source.read(item), compress_type=method)
+    return adjusted
+
+
+def _zip_published_folder(folder, work):
+    """Remonta em ``work`` o ``.zip`` dos arquivos publicados em ``folder`` e devolve o caminho.
+
+    Ficam de fora os nomes que começam com ponto, como o marcador da publicação.
+    404 se a pasta não existe e 413 acima de ``SCORM_MAX_ENTRIES`` ou
+    ``SCORM_MAX_EXTRACTED_BYTES``; falha de conexão ou de leitura sobe como veio.
+    """
+    max_entries = limit("SCORM_MAX_ENTRIES", 10000)
+    max_bytes = limit("SCORM_MAX_EXTRACTED_BYTES", 500 * 1024 * 1024)
+    archive = work / "package.zip"
+    # Um só arquivo de passagem: o nome vindo do servidor nunca vira caminho local.
+    part = work / "part"
+    base = publication_config()["base"]
+    with open_ftp() as remote:
+        if remote.listing(base).get(folder) != "dir":
+            raise HTTPException(status_code=404, detail="O pacote deste curso não está no servidor.")
+        names = sorted(
+            name for name in remote.tree(f"{base}/{folder}")
+            if not any(piece.startswith(".") for piece in name.split("/"))
+        )
+        if len(names) > max_entries:
+            raise HTTPException(status_code=413, detail="O pacote publicado excede o limite de arquivos.")
+        total = 0
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as package:
+            for name in names:
+                remote.download(f"{base}/{folder}/{name}", part)
+                total += part.stat().st_size
+                if total > max_bytes:
+                    raise HTTPException(status_code=413, detail="O pacote publicado excede o limite de tamanho.")
+                package.write(part, name)
+    return _store_overcompressed(archive)
+
+
+class _TemporaryFileResponse(FileResponse):
+    """``FileResponse`` que apaga a pasta ``work`` quando a resposta termina, bem ou mal.
+
+    Não usa ``BackgroundTask`` porque o Starlette a pula quando o envio levanta
+    exceção ou quando o cabeçalho ``Range`` é recusado.
+    """
+
+    def __init__(self, work, path, **options):
+        super().__init__(path, **options)
+        self.work = work
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            shutil.rmtree(self.work, ignore_errors=True)
+
+
+@router.get("/courses/{course_code}/package")
+def download_course_package(course_code: str, current_user: CurrentUser = Depends(require_master)):
+    """Baixa em ``.zip`` o pacote SCORM que está no ar. Só o mestre; vale para curso arquivado.
+
+    O envio não guarda o ``.zip`` original: ele é remontado dos arquivos
+    publicados, com o ``imsmanifest.xml`` na raiz. 404 sem o curso ou sem pacote,
+    409 com publicação pendente ou troca durante a leitura, 413 acima dos limites
+    do pacote e 503 se o servidor dos cursos não responde.
+    """
+    before = _published_package(course_code)
+    folder = before[0]
+    if folder is None:
+        raise HTTPException(status_code=404, detail="Este curso não tem pacote publicado.")
+
+    work = Path(tempfile.mkdtemp(prefix="scorm-download-"))
+    try:
+        failure = None
+        try:
+            archive = _zip_published_folder(folder, work)
+        except HTTPException as error:
+            failure = error
+        except (PublicationError, UnicodeError, *ftplib.all_errors):
+            # A mensagem do servidor FTP não sai na resposta.
+            failure = HTTPException(
+                status_code=503, detail="Não foi possível ler o pacote publicado. Tente novamente.",
+            )
+        # Antes da falha: uma troca no meio da leitura é a causa dela e invalida o que foi lido.
+        if _published_package(course_code) != before:
+            raise HTTPException(status_code=409, detail="O pacote mudou durante o download. Tente novamente.")
+        if failure:
+            raise failure
+        logger.info("Pacote SCORM baixado: conta=%s curso=%s", current_user.student_code, course_code)
+        return _TemporaryFileResponse(
+            work, archive, media_type="application/zip", filename=f"{course_code}.zip",
+            headers={"Cache-Control": "no-store"},
+        )
+    except BaseException:
+        shutil.rmtree(work, ignore_errors=True)
+        raise
 
 
 @router.post("/courses")

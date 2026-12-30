@@ -6,6 +6,7 @@ import InicioTab from './admin/InicioTab'
 import AlunosTab from './admin/AlunosTab'
 import CursosTab from './admin/CursosTab'
 import { newCourseContent, pendingCourseBody } from '../components/admin/courseRules.js'
+import { downloadCoursePackage } from '../utils/courseDownload.js'
 import TrilhasTab from './admin/TrilhasTab'
 import TurmasTab from './admin/TurmasTab'
 import EventosTab from './admin/EventosTab'
@@ -271,6 +272,8 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
   // Janelas da aba Cursos; ficam aqui porque o Início também as abre.
   const [creatingCourse, setCreatingCourse] = useState(false)
   const [openCourseCode, setOpenCourseCode] = useState(null)
+  // Códigos com download em andamento; fica aqui para valer mesmo se a janela fechar e reabrir.
+  const [downloadingCodes, setDownloadingCodes] = useState([])
   // O `Vincular` do Início abre a janela do curso na parte de trilhas.
   const [focusCourseTracks, setFocusCourseTracks] = useState(false)
   // Janela `Nova trilha`; o `+ Novo` do Início também a abre.
@@ -546,6 +549,18 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
 
     alert(data.message)
   }
+
+  async function downloadCourseFile(course) {
+    const code = course.course_code
+    setDownloadingCodes(codes => [...codes, code])
+    const failure = await downloadCoursePackage({
+      fetchFn: (...args) => fetch(...args), apiUrl: API_URL, courseCode: code
+    })
+    setDownloadingCodes(codes => codes.filter(item => item !== code))
+    if (failure) alert(failure)
+  }
+
+  const isDownloading = code => downloadingCodes.includes(code)
 
   async function requestCourseChange(courseCode, method, payload) {
     try {
@@ -853,7 +868,9 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         saveContent: saveCourseContent,
         setActive: setCourseActive,
         archive: deleteCourse,
-        replaceFile: replaceCourseFile
+        replaceFile: replaceCourseFile,
+        downloadFile: downloadCourseFile,
+        isDownloading
       }}
     />
   }
@@ -945,7 +962,9 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
         createLesson: (moduleId, body) => changeAttendance(`modules/${moduleId}/parts`, "POST", body, "Não foi possível adicionar a aula."),
         updateLesson: (id, body) => changeAttendance(`parts/${id}`, "PUT", body, "Não foi possível salvar a aula."),
         removeLesson: id => changeAttendance(`parts/${id}`, "DELETE", undefined, "Não foi possível excluir a aula."),
-        replaceFile: replaceCourseFile
+        replaceFile: replaceCourseFile,
+        downloadFile: downloadCourseFile,
+        isDownloading
       }}
     />
   }

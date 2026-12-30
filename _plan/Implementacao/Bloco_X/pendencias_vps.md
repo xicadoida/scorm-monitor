@@ -24,6 +24,7 @@ Nos outros blocos, VPS não é pendência nem ressalva. Tudo fica registrado só
 | 23 (Fase 16) | Backup; `migrate_add_event_fields.py` (código e descrição do evento, horas da aula), antes de reiniciar a API |
 | 23 (Fase 17) | Backup; `migrate_add_email_rules.py`; variável `PUBLIC_API_URL` (ver `backend/.env.example`) |
 | 23 (Fases 13 a 21) | Publicar o backend antes do frontend: as telas de trilhas, janela do curso, lote, regras de e-mail e retenção dependem de rotas novas |
+| 21 (Fases 03 e 04) | Publicar o backend (rota de baixar o pacote) antes do frontend com o botão; sem migração |
 
 Ordem das migrações: C1-02 (só se ainda não rodou; repetida, ela recusa o banco), depois `migrate_add_track_area.py`, depois `migrate_add_trilha_ficha.py`, `migrate_add_track_visits.py`, `migrate_add_session_active_seconds.py`, `migrate_add_estado_acesso.py`, `migrate_add_contrato_catalogo.py` e `migrate_add_student_preferences.py`, e só então reiniciar a API.
 

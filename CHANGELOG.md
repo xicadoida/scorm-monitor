@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-29 · Bloco 23 implementado: painel do administrador com a marca
+## 2026-12-29 · Bloco 21 implementado: baixar o pacote SCORM publicado
 **Estado:** pendente
+
+O mestre baixa o `.zip` do que está no ar, pela janela do curso, pela edição e pela aula (`GET /courses/{course_code}/package`). Fase 03 APROVADO COM RESSALVAS e Fase 04 APROVADO; 01 e 02 dispensadas. Backend com 888 testes e frontend com 652. Nada publicado: backend antes do frontend, sem migração (VPS: ver Bloco X).
+
+```
+git add CHANGELOG.md backend/routes/courses.py backend/scorm_publication.py backend/tests/test_course_package.py backend/tests/test_role_leaks.py src/components/admin/ src/pages/AdminPage.jsx src/pages/admin/CursosTab.jsx src/utils/courseDownload.js tests/frontend/ _plan/Retorno/Bloco_21/ _plan/Verificacao/Bloco_21/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "feat: mestre baixa o pacote SCORM publicado (Bloco 21)
+
+- rota que remonta o zip do que esta no ar, sem o marcador de publicacao
+- botao Baixar SCORM so para o mestre, na janela do curso e na aula
+- fases 03 e 04 verificadas; backend vai antes do frontend"
+git push
+```
+
+---
+
+## 2026-12-29 · Bloco 23 implementado: painel do administrador com a marca
+**Estado:** commitado (af66aaf)
 
 Fases 00 a 09 e 12 a 22 implementadas e verificadas (10 e 11 dispensadas): 00 APROVADO, as demais APROVADO COM RESSALVAS; 02, 16, 17 e 21 precisaram de um retrabalho. Ressalvas de cada fase em `_plan/Verificacao/Bloco_23/`. Backend com 873 testes e frontend com 644; testes de navegador só no Chrome, em cópias, porque não há Edge. Nada publicado: antes da API nova, rodar `migrate_add_track_editing.py`, `migrate_add_event_fields.py` e `migrate_add_email_rules.py` (VPS: ver Bloco X); o frontend vai depois, à mão. Ficaram fora deste commit `painel.csv`, `fila.csv`, `indice.md`, `NEXT.md` e `README.md`, que têm mudanças de outro trabalho.
 

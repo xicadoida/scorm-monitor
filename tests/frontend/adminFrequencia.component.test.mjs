@@ -13,10 +13,12 @@ import {
 let server
 let FrequenciaTab
 let AttendancePicker
+let LessonWindow
 before(async () => {
   server = await createServer({ appType: 'custom', server: { middlewareMode: true }, logLevel: 'error' })
   FrequenciaTab = (await server.ssrLoadModule('/src/pages/admin/FrequenciaTab.jsx')).default
   AttendancePicker = (await server.ssrLoadModule('/src/components/admin/AttendancePicker.jsx')).default
+  LessonWindow = (await server.ssrLoadModule('/src/components/admin/AttendanceForms.jsx')).LessonWindow
 })
 after(async () => {
   await server?.close()
@@ -135,4 +137,16 @@ test('lista de e-mails: quem está fica presente, o resto ausente, e os de fora 
   assert.deepEqual(only.draft, { ...draft, C: 'justificada' })
   const none = applyEmails({ draft, text: 'ninguem@x.invalid', people, status: 'presente', othersAbsent: true })
   assert.deepEqual([none.matched, none.draft], [0, draft])
+})
+
+test('a janela da aula só troca e baixa o SCORM de quem pode, e com curso vinculado', () => {
+  const lesson = (allowFile, { course_code = 'C1', busy = false } = {}) => renderToStaticMarkup(createElement(LessonWindow, {
+    lesson: { id: 11, module_id: 1, label: 'Parte 1', course_code }, modules,
+    courses: [{ course_code: 'C1', title: 'Curso fictício', active: true, event_id: 7 }],
+    allowFile, actions: { isDownloading: () => busy }, onClose() {},
+  }))
+  assert.match(lesson(true), /Trocar SCORM do curso vinculado[\s\S]*>Baixar SCORM<\/button>/)
+  assert.match(lesson(true, { busy: true }), /<button[^>]*disabled=""[^>]*>Baixando…<\/button>/)
+  assert.doesNotMatch(lesson(false), /SCORM/)
+  assert.doesNotMatch(lesson(true, { course_code: null }), /SCORM/)
 })

@@ -181,6 +181,9 @@
 | 28 | [05](Bloco_28/Fase_05.md) | Correções: comportamento das telas | bloqueada | D1 e Fase 04 |
 | 28 | [06](Bloco_28/Fase_06.md) | Correções: visual, texto e acessibilidade | bloqueada | D1 e Fase 05 |
 | 28 | [07](Bloco_28/Fase_07.md) | Correções: testes, ferramentas e sobras | bloqueada | D1 e Fase 06 |
+| 29 | [01](Bloco_29/Fase_01.md) | Mapa da página de Início e falhas reproduzidas | pendente | nada |
+| 29 | [02](Bloco_29/Fase_02.md) | Backend: avisar quando o banco está desatualizado | pendente | Fase 01 |
+| 29 | [03](Bloco_29/Fase_03.md) | Corrigir a página de Início quando algo falha ou vem vazio | pendente | Fase 02 |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente. VPS: não é preocupação agora (ver Bloco X).
 
@@ -237,3 +240,5 @@ Bloco 27: revisão das ressalvas (pedido do dono em 30/12/2026). Roda depois do 
 Bloco 26, prévia do pop-up de cancelar inscrição: **visual escolhido em 30/12/2026** (`Bloco_26/modelos/popup_cancelar_inscricao.html#tnab-E3-ipskox`).
 
 Bloco 28: segunda rodada das ressalvas (pedido do dono em 31/12/2026). Avalia o que o Bloco 27 deixou, propõe os lotes e só corrige o que o dono aprovar em `Bloco_28/decisoes.csv` (D1).
+
+Bloco 29: revisão da página de Início (pedido do dono em 31/12/2026, depois de um erro 500 causado pelo banco local sem a coluna do Bloco 26).

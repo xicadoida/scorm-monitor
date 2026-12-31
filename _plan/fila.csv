@@ -199,3 +199,11 @@
 198,27,08,✅,"Onda 8: ressalvas dos Blocos 07, 06 e 05","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
 199,27,09,✅,Onda 9: ressalvas dos Blocos 04 a 01,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
 200,27,commit,✅,Commit do Bloco 27,Feito: f1d4a15 (sem push)
+201,28,01,✅,Avaliação do que sobrou,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (31/12/2026) (detalhes em painel.csv)"
+202,28,02,✅,Plano de abordagem e lista para o dono aprovar,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (31/12/2026) (detalhes em painel.csv)"
+203,28,03,⏸️,Correções: acesso e permissões,Bloqueada: D1 (coluna Dono de decisoes.csv) e fase anterior
+204,28,04,⏸️,Correções: dados e API,Bloqueada: D1 (coluna Dono de decisoes.csv) e fase anterior
+205,28,05,⏸️,Correções: comportamento das telas,Bloqueada: D1 (coluna Dono de decisoes.csv) e fase anterior
+206,28,06,⏸️,"Correções: visual, texto e acessibilidade",Bloqueada: D1 (coluna Dono de decisoes.csv) e fase anterior
+207,28,07,⏸️,"Correções: testes, ferramentas e sobras",Bloqueada: D1 (coluna Dono de decisoes.csv) e fase anterior
+208,28,commit,⏳,Commit do Bloco 28,Sem commit: bloco parou antes da Fase 03

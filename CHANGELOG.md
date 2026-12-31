@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-31 · Vereditos do Bloco 10 e relatório de pendências mudam de pasta
+## 2026-12-31 · Bloco 28 Fases 01 e 02: ressalvas avaliadas e lista para aprovação
 **Estado:** pendente
+
+209 itens avaliados e 201 confirmados, em 27 lotes, na `decisoes.csv`; as duas fases APROVADO COM RESSALVAS. Nenhum código mudou. As Fases 03 a 07 esperam o dono preencher a coluna `Dono`.
+
+```
+git add CHANGELOG.md _plan/Implementacao/Bloco_28/ _plan/Retorno/Bloco_28/ _plan/Verificacao/Bloco_28/ _plan/fila.csv _plan/painel.csv
+git commit -m "plan: avalia as ressalvas e monta a lista de aprovacao (Bloco 28)
+
+- 209 itens avaliados, 201 confirmados em 27 lotes
+- decisoes.csv, abordagem.md e roteiro de conferencia na mao
+- relatorios e vereditos das fases 01 e 02
+- fases 03 a 07 esperam a aprovacao do dono"
+git push
+```
+
+---
+
+## 2026-12-31 · Vereditos do Bloco 10 e relatório de pendências mudam de pasta
+**Estado:** commitado (5b459c2)
 
 Os vereditos do Bloco 10 passam para `_plan/Verificacao/Bloco_03/Bloco_10/` e o relatório de pendências dos Blocos 01 a 04 para `_plan/`, sem mudança de conteúdo.
 
@@ -23,7 +41,7 @@ git push
 ---
 
 ## 2026-12-31 · README com o passo a passo no Linux
-**Estado:** pendente
+**Estado:** commitado (88d1799)
 
 Instalação, banco local, API, frontend e troca de senha do administrador no Linux.
 
@@ -37,7 +55,7 @@ git commit -m "docs: acrescenta ao README o passo a passo no Linux
 ---
 
 ## 2026-12-31 · Bloco 28 planejado: segunda rodada das ressalvas
-**Estado:** pendente
+**Estado:** commitado (b6327c6)
 
 Sete fases: avaliação do que sobrou, lista para o dono aprovar e correções. As Fases 03 a 07 ficam bloqueadas até a aprovação. Nada implementado.
 
@@ -53,7 +71,7 @@ git commit -m "plan: planeja o Bloco 28, segunda rodada das ressalvas
 ---
 
 ## 2026-12-31 · Acompanhamento dos blocos executados
-**Estado:** pendente
+**Estado:** commitado (6d1d260)
 
 Painel e fila com o que foi executado até o Bloco 27, notas de próximos passos de 30/12 e o registro do commit do Bloco 27.
 

@@ -99,3 +99,11 @@ triagem_limpeza,todas,⏸️,"Triagem limpeza - o que fica, vira bloco ou sai (s
 27,07,🟡,"Onda 7: ressalvas dos Blocos 10, 09 e 08","APROVADO COM RESSALVAS, aceitas (30/12/2026): resposta antiga de cursos ou frequência pode ficar na tela após troca de ambiente; aba de origem no Voltar sem teste."
 27,08,🟡,"Onda 8: ressalvas dos Blocos 07, 06 e 05","APROVADO COM RESSALVAS, aceitas (30/12/2026): site publicado, Edge e aparelho real não conferidos."
 27,09,🟡,Onda 9: ressalvas dos Blocos 04 a 01,"APROVADO COM RESSALVAS, aceitas (30/12/2026): site publicado, Edge, Safari e aparelho real não conferidos."
+28,todas,🟡,Segunda rodada das ressalvas,"7 fases; 01 e 02 verificadas, APROVADO COM RESSALVAS. 03 a 07 esperam o dono preencher a coluna Dono de Bloco_28/decisoes.csv. Nada a publicar."
+28,01,🟡,Avaliação do que sobrou,"APROVADO COM RESSALVAS, aceitas (31/12/2026): 209 itens avaliados; 5 itens visuais marcados como confirmado sem medida repetida; cerca de 120 confirmados não reconferidos pelo verificador."
+28,02,🟡,Plano de abordagem e lista para o dono aprovar,"APROVADO COM RESSALVAS, aceitas (31/12/2026): 201 itens em decisoes.csv; parte deles cai fora do que as fases de correção podem mexer (B28-044, 065, 187, 189, 195 a 197), então um sim não basta."
+28,03,⏸️,Correções: acesso e permissões,Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
+28,04,⏸️,Correções: dados e API,Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
+28,05,⏸️,Correções: comportamento das telas,Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
+28,06,⏸️,"Correções: visual, texto e acessibilidade",Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
+28,07,⏸️,"Correções: testes, ferramentas e sobras",Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.

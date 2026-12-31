@@ -117,6 +117,24 @@ try {
   assert.equal(await page.getByText('Não definido').count(), 0)
   console.log('PASS: 2: com a primeira leitura falhando o cabeçalho fica sem resumo')
 
+  // Resumo comprido no cabeçalho: termina em reticências, dentro do cartão.
+  const longArea = 'Área fictícia com um nome comprido demais para caber no cabeçalho do cartão da preferência'
+  await page.evaluate(value => sessionStorage.setItem('preferences', value),
+    JSON.stringify({ areas: [longArea, `${longArea} (segunda)`], profiles: ['Perfil fictício'] }))
+  for (const width of [1024, 500, 375]) {
+    await page.setViewportSize({ width, height: 900 })
+    await open('home-iaclube', '?areas=2')
+    await tab('Conta')
+    await summary('preferences').waitFor()
+    assert.deepEqual(await summary('preferences').evaluate(node => ({
+      cortado: node.scrollWidth > node.clientWidth,
+      reticencias: getComputedStyle(node).textOverflow,
+      dentro: node.getBoundingClientRect().right <= node.closest('.account-section').getBoundingClientRect().right,
+    })), { cortado: true, reticencias: 'ellipsis', dentro: true }, `resumo comprido em ${width}`)
+    assert.equal(await overflow(), 0, `rolagem horizontal em ${width} com o resumo comprido`)
+  }
+  console.log('PASS: 2: resumo comprido cortado com reticências dentro do cartão em 1024, 500 e 375px')
+
   // 4: abrir e fechar por clique e por teclado, em 1280 e 500 px.
   await page.evaluate(() => sessionStorage.clear())
   for (const width of [1280, 500]) {

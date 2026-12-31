@@ -17,8 +17,9 @@ import { grantLabel, groupByPerson, initials, teacherDetails } from '../../utils
  * @param {Array<object>} props.events resposta de GET /events
  * @param {Array<object>} props.courses resposta de GET /courses
  * @param {number} props.version muda quando outra parte da aba grava um cargo; a lista é buscada de novo
+ * @param {() => void} props.onChanged este cartão gravou um cargo
  */
-function PeopleRoles({ API_URL, events, courses, version }) {
+function PeopleRoles({ API_URL, events, courses, version, onChanged }) {
   // null até a primeira resposta.
   const [people, setPeople] = useState(null)
   const [loadFailure, setLoadFailure] = useState(null)
@@ -30,6 +31,8 @@ function PeopleRoles({ API_URL, events, courses, version }) {
   const [busy, setBusy] = useState(false)
   const heading = useRef(null)
   const revokeButton = useRef(null)
+  // Botão do nome de cada linha, por código da pessoa.
+  const names = useRef(new Map())
   // Só a resposta do pedido mais novo vale.
   const latest = useRef(0)
 
@@ -62,7 +65,10 @@ function PeopleRoles({ API_URL, events, courses, version }) {
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     })
-    if (!failure) await load()
+    if (!failure) {
+      onChanged()
+      await load()
+    }
     setBusy(false)
     return failure ? { message: failure.message } : { data }
   }
@@ -76,8 +82,9 @@ function PeopleRoles({ API_URL, events, courses, version }) {
   const person = opened && (people?.find(item => item.student_code === opened.student_code) || { ...opened, grants: [] })
 
   function close() {
-    // Sem a linha, o nome que abriu a janela não existe mais; o foco vai para o título do cartão.
-    if (!people?.some(item => item.student_code === opened.student_code)) heading.current.focus()
+    // A linha pode ter sumido ou sido recriada, e aí o botão que abriu a janela já não existe.
+    const target = names.current.get(opened.student_code) ?? heading.current
+    target.focus()
     setOpened(null)
   }
 
@@ -100,6 +107,10 @@ function PeopleRoles({ API_URL, events, courses, version }) {
                       <span className="adm-person-avatar" aria-hidden="true">{initials(item.name)}</span>
                       <span className="adm-person-text">
                         <button type="button" className="adm-person-name" aria-haspopup="dialog"
+                          ref={node => {
+                            if (node) names.current.set(item.student_code, node)
+                            else names.current.delete(item.student_code)
+                          }}
                           onClick={event => {
                             // Nem todo navegador dá foco no clique; a janela devolve o foco a quem o tinha.
                             event.currentTarget.focus()

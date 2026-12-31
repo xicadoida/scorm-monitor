@@ -189,6 +189,16 @@ try {
   await count(items(), 3)
   assert.equal(await section.getByRole('form').count(), 0)
   assert.equal(await button('Apagar', section).count(), 0)
+  // Esc com o menu aberto, no botão ou num campo dele, fecha só o menu; a janela do curso fica.
+  const trigger = section.getByRole('button', { name: /^Filtrar/ })
+  for (const focus of [async () => {}, () => filterMenu.getByLabel('Sobre').focus()]) {
+    await trigger.click()
+    await focus()
+    await page.keyboard.press('Escape')
+    await count(filterMenu, 0)
+    assert.equal(await page.getByRole('dialog').count(), 1, 'Esc no menu fechou a janela do curso')
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+  }
   await section.getByRole('button', { name: /^Filtrar/ }).click()
   assert.deepEqual(await filterMenu.getByLabel('Quem vê').locator('option').allTextContents(), ['Todos', 'Só administradores', 'Públicos', 'Ocultos'])
   await filter('Quem vê', 'hidden')

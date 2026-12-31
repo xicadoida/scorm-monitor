@@ -153,6 +153,23 @@ try {
     if (screenshots) await page.screenshot({ path: `${screenshots}/conta-evento-c6-${width}.png`, fullPage: true })
     console.log(`PASS: 4: em ${width}px, cores do evento (${EVENT_COLOR}), texto >= ${await smallest()}px, sem rolagem horizontal; clique, Enter e Espaço abrem e fecham`)
   }
+
+  // 4: carteira grande (33 módulos, o primeiro com 20 partes): nada sai do cartão.
+  for (const width of [1280, 1024, 500, 375]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openConta('?attendance=many')
+    await panel('attendance').locator('.account-attendance-module').first().waitFor()
+    assert.equal(await panel('attendance').locator('.account-attendance-module').count(), 33)
+    assert.equal(await panel('attendance').locator('.account-attendance-module').first().locator('.account-attendance-part').count(), 20)
+    const outside = await page.locator('[aria-labelledby="account-attendance-title"]').evaluate(card => {
+      const limit = card.getBoundingClientRect()
+      return [...card.querySelectorAll('.account-attendance-name, .account-attendance-part, .account-attendance-percent')]
+        .filter(node => { const r = node.getBoundingClientRect(); return r.left < limit.left || r.right > limit.right }).length
+    })
+    assert.equal(outside, 0, `itens fora do cartão em ${width}`)
+    assert.equal(await overflow(), 0, `rolagem horizontal em ${width} com a carteira grande`)
+  }
+  console.log('PASS: 4: com 33 módulos e 20 partes, nada fora do cartão em 1280, 1024, 500 e 375px')
   await page.setViewportSize({ width: 1280, height: 900 })
 
   // 2: carregando, depois o dado.

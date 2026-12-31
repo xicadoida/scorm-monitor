@@ -15,11 +15,11 @@ export const EVENT_ROLES = ['admin_evento', 'professor', 'empresa']
 const ALL_TABS = ['inicio', 'alunos', 'cursos', 'trilhas', 'turmas', 'frequencia', 'eventos', 'acessos', 'regras']
 
 // `shows` é o que aparece na tela; com `readOnly`, o que escreve aparece desligado.
-// roles: seção Cargos. accountActions: cadastrar, renomear, redefinir senha, excluir conta.
+// roles: conceder, alterar e revogar cargos. accountActions: cadastrar, renomear, redefinir senha, excluir conta.
 // eventLifecycle: criar e arquivar evento. platformContent: conteúdo sem evento (curso público,
 // módulo global, relatório de todos os alunos). environments: trocar de ambiente.
 // personalData: e-mail, tipo de pessoa, convites e o que a API só entrega a quem administra.
-// courseFiles: cadastrar curso e trocar o arquivo SCORM (o pacote pode ler o login de quem o abre).
+// courseFiles: cadastrar curso, trocar e baixar o arquivo SCORM (o pacote pode ler o login de quem o abre).
 const NOTHING = {
   roles: false, accountActions: false, eventLifecycle: false,
   platformContent: false, environments: false, personalData: false, courseFiles: false,
@@ -176,7 +176,7 @@ export async function fetchPanelAccount({ fetchFn, apiUrl }) {
 }
 
 /**
- * Monta o corpo de `POST /roles` a partir do formulário da seção Cargos.
+ * Monta o corpo de `POST /roles` a partir de um formulário de conceder cargo.
  *
  * @param {{person: string, role: string, event_id: string|number, can_mark_attendance: boolean,
  *   course_codes: string[]}} form `person` é o e-mail (tem `@`) ou o código da conta

@@ -1,5 +1,5 @@
 // Campo de pesquisar e escolher do modo admin. Não guarda a escolha: avisa quem usa e se esvazia.
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { normalizeSearch } from '../../utils/search'
 
 /**
@@ -15,13 +15,26 @@ function AdminPick({ label, placeholder, options, onPick, disabled = false }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const field = useRef(null)
   const needle = normalizeSearch(query)
   const found = options.filter(option => normalizeSearch(option.label).includes(needle))
 
   return (
-    <div className="adm-field adm-pick" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
+    <div
+      className="adm-field adm-pick"
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || !open) return
+        // Só a lista fecha; sem isso o Esc fecharia a janela inteira.
+        event.stopPropagation()
+        // Antes de fechar: o foco no campo reabre a lista, e a opção com o foco vai sumir.
+        field.current.focus()
+        setOpen(false)
+      }}
+    >
       <label htmlFor={id}>{label}</label>
       <input
+        ref={field}
         id={id}
         className="adm-input"
         autoComplete="off"
@@ -31,14 +44,8 @@ function AdminPick({ label, placeholder, options, onPick, disabled = false }) {
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         onChange={event => { setQuery(event.target.value); setOpen(true) }}
-        onKeyDown={event => {
-          // Enter na busca não pode enviar o formulário em volta.
-          if (event.key === 'Enter') event.preventDefault()
-          if (event.key !== 'Escape' || !open) return
-          // Só a lista fecha; sem isso o Esc fecharia a janela inteira.
-          event.stopPropagation()
-          setOpen(false)
-        }}
+        // Enter na busca não pode enviar o formulário em volta.
+        onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }}
       />
       {open && !disabled && (
         <ul className="adm-pick-list">

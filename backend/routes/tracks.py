@@ -571,13 +571,14 @@ def set_track_publication(
     """Publica, oculta ou devolve uma trilha para ``pending`` (só administração).
 
     Resposta: ``{"success": true, "code", "publication"}``. 404 se o código não
-    existe; 422 para valor fora de ``PUBLICATION_STATES``. Não altera os cursos.
+    existe ou é de trilha arquivada; 422 para valor fora de ``PUBLICATION_STATES``.
+    Não altera os cursos.
     O administrador de evento só alcança trilha de evento dele; qualquer outro
     código, existente ou não, responde 403.
     """
     db = SessionLocal()
     try:
-        track = db.query(Track).filter(Track.code == code).first()
+        track = db.query(Track).filter(Track.code == code, Track.archived_at.is_(None)).first()
         require_in_scope(scope, track.event_id if track else None)
         if track is None:
             raise HTTPException(status_code=404, detail=TRACK_NOT_FOUND)

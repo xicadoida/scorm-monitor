@@ -32,12 +32,11 @@ function useClassMembers(API_URL, classes) {
   return [members, load, failures]
 }
 
-function countLabel(codes, known) {
+function countLabel(codes) {
   if (codes === undefined) return 'Carregando...'
   if (codes === null) return 'Alunos não carregados'
-  // Conta excluída continua vinculada no banco; o cartão conta só quem a janela mostra.
-  const count = codes.filter(code => known.has(code)).length
-  return `${count} ${count === 1 ? 'aluno' : 'alunos'}`
+  // Conta o que a API devolve: a lista de contas da janela pode ser menor que a turma.
+  return `${codes.length} ${codes.length === 1 ? 'aluno' : 'alunos'}`
 }
 
 /**
@@ -56,7 +55,6 @@ function TurmasTab({ API_URL, access, classes, students, courses, events, action
   const [creating, setCreating] = useState(false)
   const [openId, setOpenId] = useState(null)
   const locked = access.readOnly
-  const known = new Set(students.map(student => student.student_code))
   const openClass = classes.find(classGroup => classGroup.id === openId)
 
   function open(classId) {
@@ -86,7 +84,7 @@ function TurmasTab({ API_URL, access, classes, students, courses, events, action
               <span className="adm-course-body">
                 <strong>{classGroup.name}</strong>
                 <span className="adm-course-foot">
-                  <span className="adm-muted">{countLabel(members[classGroup.id], known)}</span>
+                  <span className="adm-muted">{countLabel(members[classGroup.id])}</span>
                   <span className="adm-course-cta">Acessar</span>
                 </span>
               </span>

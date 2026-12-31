@@ -109,8 +109,10 @@ function PermissionsTable({ roles }) {
  * @param {object} props
  * @param {string} props.API_URL base da API
  * @param {ReturnType<import('../../utils/roles').panelAccess>} props.access
+ * @param {number} props.peopleVersion muda quando um cargo é concedido, trocado ou revogado; as
+ *   contagens de pessoas são lidas de novo
  */
-function RolePermissions({ API_URL, access }) {
+function RolePermissions({ API_URL, access, peopleVersion }) {
   const editable = access.shows.roles
   const visible = editable || access.profile === 'delegate'
   const [roles, setRoles] = useState(null)
@@ -131,11 +133,14 @@ function RolePermissions({ API_URL, access }) {
         setLoadFailure(failure ?? describeFailure({ status: 200 }))
         return
       }
-      setRoles(data.roles)
+      // Numa releitura só a contagem entra: os interruptores podem estar no meio de uma gravação.
+      setRoles(current => current
+        ? current.map(item => ({ ...item, people: data.roles.find(next => next.role === item.role)?.people ?? item.people }))
+        : data.roles)
       setLoadFailure(null)
     })
     return () => { cancelled = true }
-  }, [API_URL, visible, version])
+  }, [API_URL, visible, version, peopleVersion])
 
   if (!visible) return null
 

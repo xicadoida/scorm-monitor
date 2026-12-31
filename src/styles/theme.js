@@ -209,14 +209,3 @@ export const emptyStateText = {
   color: colors.textMuted,
   fontSize: "14px"
 }
-
-// ---- Conta ----
-
-export const accountCard = {
-  background: "var(--lms-navy, " + colors.navy + ")",
-  borderRadius: "16px",
-  padding: "24px",
-  color: colors.white,
-  marginBottom: "32px",
-  maxWidth: "420px"
-}

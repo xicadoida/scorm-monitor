@@ -204,11 +204,11 @@ try {
     await button(page, 'Entrar').waitFor()
     await storeSession(page)
     api.reply = path => path === '/auth/login'
-      ? { status: 401, json: { success: false, message: 'Credenciais invalidas.' } } : null
+      ? { status: 401, json: { success: false, message: 'Credenciais inválidas.' } } : null
     await fillEmail(page)
     await page.getByLabel('Senha', { exact: true }).fill('errada')
     await button(page, 'Entrar').click()
-    await page.getByText('Credenciais invalidas.', { exact: true }).waitFor()
+    await page.getByText('Credenciais inválidas.', { exact: true }).waitFor()
     await page.waitForTimeout(500)
     assert.equal(await page.getByText(SESSION).count(), 0)
     assert.deepEqual(errors, [])

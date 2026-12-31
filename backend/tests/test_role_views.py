@@ -100,7 +100,7 @@ class ViewsTestCase(RolesTestCase):
                     db.add(EventEmail(event_id=event_a, email=email_of(code)))
             db.add(CourseSession(
                 student_id="admin_evento", course_id="curso-a", status="passed",
-                started_at=now, updated_at=now, suspend_data="estado-interno",
+                started_at=now, updated_at=now, ended_at=now, suspend_data="estado-interno",
             ))
             module = AttendanceModule(name="Global", event_id=None, position=1)
             db.add(module)
@@ -307,6 +307,17 @@ class EventViewTests(ViewsTestCase):
             self.assertEqual(response.status_code, 200, response.text)
             self.assertEqual(codes("professor"), listed)
 
+    def test_session_lists_carry_the_end_time_the_report_shows(self):
+        for who, url, code in (
+            ("mestre", "/sessions", "student_id"),
+            ("consulta", "/views/sessions", "student_code"),
+        ):
+            with self.subTest(url=url):
+                rows = self.call("GET", url, who).json()
+                ended = {row[code]: row.get("ended_at") for row in rows}
+                self.assertIsNotNone(ended["admin_evento"])
+                self.assertIsNone(ended["aluno_a"])
+
     def test_platform_lists_are_for_consulta_and_administrators(self):
         a, b = self.event_ids["a"], self.event_ids["b"]
         students = {row["student_code"]: row for row in self.view("consulta", "/students")}
@@ -331,6 +342,7 @@ class EventViewTests(ViewsTestCase):
         keys = {
             "id", "student_code", "student_name", "course_code", "status", "completed",
             "session_time", "score_raw", "started_at", "updated_at", "completed_at",
+            "ended_at",
         }
         for row in sessions:
             self.assertEqual(set(row), keys)

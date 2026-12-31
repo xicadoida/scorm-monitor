@@ -203,7 +203,6 @@ export function attentionItems({ sessions, courses, trackedCodes, drops, publish
 
 /**
  * Busca da lupa nas listas já carregadas, por nome ou código, sem acento nem maiúscula.
- * Trilha não tem aba própria: o resultado dela abre Cursos.
  * @param {string} query vazia não devolve nada
  * @param {{students: Array<object>, courses: Array<object>, tracks: ?Array<object>}} lists
  * @returns {Array<{key: string, label: string, tab: string}>} alunos, cursos e trilhas, nesta ordem
@@ -217,7 +216,7 @@ export function searchPanel(query, { students, courses, tracks }) {
     ...searchItems(courses, query, item => ({ name: item.title, code: item.course_code }))
       .map(item => ({ key: `course-${item.course_code}`, label: `Curso: ${item.title}${item.active ? '' : ' (arquivado)'}`, tab: 'cursos' })),
     ...searchItems(tracks || [], query, item => ({ name: item.name, code: item.code }))
-      .map(item => ({ key: `track-${item.code}`, label: `Trilha: ${item.name}`, tab: 'cursos' })),
+      .map(item => ({ key: `track-${item.code}`, label: `Trilha: ${item.name}`, tab: 'trilhas' })),
   ]
 }
 

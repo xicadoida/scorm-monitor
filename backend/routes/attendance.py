@@ -415,7 +415,8 @@ def update_part(part_id: int, data: AttendanceModulePartUpdateRequest, scope: Sc
     if data.label is not None:
         part.label = data.label
 
-    if data.date is not None:
+    # Como as horas: enviada nula, apaga; fora do corpo, mantém.
+    if "date" in data.model_fields_set:
         new_date = _parse_date(data.date)
         if new_date != part.date and _part_has_academic_history(db, part):
             db.close()

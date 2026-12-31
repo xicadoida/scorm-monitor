@@ -23,6 +23,7 @@ try {
   const chip = name => page.getByRole('group', { name: 'Filtrar por evento' }).getByRole('button', { name })
   const window_ = page.getByRole('dialog')
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  const focusInWindow = () => page.evaluate(() => Boolean(document.activeElement.closest('[role=dialog]')))
   const writes = () => page.evaluate(() => window.fixtureRequests.filter(item => item.method !== 'GET'))
   const sent = async (method, path) => {
     await page.waitForFunction(([method, path]) => window.fixtureRequests.some(item => item.method === method && item.path === path), [method, path], { timeout: 5000 })
@@ -102,6 +103,7 @@ try {
   assert.match(await warning.textContent(), /não é um JSON válido/)
   await page.keyboard.press('Escape')
   await window_.getByText('Item 1 de 2').waitFor()
+  assert.equal(await focusInWindow(), true, 'o foco saiu da janela ao voltar da colagem')
   console.log('PASS: copiar modelo, ler o modelo, erro de leitura e Esc volta ao formulário')
 
   await button('Adicionar em lote').click()
@@ -110,6 +112,7 @@ try {
   assert.equal(await page.getByLabel('Nome *').inputValue(), 'Fred')
   await window_.getByText('Chave desconhecida "fone": foi ignorada.').waitFor()
   assert.equal(await window_.getByText(/^Item \d/).count(), 0)
+  assert.equal(await focusInWindow(), true, 'o foco saiu da janela ao ler um item')
   console.log('PASS: um item preenche o formulário, com aviso de chave desconhecida')
 
   await button('Adicionar em lote').click()
@@ -150,6 +153,12 @@ try {
   await page.getByLabel('Eventos vinculados').click()
   await page.keyboard.press('Escape')
   assert.equal(await window_.count(), 1, 'Esc na lista não fecha a ficha')
+  await page.getByLabel('Eventos vinculados').click()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Escape')
+  assert.equal(await window_.count(), 1, 'Esc numa opção da lista não fecha a ficha')
+  assert.equal(await window_.locator('.adm-pick-list').count(), 0)
+  assert.equal(await page.getByLabel('Eventos vinculados').evaluate(node => node === document.activeElement), true)
   await page.getByLabel('Eventos vinculados').click()
   await window_.getByRole('button', { name: 'Evento Dois', exact: true }).click()
   assert.deepEqual((await sent('POST', '/events/8/emails')).body.emails, ['ana@exemplo.invalid'])
@@ -259,6 +268,9 @@ try {
   console.log('PASS: 403, 500 e queda de rede aparecem no pop-up e a lista não muda')
 
   await openPopup()
+  // As sessões do Início vêm de uma leitura à parte das listas.
+  const homeReads = () => page.evaluate(() => window.fixtureRequests.filter(item => item.method === 'GET' && item.path === '/sessions').length)
+  const homeRead = await homeReads()
   await page.evaluate(() => { window.resetFailure = null; window.resetHold = true })
   await submit.click()
   await page.waitForFunction(() => window.resetRelease)
@@ -273,6 +285,7 @@ try {
   assert.equal(dialogs.at(-1), 'Progresso zerado. Registros guardados: 2.')
   assert.deepEqual((await resets()).at(-1), { method: 'POST', path: '/students/ALU1/courses/C3/reset-progress', body: null })
   assert.equal(await journeys(), read + 1)
+  assert.equal(await homeReads(), homeRead + 1, 'o Início não releu as sessões')
   console.log('PASS: sucesso volta à ficha, relê a lista e avisa a quantidade')
 
   await openTab('role=delegate&al=1&rs=1')

@@ -388,6 +388,20 @@ class RoleChangeTests(RolesHelpers):
         self.assertEqual(self._listed(), before)
         self.assertIsNone(self.grant_row(self.grant_ids["professor"]).revoked_at)
 
+    def test_change_that_loses_the_race_keeps_the_old_grant(self):
+        second = self.call("POST", "/roles", "mestre", json={
+            "student_code": "empresa", "role": "consulta",
+        })
+        self.assertEqual(second.status_code, 200, second.text)
+        before = self._listed()
+        # Sem a conferência prévia, como numa corrida, quem barra é o índice único.
+        with patch("routes.roles._has_active_grant", return_value=False):
+            response = self._patch("empresa", role="consulta", event_id=None)
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json(), {"success": False, "message": "Esta pessoa já tem este cargo."})
+        self.assertEqual(self._listed(), before)
+        self.assertIsNone(self.grant_row(self.grant_ids["empresa"]).revoked_at)
+
     def test_change_of_a_revoked_or_missing_grant_is_not_found(self):
         self.assertEqual(
             self.call("DELETE", f"/roles/{self.grant_ids['empresa']}", "mestre").status_code, 200,
@@ -476,7 +490,12 @@ class DelegatedAdminTests(RolesHelpers):
                 received = self.call("GET", url, delegate)
                 self.assertEqual(expected.status_code, 200, expected.text)
                 self.assertEqual(received.status_code, 200, received.text)
-                self.assertEqual(received.json(), expected.json())
+                bodies = [expected.json(), received.json()]
+                if url == "/catalog/export":
+                    # Hora da chamada: as duas respostas podem cair em segundos diferentes.
+                    for body in bodies:
+                        self.assertTrue(body.pop("generated_at"))
+                self.assertEqual(bodies[1], bodies[0])
         codes = [course["course_code"] for course in self.call("GET", urls[5], delegate).json()["courses"]]
         self.assertIn("curso-pendente", codes)
         switched = self.call("POST", "/auth/switch-event", delegate, json={"event_slug": "evento-a"})

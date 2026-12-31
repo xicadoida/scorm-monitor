@@ -45,6 +45,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // uma não aparecer na outra. "Tentar de novo" muda a tentativa e refaz a carga.
   const [coursesFailure, setCoursesFailure] = useState(null)
   const [coursesAttempt, setCoursesAttempt] = useState(0)
+  // Número do pedido mais recente da lista: resposta de um pedido anterior não é guardada.
+  const coursesRequestRef = useRef(0)
 
   const iframeRef = useRef(null)
   const progressRequestRef = useRef(Promise.resolve())
@@ -158,10 +160,12 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   // Avisa que o curso segue aberto; o servidor calcula o trecho desde o aviso anterior.
   // `resume` marca a volta de uma pausa: o servidor não soma o trecho parado.
   async function sendHeartbeat(id, resume) {
-    await fetch(`${API_URL}/sessions/${id}/heartbeat${resume ? '?resume=true' : ''}`, {
+    const response = await fetch(`${API_URL}/sessions/${id}/heartbeat${resume ? '?resume=true' : ''}`, {
       method: "POST",
       keepalive: true
     })
+    // A recusa também é falha: a retomada que o servidor não gravou precisa ir de novo.
+    if (!response.ok) throw new Error('Batimento recusado.')
   }
 
   async function loadStudentProgress(student, course, isCurrent) {
@@ -449,8 +453,11 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
   }
 
   // Busca os cursos matriculados e guarda a lista. Nunca lança: devolve a falha
-  // (`describeFailure`) quando a lista não vem, e a lista quando vem.
+  // (`describeFailure`) quando a lista não vem, e a lista quando vem. Só o pedido mais recente
+  // atualiza a tela: trocado o ambiente, a resposta atrasada do anterior não a substitui.
   const loadCourses = useCallback(async () => {
+    const request = ++coursesRequestRef.current
+    const isLatest = () => request === coursesRequestRef.current
     let response
     let failure
     try {
@@ -458,8 +465,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       if (response.ok) {
         const data = await response.json()
         if (Array.isArray(data)) {
-          setCourses(data)
-          setCoursesFailure(null)
+          if (isLatest()) {
+            setCourses(data)
+            setCoursesFailure(null)
+          }
           return { data }
         }
         failure = describeFailure({ status: response.status })
@@ -467,8 +476,10 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     } catch (error) {
       failure = describeFailure({ status: response?.status, error })
     }
-    setCourses([])
-    setCoursesFailure({ student: selectedStudent, failure })
+    if (isLatest()) {
+      setCourses([])
+      setCoursesFailure({ student: selectedStudent, failure })
+    }
     return { failure }
   }, [selectedStudent, API_URL])
 
@@ -1094,6 +1105,7 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           onOpenReport={() => setCurrentPage("report")}
           onLogout={logout}
           initialTab={dashboardTab}
+          endStudyRef={endStudyRef}
           onOpenCourse={(course) => {
             setPlayerError('')
             setProtectedLaunch(null)

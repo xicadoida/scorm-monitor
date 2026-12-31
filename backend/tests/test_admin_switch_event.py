@@ -70,7 +70,11 @@ class AdminSwitchEventTests(unittest.TestCase):
             archived = Event(
                 name="Evento Arquivado", slug="arquivado", active=False, archived_at=now
             )
-            db.add_all((alpha, inactive, archived))
+            # Arquivado que ficou marcado como ativo: só ``archived_at`` o barra na troca.
+            archived_but_active = Event(
+                name="Evento Arquivado Ativo", slug="arquivado-ativo", active=True, archived_at=now
+            )
+            db.add_all((alpha, inactive, archived, archived_but_active))
             db.flush()
             self.alpha_id = alpha.id
             db.add_all((
@@ -145,7 +149,7 @@ class AdminSwitchEventTests(unittest.TestCase):
 
     def test_unknown_inactive_and_archived_events_are_refused_without_token(self):
         token = self._admin_token()
-        for slug in ("nao-existe", "inativo", "arquivado"):
+        for slug in ("nao-existe", "inativo", "arquivado", "arquivado-ativo"):
             with self.subTest(slug=slug):
                 response = self._switch(token, slug)
                 self.assertGreaterEqual(response.status_code, 400, response.text)

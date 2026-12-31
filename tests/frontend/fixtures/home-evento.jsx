@@ -7,7 +7,8 @@ import '/src/styles/lmsFont.css'
 // Parâmetros: ?enrolled=N (módulos inscritos), ?others=N (sem inscrição), ?public=fail (lista pública
 // falha até o teste liberar), ?gate=1 (segura o progresso até window.releaseProgress()),
 // ?progress=0 (`show_progress` falso), ?attendance=none (frequência falha), ?attendance=gate (segura a
-// frequência até window.releaseAttendance()), ?attendance=empty (sem chamada), ?item=Nome (item do evento),
+// frequência até window.releaseAttendance()), ?attendance=empty (sem chamada), ?attendance=many (33
+// módulos, o primeiro com 20 partes), ?item=Nome (item do evento),
 // ?courses=gate (segura os inscritos até window.releaseCourses()) ou ?courses=fail (os inscritos falham),
 // ?public=gate (segura a lista pública até window.releasePublic()) e ?secondary=RRGGBB (cor secundária).
 // `GET /courses/{code}/detail` devolve o detalhe do módulo, sempre `closed`, como há módulos gravados.
@@ -48,6 +49,13 @@ const attendanceModules = [
     { id: 32, label: 'Aula 6', status: 'estado_novo', date: '2026-04-06' },
   ] },
 ]
+
+// Carteira grande: os três módulos acima repetidos até 33, e o primeiro com 20 partes.
+const manyAttendanceModules = Array.from({ length: 33 }, (_, i) => {
+  const base = attendanceModules[i % attendanceModules.length]
+  const parts = i ? base.parts : Array.from({ length: 20 }, (_, j) => ({ ...base.parts[j % 2], id: 1000 + j, label: `Aula ${j + 1}` }))
+  return { ...base, id: 100 + i, name: `M${i + 1}`, parts }
+})
 
 window.fixtureRequests = []
 window.failPublic = params.get('public') === 'fail'
@@ -103,7 +111,7 @@ window.fetch = async (url, options = {}) => {
     if (params.get('attendance') === 'empty') {
       return Response.json({ success: true, student, stats: { frequencia: null, presencas: 0, a_realizar: 0 }, modules: [] })
     }
-    return Response.json({ success: true, student, stats: { frequencia: 87, presencas: 7, a_realizar: 1 }, modules: attendanceModules })
+    return Response.json({ success: true, student, stats: { frequencia: 87, presencas: 7, a_realizar: 1 }, modules: params.get('attendance') === 'many' ? manyAttendanceModules : attendanceModules })
   }
   if (pathname === '/catalog/filters') return Response.json({ areas: [], profiles: [] })
   if (pathname === `/events/slug/${event.slug}`) return Response.json({ success: true, event })

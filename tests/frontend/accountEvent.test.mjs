@@ -97,7 +97,7 @@ test('acordeao_de_evento_tem_frequencia_aberta_senha_e_excluir_fechadas', () => 
 
 test('conta_de_evento_nao_tem_a_secao_area_e_perfis', () => {
   const html = conta()
-  assert.doesNotMatch(html, /Área e perfil/)
+  assert.doesNotMatch(html, /Área e perfis/)
   assert.doesNotMatch(html, /account-preferences|catalog-dd-trigger/)
 })
 

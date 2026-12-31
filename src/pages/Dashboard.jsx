@@ -133,6 +133,8 @@ function Dashboard({
   coursesFailure = null,
   onRetryCourses,
   onOpenCourse,
+  // Ref do App com o encerramento da última sessão do player; ausente nos testes do Dashboard.
+  endStudyRef,
   onOpenReport,
   onLogout,
   onOpenAdmin,
@@ -167,8 +169,9 @@ function Dashboard({
   const journeyOpen = isIAClubeHome && activeTab === "meus-cursos"
   // Entradas da jornada sobre a entrada comum; 0 = o Voltar do navegador não é assunto da jornada.
   const journeyDepthRef = useRef(journeyFromState(currentHistoryState())?.depth ?? 0)
-  // Aba de onde a pessoa entrou na jornada: o Voltar a partir da primeira entrada leva a ela.
-  const journeyOriginRef = useRef("inicio")
+  // Aba de onde a pessoa entrou na jornada: o Voltar a partir da primeira entrada leva a ela. Também vai
+  // na entrada de histórico, para não se perder com o F5 nem com a abertura de um curso.
+  const journeyOriginRef = useRef(journeyFromState(currentHistoryState())?.origin ?? "inicio")
   // O próximo popstate vem de um back() ou go() pedido aqui: vale a aba que a pessoa escolheu.
   const keepTabRef = useRef(false)
   // Montou ainda sobre a entrada de um curso, painel ou relatório: o App vai desfazê-la com back().
@@ -273,6 +276,18 @@ function Dashboard({
 
   const eventTabs = useMemo(() => buildEventTabs(event?.item_name), [event?.item_name])
 
+  // A lista pública e a frequência em memória são de um ambiente. Trocado o ambiente (só o administrador
+  // troca), elas saem antes de a tela ser desenhada: até as novas chegarem, vale "carregando".
+  const environmentId = event?.id ?? null
+  const [dataEnvironmentId, setDataEnvironmentId] = useState(environmentId)
+  if (dataEnvironmentId !== environmentId) {
+    setDataEnvironmentId(environmentId)
+    setPublicCourses([])
+    setPublicLoaded(false)
+    setPublicError(null)
+    setAttendance(null)
+  }
+
   // Trilhas não existem em evento: ao trocar de ambiente estando nessa aba, volta para o início.
   // Ajuste durante a renderização (e não em efeito) para a aba nunca chegar a ser desenhada em evento.
   if (!isIAClubeHome && activeTab === "trilhas") setActiveTab("inicio")
@@ -294,6 +309,7 @@ function Dashboard({
 
         if (journeyDecision === "show") {
           journeyDepthRef.current = journey.depth
+          journeyOriginRef.current = journey.origin ?? journeyOriginRef.current
           setJourneyTab(journey.tab)
           setSelectedTrackCode(null)
           setActiveTab("meus-cursos")
@@ -363,7 +379,7 @@ function Dashboard({
   function changeJourneyTab(tab) {
     if (tab === journeyTab) return
     const depth = markJourneyEntry().depth + 1
-    window.history.pushState(journeyEntryState(tab, depth), "")
+    window.history.pushState(journeyEntryState(tab, depth, journeyOriginRef.current), "")
     journeyDepthRef.current = depth
     setJourneyTab(tab)
   }
@@ -391,7 +407,7 @@ function Dashboard({
     journeyOriginRef.current = activeTab
     dropStaleInternalEntry()
     // Uma trilha aberta por outro caminho cede a entrada dela à jornada.
-    window.history[onTrack ? "replaceState" : "pushState"](journeyEntryState(tab, 1), "")
+    window.history[onTrack ? "replaceState" : "pushState"](journeyEntryState(tab, 1, activeTab), "")
     journeyDepthRef.current = 1
     setJourneyTab(tab)
   }
@@ -442,19 +458,22 @@ function Dashboard({
     async function loadProgress() {
       const results = {}
 
-      try {
-        for (const course of safeCourses) {
+      for (const course of safeCourses) {
+        try {
           const response = await fetch(
             `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
           )
 
-          const data = await response.json()
-          results[course.course_code] = data
+          // Recusa ou erro do servidor não é progresso.
+          if (response.ok) results[course.course_code] = await response.json()
+        } catch {
+          // Falha de rede ou resposta ilegível: os outros cursos seguem, e a home não fica em
+          // esqueleto para sempre.
         }
-      } catch {
-        // Falha de rede: segue com o que chegou, para a home não ficar em esqueleto para sempre.
       }
 
+      // A lista mudou com os pedidos no ar: vale o laço da lista nova.
+      if (progressRequestedForRef.current !== safeCourses) return
       setProgressData(results)
       setProgressLoadedFor(safeCourses)
     }
@@ -743,6 +762,9 @@ function Dashboard({
     let cancelled = false
 
     async function loadStudyTime() {
+      // Na volta do curso o último batimento ainda pode estar a caminho.
+      await endStudyRef?.current()
+      if (cancelled) return
       let data = null
       try {
         const response = await fetch(
@@ -757,7 +779,7 @@ function Dashboard({
 
     loadStudyTime()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount, endStudyRef])
 
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
@@ -866,8 +888,8 @@ function Dashboard({
   const eventHomeLoading = coursesLoading || progressLoadedFor !== safeCourses
   // A home do IAClube espera também a última trilha, para o terceiro curso não piscar no lugar dela.
   const homeLoading = eventHomeLoading || !publicLoaded || lastTrack === undefined
-  // Depois de uma troca de ambiente a lista anterior fica em memória até a nova chegar: na home de
-  // evento só entram os módulos do próprio evento.
+  // Uma resposta pedida antes da troca de ambiente ainda pode chegar depois dela: na home de evento só
+  // entram os módulos do próprio evento.
   const eventModules = useMemo(
     () => publicCourses.filter(course => course.event_id === event?.id),
     [publicCourses, event?.id]
@@ -1204,6 +1226,8 @@ function Dashboard({
   // O que ocupa o lugar da grade: carregando, erro, vazio ou nada (`null`). Com uma lista em mãos ela
   // continua na tela, mesmo que a recarga demore ou falhe.
   function renderPublicState() {
+    // Sem a lista de matriculados, um curso já inscrito apareceria com "Inscrever".
+    if (coursesLoading) return <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
     if (publicCourses.length === 0) {
       if (!publicLoaded || (publicError && publicOutdated)) {
         return <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
@@ -1309,16 +1333,19 @@ function Dashboard({
           </div>
         </div>
 
-        <CatalogFilterSummary
-          summary={catalogFilterSummary({
-            filters: trackFilters,
-            initial: initialFilters,
-            shown: visibleTracks.length,
-            total: tracks.length,
-            singular: "trilha",
-            plural: "trilhas"
-          })}
-        />
+        {/* Sem a lista na tela, a contagem da leitura anterior não vale. */}
+        {tracksStatus === "loaded" && (
+          <CatalogFilterSummary
+            summary={catalogFilterSummary({
+              filters: trackFilters,
+              initial: initialFilters,
+              shown: visibleTracks.length,
+              total: tracks.length,
+              singular: "trilha",
+              plural: "trilhas"
+            })}
+          />
+        )}
 
         {tracksStatus === "error" ? (
           renderLoadFailure(tracksFailure ?? describeFailure(), () => {
@@ -1638,7 +1665,10 @@ function Dashboard({
             />
           )}
           {!isIAClubeHome && activeTab === "meus-cursos" && (
-            coursesError ? renderLoadFailure(coursesError, onRetryCourses) : renderMeusCursos()
+            coursesError ? renderLoadFailure(coursesError, onRetryCourses)
+              // Sem a lista, "nenhum em andamento" e "nenhum concluído" ainda não se podem afirmar.
+              : coursesLoading ? <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
+              : renderMeusCursos()
           )}
           {activeTab === "todos-cursos" && renderTodosCursos()}
           {isIAClubeHome && activeTab === "trilhas" && !selectedTrackCode && renderTrilhas()}

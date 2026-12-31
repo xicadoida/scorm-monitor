@@ -108,6 +108,25 @@ try {
   await page.waitForURL('about:blank', { timeout: 3000 })
   console.log('PASS: no dashboard o Voltar sai da plataforma como antes')
 
+  // A aba de onde se entrou na "Minha jornada" continua valendo depois de recarregar e de abrir um curso.
+  await page.goto(fixture, { waitUntil: 'domcontentloaded' })
+  const activeTab = () => page.locator('.lms-nav-tab.is-active').innerText()
+  const journeyTitle = page.getByRole('heading', { name: 'Minha jornada' })
+  await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+  await page.getByRole('button', { name: 'Minha jornada' }).click()
+  await journeyTitle.waitFor({ timeout: 5000 })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await journeyTitle.waitFor({ timeout: 5000 })
+  await page.getByRole('button', { name: 'Iniciar' }).click()
+  await page.getByRole('button', { name: 'Abrir menu da plataforma' }).waitFor({ timeout: 5000 })
+  await page.goBack()
+  await journeyTitle.waitFor({ timeout: 5000 })
+  await settle()
+  await page.goBack()
+  await journeyTitle.waitFor({ state: 'detached', timeout: 3000 })
+  assert.equal(await activeTab(), 'Cursos')
+  console.log('PASS: depois de F5 e de abrir um curso, o Voltar da jornada leva à aba de origem')
+
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

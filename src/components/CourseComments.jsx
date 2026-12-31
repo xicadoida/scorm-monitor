@@ -68,6 +68,7 @@ function CommentForm({ value, onChange, onSubmit, onCancel, busy, submitLabel, b
 function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
   const [open, setOpen] = useState(false)
   const panel = useRef(null)
+  const trigger = useRef(null)
   // Dentro de uma janela com rolagem (detalhe do curso), o painel abre abaixo da borda visível.
   useEffect(() => {
     if (open) panel.current?.scrollIntoView({ block: 'nearest' })
@@ -76,8 +77,17 @@ function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
   const set = field => event => onChange({ ...filters, [field]: event.target.value })
 
   return (
-    <div style={{ position: 'relative', marginLeft: 'auto' }}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={outlineStyle}>
+    <div
+      style={{ position: 'relative', marginLeft: 'auto' }}
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || !open) return
+        // Só o menu fecha; sem isso o Esc fecharia também a janela do curso.
+        event.stopPropagation()
+        trigger.current.focus()
+        setOpen(false)
+      }}
+    >
+      <button ref={trigger} type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={outlineStyle}>
         {active ? `Filtrar (${active})` : 'Filtrar'}
       </button>
       {open && (
@@ -85,7 +95,6 @@ function CommentFilterMenu({ filters, onChange, authors, canModerate }) {
           ref={panel}
           role="group"
           aria-label="Filtrar comentários"
-          onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}
           style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 5, width: '220px', display: 'grid', gap: '10px', padding: '12px', background: '#fff', border: '1px solid #cbd5e1', borderRadius: '10px', boxShadow: '0 8px 20px rgba(0,0,0,.14)' }}
         >
           <label style={labelStyle}>Quem vê

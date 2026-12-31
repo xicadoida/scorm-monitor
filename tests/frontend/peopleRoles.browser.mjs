@@ -30,6 +30,20 @@ try {
   const lastWrite = async () => (await writes()).at(-1)
   const loads = () => page.evaluate(() => window.fixtureRequests.filter(item => item.method === 'GET' && item.path === '/roles').length)
   const focused = locator => locator.evaluate(node => node === document.activeElement)
+  // Espera o cartão da matriz dizer quantas pessoas têm o cargo.
+  const matrixCounts = (role, people) => page.getByRole('article', { name: role, exact: true })
+    .locator('.adm-perm-scope', { hasText: `· ${people}` }).waitFor({ timeout: 4000 })
+  // Segura o próximo `POST /roles` até `window.releaseRole()`.
+  const holdPost = () => page.evaluate(() => {
+    const real = window.fetch
+    window.fetch = async (resource, options) => {
+      if (options?.method === 'POST' && String(resource).endsWith('/roles')) {
+        await new Promise(resolve => { window.releaseRole = resolve })
+        window.fetch = real
+      }
+      return real(resource, options)
+    }
+  })
   const open = async query => {
     await page.goto(`${process.argv[3]}/tests/frontend/fixtures/admin-roles.html?${query}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('region', { name: 'Modo administrador' }).getByRole('button', { name: 'Painel admin' }).click()
@@ -58,6 +72,7 @@ try {
   console.log('PASS: uma linha por pessoa, etiquetas com ×, detalhes de professor e mestre fixo sem ×')
 
   // ── Revogar pela tabela ─────────────────────────────────────────────
+  await matrixCounts('Empresa', '1 pessoa')
   const cross = card.getByRole('button', { name: 'Revogar Empresa · Evento Um de Bruno Dois', exact: true })
   await cross.click()
   await confirm(card).filter({ hasText: 'Revogar Empresa · Evento Um de Bruno Dois? A pessoa continua aluna; conta e histórico não mudam.' }).waitFor()
@@ -75,6 +90,8 @@ try {
   await row('Bruno Dois').waitFor({ state: 'detached' })
   assert.ok(await loads() > before)
   console.log('PASS: o × pede confirmação, Cancelar não grava e Revogar chama DELETE e recarrega')
+  await matrixCounts('Empresa', '0 pessoas')
+  console.log('PASS: a matriz reconta as pessoas depois de revogar')
 
   // ── Pop-up: abrir e fechar ──────────────────────────────────────────
   for (const [how, close] of [
@@ -213,6 +230,34 @@ try {
   await grantCard.getByRole('button', { name: 'Conceder cargo', exact: true }).click()
   await row('Bruno Dois').waitFor()
   console.log('PASS: cargo concedido pelo outro cartão aparece na tabela')
+  await matrixCounts('Administrador delegado', '1 pessoa')
+  console.log('PASS: a matriz reconta as pessoas depois de conceder')
+
+  // ── Foco quando a linha é recriada ──────────────────────────────────
+  await open('role=master&grant=1&people=1')
+  await nameButton('Bruno Dois').click()
+  await box('Empresa · Evento Um').getByRole('button', { name: 'Revogar', exact: true }).click()
+  await confirm(box('Empresa · Evento Um')).getByRole('button', { name: 'Revogar' }).click()
+  await dialog.getByText('Nenhum cargo: só aluno.').waitFor()
+  await addForm.getByLabel(/^Cargo/).selectOption('consulta')
+  await add.click()
+  await box('Consulta').waitFor()
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
+  assert.equal(await focused(nameButton('Bruno Dois')), true)
+  console.log('PASS: revogar tudo, dar outro cargo e fechar devolve o foco ao nome')
+
+  // ── O que se muda durante a gravação não se perde ───────────────────
+  await nameButton('Bruno Dois').click()
+  await holdPost()
+  await addForm.getByLabel(/^Cargo/).selectOption('admin_delegado')
+  await add.click()
+  await addForm.getByLabel(/^Cargo/).selectOption('empresa')
+  await page.evaluate(() => window.releaseRole())
+  await addForm.getByRole('status').filter({ hasText: 'concedido a Bruno Dois.' }).waitFor()
+  assert.equal(await addForm.getByLabel(/^Cargo/).inputValue(), 'empresa')
+  await page.keyboard.press('Escape')
+  console.log('PASS: o cargo escolhido no pop-up durante a gravação continua lá')
 
   // ── Larguras ────────────────────────────────────────────────────────
   const wrap = card.locator('.adm-table-wrap')

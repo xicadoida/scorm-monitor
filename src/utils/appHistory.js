@@ -17,9 +17,10 @@ export function isInternalPage(page) {
 // INTERNAL_PAGES (o App a trata como dashboard) e quem cuida da entrada dela é o Dashboard.
 // A exceção é a saída da conta, que o App trata com `shouldForgetTrack`.
 //
-// As abas da "Minha jornada" também são subestados do dashboard. Cada entrada delas guarda a aba e
+// As abas da "Minha jornada" também são subestados do dashboard. Cada entrada delas guarda a aba,
 // `depth`: quantas entradas da jornada há empilhadas sobre a entrada comum do dashboard (0 = a própria
-// entrada comum, marcada como jornada). Assim sair da jornada pela interface desfaz todas de uma vez.
+// entrada comum, marcada como jornada) e, quando houve, `origin`: a aba do menu de onde a pessoa entrou.
+// Assim sair da jornada pela interface desfaz todas de uma vez.
 
 /** Rótulo (`state.lms`) da entrada de histórico da tela de uma trilha. */
 export const TRACK_ENTRY = "track"
@@ -54,21 +55,23 @@ const JOURNEY_TABS = ["tudo", "trilhas", "cursos"]
  * Monta o `state` da entrada de histórico de uma aba da jornada.
  * @param {"tudo" | "trilhas" | "cursos"} tab
  * @param {number} depth ver o comentário do topo do módulo
- * @returns {{lms: string, tab: string, depth: number}}
+ * @param {string} [origin] aba do menu de onde a pessoa entrou na jornada
+ * @returns {{lms: string, tab: string, depth: number, origin?: string}}
  */
-export function journeyEntryState(tab, depth) {
-  return { lms: JOURNEY_ENTRY, tab, depth }
+export function journeyEntryState(tab, depth, origin) {
+  return { lms: JOURNEY_ENTRY, tab, depth, ...(origin && { origin }) }
 }
 
 /**
- * Lê a aba e a profundidade de um `history.state` da jornada.
- * @param {{lms?: string, tab?: string, depth?: number} | null | undefined} state
- * @returns {{tab: "tudo" | "trilhas" | "cursos", depth: number} | null} `null` se a entrada não é da
- *   jornada ou tem uma aba desconhecida
+ * Lê a aba, a profundidade e a origem de um `history.state` da jornada.
+ * @param {{lms?: string, tab?: string, depth?: number, origin?: string} | null | undefined} state
+ * @returns {{tab: "tudo" | "trilhas" | "cursos", depth: number, origin?: string} | null} `null` se a
+ *   entrada não é da jornada ou tem uma aba desconhecida
  */
 export function journeyFromState(state) {
   if (!state || state.lms !== JOURNEY_ENTRY || !JOURNEY_TABS.includes(state.tab)) return null
-  return { tab: state.tab, depth: Number.isInteger(state.depth) && state.depth > 0 ? state.depth : 0 }
+  const depth = Number.isInteger(state.depth) && state.depth > 0 ? state.depth : 0
+  return { tab: state.tab, depth, ...(state.origin && { origin: state.origin }) }
 }
 
 /**

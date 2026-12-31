@@ -7,6 +7,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy import func
+from sqlalchemy.orm.exc import StaleDataError
 
 from access_control import Scope
 from database import SessionLocal
@@ -97,6 +98,20 @@ def _has_active_session_entities(db, student_code: str, course_code: str) -> boo
     ).first() is not None
 
 
+def _commit_unless_gone(db) -> bool:
+    """Confirma a gravação numa sessão já lida.
+
+    ``False`` se ela foi apagada depois da leitura (progresso zerado ou inscrição
+    cancelada); nesse caso nada é gravado.
+    """
+    try:
+        db.commit()
+    except StaleDataError:
+        db.rollback()
+        return False
+    return True
+
+
 @router.post("/sessions/start")
 def start_session(data: SessionStartRequest, current_user: CurrentUser = Depends(get_current_user)):
     if not current_user.is_admin and current_user.student_code != data.student_id:
@@ -122,6 +137,13 @@ def start_session(data: SessionStartRequest, current_user: CurrentUser = Depends
 
     db.add(session)
     db.flush()
+    # O flush travou a escrita. O acesso é conferido de novo porque um cancelamento
+    # de inscrição pode ter passado depois da primeira conferência, e a sessão
+    # ficaria sem matrícula.
+    if denial := _denial_for_user(db, current_user, data.course_id):
+        db.rollback()
+        db.close()
+        raise HTTPException(status_code=403, detail=denial)
     # O SQLite reaproveita o maior id apagado, e uma aba velha do curso gravaria
     # na sessão nova: o número fica sempre acima dos arquivados. O flush já travou
     # a escrita, então ninguém mais pega o mesmo.
@@ -200,7 +222,9 @@ def update_session(
         # A nota só sobe: quem decide o resultado é a melhor nota da sessão.
         if session.score_raw is None or data.score_raw > session.score_raw:
             session.score_raw = data.score_raw
-        course = db.query(Course).filter(Course.course_code == session.course_id).first()
+        # Sem autoflush: a sessão pode ter sido apagada, e isso só é tratado no commit.
+        with db.no_autoflush:
+            course = db.query(Course).filter(Course.course_code == session.course_id).first()
         passing_score = course.passing_score if course and course.passing_score is not None else 80
         # Esses SCORMs enviam nota em uma escala de 0 a 100. Como não enviam
         # "failed", a nota mínima configurada no curso decide o resultado.
@@ -217,7 +241,8 @@ def update_session(
 
     if data.completed is not None and not (session.status == "passed" and not data.completed):
         session.completed = data.completed
-        if data.completed:
+        # O pacote pode reenviar "completed" depois de aprovado: a data não anda.
+        if data.completed and (session.status != "passed" or session.completed_at is None):
             session.completed_at = datetime.utcnow()
 
     if data.suspend_data is not None:
@@ -228,11 +253,10 @@ def update_session(
 
     session.updated_at = datetime.utcnow()
 
-    db.commit()
-    db.refresh(session)
+    saved = _commit_unless_gone(db)
     db.close()
 
-    return {"message": "Session updated"}
+    return {"message": "Session updated"} if saved else {"error": "Session not found"}
 
 
 @router.get("/sessions")
@@ -271,6 +295,7 @@ def list_sessions(scope: Scope = Depends(require_capability("admin_write"))):
             "started_at": s.started_at,
             "updated_at": s.updated_at,
             "completed_at": s.completed_at,
+            "ended_at": s.ended_at,
         }
         for s in sessions
     ]
@@ -326,7 +351,8 @@ def get_progress(
         }
 
     def recency(session):
-        return session.updated_at or session.started_at
+        # Sem data alguma (dado legado), a sessão conta como a mais antiga.
+        return session.updated_at or session.started_at or datetime.min
 
     latest_session = max(sessions, key=recency)
 
@@ -398,11 +424,10 @@ def finish_session(session_id: int, current_user: CurrentUser = Depends(get_curr
     # dela passar à frente de uma que gravou progresso depois.
     session.ended_at = datetime.utcnow()
 
-    db.commit()
-    db.refresh(session)
+    saved = _commit_unless_gone(db)
     db.close()
 
-    return {"message": "Session finished"}
+    return {"message": "Session finished"} if saved else {"error": "Session not found"}
 
 
 @router.post("/sessions/{session_id}/heartbeat")
@@ -444,7 +469,8 @@ def heartbeat_session(
             session.last_heartbeat_at = now
             # updated_at fica como está: ele elege a sessão que GET /progress
             # usa para retomar o curso, e uma aba parada não pode vencer.
-            db.commit()
+            if not _commit_unless_gone(db):
+                return {"error": "Session not found"}
 
         return {"message": "Heartbeat recorded"}
     finally:

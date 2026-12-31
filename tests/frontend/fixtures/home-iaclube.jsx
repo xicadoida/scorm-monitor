@@ -117,6 +117,8 @@ window.fetch = async (url, options = {}) => {
     return Response.json(progress[pathname.split('/').pop()] ?? { completed: false, sessions_count: 0 })
   }
   if (pathname === '/tracks') {
+    // O teste liga `failTracks` para a recarga falhar com a lista já lida.
+    if (window.failTracks) return Response.json({ detail: 'indisponível' }, { status: 500 })
     if (params.get('catalog')) return Response.json({ tracks: catalogTracks })
     return Response.json({ tracks: params.get('track') ? [trackSummary] : [] })
   }

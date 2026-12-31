@@ -156,18 +156,26 @@ def update_email_rule(
         _rule_event(db, rule, data.event_id)
         fields = _given_fields(data.fields)
         _refuse_invalid_variables(rule, fields)
-        setting = _setting(db, rule, data.event_id)
-        if setting is None:
-            setting = EmailRuleSetting(rule_key=rule, event_id=data.event_id, enabled=False)
-            db.add(setting)
-        if data.enabled is not None:
-            setting.enabled = data.enabled
-        for field, value in fields.items():
-            setattr(setting, field, email_templates.override_value(rule, field, value))
-        setting.updated_at = datetime.utcnow()
-        setting.updated_by = current_user.student_code
-        db.commit()
-        return _rule_payload(rule, setting)
+        for last_attempt in (False, True):
+            setting = _setting(db, rule, data.event_id)
+            if setting is None:
+                setting = EmailRuleSetting(rule_key=rule, event_id=data.event_id, enabled=False)
+                db.add(setting)
+            if data.enabled is not None:
+                setting.enabled = data.enabled
+            for field, value in fields.items():
+                setattr(setting, field, email_templates.override_value(rule, field, value))
+            setting.updated_at = datetime.utcnow()
+            setting.updated_by = current_user.student_code
+            try:
+                db.commit()
+            except IntegrityError:
+                # Outro pedido criou a linha depois da consulta: a volta seguinte grava sobre ela.
+                db.rollback()
+                if last_attempt:
+                    raise
+                continue
+            return _rule_payload(rule, setting)
 
 
 @router.delete("/email-rules/{rule}", dependencies=_ADMIN_ONLY)

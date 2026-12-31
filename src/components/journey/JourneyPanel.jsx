@@ -55,7 +55,7 @@ export function JourneyPanel({ summary, onContinue, canEnter = false }) {
 
       <div className="journey-panel-totals">
         <span><b>{inProgress}</b> em andamento</span>
-        <span><b>{completed}</b> concluídos</span>
+        <span><b>{completed}</b> {completed === 1 ? "concluído" : "concluídos"}</span>
         <span><b>{hoursStudied ?? 0}h</b> estudadas</span>
       </div>
     </section>

@@ -366,6 +366,8 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     const data = await requestCourseChange(course.course_code, "PUT", { active })
     if (!data) return false
     await loadData()
+    // A trilha omite curso inativo: sem reler, o Início listaria o reativado como sem trilha.
+    reloadHomeData()
     return true
   }
 
@@ -573,6 +575,8 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
     if (message) return message
     // O progresso entra na frequência, que vem com as listas.
     await loadData()
+    // O Início lê as sessões à parte; sem reler, continuaria mostrando a sessão zerada.
+    reloadHomeData()
     alert(`Progresso zerado. Registros guardados: ${data.archived}.`)
     return ""
   }
@@ -832,8 +836,7 @@ function AdminPage({ API_URL, onBack, onLogout, onViewEvent, account, onAccountC
       onBack={onBack}
       search={<AdminSearch
         search={query => searchPanel(query, { students: [...students, ...participants], courses, tracks: homeData?.tracks })}
-        // `searchPanel` marca a trilha como resultado de Cursos; ela tem aba própria.
-        onChoose={result => setActiveTab(result.key.startsWith("track-") ? "trilhas" : result.tab)}
+        onChoose={result => setActiveTab(result.tab)}
       />}
     >
       {noticed.length > 0 && (

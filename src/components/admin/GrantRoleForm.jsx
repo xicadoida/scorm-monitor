@@ -11,8 +11,8 @@ import {
 import { EVENT_ROLES, ROLE_LABELS, buildGrantRequest } from '../../utils/roles.js'
 
 /**
- * Formulário de conceder cargo. A recusa mantém o que foi digitado; o sucesso limpa o formulário e
- * avisa `onGranted`.
+ * Formulário de conceder cargo. A recusa mantém o que foi digitado; o sucesso limpa o formulário, se
+ * nada mudou enquanto gravava, e avisa `onGranted`.
  * @param {object} props
  * @param {string} props.API_URL base da API
  * @param {Array<object>} props.events resposta de GET /events; só os ativos são oferecidos
@@ -54,7 +54,8 @@ function GrantRoleForm({ API_URL, events, courses, onGranted }) {
       return
     }
     setFeedback({ ok: true, text: grantSuccess(form.role, data.grant?.name || form.person.trim()) })
-    setForm(EMPTY_GRANT)
+    // O que foi mudado enquanto gravava é de um próximo cargo: não se apaga.
+    setForm(current => current === form ? EMPTY_GRANT : current)
     onGranted()
   }
 

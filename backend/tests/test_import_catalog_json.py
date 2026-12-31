@@ -31,7 +31,11 @@ from models import (
     TrackPlannedCourse,
     TrackProfile,
 )
-from schema_fixtures import remove_contrato_catalogo_schema, remove_estado_acesso_schema
+from schema_fixtures import (
+    remove_contrato_catalogo_schema,
+    remove_estado_acesso_schema,
+    remove_track_editing_schema,
+)
 
 AREAS = [{
     "slug": "juridico", "name": "Jurídico", "trails": ["J1"],
@@ -220,6 +224,16 @@ class ImportCatalogJsonTests(unittest.TestCase):
         self.assertEqual(self.links(), [("curso-b", 1)])
         self.assertEqual(len(self.rows(Course)), 3)
 
+    def test_dois_cursos_do_arquivo_no_mesmo_lms_slug_nao_casam(self):
+        row = Course(id=1, course_code="antigo")
+        items = [{"slug": slug, "lms_slug": "antigo"} for slug in ("um", "dois")]
+
+        matches, conflicts = importer.match_courses(items, [row])
+
+        self.assertEqual(matches, {})
+        self.assertEqual(sorted(conflicts), ["dois", "um"])
+        self.assertIn("mais de um curso do arquivo", conflicts["um"])
+
     def test_importar_duas_vezes_nao_cria_nem_atualiza(self):
         self.apply()
         before = self.counts()
@@ -397,6 +411,17 @@ class ImportCatalogJsonTests(unittest.TestCase):
         code, _, err = self.apply()
         self.assertEqual(code, 1)
         self.assertIn("migrate_add_trilha_ficha.py", err)
+        self.assertEqual(self.database.read_bytes(), before)
+
+    def test_recusa_banco_sem_a_migracao_da_edicao_da_trilha(self):
+        connection = sqlite3.connect(self.database)
+        remove_track_editing_schema(connection)
+        connection.close()
+        before = self.database.read_bytes()
+        code, _, err = self.apply()
+        self.assertEqual(code, 1)
+        for missing in ("tracks.archived_at", "migrate_add_track_editing.py"):
+            self.assertIn(missing, err)
         self.assertEqual(self.database.read_bytes(), before)
 
     def test_referencia_quebrada_ou_chave_ausente_recusa_tudo(self):

@@ -20,7 +20,8 @@ const INPUT_EVENTS = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'touchm
  *
  * Na volta de uma pausa (documento visível de novo ou atividade depois da parada) chama
  * `beat({ resume: true })` na hora, para o trecho parado não ser contado. Os demais batimentos
- * são `beat({ resume: false })`; abrir o curso não envia nada.
+ * são `beat({ resume: false })`; abrir o curso não envia nada. Se uma retomada falhar, o envio
+ * seguinte vai como retomada no lugar do batimento normal.
  *
  * Depois de `IDLE_LIMIT_MS` sem `activity()`, envia um último batimento, para de bater e chama
  * `onIdle(true)`. A atividade seguinte chama `onIdle(false)` e religa o relógio.
@@ -51,8 +52,17 @@ export function startHeartbeat({ beat, finish, doc, clock, onIdle = () => {} }) 
   let ending = null
 
   const ignore = () => {}
+  // Sem a retomada, o servidor somaria o trecho parado no batimento seguinte: ela fica pendente.
+  let missedResume = false
+
   // `beat` é chamado já, sem adiar: ao fechar a página não sobra tempo para uma microtarefa.
-  const send = (resume = false) => Promise.resolve(beat({ resume })).catch(ignore)
+  function send(resume = false) {
+    const asResume = resume || missedResume
+    missedResume = false
+    return Promise.resolve(beat({ resume: asResume })).catch(() => {
+      if (asResume) missedResume = true
+    })
+  }
 
   function startTimer() {
     if (idle || timer !== null || doc.visibilityState !== "visible") return false

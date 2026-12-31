@@ -492,6 +492,24 @@ def _refuse_removals(role: str, columns: set[str]) -> JSONResponse | None:
     return _refuse(422, f"Ligue primeiro «{_COLUMN_LABELS[required]}».")
 
 
+def _store_removals(db, role: str, columns: set[str], removed_by: str) -> None:
+    """Deixa ``columns`` como as retiradas do cargo e confirma a transação.
+
+    A que já estava guardada mantém quando e por quem foi retirada.
+    """
+    stored = {
+        row.column_key: row
+        for row in db.query(RolePermissionRemoval).filter(RolePermissionRemoval.role == role)
+    }
+    for column in stored.keys() - columns:
+        db.delete(stored[column])
+    db.add_all(
+        RolePermissionRemoval(role=role, column_key=column, removed_by=removed_by)
+        for column in columns - stored.keys()
+    )
+    db.commit()
+
+
 @router.get("/roles/permissions")
 def get_role_permissions(_: CurrentUser = Depends(require_admin)):
     """Devolve a matriz do que cada cargo pode: ``{"columns": [...], "roles": [...]}``.
@@ -552,17 +570,13 @@ def update_role_permissions(
 
     db = SessionLocal()
     try:
-        stored = {
-            row.column_key: row
-            for row in db.query(RolePermissionRemoval).filter(RolePermissionRemoval.role == role)
-        }
-        for column in stored.keys() - columns:
-            db.delete(stored[column])
-        db.add_all(
-            RolePermissionRemoval(role=role, column_key=column, removed_by=current_user.student_code)
-            for column in columns - stored.keys()
-        )
-        db.commit()
+        try:
+            _store_removals(db, role, columns, current_user.student_code)
+        except IntegrityError:
+            # Outro pedido gravou uma das colunas entre a leitura e a escrita:
+            # relendo, ela já conta como guardada.
+            db.rollback()
+            _store_removals(db, role, columns, current_user.student_code)
         return {
             "success": True,
             "role": _serialize_role_permissions(

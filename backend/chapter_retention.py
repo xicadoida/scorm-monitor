@@ -8,8 +8,9 @@ import json
 import re
 from datetime import datetime
 
-# O Rise não marca o quiz como concluído, e antes da primeira resposta o registro não diz onde ele
-# está: o título do capítulo na ficha é o único sinal. Sem isto ele aparece como 0% e queda falsa.
+# O Rise só marca o quiz como concluído quando há aprovação, e antes da primeira resposta o registro
+# não diz onde ele está: o título do capítulo na ficha é o único sinal. Sem isto ele aparece como 0%
+# e queda falsa.
 QUIZ_TITLE = re.compile(r"\s*quiz\b", re.IGNORECASE)
 # Queda, em pontos percentuais entre um capítulo e o seguinte, que é destacada no painel.
 DROP_POINTS = 15

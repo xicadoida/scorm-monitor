@@ -220,6 +220,7 @@ class PublicCoursesCatalogTests(unittest.TestCase):
         with self.sessions() as db:
             self._add_course(db, "texto", tool="Canva")
             self._add_course(db, "branco", tool="   ")
+            self._add_course(db, "pontas", tool="  Figma  ")
             vinculado = self._add_course(db, "vinculado", tool="Texto antigo")
             inativa = self._add_course(db, "inativa", tool="Fallback")
             ativa = Tool(code="t1", name="Excel")
@@ -235,6 +236,7 @@ class PublicCoursesCatalogTests(unittest.TestCase):
         items = self._by_code(self._public())
         self.assertEqual(items["texto"]["tools"], ["Canva"])
         self.assertEqual(items["branco"]["tools"], [])
+        self.assertEqual(items["pontas"]["tools"], ["Figma"])
         # O vinculo do catalogo vence o texto antigo.
         self.assertEqual(items["vinculado"]["tools"], ["Excel"])
         # Vinculo so com ferramenta inativa conta como "sem vinculo".

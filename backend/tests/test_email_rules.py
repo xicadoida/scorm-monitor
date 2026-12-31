@@ -4,6 +4,7 @@ Usam o mundo sintético de ``roles_fixtures``; o envio é sempre falso, nenhum
 e-mail real sai.
 """
 import os
+import re
 import threading
 import unittest
 from datetime import datetime, timedelta
@@ -13,6 +14,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from sqlalchemy import event as sql_event
+from sqlalchemy.orm import Session
 
 import email_service
 import email_templates
@@ -129,6 +131,36 @@ class TextTests(EmailRulesCase):
         self.assertEqual(restored["fields"], defaults)
         with self.sessions() as db:
             self.assertEqual(db.query(EmailRuleSetting).count(), 1)
+
+    def test_two_first_writes_of_the_same_rule_at_the_same_time_do_not_fail(self):
+        for rule, event_id in (("lembrete_acesso", None), ("lembrete_acesso_evento", self.event_ids["a"])):
+            with self.subTest(rule=rule):
+                raced = []
+
+                def other_request(*_):
+                    # Entre a consulta e a gravação deste pedido, outro cria a linha da regra.
+                    if raced:
+                        return
+                    raced.append(True)
+                    with self.sessions() as db:
+                        db.add(EmailRuleSetting(
+                            rule_key=rule, event_id=event_id, enabled=False,
+                            title="Do outro", updated_by="delegado"))
+                        db.commit()
+
+                sql_event.listen(Session, "before_flush", other_request)
+                try:
+                    response = self.call("PUT", f"{RULES}/{rule}", "mestre",
+                                         json={"event_id": event_id, "enabled": True})
+                finally:
+                    sql_event.remove(Session, "before_flush", other_request)
+
+                self.assertTrue(raced)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertTrue(response.json()["enabled"])
+                self.assertEqual(response.json()["fields"]["title"], "Do outro")
+                with self.sessions() as db:
+                    self.assertEqual(db.query(EmailRuleSetting).filter_by(rule_key=rule).count(), 1)
 
     def test_platform_text_is_saved_partially_and_default_or_blank_is_not_stored(self):
         url = f"{RULES}/lembrete_acesso"
@@ -248,6 +280,20 @@ class MountTests(EmailRulesCase):
         self.assertEqual(self.outbox, [])
         with self.sessions() as db:
             self.assertEqual(db.query(EmailRuleSetting).count(), 0)
+
+    def test_email_card_shrinks_to_the_screen_and_keeps_600px_on_outlook(self):
+        for rule, event_key in (("lembrete_acesso", None), ("convite_evento", "a")):
+            with self.subTest(rule=rule):
+                page = self.preview(rule, event_key)["html"]
+                # O Outlook ignora ``max-width``: a largura fixa dele fica em comentário condicional.
+                outlook = re.findall(r"<!--\[if mso\]>(.*?)<!\[endif\]-->", page)
+                self.assertEqual(len(outlook), 2)
+                self.assertIn('width="600"', outlook[0])
+                others = re.sub(r"<!--\[if mso\]>.*?<!\[endif\]-->", "", page)
+                self.assertNotIn('width="600"', others)
+                self.assertIn("width:100%;max-width:600px;", others)
+                if event_key is None:
+                    self.assertIn("width:100%;max-width:200px;", others)
 
     def test_logo_is_a_png(self):
         image = email_templates.inline_images()[email_templates.LOGO_CID]

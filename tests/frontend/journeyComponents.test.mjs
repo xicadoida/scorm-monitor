@@ -192,10 +192,12 @@ test('painel com item: nome, percentual, botão e os três números', () => {
   assert.ok(html.includes('<span>50%</span>'))
   assert.ok(html.includes('>Continuar</button>'))
   assert.ok(html.includes('<b>2</b> em andamento'))
-  assert.ok(html.includes('<b>1</b> concluídos'))
+  assert.match(html, /<b>1<\/b> (<!-- -->)?concluído</)
+  assert.doesNotMatch(html, /concluídos</)
   assert.match(html, /<b>12(<!-- -->)?h<\/b> estudadas/)
   const onlyTrack = render('JourneyPanel', { summary: buildSummary([], [track(33)], 0) })
   assert.match(onlyTrack, /<b class="journey-panel-name">Pesquisa com IA<\/b>/)
+  assert.match(onlyTrack, /<b>0<\/b> (<!-- -->)?concluídos</)
 })
 
 test('painel sem item em andamento: "Nada em andamento", sem barra nem botão', () => {

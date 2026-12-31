@@ -43,6 +43,8 @@ function NewStudentWindow({ students, events, onCreate, onClose }) {
   const [items, setItems] = useState(() => [newItem()])
   const [page, setPage] = useState(0)
   const [pasting, setPasting] = useState(false)
+  // Ao sair da colagem, o botão que a abriu recebe o foco: o que o tinha foi desmontado.
+  const [leftPaste, setLeftPaste] = useState(false)
   const [sending, setSending] = useState(false)
 
   const { form, warnings, sent, failure } = items[page]
@@ -58,9 +60,14 @@ function NewStudentWindow({ students, events, onCreate, onClose }) {
     if (result.errors.length === 0) {
       setItems(result.items.map(item => newItem(item.form, item.warnings)))
       setPage(0)
-      setPasting(false)
+      leavePaste()
     }
     return result.errors
+  }
+
+  function leavePaste() {
+    setPasting(false)
+    setLeftPaste(true)
   }
 
   async function send(event) {
@@ -88,8 +95,8 @@ function NewStudentWindow({ students, events, onCreate, onClose }) {
 
   if (pasting) {
     return (
-      <AdminWindow bare title="Adicionar alunos em lote" onClose={() => setPasting(false)}>
-        <AdminBatchPaste template={studentTemplate(events)} onRead={read} onCancel={() => setPasting(false)} />
+      <AdminWindow bare title="Adicionar alunos em lote" onClose={leavePaste}>
+        <AdminBatchPaste template={studentTemplate(events)} onRead={read} onCancel={leavePaste} />
       </AdminWindow>
     )
   }
@@ -98,7 +105,7 @@ function NewStudentWindow({ students, events, onCreate, onClose }) {
     <AdminWindow
       title="Novo aluno"
       onClose={onClose}
-      actions={<AdminButton variant="secondary" disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
+      actions={<AdminButton variant="secondary" autoFocus={leftPaste} disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
       footer={<>
         <AdminButton variant="secondary" className="adm-btn--left" disabled={sending || sent}
           onClick={() => patchItem(page, newItem())}>Limpar</AdminButton>

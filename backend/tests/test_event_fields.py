@@ -76,6 +76,12 @@ class EventCodeAndDescriptionTests(EventFieldsTestCase):
         with self.sessions() as db:
             self.assertEqual(db.query(Event).count(), 2)
 
+    def test_codigo_repetido_ignora_maiusculas_tambem_em_letras_com_acento(self):
+        self.send("PUT", f"/events/{self.a}", json={"code": "ev_é"})
+        self.assertEqual(self.send("POST", "/events", json={"name": "Novo", "code": "ev_É"}), CODE_IN_USE)
+        self.assertEqual(self.send("PUT", f"/events/{self.b}", json={"code": "EV_É"}), CODE_IN_USE)
+        self.assertIsNone(self.listed(self.b)["code"])
+
     def test_codigo_de_evento_arquivado_continua_reservado(self):
         self.send("PUT", f"/events/{self.a}", json={"code": "ev_velho"})
         with self.sessions() as db:
@@ -99,6 +105,37 @@ class EventCodeAndDescriptionTests(EventFieldsTestCase):
         self.assertEqual(self.listed(self.a, "admin_evento")["code"], "ev_meu")
         response = self.call("PUT", f"/events/{self.b}", "admin_evento", json={"code": "ev_outro"})
         self.assertEqual(response.status_code, 403, response.text)
+
+
+class EventAddressTests(EventFieldsTestCase):
+    def test_evento_sem_endereco_e_salvo_mesmo_com_outro_sem_endereco(self):
+        first = self.send("POST", "/events", json={"name": "Sem endereço 1"})
+        self.send("POST", "/events", json={"name": "Sem endereço 2"})
+        self.assertEqual(self.send("PUT", f"/events/{first['id']}", json={"name": "Renomeado", "slug": ""}),
+                         {"success": True})
+        self.assertEqual(self.listed(first["id"])["name"], "Renomeado")
+
+
+class LessonDateTests(EventFieldsTestCase):
+    def setUp(self):
+        super().setUp()
+        created = self.send("POST", f"/attendance/modules/{self.module_a}/parts",
+                            json={"label": "Aula datada", "date": "2026-12-10"})
+        self.part, self.url = created["id"], f"/attendance/parts/{created['id']}"
+
+    def test_data_enviada_nula_apaga_e_fora_do_corpo_mantem(self):
+        self.send("PUT", self.url, json={"label": "Renomeada"})
+        self.assertEqual(self.listed_part(self.part)["date"], "2026-12-10")
+        self.assertEqual(self.send("PUT", self.url, json={"date": None}), {"success": True})
+        self.assertIsNone(self.listed_part(self.part)["date"])
+
+    def test_aula_com_presenca_nao_perde_a_data(self):
+        with self.sessions() as db:
+            db.add(AttendanceRecord(student_code="aluno_a", part_id=self.part, status="presente"))
+            db.commit()
+        response = self.call("PUT", self.url, "mestre", json={"date": None})
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(self.listed_part(self.part)["date"], "2026-12-10")
 
 
 class LessonHoursTests(EventFieldsTestCase):

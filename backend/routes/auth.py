@@ -245,7 +245,7 @@ def _invalid_credentials_response() -> JSONResponse:
 
     return JSONResponse(
         status_code=401,
-        content={"success": False, "message": "Credenciais invalidas."},
+        content={"success": False, "message": "Credenciais inválidas."},
     )
 
 

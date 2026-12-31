@@ -660,7 +660,7 @@ def list_public_courses(email: str, current_user: CurrentUser = Depends(get_curr
         # Cursos antigos só têm o texto em Course.tool; o cartão precisa de
         # uma etiqueta de ferramenta mesmo sem vínculo no catálogo C1.
         if not tools and c.tool and c.tool.strip():
-            tools = [c.tool]
+            tools = [c.tool.strip()]
         result.append({
             "id": c.id,
             "title": c.title,
@@ -1081,7 +1081,8 @@ def update_course(
 
     for field in ("tool", "duration_hours", "catalog_url", "thumbnail_url", "short_description"):
         value = getattr(data, field)
-        if value is not None:
+        # A carga horária enviada nula apaga; nos outros campos, nulo mantém.
+        if value is not None or (field == "duration_hours" and field in data.model_fields_set):
             setattr(course, field, value)
 
     course.updated_at = datetime.utcnow()

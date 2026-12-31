@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { ERROR_TEXTS, describeFailure, describeResponse, readFailureBody } from '../../src/utils/serverErrors.js'
+
+test('a API repete os textos de 500 e 422 do dicionário', async () => {
+  const api = await readFile(new URL('../../backend/error_responses.py', import.meta.url), 'utf8')
+  const text = name => api.match(new RegExp(`^${name} = "(.*)"`, 'm'))?.[1]
+  assert.equal(text('INTERNAL_ERROR_MESSAGE'), ERROR_TEXTS[500].message)
+  assert.equal(text('VALIDATION_MESSAGE'), ERROR_TEXTS[422].message)
+})
 
 const abort = new DOMException('cancelado', 'AbortError')
 const slow = new DOMException('tempo', 'TimeoutError')

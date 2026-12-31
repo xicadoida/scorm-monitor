@@ -108,6 +108,18 @@ class ProgressFieldsTests(unittest.TestCase):
         self.add_session(datetime(2026, 2, 1, 8, 0, 0), None)
         self.assertEqual(self.progress()["last_access_at"], "2026-02-01T08:00:00Z")
 
+    def test_sessao_sem_nenhuma_data_nao_derruba_o_progresso(self):
+        self.add_session(datetime(2026, 2, 1, 8, 0, 0), datetime(2026, 2, 1, 9, 0, 0))
+        self.add_session(datetime(2026, 1, 1), datetime(2026, 1, 1), 70)
+        with self.sessions() as db:
+            # Dado legado: as duas datas nulas (o default só age na inserção).
+            db.query(CourseSession).filter(CourseSession.score_raw == 70).update(
+                {"started_at": None, "updated_at": None})
+            db.commit()
+        progress = self.progress()
+        self.assertEqual(progress["last_access_at"], "2026-02-01T09:00:00Z")
+        self.assertEqual(progress["score"], 70)
+
     def test_nota_e_a_maior_entre_as_sessoes_com_nota(self):
         self.add_session(datetime(2026, 1, 1), datetime(2026, 1, 1, 1), 70)
         self.add_session(datetime(2026, 1, 2), datetime(2026, 1, 2, 1), 95)

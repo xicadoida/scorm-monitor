@@ -106,10 +106,11 @@ function CursosTab({ API_URL, access, inEvent, courses, events, creating, onCrea
   const canCreate = access.shows.courseFiles && !access.readOnly
 
   const eventName = id => events.find(event => event.id === id)?.name || 'Público'
-  // A consulta só recebe das trilhas os cursos publicados: para os outros, a ausência não diz nada.
+  // A trilha só devolve curso ativo, e à consulta só os publicados: para os outros, a ausência não
+  // diz nada.
   const tracksOf = course => ({
     names: trackData.byCode.get(course.course_code) ?? [],
-    complete: trackData.complete && (!access.readOnly || course.publication === 'published'),
+    complete: trackData.complete && course.active && (!access.readOnly || course.publication === 'published'),
   })
   // Eventos ao alcance de escrita; são os que os formulários oferecem.
   const scopedEvents = events.filter(event => access.coversEvent(event.id))

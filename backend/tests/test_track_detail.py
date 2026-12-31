@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy.orm import sessionmaker
 
 import auth_utils
@@ -287,6 +288,34 @@ class TrackDetailRouteTests(unittest.TestCase):
             {"position": 3, "title": "Fim"},
         ])
         self.assertEqual(second["chapters"], [])
+
+    def test_competencies_and_chapters_do_not_depend_on_the_storage_order(self):
+        # Sem ORDER BY, o SQLite devolve estas tabelas na ordem da chave (pai, position), que esconde a
+        # falta dele. O PRAGMA inverte a ordem de toda consulta que não pede uma.
+        def reverse_unordered(connection, _record):
+            connection.execute("PRAGMA reverse_unordered_selects = ON")
+
+        sqlalchemy_event.listen(self.engine, "connect", reverse_unordered)
+        self.engine.dispose()
+
+        with self.sessions() as db:
+            course = self._add_course(db, "c1")
+            track = self._add_track(db, courses=[course])
+            db.add_all(
+                TrackCompetency(track_id=track.id, position=position, text=text)
+                for position, text in ((2, "Segunda"), (1, "Primeira"))
+            )
+            db.add_all(
+                CourseChapter(course_id=course.id, position=position, title=title)
+                for position, title in ((2, "Fim"), (1, "Inicio"))
+            )
+            db.commit()
+
+        track = self._track()
+        self.assertEqual(track["exit_competencies"], ["Primeira", "Segunda"])
+        self.assertEqual(
+            [chapter["title"] for chapter in track["courses"][0]["chapters"]], ["Inicio", "Fim"]
+        )
 
     def test_requires_token_like_the_list_and_event_sessions_get_404(self):
         with self.sessions() as db:

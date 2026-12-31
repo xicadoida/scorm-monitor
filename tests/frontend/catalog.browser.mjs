@@ -176,6 +176,14 @@ try {
   assert.equal(await outline(clear), yellow)
   console.log('PASS: 3: contorno amarelo de 3px no botão do cartão (Cursos e Trilhas) e em "Limpar filtros"')
 
+  // Lupa: o foco que sai antes de a caixa terminar de abrir não a tira do centro.
+  const search = page.locator('.catalog-search-b5')
+  await search.locator('input').focus()
+  await page.evaluate(() => document.activeElement.blur())
+  await page.waitForTimeout(500)
+  assert.equal(await search.evaluate(node => node.scrollLeft), 0, 'a lupa saiu do centro')
+  console.log('PASS: 4: lupa no centro depois de um foco curto')
+
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

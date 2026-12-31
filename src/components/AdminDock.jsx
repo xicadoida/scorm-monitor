@@ -44,6 +44,8 @@ function EnvironmentCircle({ environment }) {
 function keepInsideScreen(element) {
   if (!element) return
   element.style.marginLeft = '0px'
+  // Nome mais largo que a tela quebra em linhas em vez de sair pela borda.
+  element.style.maxWidth = `${document.documentElement.clientWidth - 2 * TIP_MARGIN}px`
   const { left, right } = element.getBoundingClientRect()
   const limit = document.documentElement.clientWidth - TIP_MARGIN
   const shift = left < TIP_MARGIN ? TIP_MARGIN - left : Math.min(0, limit - right)
@@ -69,12 +71,22 @@ function AdminDock({ environments, switching = false, error = null, onSwitch, on
   const rootRef = useRef(null)
   const toggleRef = useRef(null)
   const toggledRef = useRef(false)
+  // Bolinha acionada pelo teclado, para receber o foco de volta depois da troca.
+  const refocusRef = useRef(null)
   const current = environments.find(environment => environment.current)
 
   // O botão clicado sai da tela ao alternar; o foco segue para o botão que desfaz a ação.
   useEffect(() => {
     if (toggledRef.current) toggleRef.current?.focus()
   }, [collapsed])
+
+  // A bolinha fica desabilitada durante a troca e o navegador tira o foco dela.
+  useEffect(() => {
+    if (switching) return
+    const button = refocusRef.current
+    refocusRef.current = null
+    if (button && document.activeElement === document.body) button.focus()
+  }, [switching])
 
   // Observa o aviso porque a altura dele muda com a quebra do texto em cada largura de tela.
   const watchError = useCallback(element => {
@@ -152,7 +164,12 @@ function AdminDock({ environments, switching = false, error = null, onSwitch, on
                   aria-label={environment.name}
                   aria-pressed={environment.current}
                   disabled={switching}
-                  onClick={() => { if (!environment.current) onSwitch(environment.value) }}
+                  onClick={event => {
+                    if (environment.current) return
+                    // Só no teclado: devolver o foco depois de um clique deixaria a dica presa na tela.
+                    refocusRef.current = event.currentTarget.matches(':focus-visible') ? event.currentTarget : null
+                    onSwitch(environment.value)
+                  }}
                   onMouseEnter={event => showTip(environment.name, event.currentTarget)}
                   onMouseLeave={hideTip}
                   onFocus={event => showTip(environment.name, event.currentTarget)}

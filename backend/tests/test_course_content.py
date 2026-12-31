@@ -182,6 +182,19 @@ class SaveAndReopenTests(CourseContentCase):
         )
 
 
+class CourseHoursTests(CourseContentCase):
+    def test_hours_sent_as_null_are_cleared_and_absent_are_kept(self):
+        url = "/courses/curso-plataforma"
+        self.assert_status(200, "PUT", url, json={"duration_hours": 4})
+        self.assert_status(200, "PUT", url, json={"title": "Outro título"})
+        self.assertEqual(self.course().duration_hours, 4)
+        self.assert_status(200, "PUT", url, json={"duration_hours": None})
+        self.assertIsNone(self.course().duration_hours)
+        # Os outros campos seguem mantidos quando vêm nulos.
+        self.assert_status(200, "PUT", url, json={"title": None})
+        self.assertEqual(self.course().title, "Outro título")
+
+
 class CountTests(CourseContentCase):
     def test_enrolled_and_completed_of_a_scenario(self):
         now = datetime.utcnow()

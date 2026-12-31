@@ -35,7 +35,7 @@ import { permissionMatrix, permissionRole } from './permissions-matrix.js'
 // acento nos dois eventos e um desativado (grantRole.browser.mjs).
 // Como na API, `PATCH /roles/{id}` com cargo ou evento novo devolve concessão de id novo, e
 // `/roles/masters` lista o mestre (`Mestre Teste`). `&people=1` começa com três concessões, de Ana e de
-// Bruno (peopleRoles.browser.mjs).
+// Bruno, e a matriz conta as pessoas a partir delas (peopleRoles.browser.mjs).
 const params = new URLSearchParams(location.search)
 const role = params.get('role') || 'master'
 const grant = (name, eventId = null) => ({
@@ -262,7 +262,8 @@ async function resetProgress(code) {
 }
 
 const classes = [{ id: 3, name: 'Turma A' }]
-const classMembers = { 3: ['ALU1'] }
+// Para quem administra um evento e consulta, a turma traz também um aluno fora da lista que edita.
+const classMembers = { 3: role === 'mixed' ? ['ALU1', 'ALU2'] : ['ALU1'] }
 
 /** Escritas de turma, com as respostas de `backend/routes/classes.py`. */
 function writeClass(path, body) {
@@ -345,7 +346,15 @@ window.fetch = async (resource, options = {}) => {
   if (path.startsWith('/events/slug/')) return Response.json({ success: false })
   if (path === '/roles/me') return Response.json(SERVER)
   if (path === '/roles/permissions' && method === 'GET') {
-    return ['master', 'delegate'].includes(role) ? Response.json(permissionMatrix(removed)) : forbid(path)
+    if (!['master', 'delegate'].includes(role)) return forbid(path)
+    const matrix = permissionMatrix(removed)
+    // Com `&people=1` as contagens saem das concessões, para mudarem como na API.
+    if (params.has('people')) {
+      matrix.roles.forEach(item => {
+        item.people = new Set(grants.filter(other => other.role === item.role).map(other => other.student_code)).size
+      })
+    }
+    return Response.json(matrix)
   }
   if (path.startsWith('/roles/permissions/')) {
     if (role !== 'master' || method !== 'PUT') return forbid(path)

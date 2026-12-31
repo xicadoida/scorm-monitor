@@ -4,7 +4,7 @@ Comando `backend/import_catalog_json.py`. Lê `areas.json`, `trails.json` e `cou
 
 ## Antes
 
-- O banco precisa das migrações `migrate_c1_02.py`, `migrate_add_track_area.py`, `migrate_add_trilha_ficha.py`, `migrate_add_estado_acesso.py` e `migrate_add_contrato_catalogo.py` (ordem do percurso do perfil e ferramenta sem `slug`).
+- O banco precisa das migrações `migrate_c1_02.py`, `migrate_add_track_area.py`, `migrate_add_trilha_ficha.py`, `migrate_add_estado_acesso.py`, `migrate_add_contrato_catalogo.py` (ordem do percurso do perfil e ferramenta sem `slug`) e `migrate_add_track_editing.py` (edição da trilha no painel).
 - Para gravar, faça antes uma cópia do banco com a aplicação parada.
 
 ## Uso (em `backend/`)

@@ -44,6 +44,8 @@ def _session(status="incomplete", updated_at=None, started_at=None, suspend_data
 
 
 class JourneyRulesTests(unittest.TestCase):
+    """Regras puras de ``journey``: percentual, status, horas e último acesso."""
+
     def test_course_progress_without_record_is_zero_or_full(self):
         self.assertEqual(journey.course_progress([], 80), 0)
         self.assertEqual(journey.course_progress([_session()], 80), 0)
@@ -90,6 +92,8 @@ class JourneyRulesTests(unittest.TestCase):
 
 
 class JourneyRouteTests(unittest.TestCase):
+    """Resposta de ``GET /students/{student_code}/journey`` sobre um SQLite temporário."""
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -241,12 +245,12 @@ class JourneyRouteTests(unittest.TestCase):
         self.assertEqual(self._journey(), {
             "courses": [
                 {
-                    "course_code": "c1", "title": "Curso c1", "access": "open", "tool": "Claude",
+                    "course_code": "c1", "title": "Curso c1", "access": "open", "event_id": None, "tool": "Claude",
                     "duration_hours": 4, "thumbnail_url": "/capa.png", "progress": 100,
                     "status": "completed", "last_access_at": last_c1,
                 },
                 {
-                    "course_code": "c2", "title": "Curso c2", "access": "open", "tool": None,
+                    "course_code": "c2", "title": "Curso c2", "access": "open", "event_id": None, "tool": None,
                     "duration_hours": 6, "thumbnail_url": None, "progress": 0,
                     "status": "in_progress", "last_access_at": last_c2,
                 },
@@ -379,6 +383,15 @@ class JourneyRouteTests(unittest.TestCase):
         self.assertEqual(self._journey("admin", event_id=self.alpha_id)["tracks"], [])
         for student_code in ("aluno-alpha", "admin"):
             self.assertIsNone(self._last_track(student_code, event_id=self.alpha_id))
+
+    def test_admin_gets_the_event_of_a_closed_module(self):
+        # Sem ``event_id`` a tela toma o módulo fechado de evento por curso só de vitrine.
+        self._add_course("de-evento", event_id=self.alpha_id, access="closed")
+        self._enroll("de-evento", student_code="admin")
+
+        course, = self._journey("admin")["courses"]
+
+        self.assertEqual((course["access"], course["event_id"]), ("closed", self.alpha_id))
 
     def test_only_the_student_or_an_admin_can_read(self):
         self._add_course("c1")

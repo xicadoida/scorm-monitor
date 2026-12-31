@@ -378,6 +378,8 @@ def _archive_course_sessions(db, student_code: str, course_code: str, reset_by: 
     """Move as sessões do aluno no curso para o arquivo e devolve quantas foram.
 
     Apaga também os ``ScormContentGrant`` delas. Não confirma a transação.
+    O cancelamento de inscrição também usa esta função e, em seguida, esvazia as
+    linhas copiadas, para sobrar só o número da sessão.
     """
     pair = (
         CourseSession.student_id == student_code,
@@ -612,7 +614,7 @@ def get_student_journey(
 ):
     """Devolve em uma chamada os cursos, as trilhas e o resumo da "Minha jornada".
 
-    Resposta: ``{"courses": [{"course_code", "title", "access", "tool",
+    Resposta: ``{"courses": [{"course_code", "title", "access", "event_id", "tool",
     "duration_hours", "thumbnail_url", "progress", "status",
     "last_access_at"}], "tracks": [{"code", "name", "access", "courses_count",
     "completed_courses", "duration_hours", "progress", "status",
@@ -678,6 +680,7 @@ def get_student_journey(
             "course_code": course.course_code,
             "title": course.title,
             "access": course.access,
+            "event_id": course.event_id,
             "tool": course.tool or None,
             "duration_hours": course.duration_hours,
             "thumbnail_url": course.thumbnail_url or None,

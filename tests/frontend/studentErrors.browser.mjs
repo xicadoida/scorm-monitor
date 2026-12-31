@@ -390,6 +390,21 @@ try {
     await finish(session)
   }
 
+  // A falha da segunda seção recebe o foco sem puxar a página até ela.
+  {
+    const session = await open({ replies: { '/courses/public': E500 } })
+    const { page } = session
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.reload()
+    const retry = screen(page).getByRole('button', { name: 'Tentar de novo' })
+    await retry.waitFor()
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'a página rolou sozinha')
+    assert.ok((await retry.boundingBox()).y > 500, 'o caso só vale com a falha fora da tela')
+    assert.ok(await retry.evaluate(node => node === document.activeElement), 'botão sem foco')
+    await finish(session)
+    console.log('PASS: falha na segunda seção recebe o foco sem rolar a página')
+  }
+
   // Sem a lista de matriculados não há home nem convite para inscrever.
   {
     const session = await open({ replies: { '/students/S1/courses': E500 } })

@@ -107,6 +107,11 @@ test('entrada da jornada guarda aba e profundidade; aba desconhecida ou outra en
   }
 })
 
+test('entrada da jornada guarda a aba de origem, para ela sobreviver a uma nova montagem', () => {
+  const entry = journeyEntryState('trilhas', 2, 'todos-cursos')
+  assert.deepEqual(journeyFromState(entry), { tab: 'trilhas', depth: 2, origin: 'todos-cursos' })
+})
+
 test('só a trilha aberta pela jornada leva a marca overJourney', () => {
   assert.deepEqual(trackEntryState('T1'), { lms: 'track', track: 'T1' })
   assert.deepEqual(trackEntryState('T1', true), { lms: 'track', track: 'T1', overJourney: true })

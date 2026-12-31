@@ -5,8 +5,25 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 26 implementado: cancelar inscrição pelo pop-up do curso
+## 2026-12-30 · Bloco 27 implementado: revisão das ressalvas em 9 ondas
 **Estado:** pendente
+
+Revisão de tudo o que ficou em ressalva nos blocos executados, do mais recente ao mais antigo. Em `_plan/Implementacao/Bloco_27/ressalvas.csv`: 787 ressalvas, 82 corrigidas, 183 já resolvidas, **171 aguardam decisão do dono**, 280 não valem correção e 71 só dá para conferir na mão. Backend com 990 testes e frontend com 740; testes de navegador só no Chrome. Nada publicado: backend na VPS sem migração própria (ver Bloco X) e frontend à mão.
+
+```
+git add CHANGELOG.md backend/ src/ tests/ docs/ _plan/Implementacao/Bloco_27/ _plan/Retorno/Bloco_27/ _plan/Verificacao/Bloco_27/ _plan/Implementacao/Bloco_X/pendencias_vps.md
+git commit -m "fix: revisao das ressalvas dos blocos executados (Bloco 27)
+
+- corrige o que era pequeno e claro, com teste
+- registra em ressalvas.csv o que depende de decisao do dono
+- frontend e backend mudam; sem migracao propria"
+git push
+```
+
+---
+
+## 2026-12-30 · Bloco 26 implementado: cancelar inscrição pelo pop-up do curso
+**Estado:** commitado (ff14541)
 
 O aluno cancela a própria inscrição num curso que ele mesmo escolheu e não concluiu, apagando os registros dele naquele curso. Curso de evento, de turma, dado por administrador e inscrições antigas ficam travados. Fase 01 APROVADO; 02 e 03 APROVADO COM RESSALVAS. Backend com 968 testes e frontend com 734. Nada publicado: rodar `migrate_add_enrollment_source.py` antes da API nova (também no banco local); o frontend vai depois, à mão.
 

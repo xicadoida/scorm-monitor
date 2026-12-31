@@ -294,7 +294,7 @@ def list_course_sessions(scope: Scope = Depends(require_capability("admin_read")
 
     Resposta: ``[{"id", "student_code", "student_name", "course_code", "status",
     "completed", "session_time", "score_raw", "started_at", "updated_at",
-    "completed_at"}]``. Só para consulta e administradores; o administrador de
+    "completed_at", "ended_at"}]``. Só para consulta e administradores; o administrador de
     evento recebe as de participante dele em curso de evento dele. O estado
     interno do pacote (``suspend_data``, ``lesson_location``) fica de fora.
     """
@@ -326,6 +326,7 @@ def list_course_sessions(scope: Scope = Depends(require_capability("admin_read")
                 "started_at": session.started_at,
                 "updated_at": session.updated_at,
                 "completed_at": session.completed_at,
+                "ended_at": session.ended_at,
             }
             for session in query.order_by(CourseSession.id)
         ]

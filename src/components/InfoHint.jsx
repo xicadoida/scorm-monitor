@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 const bubbleStyle = {
   position: 'absolute',
@@ -30,6 +30,23 @@ const buttonStyle = {
   cursor: 'help'
 }
 
+/** Folga entre o balão e a borda da janela. */
+const EDGE = 8
+
+/**
+ * Desloca o balão para caber entre as bordas da janela em que está (ou da tela); sem isso, perto da
+ * borda ele sai cortado. Se não couber nos dois lados, o começo do texto fica visível.
+ */
+function keepInside(bubble) {
+  bubble.style.left = '0px'
+  const frame = bubble.closest('[role="dialog"]')
+  const start = frame ? frame.getBoundingClientRect().left : 0
+  // `clientWidth` deixa de fora a barra de rolagem.
+  const end = start + (frame ?? document.documentElement).clientWidth
+  const { left, right } = bubble.getBoundingClientRect()
+  bubble.style.left = `${Math.max(Math.min(0, end - EDGE - right), start + EDGE - left)}px`
+}
+
 /**
  * Ícone "i" com dica em balão, sem biblioteca.
  *
@@ -47,6 +64,11 @@ function InfoHint({ id, label, text }) {
   const [focus, setFocus] = useState(false)
   const [pinned, setPinned] = useState(false)
   const open = hover || focus || pinned
+  const bubble = useRef(null)
+
+  useLayoutEffect(() => {
+    if (open) keepInside(bubble.current)
+  }, [open, text])
 
   function closeAll() {
     setHover(false)
@@ -59,7 +81,12 @@ function InfoHint({ id, label, text }) {
       style={{ position: 'relative', display: 'inline-block', marginLeft: '6px', verticalAlign: 'middle' }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onKeyDown={e => { if (e.key === 'Escape') closeAll() }}
+      onKeyDown={e => {
+        if (e.key !== 'Escape' || !open) return
+        // Só o balão fecha; sem isso o Esc fecharia também a janela em volta.
+        e.stopPropagation()
+        closeAll()
+      }}
     >
       <button
         type="button"
@@ -72,7 +99,7 @@ function InfoHint({ id, label, text }) {
       >
         i
       </button>
-      <span id={id} role="tooltip" style={open ? bubbleStyle : { display: 'none' }}>
+      <span ref={bubble} id={id} role="tooltip" style={open ? bubbleStyle : { display: 'none' }}>
         {text}
       </span>
     </span>

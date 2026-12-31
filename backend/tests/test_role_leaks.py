@@ -18,7 +18,9 @@ from unittest.mock import patch
 from fastapi.routing import APIRoute
 from starlette.routing import Route
 
+import auth_utils
 import scorm_publication
+from models import EventEmail, EventMembership, Student
 from roles_fixtures import COURSES, IP_HASHES, STUDENTS, RolesTestCase, email_of
 
 
@@ -99,13 +101,14 @@ class RoleLeakTests(RolesTestCase):
                 for query in queries:
                     yield url, query
 
-    def _sweep(self, account, allowed_students=(), allowed_hashes=(), bodies=None):
+    def _sweep(self, account, allowed_students=(), allowed_hashes=(), bodies=None, token=None):
         """Chama tudo com o token da conta; devolve ``(leaks, chamadas por URL)``.
 
         ``allowed_students`` e ``allowed_hashes`` são o dado pessoal de terceiros
         que a conta pode receber. ``bodies`` acumula as respostas, se passado.
+        ``token`` troca a sessão da conta por outra dela.
         """
-        headers = self.auth(account)
+        headers = self.auth(token or account)
         allowed_emails = {email_of(code) for code in (account, *allowed_students)}
         forbidden_hashes = set(IP_HASHES.values()) - set(allowed_hashes)
         leaks, statuses = [], {}
@@ -137,6 +140,23 @@ class RoleLeakTests(RolesTestCase):
                 # A sessão precisa valer: 401 em tudo passaria sem provar nada.
                 self.assertNotIn(401, set().union(*statuses.values()))
                 self.assertIn(200, statuses["/tracks"] | statuses["/catalog/areas"])
+
+    def test_event_session_opened_only_by_the_role_leaks_nothing(self):
+        # A empresa da fixture participa do evento: sem vínculo nem convite, o que
+        # sustenta a sessão dela, como a do professor, é só o cargo.
+        with self.sessions() as db:
+            db.query(EventMembership).filter_by(student_code="empresa").delete()
+            db.query(EventEmail).filter_by(email=email_of("empresa")).delete()
+            db.commit()
+        for account in ("professor", "empresa"):
+            with self.subTest(account=account):
+                with self.sessions() as db:
+                    student = db.query(Student).filter_by(student_code=account).one()
+                    token = auth_utils.create_access_token(student, self.event_ids["a"])
+                leaks, statuses = self._sweep(account, token=token)
+                self.assertEqual(leaks, [])
+                self.assertNotIn(401, set().union(*statuses.values()))
+                self.assertIn(200, statuses["/views/events"])
 
     def test_event_admin_only_receives_personal_data_of_the_own_event(self):
         bodies = []

@@ -121,6 +121,17 @@ try {
   assert.equal(await page.locator('.home-side, .home-highlight-side').count(), 0)
   console.log('PASS: um inscrito, só o destaque')
 
+  // A aba "Cursos" também espera a lista do aluno, para não oferecer "Inscrever" a quem já está inscrito.
+  await open('?courses=gate')
+  await page.getByRole('button', { name: 'Cursos', exact: true }).click()
+  await page.waitForFunction(() => window.fixtureRequests.includes('GET /courses/public'))
+  await page.waitForTimeout(300)
+  assert.equal(await page.getByRole('button', { name: 'Inscrever' }).count(), 0, '"Inscrever" na aba Cursos')
+  await page.getByRole('status').filter({ hasText: 'Carregando cursos...' }).waitFor()
+  await page.evaluate(() => window.releaseCourses())
+  await page.getByRole('button', { name: 'Inscrever' }).first().waitFor({ timeout: 5000 })
+  console.log('PASS: aba "Cursos" carregando enquanto a lista do aluno não chega')
+
   // Lista do aluno atrasada em relação à pública: sem aviso de vazio e sem inscrito como "Inscrever".
   await open('?courses=gate')
   await page.waitForFunction(() => window.fixtureRequests.includes('GET /courses/public'))

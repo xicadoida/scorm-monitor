@@ -33,8 +33,16 @@ test('por kind: símbolo "!", título e mensagem do dicionário, e o botão', ()
     assert.match(html, /<p class="error-screen-code" aria-hidden="true">!<\/p>/)
     assert.ok(html.includes(`>${ERROR_TEXTS[kind].title}</h1>`), kind)
     assert.ok(html.includes(`>${ERROR_TEXTS[kind].message}</p>`), kind)
-    assert.match(html, /<button type="button" class="error-screen-button" autofocus="">Tentar de novo<\/button>/)
+    assert.match(html, /<button type="button" class="error-screen-button">Tentar de novo<\/button>/)
   }
+})
+
+test('o botão recebe o foco sem rolar a página', () => {
+  const calls = []
+  const button = find(ErrorScreen({ code: 500, actionLabel: 'Tentar de novo' }), 'button')
+  button.props.ref({ focus: options => calls.push(options) })
+  button.props.ref(null)
+  assert.deepEqual(calls, [{ preventScroll: true }])
 })
 
 test('por code: o número, com os textos do status', () => {

@@ -5,6 +5,7 @@ Parte do mundo de ``roles_fixtures``. Não cobre a migração
 """
 import unittest
 from datetime import datetime
+from unittest import mock
 
 from auth_utils import ADMIN_REQUIRED_DETAIL
 from models import (
@@ -14,8 +15,10 @@ from models import (
     Enrollment,
     RoleGrant,
     ScormContentGrant,
+    Student,
 )
 from roles_fixtures import RolesTestCase
+from routes import sessions as session_routes
 
 
 STUDENT, COURSE = "aluno_a", "curso-a"
@@ -127,6 +130,19 @@ class ResetProgressTests(ResetHelpers):
             "detail": "Aluno não encontrado.",
         })
 
+    def test_disabled_account_answers_404_and_keeps_the_sessions(self):
+        with self.sessions() as db:
+            db.query(Student).filter(Student.student_code == STUDENT).update({"active": False})
+            db.commit()
+        sessions = self.rows(CourseSession)
+
+        response = self.reset()
+
+        self.assertEqual(response.status_code, 404, response.text)
+        self.assertEqual(response.json()["detail"], "Aluno não encontrado.")
+        self.assertEqual(self.rows(CourseSession), sessions)
+        self.assertEqual(self.rows(CourseSessionArchive), [])
+
     def test_only_master_or_delegate_with_accounts_may_reset(self):
         self.assertEqual(self.client.post(URL).status_code, 401)
         for who in (STUDENT, "admin_evento", "consulta", "professor", "empresa"):
@@ -200,6 +216,30 @@ class SessionNumberTests(ResetHelpers):
 
         self.assertEqual(self.rows(CourseSession), sessions)
         self.assertEqual(self.rows(CourseSessionArchive), archive)
+
+    def test_reset_during_a_write_answers_session_not_found(self):
+        check = session_routes._denial_for_user
+
+        def reset_after_the_read(*args):
+            # A sessão já foi lida pela rota: zera antes de ela gravar.
+            self.reset()
+            return check(*args)
+
+        for path, options in (
+            ("update", {"json": {"status": "passed", "score_raw": 100}}),
+            ("update", {"json": {"suspend_data": "velho"}}),
+            ("finish", {}),
+            ("heartbeat", {}),
+        ):
+            with self.subTest(path=path, **options):
+                session = self.start()
+                with mock.patch.object(session_routes, "_denial_for_user", reset_after_the_read):
+                    response = self.call("POST", f"/sessions/{session}/{path}", STUDENT, **options)
+                self.assertEqual(
+                    (response.status_code, response.json()),
+                    (200, {"error": "Session not found"}),
+                )
+                self.assertEqual(self.rows(CourseSession, student_id=STUDENT, course_id=COURSE), [])
 
 
 if __name__ == "__main__":

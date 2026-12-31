@@ -193,7 +193,7 @@ class AuthenticationSecurityTests(unittest.TestCase):
             self.assertEqual(response.status_code, 401)
             self.assertEqual(
                 response.json(),
-                {"success": False, "message": "Credenciais invalidas."},
+                {"success": False, "message": "Credenciais inválidas."},
             )
 
     def test_expired_session_is_rejected(self):

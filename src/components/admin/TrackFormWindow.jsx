@@ -19,6 +19,9 @@ import { COURSE_RELATIONS, hiddenProfiles, relationLabel, trackForm, trackPayloa
 
 const IMAGE_HINT = 'Imagem de capa da trilha, em PNG, JPG, WEBP ou SVG. Por enquanto ela aparece só no painel.'
 
+// Começo da recusa 409 de `POST /tracks`.
+const CODE_TAKEN = 'Código de trilha já utilizado'
+
 const ACCESS_LABELS = { open: 'Aberto', closed: 'Fechado', paid: 'Pago' }
 
 /** O que veio do JSON e o formulário não edita. */
@@ -78,9 +81,14 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
   // `suggested` (ou estiver vazio), ele acompanha o nome.
   const { form, sent, failure, picked = null, suggested = '' } = pages.item
   const [pasting, setPasting] = useState(false)
+  // Ao sair da colagem, o botão que a abriu recebe o foco: o que o tinha foi desmontado.
+  const [leftPaste, setLeftPaste] = useState(false)
   const [sending, setSending] = useState(false)
   // Muda no `Limpar`, para o campo de imagem voltar ao começo.
   const [version, setVersion] = useState(0)
+  // Códigos que a API recusou como usados: os das trilhas apagadas não vêm em `takenCodes`.
+  const [refused, setRefused] = useState([])
+  const taken = [...takenCodes, ...refused]
 
   const area = areas.find(item => item.slug === form.area)
   const allProfiles = areas.flatMap(item => item.profiles)
@@ -98,7 +106,7 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
   function change(patch) {
     const next = { ...form, ...patch }
     if (!initial && 'name' in patch && (form.code === '' || form.code === suggested)) {
-      next.code = suggestCode(patch.name, takenCodes)
+      next.code = suggestCode(patch.name, taken)
       pages.patch({ form: next, suggested: next.code, failure: '' })
       return
     }
@@ -106,7 +114,7 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
   }
 
   function generate() {
-    const code = suggestCode(form.name, takenCodes)
+    const code = suggestCode(form.name, taken)
     pages.patch({ form: { ...form, code }, suggested: code, failure: '' })
   }
 
@@ -141,13 +149,18 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
     onClose()
   }
 
+  function leavePaste() {
+    setPasting(false)
+    setLeftPaste(true)
+  }
+
   function read(text) {
     // Os mesmos cursos que o formulário oferece.
     const result = readTrackBatch(text, { courses: eligible })
     if (result.errors.length === 0) {
       revokeImages()
       pages.load(result.items)
-      setPasting(false)
+      leavePaste()
     }
     return result.errors
   }
@@ -163,14 +176,15 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
     setSending(true)
     const message = await onSave(track?.code ?? null, trackPayload(form, initial), picked?.file ?? null)
     setSending(false)
+    if (!track && message.startsWith(CODE_TAKEN)) setRefused(codes => [...codes, form.code.trim()])
     if (message) pages.patch({ failure: message })
     else if (pages.finish()) close()
   }
 
   if (pasting) {
     return (
-      <AdminWindow bare title="Adicionar trilhas em lote" onClose={() => setPasting(false)}>
-        <AdminBatchPaste template={trackTemplate(eligible)} onRead={read} onCancel={() => setPasting(false)} />
+      <AdminWindow bare title="Adicionar trilhas em lote" onClose={leavePaste}>
+        <AdminBatchPaste template={trackTemplate(eligible)} onRead={read} onCancel={leavePaste} />
       </AdminWindow>
     )
   }
@@ -180,7 +194,7 @@ function TrackFormWindow({ track, areas, courses, takenCodes, allowSvg, onSave, 
       wide
       title={track ? 'Editar trilha' : 'Nova trilha'}
       onClose={close}
-      actions={track ? undefined : <AdminButton variant="secondary" disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
+      actions={track ? undefined : <AdminButton variant="secondary" autoFocus={leftPaste} disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
       footer={<>
         {!track && <AdminButton variant="secondary" className="adm-btn--left" disabled={sending || sent} onClick={clear}>Limpar</AdminButton>}
         {failure && <span role="alert" className="adm-warning">{failure}</span>}

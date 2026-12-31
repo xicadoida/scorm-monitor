@@ -150,3 +150,10 @@ test('botao_ver_todos_da_home_de_evento_quebra_linha', async () => {
   const css = readFileSync(new URL('../../src/components/home/Home.css', import.meta.url), 'utf8')
   assert.match(css, /\.home-empty \.home-button \{[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere;/)
 })
+
+test('evento_nao_afirma_meus_modulos_vazio_antes_de_a_lista_chegar', () => {
+  const carregando = render({ initialTab: 'meus-cursos', event, coursesLoading: true })
+  assert.match(carregando, /role="status">Carregando (<!-- -->)?módulos/)
+  assert.doesNotMatch(carregando, /Nenhum/)
+  assert.match(render({ initialTab: 'meus-cursos', event }), /Nenhum/)
+})

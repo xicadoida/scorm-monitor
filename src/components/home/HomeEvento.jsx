@@ -28,8 +28,8 @@ function summaryItems({ inProgress, completed, frequencia }, loading, { singular
  * Conteúdo da aba Início da variante de evento. Não busca dados: recebe as listas já ordenadas e
  * limitadas (ver utils/homeCourses.js). Os rótulos saem do nome do item do evento.
  * @param {object} props
- * @param {Array} props.latestCourses módulos inscritos, do acesso mais recente ao mais antigo, com
- *   `thumbnail_url` (ver `mergeCovers`)
+ * @param {Array} props.latestCourses módulos inscritos, do acesso mais recente ao mais antigo e com
+ *   os concluídos no fim; trazem `thumbnail_url` (ver `mergeCovers`)
  * @param {Array} props.otherCourses módulos do evento sem inscrição; vazio esconde a seção
  * @param {Record<string, object>} props.progressData progresso por `course_code`
  * @param {{inProgress: number, completed: number, frequencia: string}} props.summary ver `buildEventSummary`

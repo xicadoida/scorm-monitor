@@ -1,0 +1,788 @@
+﻿Onda,Bloco,Fase,Ressalva,Situação,Evidência,Recomendação
+1,26,03,"Cancelar inscrição na Minha jornada volta filtro, busca e página ao padrão",precisa de você,src/pages/Dashboard.jsx: a jornada tem key={unenrollCount} e é remontada,"Recomendo manter o filtro, fazendo a jornada recarregar os dados sem ser remontada."
+1,26,03,"Se a rede cai depois de a API cancelar, a nova tentativa recusa e as listas só se acertam ao recarregar a página",precisa de você,src/utils/unenroll.js e CourseUnenrollConfirm.jsx: recusa não recarrega listas,Recomendo tratar a resposta 'sem inscrição ativa' como cancelada e recarregar as listas.
+1,26,03,Lista de cursos (can_unenroll) não é recarregada na volta do player,não vale corrigir,src/components/CourseDetailModal.jsx:118 esconde a etiqueta quando o progresso diz completed; can_unenroll não tem outro uso,Deixar como está.
+1,26,03,"Etiqueta também some quando o progresso diz completed, o que a fase não pedia",não vale corrigir,src/components/CourseDetailModal.jsx:118; coerente com não cancelar curso concluído,Manter.
+1,26,03,DELETE da tela não tinha sido exercido contra a API real,já resolvida,Verificacao/Bloco_26/Fase_02 item 1 e Fase_03 item 9 (API real); backend/tests/test_unenroll.py,
+1,26,03,Nada do cancelamento foi conferido no Edge,só dá para conferir na mão,Não há Edge nesta máquina,Cancelar uma inscrição no Edge.
+1,26,02,POST /sessions/start confere a matrícula antes de travar o banco: cancelamento simultâneo deixa sessão sem matrícula,corrigida,backend/routes/sessions.py:139-145; test_unenroll.test_cancel_between_the_check_and_the_write_leaves_no_session (falha sem a correção),
+1,26,02,Aluno pode cancelar curso que depois virou closed/paid ou foi ocultado e não consegue se inscrever de novo,precisa de você,"backend/routes/enrollments.py, _unenroll_refusals não olha access nem publication","Recomendo avisar na confirmação que não será possível se inscrever de novo, em vez de proibir o cancelamento."
+1,26,02,Docstrings do arquivo de sessões só falavam em zerar o progresso,corrigida,docstrings de CourseSessionArchive (backend/models.py) e _archive_course_sessions (backend/routes/students.py),
+1,26,02,Administrador que cancela a própria inscrição recria sessão sem matrícula ao reabrir o curso,não vale corrigir,backend/routes/sessions.py: administrador não precisa de matrícula; comportamento anterior,Manter.
+1,26,02,Aba do curso aberta durante o cancelamento não mostra erro; não foi vista em navegador,só dá para conferir na mão,test_unenroll cobre a API (nada é gravado),"Abrir um curso, cancelar a inscrição em outra aba e olhar a primeira."
+1,26,01,Teste intermitente: /catalog/export traz a hora da chamada e o teste compara respostas inteiras,corrigida,backend/tests/test_roles.py ignora generated_at nessa rota; falhou na linha de base desta fase e a suíte passa depois,
+1,26,01,Banco local sem a coluna enrollments.source,precisa de você,leitura mode=ro de .venv-c001/local-dev.db: a coluna continua ausente,Fazer backup e rodar backend/migrate_add_enrollment_source.py no banco local antes de subir a API.
+1,26,01,Lista de pendências da VPS não tinha a migração de enrollments.source,já resolvida,_plan/Implementacao/Bloco_X/pendencias_vps.md:32 cita migrate_add_enrollment_source.py,
+1,26,01,"Vereditos do Bloco 10 aparecem movidos na árvore, sem commit (também citado no Bloco 25)",precisa de você,git status: _plan/Verificacao/Bloco_10 apagado e Bloco_03/Bloco_10 não rastreado,Recomendo confirmar se a mudança de pasta foi sua antes de incluí-la em um commit.
+1,18,05,"Botões não dizem Continuar em todos os lugares (Ir para o curso, Acessar) e o destaque diz Continuar em curso nunca aberto",precisa de você,"CourseDetailModal.jsx, HomeSideCard.jsx e HomeFeatured.jsx",Recomendo que o rótulo siga a situação do curso (Iniciar ou Continuar) no destaque e no pop-up.
+1,18,05,"Na jornada o pop-up mostra Não iniciado por um instante, até o progresso chegar",não vale corrigir,src/utils/courseDetail.js decide pelo progresso ainda não carregado; comportamento anterior,Deixar como está.
+1,18,05,Progresso zerado em outra janela só aparece no Início do aluno depois de F5,não vale corrigir,src/pages/Dashboard.jsx guarda o progresso enquanto está montado; comportamento anterior,Deixar como está.
+1,18,05,"Roteiro com curso Rise e API reais não executado, inclusive a volta do curso",só dá para conferir na mão,docs/TESTE_PROGRESSO.md,Seguir o roteiro depois de publicar.
+1,18,05,Telas de progresso não conferidas no Edge,só dá para conferir na mão,Não há Edge nesta máquina,Passar o roteiro no Edge.
+1,18,04,Documento dizia que o quiz abaixo da nota do curso chegava a 100 quando o pacote não envia a nota,corrigida,docs/RISE360_PROGRESSO.md (Nota mínima do curso); src/App.jsx envia a nota calculada e routes/sessions.py troca passed por failed,
+1,18,04,Comentário dizia que o Rise não marca o quiz como concluído,corrigida,"backend/chapter_retention.py, comentário de QUIZ_TITLE",
+1,18,04,"Tela da jornada tirava a situação do percentual, e não do status",já resolvida,src/utils/journey.js:13 e :47 (API_STATUS); tests/frontend/journey.test.mjs,
+1,18,04,Desconto do quiz vale também para sessão ainda incomplete,não vale corrigir,backend/chapter_retention.py read_percent; é a regra pedida,Manter.
+1,18,04,Conta do quiz descontado só é exata até 15 partes,não vale corrigir,docs/RISE360_PROGRESSO.md registra o limite,Manter.
+1,18,04,"Fluxo player, API e pacote juntos não medido, inclusive quiz refeito na mesma abertura",só dá para conferir na mão,src/App.jsx acumula as respostas por índice durante a abertura,"Fazer o quiz, errar, refazer sem fechar e conferir a nota gravada."
+1,18,03,"Depois de zerar, a aba Início podia continuar mostrando a sessão antiga",corrigida,src/pages/AdminPage.jsx resetStudentProgress chama reloadHomeData; adminAlunos.browser.mjs (falha sem a correção),
+1,18,03,Com o pedido de zerar no ar o pop-up não fecha e não há limite de tempo,não vale corrigir,src/pages/admin/AlunosTab.jsx ResetProgressWindow; impede pedido repetido,Manter; ver a linha sobre tempo limite.
+1,18,03,Aviso de sucesso é o alert do navegador,não vale corrigir,igual às outras ações da ficha,Manter.
+1,18,02/03,"Delegado vê Zerar progresso na própria ficha, mas a API recusa",precisa de você,backend/routes/students.py reset_course_progress usa a proteção de contas sem exceção para si,Recomendo manter a recusa e esconder o botão na própria ficha do delegado.
+1,18,02,Zerar (ou cancelar) no meio de uma gravação respondia erro 500,corrigida,"backend/routes/sessions.py _commit_unless_gone em update, finish e heartbeat; test_reset_during_a_write_answers_session_not_found (falha sem a correção)",
+1,18,02,Conta desativada responde 404 ao zerar e não havia teste,corrigida,test_reset_course_progress.test_disabled_account_answers_404_and_keeps_the_sessions,
+1,18,03,Tela de zerar progresso não exercida contra a API real no navegador nem no Edge,só dá para conferir na mão,a API foi conferida no veredito e a tela com API simulada,Zerar o progresso de um aluno de teste depois de publicar.
+1,18,01,Documento dizia que as amostras só têm marcas de andamento,corrigida,docs/RISE360_PROGRESSO.md (Como foi medido),
+1,18,01,playwright-core não está no projeto e o comando literal da medição falha,precisa de você,node_modules/playwright-core não existe; o documento diz como informar o caminho,Recomendo deixar sem a dependência e informar o caminho quando precisar medir.
+1,18,01,Pacote que conclui pelo quiz e pacote SCORM 2004 não foram medidos,só dá para conferir na mão,tests/frontend/rise360Progress.browser.mjs só abre SCORM 1.2,Medir quando um curso desse tipo for publicado.
+1,25,02,Documentação de splitFeatured e das homes não dizia que os concluídos vão no fim,corrigida,"src/utils/homeCourses.js, HomeIAClube.jsx e HomeEvento.jsx",
+1,25,02,Com texto na busca um concluído pode vir antes de um não concluído,não vale corrigir,"a relevância manda, como no catálogo",Manter.
+1,25,02,Ordem dos concluídos não conferida no Edge,só dá para conferir na mão,Não há Edge nesta máquina,Olhar Início e jornada no Edge.
+1,25,01,Administrador lendo a jornada de um aluno pode ver trilha oculta ocupando uma das 3 vagas,não vale corrigir,backend/routes/students.py _journey_tracks usa a visibilidade de quem pede; o painel só usa courses,Deixar como está.
+1,25,01,Telas da jornada e do Início não conferidas no navegador na fase de backend,já resolvida,"Verificacao/Bloco_25/Fase_02; journeyScreen, homeIAClube e homeEvento .browser.mjs passam",
+1,24,08,401 em pedido sem token não volta ao login e Tentar de novo não resolve,precisa de você,src/utils/authenticatedFetch.js só avisa a sessão vencida quando o pedido levou token,"Recomendo voltar ao login quando há conta aberta e um 401 chega sem token, sem afetar a senha errada."
+1,24,08,Credenciais invalidas sem acento,corrigida,backend/routes/auth.py; test_auth_security.py; docs/ERROS_E_MENSAGENS.md (o roteiro em _plan ainda está sem acento),
+1,24,08,Textos de 500 e 422 repetidos na API sem teste comparando,corrigida,tests/frontend/serverErrors.test.mjs 'a API repete os textos de 500 e 422 do dicionário',
+1,24,08,Catálogo dizia que a exceção do 401 vale no cadastro e que os textos ficam em um lugar só,corrigida,docs/ERROS_E_MENSAGENS.md seções 1 e 5,
+1,24,08,Preparo do banco descartável só está documentado em PowerShell,precisa de você,docs/ARQUITETURA_EXECUCAO_LOCAL.md só tem blocos powershell,Recomendo acrescentar os comandos de Linux quando alguém for passar o roteiro neste sistema.
+1,24,08,Outras mensagens e avisos parciais quase não têm passo no roteiro,não vale corrigir,"o pedido cobrava os erros da tabela principal, que estão todos",Acrescentar só se algum deles der problema.
+1,24,08,Bloquear URL não simula 502 nem 503,já resolvida,docs/ERROS_E_MENSAGENS.md seção 3 usa a função simular,
+1,24,08,Passo A5 e o Sair do C4 não tinham sido testados,já resolvida,Verificacao/Bloco_24/Fase_08 item 8,
+1,24,08,"Menus do DevTools, comandos de Windows e chamadas silenciosas restantes não conferidos",só dá para conferir na mão,roteiro_de_teste.md do Bloco 24,Passar o roteiro no Windows com o DevTools.
+1,24,07,Manutenção com 503 no site inteiro por RewriteRule mostra a página padrão do Apache,não vale corrigir,public/.htaccess não tem essa regra hoje,"Se criar a regra, deixar /erros/ e /erro.html de fora."
+1,24,07,500 por .htaccess com erro de sintaxe mostra a página padrão,não vale corrigir,limite do servidor,Deixar como está.
+1,24,07,404 dentro do quadro do player abre o LMS dentro do quadro,precisa de você,public/erro.html: o botão não tem target; public/ está fora do escopo,"Recomendo pôr target=""_top"" no botão."
+1,24,07,Páginas estáticas pedem upload manual e quatro linhas no .htaccess do servidor,precisa de você,public/erro.html e public/erros/,Subir erro.html e erros/ primeiro e só depois acrescentar as linhas ErrorDocument ao .htaccess do servidor.
+1,24,07,Espaço no topo da página estática difere da tela do app,não vale corrigir,diferença só de margem,Manter.
+1,24,07,Páginas estáticas não conferidas no servidor da Hostinger nem no Edge,só dá para conferir na mão,tests/frontend/errorPages.test.mjs cobre o arquivo,"Abrir um endereço inexistente em /scorm/ depois do upload, no Edge."
+1,24,07,Estilo da página de erro estática não comparado com a referência IAClube-Git/errors,só dá para conferir na mão,Verificacao/Bloco_24/Fase_07 (Não verificado); reconferido: ../IAClube-Git não tem a pasta errors nesta máquina; comparada só com a tela de erro do app,Comparar public/erro.html com a referência na máquina onde ela está.
+1,24,05/06,Tela de erro compacta roubava a rolagem: a página pulava até a falha,corrigida,src/components/ErrorScreen.jsx (foco com preventScroll); errorScreen.test.mjs e studentErrors.browser.mjs (falham sem a correção),
+1,24,06,"Falha de lista secundária (participantes, alunos em Turmas) esconde a aba inteira",precisa de você,src/pages/AdminPage.jsx TAB_LISTS,Recomendo que lista secundária só mostre o aviso no topo e mantenha a tabela.
+1,24,06,Sem resposta no lembrete de acesso a mensagem convida a reenviar e-mails talvez já enviados,precisa de você,src/pages/AdminPage.jsx sendReminder usa o texto de falha de rede,Recomendo dizer que não deu para confirmar o envio e pedir para conferir antes de reenviar.
+1,24,06,tools/run_regressions.py não roda adminErrors nem os outros testes de navegador novos,precisa de você,tools/run_regressions.py:30 BROWSER_CASES; tools/ está fora do escopo,Recomendo autorizar uma fase que inclua os testes novos na regressão.
+1,24,06,utils/courseDownload.js e adminHome.js ainda têm textos próprios de falha,não vale corrigir,o painel troca pelo texto do dicionário; a pessoa não vê os antigos,Deixar como está.
+1,24,06,Acessos e perfis empilha três telas de erro com o servidor fora,precisa de você,src/pages/admin/AcessosTab.jsx e componentes de cargos usam LoadFailure cada um,"Recomendo manter, a menos que incomode no uso."
+1,24,06,Onde só um pedaço da tela falha há uma linha de aviso em vez da tela compacta,precisa de você,"InicioTab, TrilhasTab, CursosTab","Recomendo manter a linha, que não esconde o que carregou."
+1,24,06,Exportar concluídos segue ativo quando o relatório não carrega e baixa só o cabeçalho,precisa de você,src/pages/ReportPage.jsx:189-199; comportamento anterior,Recomendo desativar o botão enquanto houver falha.
+1,24,06,Painel não conferido contra falhas reais da API nem no Edge,só dá para conferir na mão,adminErrors.browser.mjs usa respostas simuladas,"Passar o bloco do painel no roteiro, no Edge."
+1,24,05,"Player mostra avisos próprios, fora do dicionário, ao falhar sessão ou gravação",precisa de você,src/App.jsx:577 e :621,Recomendo manter: os textos dizem o que fazer dentro do curso.
+1,24,05,"Plano citava gravar progresso a pedido do aluno, que não existe",não vale corrigir,não há essa ação em src/,Nada a fazer.
+1,24,05,"Sem a lista de matriculados, Cursos, jornada e trilha tratam o aluno como não inscrito",precisa de você,src/pages/Dashboard.jsx: só o Início e Meus Cursos do evento mostram a falha,Recomendo mostrar a mesma tela de falha nessas três telas.
+1,24,05,CSS sem uso (.home-error e .journey-error),corrigida,regras removidas de Home.css e Journey.css; grep em src/ não acha as classes; npm run build ok,
+1,24,05,Falha dos comentários aparece atrás do balão marcado com !,precisa de você,src/components/CourseDetailModal.jsx,"Recomendo manter, para os comentários não cobrirem os detalhes."
+1,24,05,"No evento, Tentar de novo passou a usar a cor secundária",não vale corrigir,é o botão padrão da ErrorScreen,Manter.
+1,24,05,422 sem message mostra o texto do dicionário,não vale corrigir,a API sempre manda message (backend/error_responses.py:58),Manter.
+1,24,05,Servidor Vite esquecido na porta 5199,já resolvida,ss -ltn não mostra nada na porta,
+1,24,05,"Falhas reais da API publicada (proxy, manutenção, CORS) não conferidas nas telas do aluno",só dá para conferir na mão,Verificacao/Bloco_24/Fase_05 item 14: só respostas simuladas,"Depois de publicar, provocar uma falha da API e conferir as telas do aluno."
+1,24,03/04/05,"Tela de erro, faixa sem conexão, login, cadastro e telas do aluno não conferidos no Edge",só dá para conferir na mão,"Verificacao/Bloco_24/Fase_03 (Não verificado), Fase_04 item 10 e Fase_05 item 13; não há Edge nesta máquina",Passar no Edge o roteiro de login e de aluno do Bloco 24.
+1,24,04,Cancelar no cadastro derrubava o app na tela 500,já resolvida,src/pages/RegisterPage.jsx:156; studentErrors.browser.mjs,
+1,24,04,"Sem link de evento, falha ao recarregar cursos esvaziava a lista sem aviso",já resolvida,src/App.jsx:453 loadCourses guarda a falha; studentErrors.browser.mjs,
+1,24,03/04/08,Pedidos sem limite de tempo: Demorou demais não aparece e API pendurada deixa a tela esperando,precisa de você,nenhum pedido com aviso na tela usa AbortSignal,"Recomendo um tempo limite único só nas leituras, sem afetar envio de arquivo."
+1,24,04,loginPage.browser.mjs passou a aceitar BROWSER_CHANNEL,não vale corrigir,padrão continua msedge,Manter.
+1,24,03,"Tentar de novo com API lenta mostra o esqueleto do painel, sem indicar que está tentando",precisa de você,src/App.jsx: currentPage começa em dashboard,Recomendo manter a tela de erro com o botão em estado Tentando.
+1,24,03,Faixa sem conexão depende de classes de outros componentes,não vale corrigir,src/components/OfflineBanner.jsx; errorScreen.browser.mjs passa,Manter.
+1,24,03,No login a faixa acrescenta rolagem da altura dela,não vale corrigir,só enquanto está sem conexão,Manter.
+1,24,03,Com um modal aberto a faixa fica por baixo,não vale corrigir,src/components/Modal.css z-index 9000,Manter.
+1,24,03,Endereço de um trecho que não é evento também mostra a tela de erro com a API fora,não vale corrigir,o app não distingue sem a API,Manter.
+1,24,03,scormIsolation e scormGateway não tinham sido rodados,já resolvida,Verificacao/Bloco_24/Fase_05 (22 PASS),
+1,24,02,401 de senha errada saía como Sessão expirada,já resolvida,src/pages/LoginPage.jsx:57-58; entryErrors.browser.mjs,
+1,24,02,413 no download do pacote mostra o texto de arquivo grande demais para enviar,precisa de você,src/utils/serverErrors.js FIXED_TEXT_STATUSES inclui 413,Recomendo usar o texto da API no download.
+1,24,02,API sem os manipuladores mostraria Not Found em inglês,já resolvida,"backend/error_responses.py manda message, que tem precedência sobre detail; vale só depois de o backend do Bloco 24 ser publicado (contra a API antiga, o detail em inglês ainda aparece)",Publicar o backend antes do frontend.
+1,24,02,Comentário sobre os status de texto fixo falava dos 5xx,corrigida,"src/utils/serverErrors.js, FIXED_TEXT_STATUSES",
+1,24,01,"/email/optout responde em HTML, fora do formato de erro",não vale corrigir,é a página do link do e-mail,Manter.
+1,24,01,502 do envio de imagem de trilha devolve o texto da exceção,precisa de você,backend/routes/tracks.py:791-793,Recomendo trocar por uma mensagem fixa e registrar a exceção no log.
+1,24,01,Rastreio de um 500 sai duas vezes no log,não vale corrigir,a exceção é relançada de propósito,Manter.
+1,24,01,scorm_content_app.py não usa o formato de erro,não vale corrigir,outra aplicação; a fase pedia só main.py,Manter.
+2,22,06/07/08/09/10,Aba Acessos e perfis não conferida no Edge nem em aparelho real,só dá para conferir na mão,Não há Edge nesta máquina; os testes de navegador rodam no Chrome,Passar o roteiro_de_teste.md do Bloco 22 no Edge e num celular.
+2,22,07/08/10,"Seção Cargos provisória: visual antigo, duas chamadas a GET /roles e perda do que estava em edição ou lista vazia ao remontar",já resolvida,src/pages/admin/AcessosTab.jsx não tem mais a seção; tests/frontend/adminRoles.browser.mjs passa,
+2,22,09,Desligar Dado pessoal do delegado não esconde os e-mails,precisa de você,"Sonda na API com banco temporário: com pessoal desligado, GET /students, /admin/insights/summary e /admin/insights/access-log respondem 200 com e-mails","Recomendo que o poder desligado tire os e-mails dessas respostas, antes de publicar."
+2,22,05/09,A tela não lê os poderes retirados: mostra abas e ações que a API recusa,precisa de você,"src/utils/roles.js, panelAccess decide só pelo cargo",Recomendo que a tela esconda as abas e ações do poder desligado.
+2,22,08/09,"Professor de todos os cursos não se concede pela tela, e quem já é assim só salva mudança depois de escolher curso",precisa de você,"src/utils/grantForm.js, grantProblem exige ao menos um curso; a API aceita lista vazia","Recomendo oferecer uma opção explícita ""todos os cursos do evento""."
+2,22,06/07/08/09,Contagem de pessoas na matriz só atualizava ao reabrir a aba,corrigida,"AcessosTab.jsx, RolePermissions.jsx e PeopleRoles.jsx; peopleRoles.browser.mjs ""a matriz reconta"" (falha sem a correção)",
+2,22,09,Comentários de utils/roles.js ainda falavam em seção Cargos,corrigida,"src/utils/roles.js, comentários de shows.roles e de buildGrantRequest",
+2,22,09,Botão flutuante do cantinho cobre a quina de um cartão em 500 px,não vale corrigir,"É o botão do modo administrador, comum a todas as telas; o veredito diz que não é da fase",Manter.
+2,22,09,"PeopleRoles perdeu a propriedade onChanged, fora do que o escopo citava",não vale corrigir,A propriedade removida estava sem uso; um onChanged voltou nesta onda para recontar a matriz,Nada a fazer.
+2,22,09,"Passo 8 do roteiro, janela anônima e comandos de Windows não exercitados à mão",só dá para conferir na mão,Ambiente Linux; _plan/Implementacao/Bloco_22/roteiro_de_teste.md,Passar o roteiro no Windows.
+2,22,05/07/09,"Números do estado anterior (suíte, testes de navegador, linhas do arquivo) não puderam ser verificados",não vale corrigir,É histórico; o bloco está no commit 75b9ec0,Nada a fazer.
+2,22,08,"Revogar tudo, dar outro cargo e fechar o pop-up deixava o foco fora do nome",corrigida,"src/components/admin/PeopleRoles.jsx, close(); peopleRoles.browser.mjs ""devolve o foco ao nome""",
+2,22,08,Professor em mais de um evento: a coluna Detalhes não diz de qual evento é cada linha,precisa de você,src/components/admin/PeopleRoles.jsx mostra só teacherDetails(grant),Recomendo pôr o nome do evento antes de cada linha quando houver mais de uma.
+2,22,08,Tela de cargos não conferida contra a API publicada,só dá para conferir na mão,Os testes de navegador usam API fictícia; nada foi publicado nesta onda,"Depois de publicar, conceder e revogar um cargo de teste."
+2,22,08,"admin.css alterado fora do ""Pode mexer"" da fase",não vale corrigir,As regras novas começam em .adm; é onde está todo o estilo do painel,Manter.
+2,22,08,"""todos os cursos"" no lugar de ""0 cursos"" e mensagem com os eventos quando só o evento muda, o que a fase não pedia",não vale corrigir,src/utils/roleGroups.js; o veredito diz que é coerente com a API; roleGroups.test.mjs,Manter.
+2,22,07,O que se digitava enquanto o cargo gravava era apagado no sucesso,corrigida,GrantRoleForm.jsx e o mesmo caso em PersonRolesModal.jsx (Dar outro cargo); grantRole.browser.mjs (falha sem a correção) e peopleRoles.browser.mjs,
+2,22,07,"Só eventos e cursos ativos são oferecidos e o evento começa sem escolha, o que a fase não pedia",não vale corrigir,"src/components/admin/GrantRoleForm.jsx, openEvents e eventCourses",Manter.
+2,22,06/07,Tela e API real não tinham rodado juntas no navegador,já resolvida,"Verificacao/Bloco_22/Fase_09, itens 1, 2, 3, 6 e 7 (API real com banco descartável)",
+2,22,06,"toRequestBody recebe também as células, e a fase citava só off",não vale corrigir,"src/utils/permissions.js; o teto vem da API, sem cópia na tela",Manter.
+2,22,06,"""Só o nome"" é texto fixo e a prévia desenha um interruptor: contadores um abaixo dos dela",não vale corrigir,src/utils/permissions.js powerView; a fase pedia texto fixo,Manter.
+2,22,06,"Borda lateral das caixas de aviso amarela, e laranja na prévia",não vale corrigir,"src/components/admin/admin.css, .adm-perm-note",Manter.
+2,22,06,"Cartão ignora cliques enquanto grava, o que a fase não pedia",não vale corrigir,"src/components/admin/RolePermissions.jsx, pending; impede pedidos atropelados",Manter.
+2,22,05,Delegado sem nenhum poder ainda inscreve outro aluno e grava sessão e progresso em nome dele,precisa de você,Sonda na API: POST /students/{code}/enroll/{course} e POST /sessions/start de outro aluno dão 200; cancelar inscrição alheia já dá 403,Recomendo exigir o poder Contas de aluno nas duas escritas.
+2,22,05,"Leituras de outro aluno seguem abertas ao delegado sem Ver o painel, e a jornada recusa",precisa de você,"Sonda na API: cursos, tempo de estudo e última trilha de outro aluno dão 200 (require_self_or_admin); a jornada dá 403","Recomendo exigir Ver o painel nessas leituras, como a jornada já faz."
+2,22,05,"Sem Ver o painel o delegado não troca de ambiente, nem para voltar ao padrão",precisa de você,Sonda na API: POST /auth/switch-event com event_slug nulo dá 403,Recomendo permitir sempre a volta ao ambiente padrão.
+2,22,05,Retirar Criar e editar esconde a lista de alunos mesmo com Contas de aluno ligado,precisa de você,backend/routes/students.py list_students usa admin_write; sonda: GET /students dá 403,Recomendo abrir a lista também para quem tem Contas de aluno.
+2,22,05,Redefinir a senha da própria conta por reset-password passou a exigir Contas de aluno,não vale corrigir,A própria senha continua trocável por POST /auth/change-password (test_admin_powers.OwnAccountTests),Manter.
+2,22,05,Poderes somam entre cargos: delegado que também é consulta continua vendo o painel,não vale corrigir,backend/access_control.py capability_scopes; é a regra de cargos que se somam,Manter.
+2,22,05,"A premissa dizia que courses.py usa require_self_or_admin, e não usa",não vale corrigir,É texto do plano; não muda o comportamento,Nada a fazer.
+2,22,03/04/05,Rotas de administrador e de acompanhamento ainda ignoravam as retiradas até a Fase 05,já resolvida,grep em backend/routes: require_admin só em roles.py (leitura); role_views.py passa current_user.removals,
+2,22,04,Corpo malformado em PUT /roles/permissions respondia 422 em inglês e fora do formato,já resolvida,backend/error_responses.py; test_error_responses.test_validation_error_keeps_detail_list_and_adds_message,
+2,22,04,Contagem de pessoas inclui cargo de evento arquivado ou inativo,precisa de você,Sonda: arquivar o evento não muda os números; backend/routes/roles.py _people_by_role,"Recomendo manter, porque esses cargos ainda aparecem em Pessoas e cargos para revogar."
+2,22,04,Dois PUT simultâneos no mesmo cargo podiam responder 500,corrigida,backend/routes/roles.py; test_role_permissions.test_simultaneous_writes_of_the_same_column_do_not_fail (falha sem a correção),
+2,22,04,validate_removals dá o motivo com chaves internas e a rota repete a condição de dependência,não vale corrigir,backend/routes/roles.py _refuse_removals; a tela recebe o texto certo (test_refused_removals_write_nothing),Manter.
+2,22,04,"Implementador leu as linhas de tabela da Fase_03, fora do isolamento",não vale corrigir,É processo; o veredito conferiu os nove textos,Nada a fazer.
+2,22,03,Backup do banco local antes dos poderes já continha a tabela,não vale corrigir,Leitura mode=ro de .venv-c001/local-dev.db: tabela vazia e integrity_check ok; a criação foi provada em cópia,Nada a fazer.
+2,22,03,Sem a tabela nova toda requisição autenticada responde 500: migrar antes de publicar a API,já resolvida,_plan/Implementacao/Bloco_X/pendencias_vps.md:28,
+2,22,03,Linha da premissa da Fase 05 ainda não estava no git,já resolvida,git status em _plan/Implementacao/Bloco_22 limpo (commit 75b9ec0),
+2,22,02,Corrida no PATCH de cargo sem teste,corrigida,backend/tests/test_roles.py test_change_that_loses_the_race_keeps_the_old_grant,
+2,22,02,PATCH sem mudança dá 422 e tirar o evento pede event_id nulo: a tela precisava tratar,já resolvida,src/utils/roleGroups.js patchBody; Salvar mudança desligado sem mudança (peopleRoles.browser.mjs),
+2,22,02,GET /roles/masters não ignora espaços nas pontas do e-mail,não vale corrigir,É a mesma regra que define o mestre no login (auth_utils.is_admin_email),Manter.
+2,22,02,"Cargo de evento arquivado não troca só de cargo, só pode ser revogado",não vale corrigir,backend/routes/roles.py update_role revalida o evento; segue a premissa de evento ativo,Manter.
+2,22,02,Cursos da concessão antiga ficam gravados na linha revogada,não vale corrigir,É o histórico; não aparecem em GET /roles nem em GET /roles/me,Manter.
+2,22,01,"python -m unittest tests.test_roles, por nome de módulo, falha ao importar",não vale corrigir,Reproduzido; o projeto roda por discover -s tests (projeto.md),Manter.
+2,22,01,"A trava de prioridade só recusa em teste, porque só o mestre passa hoje",não vale corrigir,backend/routes/roles.py; previsto na premissa da fase,Manter.
+3,21,04,"Sair do painel durante um download e voltar libera o botão, que aceita um segundo pedido",não vale corrigir,src/pages/AdminPage.jsx: downloadingCodes é estado do painel; o pior caso é baixar o mesmo .zip duas vezes,Manter.
+3,21,04,Comentário de utils/roles.js não dizia que courseFiles controla também o download,corrigida,"src/utils/roles.js, comentário de courseFiles",
+3,21,04,O .zip passa inteiro pela memória do navegador,não vale corrigir,src/utils/courseDownload.js; baixar direto pelo navegador pede outra forma de autenticar,Manter.
+3,21,03/04,Download não testado com o FTP de produção nem com o maior curso real,só dá para conferir na mão,Verificacao/Bloco_21/Fase_03 e Fase_04 (modo local e FTP simulado),"Depois de publicar, baixar o maior curso."
+3,21,04,"Download não conferido no Edge, Firefox e Safari",só dá para conferir na mão,Só há Chrome nesta máquina,Baixar um curso no Edge.
+3,21,04,Foram mexidos arquivos fora da lista 'Pode mexer' da fase,não vale corrigir,Verificacao/Bloco_21/Fase_04 item 12: cobertos pela premissa do plano,Nada a fazer.
+3,21,04,Teste restrictedCards falhou uma vez no cache do Vite,não vale corrigir,node --test tests/frontend/*.test.mjs: 736 passam,Manter.
+3,21,03,Publicação que troca a pasta e é desfeita durante o download pode gerar .zip misturado,não vale corrigir,backend/routes/courses.py: exige falha de publicação durante o download,Baixar de novo se uma publicação tiver falhado na hora.
+3,21,03,Pacote colocado à mão no destino pode gerar .zip que o envio recusa (curso_004 tem dois imsmanifest.xml),precisa de você,find public/scorm/curso_004 -name imsmanifest.xml: dois arquivos,Recomendo conferir qual pacote do curso_004 vale antes de reenviar esse curso.
+3,21,03,Linha do Bloco 21 não estava na lista de pendências da VPS,já resolvida,_plan/Implementacao/Bloco_X/pendencias_vps.md:27,
+3,21,03,"Limites do pacote (10000, 500 MB e 200) repetidos em routes/courses.py",não vale corrigir,os valores conferem com backend/scorm_package.py:42-45,Manter.
+3,21,03,"Itens não pedidos: recusa 413, arquivo sem compressão, subclasse de FileResponse e ajuste em test_role_leaks",não vale corrigir,backend/tests/test_course_package.py cobre; necessários aos critérios da fase,Manter.
+3,21,03,"Mudanças sem commit fora da fase, inclusive os vereditos do Bloco 10",precisa de você,"git status: ainda presentes (ver a linha da onda 1, Bloco 26)",Recomendo confirmar o que é seu antes de incluir em um commit.
+3,21,03,O CORS não expõe o nome do arquivo para a tela,já resolvida,src/utils/courseDownload.js monta {course_code}.zip,
+3,23,22,Telas do painel (fases 12 a 22) não conferidas no Edge nem em celular real,só dá para conferir na mão,Não há Edge nesta máquina; os testes de navegador rodam no Chrome,Passar o roteiro_de_teste.md do Bloco 23 no Edge e num celular.
+3,23,22,Propriedade styles do AttendanceTable ficou sem quem a use,precisa de você,grep 'styles=' em src/ não acha nada,Recomendo remover.
+3,23,22,"Arquivos que ninguém importa (CourseCard, ProgressCard, Sidebar, HomeCourseCard, CoursePlayer, scorm.js) e exports só de teste",precisa de você,grep de import em src/ sem resultado,Recomendo removê-los numa limpeza própria.
+3,23,22,"Arquivos soltos na raiz (output/, tmp/, areas.json, trails.json, courses_merge.json, zLimpar.md)",precisa de você,ls na raiz: continuam lá,"Recomendo revisar e apagar o que não for mais usado, guardando os JSONs do catálogo fora da raiz."
+3,23,22,docs/RISE360_PROGRESSO.md não estava no git,já resolvida,git ls-files docs/RISE360_PROGRESSO.md,
+3,23,19/22,"Diff das fases se misturava com o das anteriores, sem commit intermediário",já resolvida,commit af66aaf (Bloco 23),
+3,23,15/22,"Arquivos e servidores mudaram por fora durante a execução (README, painel, fila)",não vale corrigir,É histórico da execução,Nada a fazer.
+3,23,21,Ficha com capítulos diferentes do pacote dá retenção errada sem aviso (Claude Power Point - Hands On: 8 e 7),precisa de você,backend/chapter_retention.py casa capítulo por posição; fechar a falha pede migração,"Recomendo conferir as fichas contra os pacotes, começando por esse curso."
+3,23,21,Quiz com outro título aparece em 0% até alguém responder,não vale corrigir,docs/RISE360_PROGRESSO.md registra o limite; no catálogo os quizzes se chamam Quiz,Manter o título Quiz nas fichas.
+3,23,21,Conta de administrador que abriu o curso entra na retenção,precisa de você,"backend/routes/courses.py, _retention_by_course filtra só conta ativa",Recomendo tirar da conta os administradores que abrem cursos para testar.
+3,23,21,"Retenção não medida com dados reais, quiz no meio do curso nem outros tipos de lição",só dá para conferir na mão,docs/RISE360_PROGRESSO.md,Comparar o gráfico de um curso com o relatório de um aluno conhecido.
+3,23,20,Prévia do e-mail cortada na largura (tabela de 600 px que não encolhe),corrigida,"backend/email_templates.py; test_email_rules.test_email_card_shrinks_to_the_screen_and_keeps_600px_on_outlook (falha sem a correção); no Chrome o conteúdo de 624 px passou a caber em 237, 362 e 526 px",
+3,23,20,Teste de navegador não pegava o corte porque a fixture devolve um HTML simplificado,corrigida,o corte agora é coberto sobre o HTML real por test_email_rules.test_email_card_shrinks_to_the_screen_and_keeps_600px_on_outlook,
+3,23,20,"Trocar de regra ou de aba sem salvar descarta o que foi digitado, sem perguntar",precisa de você,src/pages/admin/RegrasTab.jsx,Recomendo pedir confirmação quando houver mudança não salva.
+3,23,20,"Enviar teste para mim manda o texto salvo, não o digitado",não vale corrigir,a rota não aceita rascunho e a tela avisa,Manter.
+3,23,20,"A nota diz que o sistema executa as regras sozinho, logo acima do aviso de que ainda não envia",precisa de você,src/pages/admin/RegrasTab.jsx:69-72,Recomendo trocar 'executa' por 'vai executar' na nota.
+3,23,17/20,"E-mail das regras não testado por provedor real nem em Gmail e Outlook, inclusive com a largura nova",só dá para conferir na mão,envio sempre falso nos testes,"Usar Enviar teste para mim e abrir no Gmail, no Outlook e no celular."
+3,23,19,Balão da dica i saía da janela e ficava cortado,corrigida,src/components/InfoHint.jsx; tests/frontend/adminEventos.browser.mjs 'o balão das dicas fica dentro da janela' (falha sem a correção),
+3,23,19,"Roteiro de teste manda usar python, que neste Linux não existe",não vale corrigir,"_plan/Implementacao/Bloco_23/roteiro_de_teste.md, fora do escopo desta fase","No Linux, usar python3 ou o do .venv-c001."
+3,23,16/19,Código de evento digitado perto de 50 caracteres espreme o nome no cartão em tela estreita,precisa de você,"src/components/admin/admin.css, .adm-event-title e .adm-event-codetag",Recomendo deixar o código passar para a linha de baixo quando não couber.
+3,23,19,Em Acessos e perfis um bloco passava 37 px da largura em 375 px,já resolvida,"src/pages/admin/AcessosTab.jsx (tela refeita no Bloco 22); tests/frontend/peopleRoles.browser.mjs passa em 375 px no Chrome (mede o cartão de pessoas); medida a aba inteira em 375 px, mestre e delegado: nenhum elemento fora do cartão nem rolagem da página",
+3,23,19,Conta de teste sem envio de e-mail não consegue entrar,já resolvida,roteiro_de_teste.md do Bloco 23 traz o comando para banco de teste,
+3,23,19,O glossário do Bloco X não foi repassado item por item na limpeza de estilos,não vale corrigir,"Verificacao/Bloco_23/Fase_19 item 7: a fase só mexeu em CSS e nomes de classe, com 0 diferenças de estilo em 964 estados",Manter.
+3,23,18,"Administrador de evento, consulta e delegado sem editar não veem a linha de quem nunca acessou",precisa de você,src/utils/adminHome.js canRemind; a rota responde 403 a eles,Recomendo aceitar e mostrar a linha só a quem pode enviar o lembrete.
+3,23,18,"O desenho prevê a linha sem botão, que nunca aparece",não vale corrigir,src/utils/adminHome.js: só conta quem pode enviar,Manter.
+3,23,18,Delegado sem o poder de editar vê Vincular e a gravação é recusada,precisa de você,"src/pages/AdminPage.jsx: canLink olha só readOnly; mesma causa da linha da onda 2 (Bloco 22, Fase 05/09)",Recomendo que a tela esconda as ações do poder desligado.
+3,23,18,"Para o delegado sem editar, o Início diz que não carregou as sessões",precisa de você,backend/routes/sessions.py: GET /sessions exige admin_write,Recomendo que a tela não peça as sessões a quem está sem esse poder.
+3,23,18,Reativar curso que está numa trilha o listava como sem trilha até recarregar a página,corrigida,src/pages/AdminPage.jsx setCourseActive chama reloadHomeData; courseCode.browser.mjs 'reativar um curso relê as trilhas do Início' (falha sem a correção),
+3,23,18,"Número de quem nunca acessou segue as regras do envio; na consulta, trilha restrita tira cursos do cartão",não vale corrigir,"regras das fases 17 e 02, já aceitas",Manter.
+3,23,17,Duas primeiras gravações simultâneas da mesma regra respondiam erro 500,corrigida,backend/routes/email_rules.py update_email_rule; test_email_rules.test_two_first_writes_of_the_same_rule_at_the_same_time_do_not_fail (falha sem a correção),
+3,23,17,"Convidado que não confirmou recebe o lembrete do IAClube, mas não consegue entrar",precisa de você,backend/routes/email_rules.py _recipients,Recomendo tirar da lista quem tem convite de evento e não confirmou.
+3,23,17,Contas de administrador e contas sem e-mail confirmado entram no lembrete do IAClube,precisa de você,backend/routes/email_rules.py _recipients,Recomendo tirar as duas antes de ligar o envio.
+3,23,17,Logo do e-mail teve as letras pintadas de azul (#0F3B6F),precisa de você,backend/assets/email/logo-iaclube.png,"Recomendo aceitar, porque a logo de letras brancas some no fundo branco."
+3,23,17,Lembrete de evento filtra mais que o pedido (e-mail confirmado e convite ativo),não vale corrigir,sem isso o botão do e-mail não serviria; coberto em test_email_rules,Manter.
+3,23,17,Quem só entrou há mais de 180 dias e não tem sessão aparece como nunca acessou,precisa de você,o histórico de acesso é apagado após ACCESS_LOG_RETENTION_DAYS; guardar o último login pede migração,Recomendo manter por enquanto.
+3,23,17,Envio acontece dentro do pedido e 200 pessoas podem passar do tempo limite,não vale corrigir,"cada envio é registrado na hora, repetir não manda duas vezes e a tela mostra Aguarde",Manter.
+3,23,17,Regras de convite e de próximo curso ainda não escolhem destinatários,não vale corrigir,"ficam para o envio automático, que não existe",Fazer junto com o agendador.
+3,23,17,Banco local sem as tabelas das regras de e-mail,precisa de você,"leitura mode=ro de .venv-c001/local-dev.db: email_rule_settings, email_optouts e email_send_log ausentes","Recomendo fazer backup, rodar backend/migrate_add_email_rules.py e pôr PUBLIC_API_URL no .env local."
+3,23,17,Banco com a primeira versão da migração precisaria recriar email_send_log,já resolvida,"leitura mode=ro de .venv-c001/local-dev.db: a tabela email_send_log não existe, então backend/migrate_add_email_rules.py a cria já na versão atual",
+3,23,17,Trava de envio duplicado conferida só em SQLite,não vale corrigir,é o banco que as migrações atendem,Manter.
+3,23,17,"Leituras do plano: inativo ou nunca acessou vale também para o lembrete de evento, e o envio manual não depende do liga/desliga",não vale corrigir,"backend/routes/email_rules.py, _recipients e send_email_rule; test_email_rules.test_event_send_counts_only_access_to_that_event; o liga/desliga é do disparo automático, que não existe",Manter.
+3,23,16,Código de evento repetido passava quando só mudava a maiúscula de letra acentuada,corrigida,backend/routes/events.py _event_code_refusal; test_event_fields.test_codigo_repetido_ignora_maiusculas_tambem_em_letras_com_acento (falha sem a correção),
+3,23,16,A API aceita criar evento sem código e descrição; só a janela exige,precisa de você,backend/routes/events.py,"Recomendo manter, porque os eventos antigos não têm os dois."
+3,23,16,"Descrição do evento aparece na pré-visualização, mas em nenhuma tela do aluno",precisa de você,src/components/admin/EventFormWindow.jsx,Recomendo mostrar na tela de escolha de ambiente ou tirar a pré-visualização dela.
+3,23,16,Cadastro de aulas e calendário do protótipo não entraram na janela do evento,não vale corrigir,as aulas são geridas na aba Frequência,Manter.
+3,23,15,"Arquivo escolhido sumia do campo depois de abrir o lote e desistir, mas ia no envio",corrigida,src/components/admin/NewCourseWindow.jsx showChosenFile; courseCode.browser.mjs 'não esvazia o campo do arquivo' (falha sem a correção),
+3,23,15,Curso existente com código igual ao lms_slug não é reconhecido e o lote cria um segundo,precisa de você,POST /courses/pending não recebe lms_slug; o importador casa também por ele,Recomendo o lote enviar lms_slug e a API recusar o item como já existente.
+3,23,15,"Item do JSON sem capítulos é recusado na janela (28 de 133), mas a API aceita",precisa de você,src/components/admin/courseRules.js newCourseRefusal,Recomendo aceitar sem capítulos o item vindo do JSON.
+3,23,15,Item copiado dos arquivos reais mostra cerca de 10 avisos de chave ignorada,precisa de você,src/utils/batchJson.js,Recomendo juntar os avisos numa linha só.
+3,23,15,Painel não publica curso e o cartão não mostra que está pendente,precisa de você,src/components/admin/CourseWindow.jsx não tem a ação; a API PATCH /courses/{code} existe,Recomendo botão Publicar e selo Pendente no cartão.
+3,23,15,Curso pendente sem arquivo aparece na visão de aluno de quem é administrador,não vale corrigir,"a API dá ao administrador todos os cursos, como já fazia com os importados",Manter.
+3,23,13/14/15,"Envios ao FTP real (curso novo, curso pendente e imagem de trilha) não testados",só dá para conferir na mão,testes só em modo local e FTP simulado,"Depois de publicar, enviar um curso de teste e uma imagem de trilha."
+3,23,14,Com ferramentas no catálogo não dá mais para digitar um nome livre,não vale corrigir,o pedido manda escolher na janela,Manter.
+3,23,14,Curso com mais de uma ferramenta: escolher uma substitui as atuais,não vale corrigir,src/components/admin/CourseWindow.jsx: o padrão é Manter as atuais,Manter.
+3,23,14,PUT /courses/{code} ainda aceita a ferramenta em texto,não vale corrigir,é o que a tela usa com o catálogo vazio,Manter.
+3,23,14,Aviso de falha parcial no Novo curso conferido só no código,só dá para conferir na mão,src/pages/AdminPage.jsx createCourse,"Se aparecer o aviso, completar capítulos e trilhas na janela do curso."
+3,23,14,Nomes dos matriculados e contagens nos cartões ficaram de fora,precisa de você,src/components/admin/CourseWindow.jsx mostra só números,Recomendo só fazer se sentir falta no uso.
+3,23,14,Retenção por capítulo ficou de fora,já resolvida,"feita na Fase 21 (CourseWindow.jsx, RetentionChart)",
+3,23,13,"Campos obrigatórios valem na edição: C4, E4 e J6 não salvam nem para renomear",precisa de você,src/components/admin/trackRules.js trackRefusal,Recomendo exigir os campos só na criação.
+3,23,13,Recriar trilha apagada: Gerar código repetia o código recusado,corrigida,src/components/admin/TrackFormWindow.jsx; adminTrilhas.browser.mjs espera trilha-nova-2 (falha sem a correção),
+3,23,13,"Inscritos, concluintes e barra de progresso da trilha ficaram de fora",precisa de você,src/components/admin/TrackWindow.jsx,"Recomendo planejar numa fase própria, se quiser os números."
+3,23,13,Número de trilhas do Início e a busca omitem trilha sem curso ativo,precisa de você,src/utils/adminHome.js lê GET /tracks,Recomendo o Início ler a mesma lista da aba Trilhas.
+3,23,13,"A recusa da janela aparece no rodapé, que pode exigir rolar",precisa de você,src/components/Modal.css: o pé rola junto com o conteúdo,Recomendo fixar o pé das janelas do painel.
+3,23,13,Perfil sem área ativa não aparece na janela e sai da trilha se os perfis mudarem,não vale corrigir,a janela avisa o nome do perfil,Manter.
+3,23,13,POST e PUT /tracks aceitam qualquer texto em image_url,precisa de você,"backend/schemas.py TrackUpdateRequest; test_track_admin usa caminho relativo, que a regra do evento recusaria","Recomendo validar o link como no evento, aceitando também o caminho relativo."
+3,23,13,Imagem da trilha não aparece em nenhuma tela do aluno,precisa de você,src/pages e src/components/catalog não a usam,Recomendo usá-la como capa do cartão da trilha.
+3,23,13,Pré-requisitos por curso registra só o tipo de relação,precisa de você,tracks.course_relation; dizer os pré-requisitos pede migração,Recomendo manter até alguém precisar.
+3,23,13,Itens não pedidos: lista lida de /catalog/export e refatorações das janelas,não vale corrigir,"adminTrilhas, adminEventos e courseCode .browser.mjs passam",Manter.
+3,23,12,PATCH publicava trilha arquivada,corrigida,backend/routes/tracks.py set_track_publication; test_track_admin.test_archived_track_cannot_be_published (falha sem a correção),
+3,23,12,Jornada do aluno sem teste com trilha arquivada,corrigida,test_track_admin.test_archived_track_leaves_the_student_journey (falha se o filtro de arquivada sair),
+3,23,12,Contrato do catálogo dizia que summary e description de trilha faltam no banco,corrigida,"docs/CONTRATO_DADOS_CATALOGO.md, seção 2.2",
+3,23,12,Repetir migrate_c1_02.py depois da migração responde esquema incompatível,não vale corrigir,migrações fora do escopo; o mesmo já ocorria antes da fase,Não repetir a C1-02.
+3,23,12,Migração das trilhas não tinha rodado em banco existente,já resolvida,leitura mode=ro de .venv-c001/local-dev.db: as cinco colunas existem,
+3,23,12,Trilha sem curso não aparecia na lista do painel,já resolvida,src/pages/admin/TrilhasTab.jsx lê a exportação do catálogo,
+3,23,12,Formulário sem campo de código para a trilha nova,já resolvida,"src/components/admin/TrackFormWindow.jsx, campo Código",
+3,23,12,"A API exige só código e nome; a tela exige área, perfis e cursos",não vale corrigir,trilhas importadas e do lote precisam da API mais aberta,Manter.
+3,23,12,Rodar o importador de novo sobrescreve o que foi editado na tela,precisa de você,backend/import_catalog_json.py,Recomendo não rodar o importador de novo sem decidir que os JSONs valem sobre o painel.
+3,23,12,A recusa do importador para banco sem migração não citava migrate_add_track_editing.py,corrigida,backend/import_catalog_json.py e docs/IMPORTACAO_CATALOGO.md; test_import_catalog_json.test_recusa_banco_sem_a_migracao_da_edicao_da_trilha (falha sem a correção),
+3,23,12,"GET /tracks/{code} passou a devolver summary, description, image_url e course_relation também ao aluno (item não pedido)",não vale corrigir,backend/routes/tracks.py get_track; o painel lê os quatro (src/components/admin/TrackWindow.jsx e TrackFormWindow.jsx); backend/tests/test_track_detail.py,Manter.
+4,23,09,Cartão da turma mostrava menos alunos para quem administra um evento e também consulta,corrigida,"src/pages/admin/TurmasTab.jsx, countLabel; tests/frontend/adminTurmas.browser.mjs com role=mixed (falha sem a correção)",
+4,23,09,Comentário e relatório davam a entender que conta excluída não aparece na lista; aparece,corrigida,src/pages/admin/TurmasTab.jsx: o filtro e o comentário saíram de countLabel,
+4,23,09,AdminPage.jsx tinha perdido o fim de linha CRLF,já resolvida,src/pages/AdminPage.jsx com CR em todas as linhas; git diff --stat igual com e sem --ignore-space-at-eol,
+4,23,09,"Os cartões pedem os alunos de cada turma, uma chamada por turma",não vale corrigir,"TurmasTab.jsx, useClassMembers; um total em GET /classes pede mudar a API",Rever se a aba ficar lenta.
+4,23,09,A tela envia turma sem nome,precisa de você,NewClassWindow.jsx não confere o nome e backend/routes/classes.py create_class aceita vazio,"Recomendo recusar o nome vazio com a mensagem ""Informe o nome da turma""."
+4,23,09,Adicionar selecionados sem ninguém marcado responde sucesso,precisa de você,"src/components/admin/ClassWindow.jsx, add()",Recomendo desligar o botão enquanto ninguém estiver marcado.
+4,23,09,"A matrícula da turma lista cursos desativados, que a API recusa",precisa de você,ClassWindow.jsx lista todos os cursos; classes.py enroll_class exige curso ativo,"Recomendo listar só os cursos ativos, como na ficha do aluno."
+4,23,09,O + Novo do Início não tem o item Turma,precisa de você,"src/utils/adminHome.js, newMenuItems","Recomendo deixar como está, a menos que se crie turma com frequência."
+4,23,09,"Curso, código e trilha da turma, do protótipo, não aparecem",não vale corrigir,"GET /classes devolve só id, nome e data",Manter.
+4,23,09,"Itens não pedidos: Pesquisar aluno, contagem de selecionados e releitura após adicionar",não vale corrigir,ClassWindow.jsx; tests/frontend/adminTurmas.browser.mjs passa,Manter.
+4,23,08/09,"Telas com muitos eventos, turmas e alunos, e API e banco de produção, não conferidas",só dá para conferir na mão,os testes usam poucos registros e API fictícia ou local,Abrir Turmas e Frequência depois de publicar.
+4,23,08,Aula de evento arquivado ou inativo: o editar abre e o salvar é sempre recusado,precisa de você,FrequenciaTab.jsx lessonRow só desliga o editar em leitura; attendance.py update_part recusa,"Recomendo abrir essa janela só com Excluir, sem o botão de salvar."
+4,23,08,"Lista de e-mails e Todos ausentes gravam falta sobre Atividade substitutiva, sem aviso (baixa a frequência)",precisa de você,"src/components/admin/attendanceRules.js, markAll só poupa a substitutiva no Limpar","Recomendo que as ações em lote não sobrescrevam Atividade substitutiva, como o Limpar já faz."
+4,23,08,A lista de e-mails não oferece mais A realizar (mudança não pedida),não vale corrigir,attendanceRules.js MARKS; Limpar ou desmarcar faz o mesmo,Manter.
+4,23,08,Aulas do módulo ordenadas por data e a Ordem só desempata (mudança não pedida),não vale corrigir,src/pages/admin/FrequenciaTab.jsx,Manter.
+4,23,08,"Na aula da Plataforma, o que foi marcado antes de trocar o filtro Alunos de é salvo junto, mesmo fora da lista",precisa de você,AttendanceWindow.jsx: changes considera o rascunho inteiro,Recomendo mostrar no botão Salvar quantas presenças serão gravadas.
+4,23,08,A data de uma aula não podia ser apagada,corrigida,backend/routes/attendance.py update_part; test_event_fields.LessonDateTests (falha sem a correção; com presença responde 409),
+4,23,08,Módulo de evento encerrado só muda de nome se o evento não for enviado,já resolvida,"src/components/admin/AttendanceForms.jsx, ModuleWindow só envia event_id quando muda",
+4,23,08,Cartões de eventos fazem uma chamada por evento e a Plataforma lê o relatório de todos,não vale corrigir,FrequenciaTab.jsx; um resumo pronto pede mudar a API,Rever se a aba ficar lenta.
+4,23,07,"Esc numa dica ""i"" do formulário de evento fechava a janela e descartava o que foi digitado",corrigida,src/components/InfoHint.jsx; tests/frontend/adminEventos.browser.mjs (falha sem a correção),
+4,23,07,Ficha de evento arquivado não mostrava o selo a quem não pode editá-lo,corrigida,src/components/admin/EventWindow.jsx; tests/frontend/adminEventos.component.test.mjs (falha sem a correção),
+4,23,07,Salvar evento sem endereço respondia endereço em uso se outro evento também não tivesse,corrigida,backend/routes/events.py update_event; test_event_fields.EventAddressTests (falha sem a correção),
+4,23,07,"Ficha do evento sem código, descrição e aulas",já resolvida,EventWindow.jsx mostra os três (Fase 16); o percentual segue só na aba Frequência,
+4,23,06,"Delegado sem o poder de editar vê Publicar e Ocultar trilha, e a API recusa",precisa de você,"TrilhasTab.jsx: canWrite olha só readOnly; mesma causa da linha da onda 2 (Bloco 22, Fase 05/09)",Recomendo que a tela esconda as ações do poder desligado.
+4,23,02/06,A busca do painel marcava o resultado de trilha como Cursos e AdminPage desviava para Trilhas,corrigida,src/utils/adminHome.js searchPanel e src/pages/AdminPage.jsx; tests/frontend/adminHome.test.mjs (falha sem a correção),
+4,23,06,Premissa da fase diz que o estado de publicação vem de GET /catalog/trails,não vale corrigir,"texto do plano, fora do escopo; a tela usa a rota certa (trackRules.js)",Nada a fazer.
+4,23,06,Trilha sem curso ativo não aparecia na aba,já resolvida,"src/pages/admin/TrilhasTab.jsx, writerTracks lê a exportação (mestre e delegado); o número do Início está na linha da onda 3",
+4,23,06,"Consulta em trilha de acesso restrito vê só a recusa da API, sem ficha",não vale corrigir,a API recusa de propósito e TrackWindow mostra o texto,Manter.
+4,23,06,Itens não pedidos: selo Publicada/Oculta/Pendente e estado lido da exportação,não vale corrigir,trackRules.js; tests/frontend/adminTrilhas.browser.mjs passa,Manter.
+4,23,06,"Aba Trilhas sem criar, editar e apagar",já resolvida,TrackFormWindow.jsx e TrackWindow.jsx; adminTrilhas.browser.mjs passa,
+4,23,06,Publicar trilha como delegado não tinha sido sondado na API real,já resolvida,Verificacao/Bloco_23/Fase_06 item 1,
+4,23,05,Curso arquivado que está numa trilha aparecia como Sem trilha,corrigida,"src/pages/admin/CursosTab.jsx, tracksOf; tests/frontend/courseCode.browser.mjs (falha sem a correção); a releitura após Ativar já existia (useCourseTracks)",
+4,23,05,Delegado e administrador de evento viam Trocar SCORM na aba Frequência,já resolvida,FrequenciaTab.jsx passa allowFile={access.shows.courseFiles} à janela da aula,
+4,23,05,Esc com o menu Filtrar dos comentários aberto fechava a janela do curso e perdia o rascunho,corrigida,src/components/CourseComments.jsx; tests/frontend/follow.browser.mjs (falha sem a correção),
+4,23,05,Subtítulo da janela do curso sem área e sem número de capítulos,não vale corrigir,CourseWindow.jsx já mostra os capítulos; só a área fica de fora,Manter.
+4,23,05,"Novo curso pode ser fechado durante o envio, que segue sem a janela",precisa de você,NewCourseWindow.jsx: fechar não olha sending,"Recomendo não fechar enquanto envia, como o pop-up de zerar progresso."
+4,23,05,"Painel não muda o acesso (aberto, fechado, pago) nem a publicação do curso",precisa de você,CourseWindow.jsx não tem os campos; ver a linha da onda 3 sobre publicar,Recomendo planejar o acesso junto com o botão Publicar.
+4,23,05,Painel sem Baixar SCORM,já resolvida,"src/components/admin/CourseFields.jsx, DownloadFileButton (Bloco 21)",
+4,23,05,"Cursos em lote, inscritos, concluintes e retenção de fora",já resolvida,NewCourseWindow.jsx (lote) e CourseWindow.jsx (números e RetentionChart),
+4,23,05,Trocar o arquivo SCORM não recarrega a lista,não vale corrigir,AdminPage.jsx replaceCourseFile; a troca não muda o que a lista mostra,Manter.
+4,23,05,Trocar o arquivo SCORM não tratava resposta sem JSON,já resolvida,"AdminPage.jsx replaceCourseFile usa adminRequest, que trata essa resposta",
+4,23,05,Apagar a carga horária na edição não limpava o valor no banco,corrigida,backend/routes/courses.py update_course; test_course_content.CourseHoursTests (falha sem a correção),
+4,23,05,Editar curso arquivado: o lápis abre e o salvar responde Curso não encontrado,precisa de você,CourseWindow.jsx só desliga o lápis em leitura; courses.py update_course recusa,"Recomendo desligar o lápis no curso arquivado, com a dica de ativar antes."
+4,23,04,Lote sem as fichas numeradas do protótipo para pular direto a um item,precisa de você,NewStudentWindow.jsx e BatchPages.jsx só têm Anterior e Próximo,Recomendo manter.
+4,23,04,Ao sair da colagem do lote o foco caía fora da janela,corrigida,"NewStudentWindow.jsx, NewCourseWindow.jsx e TrackFormWindow.jsx; adminAlunos, courseCode e adminTrilhas .browser.mjs (falham sem a correção)",
+4,23,04,Fechar a janela do lote descarta sem aviso os itens não enviados,precisa de você,onClose direto em NewStudentWindow.jsx e NewCourseWindow.jsx,Recomendo pedir confirmação quando houver item não enviado.
+4,23,04,Recusa de e-mail ou código repetido vale também no cadastro um a um (item não pedido),não vale corrigir,"NewStudentWindow.jsx, refusal; a API também recusa",Manter.
+4,23,04,Recusa da API que a tela não prevê sai no aviso do navegador e a janela só diz Não foi enviado,precisa de você,AdminPage.jsx createStudent usa sendWrite,"Recomendo levar o texto da recusa para a janela, como no lote de trilhas."
+4,23,04,Conta criada com convite recusado conta como item enviado,não vale corrigir,AdminPage.jsx createStudent: a conta já existe e a recusa do convite é avisada,Manter.
+4,23,03,"Editar nome é um botão na ficha, e não o ícone ao lado do nome",precisa de você,src/pages/admin/AlunosTab.jsx,Recomendo manter.
+4,23,03,Cursos do aluno sem percentual,já resolvida,"AlunosTab.jsx, StudentCourses mostra o percentual (Bloco 18); a barra do protótipo segue de fora",
+4,23,03,Esc com o foco numa opção da lista de escolher fechava a janela inteira,corrigida,src/components/admin/AdminPick.jsx; tests/frontend/adminAlunos.browser.mjs (falha sem a correção),
+4,23,03,Administrador de evento e consulta não veem os cursos do aluno na ficha,precisa de você,AlunosTab.jsx canSeeCourses; a rota de jornada só responde a mestre e delegado,"Recomendo liberar ao administrador de evento os cursos do evento dele, numa fase própria."
+4,23,03,Aluno excluído continua na lista sem marca,precisa de você,"AlunosTab.jsx, StudentTable",Recomendo um selo Excluído na linha.
+4,23,03,Vínculo com evento inativo ou arquivado aparece sem botão de remover,não vale corrigir,AlunosTab.jsx canChangeLink; a API recusa a remoção,Manter.
+4,23,03,Remover evento na ficha pede confirmação (item não pedido),não vale corrigir,AdminPage.jsx unlinkStudentEvent: revoga convite e acesso,Manter.
+4,23,03,Ficha oferece e lista só cursos ativos,não vale corrigir,AlunosTab.jsx courseOptions e rota de jornada,Manter.
+4,23,03,Alunos em lote de fora,já resolvida,"src/pages/admin/NewStudentWindow.jsx, Adicionar em lote",
+4,23,02,Consulta com trilha restrita nunca vê curso sem trilha e recebe o aviso de falha no Início,precisa de você,src/utils/adminHome.js fetchHomeData: uma ficha recusada derruba a lista,Recomendo não avisar falha quando a ficha for recusada por acesso restrito.
+4,23,02,Trilhas cadastradas não conta trilha sem curso,precisa de você,AdminPage.jsx usa GET /tracks; mesma causa da linha da onda 3,Recomendo o Início ler a mesma lista da aba Trilhas.
+4,23,02,Sessões paradas conta tentativa antiga de quem já concluiu o curso,precisa de você,adminHome.js countStaleSessions olha cada sessão sozinha,Recomendo ignorar a sessão de quem já concluiu o curso.
+4,23,02,O número de cursos do Início inclui os arquivados,precisa de você,AdminPage.jsx: count(courses),Recomendo contar só os ativos.
+4,23,02,Em ambiente de evento a busca não acha trilhas,não vale corrigir,adminHome.js seesTracks; trilha só existe no IAClube,Manter.
+4,23,02,"Para a consulta, sem trilha considera só cursos publicados",não vale corrigir,adminHome.js coursesWithoutTrack,Manter.
+4,23,02,Cartões antigos do topo saíram e o + Novo some para quem não cria nada,não vale corrigir,é o que a fase pedia; as abas seguem na barra,Manter.
+4,23,02,appHistory.browser.mjs falhou uma vez sem causa conhecida,não vale corrigir,passou quatro vezes nesta onda,Investigar se voltar a falhar.
+4,23,01,"Relatório dizia que a tipografia das abas não mudou, e mudou",não vale corrigir,o código segue a premissa; relatório antigo está fora do escopo,Nada a fazer.
+4,23,01,Em 375 px blocos de Frequência e Acessos passavam do elemento pai,já resolvida,telas refeitas; adminFrequencia.browser.mjs passa em 375 px e a linha da onda 3 mediu Acessos,
+4,23,01,"Visão do aluno: clique fora num campo deixa o foco no campo, e não no botão redondo",precisa de você,src/components/admin/StudentViewCorner.jsx,"Recomendo manter, para não atrapalhar quem vai digitar."
+4,23,01,Aviso de vulnerabilidade do npm,precisa de você,"npm audit: 2 moderadas (minimatch e semver), com correção disponível",Recomendo rodar npm audit fix numa mudança própria e repetir a bateria.
+4,23,01,Selo Perfil: mantido contra o protótipo,já resolvida,"sem ""Perfil:"" em src/components/admin",
+4,23,01,Busca e itens de menu do protótipo de fora,já resolvida,"AdminSearch.jsx e adminNav.js (Trilhas, Acessos e perfis); Pareadores não entrou",
+4,23,01,Botão do cantinho a 21 px do pé e menu pela largura do texto até 420 px,não vale corrigir,src/components/admin/admin.css; como no protótipo,Manter.
+4,23,01,Peças base criadas e ainda sem uso nas abas,já resolvida,"AdminBadge, AdminButton, AdminCard, AdminStat, AdminTable e AdminWindow são importadas em src/",
+4,23,01,Botão de excluir do protótipo não virou variante,não vale corrigir,"AdminButton.jsx tem primary, accent e secondary",Manter.
+4,23,01,O ícone de sair repete o do Navbar,não vale corrigir,tests/frontend/adminShell.test.mjs garante que são iguais,Manter.
+4,23,01,Mudanças sem commit do Bloco 22 na árvore,já resolvida,commit 75b9ec0,
+4,23,01,accountPreferences.test.mjs falhava no comando único,já resolvida,node --test tests/frontend/*.test.mjs: 737 de 737,
+4,23,01/03/04/05/07,"Telas não conferidas contra a API real, inclusive o envio de imagem de evento",só dá para conferir na mão,os testes de navegador usam API fictícia,"Depois de publicar, criar um curso, um aluno e um evento de teste."
+4,23,01 a 09,"Telas não conferidas no Edge, em outros navegadores nem em aparelho real",só dá para conferir na mão,não há Edge nesta máquina; os testes rodam no Chrome,Passar o roteiro_de_teste.md do Bloco 23 no Edge e num celular.
+5,12,05,"Perfil marcado de área não marcada continuava no filtro, mas sumia do menu Perfil do catálogo",corrigida,"src/components/catalog/CatalogFilters.jsx usa offeredProfiles, como o menu da Conta; tests/frontend/catalogPreference.browser.mjs 'o menu Perfil lista todo perfil marcado' (falha sem a correção; rodado no Chrome)",
+5,12,04/05,Asserção da Conta de evento procurava o título antigo e passava sem testar nada,corrigida,"tests/frontend/accountEvent.test.mjs: /Área e perfis/, que casa com o título atual; node --test do arquivo: 10 passam",
+5,12,04/05,Ícones de funil e seta repetidos em MultiSelectMenu.jsx e CatalogFilters.jsx,não vale corrigir,duplicação sem efeito na tela; juntar é refatoração,Juntar quando um dos dois menus for mexido.
+5,12,05,Testes de fora da lista 'Pode mexer' trocados para o formato novo do filtro,não vale corrigir,node --test tests/frontend/*.test.mjs passa,Nada a fazer.
+5,12,05,"Com até uma área marcada, escolher um perfil marca a área dele; clicar na própria preferência mantém a nota",não vale corrigir,src/utils/catalogFilters.js chooseProfile; é a regra do Bloco 17 e o veredito diz que é coerente,Manter.
+5,12,03/04/05,Telas e rota de preferências não conferidas contra uma API em execução,já resolvida,"nesta onda: PUT e GET /students/{código}/preferences por HTTP num uvicorn com banco temporário devolvem areas, profiles, area e profile",
+5,12,04/05,Larguras 1024 e 375 px não conferidas na linha dos filtros nem na Conta,já resolvida,"node tests/frontend/catalogPreference.browser.mjs <playwright index.mjs> <origem do Vite>: linha dos filtros em 1280, 1024, 500 e 375 px sem rolagem horizontal e com 15 px; node tests/frontend/accountAccordion.browser.mjs <playwright index.mjs> <origem do Vite>: resumo comprido da Conta em 1024, 500 e 375 px cortado com reticências dentro do cartão",
+5,12,04/05,"Diff das fases misturado, sem commit intermediário; build não gravado em dist/",já resolvida,commit a7d0670 (Bloco 12); npm run build gravou dist/ nesta onda,
+5,12,04,Entre as Fases 04 e 05 o catálogo abria filtrado só pela primeira área e pelo primeiro perfil,já resolvida,src/utils/catalogFilters.js initialCatalogFilters marca todas; catalogPreference.browser.mjs passa,
+5,12,03,"Perfil sem área ativa passou a ser aceito junto de áreas, o que antes dava 422",precisa de você,backend/student_preferences.py _resolve_ids; test_profile_without_any_active_area_is_saved_next_to_areas,"Recomendo manter, porque o menu agora mostra o perfil e dá para desmarcá-lo."
+5,12,03,A migração das várias áreas só atende SQLite,não vale corrigir,backend/migrate_student_preferences_many_areas.py; é o banco que as migrações do projeto atendem,Manter.
+5,12,03,PUT com só uma das chaves novas apaga as outras escolhas,não vale corrigir,src/utils/catalogFilters.js preferencesBody manda sempre as quatro chaves,Manter.
+5,12,03,Perfil gravado de área não gravada deixa o campo antigo profile nulo,não vale corrigir,só o campo de compatibilidade; a tela lê as listas e o menu do catálogo agora mostra o perfil,Manter.
+5,12,03,A migração repete à mão o esquema do modelo (CREATE_TABLE),não vale corrigir,migração avulsa; test_migrated_schema_matches_the_model garante a igualdade,Manter.
+5,12,02,Estilo accountCard ficou sem nenhum uso,corrigida,removido de src/styles/theme.js; grep em src/ não acha accountCard; npm run lint e npm run build passam,
+5,12,02,Cinza de Não aferida (#9AA8BA) e verde de Presença aula (#63bf7f) com contraste baixo em 15 px,precisa de você,src/components/account/AccountAttendance.jsx:7-17,"Recomendo escurecer os dois tons só no texto, mantendo bordas e legenda."
+5,12,02,Carteira com muitos módulos ou muitas partes não medida,já resolvida,"node tests/frontend/accountEvent.browser.mjs <playwright index.mjs> <origem do Vite>: com 33 módulos e 20 partes (fixture home-evento, ?attendance=many), nada fora do cartão em 1280, 1024, 500 e 375 px",
+5,12,02,Aparência da Conta de evento é provisória até o dono ver,só dá para conferir na mão,premissa marcada no plano do Bloco 12; tests/frontend/accountEvent.browser.mjs passa,Abrir a aba Conta de um evento depois de publicar.
+5,12,02,Caixa das partes e coluna do percentual maiores que antes; avatar amarelo fixo; nome e e-mail vêm da sessão,não vale corrigir,src/components/account/account.css; consequência do texto em 15 px e igual à Conta do IAClube,Manter.
+5,12,02,Excluir conta a partir do acordeão do evento só tinha a abertura conferida,já resolvida,"conferido nesta onda no Chrome: o painel abre com o campo de senha e o botão; é o mesmo AccountDeleteForm do IAClube (Dashboard.jsx renderContaEvento), coberto em accountAccordion.browser.mjs",
+5,12,01,Formulários de senha e de exclusão existiam em dois desenhos,já resolvida,src/pages/Dashboard.jsx renderContaEvento usa AccountPasswordForm e AccountDeleteForm,
+5,12,01,"Cores sem variável no tema em account.css, decisão visual provisória",precisa de você,"src/components/account/account.css (#526579, #d9dee7, #b42318)","Recomendo manter, são tons escolhidos por contraste."
+5,12,01,aria-label novo nos campos de senha e linha em branco dobrada no Dashboard,não vale corrigir,o aria-label melhora a leitura de tela; a linha dobrada não existe mais em src/pages/Dashboard.jsx,Manter.
+5,12,01,Conta de evento não comparada por imagem com a de antes,não vale corrigir,"a Fase 02 do Bloco 12 redesenhou essa tela (src/pages/Dashboard.jsx renderContaEvento), então não há mais tela de antes a preservar",Manter.
+5,12,01/02,Intermitência do cache do Vite e porta 24678 nos testes; regressão de navegador incompleta,já resolvida,"nesta onda, neste Linux: node --test dos 737 passa; accountPreferences, accountAccordion, accountEvent, homeEvento, catalog, catalogPagination e search .browser.mjs passam no Chrome",
+5,20,09,Campo de imagem anunciava SVG a quem não é mestre,já resolvida,src/components/EventImageField.jsx:98 e :134-140 dependem de allowSvg,
+5,20,09,node --test em paralelo intermitente por disputa do cache do Vite,não vale corrigir,737 de 737 neste Linux; a falha registrada é do Windows,Rodar o arquivo sozinho quando falhar.
+5,20,09,Aba Frequência mostra controles desligados à consulta,não vale corrigir,src/pages/admin/FrequenciaTab.jsx (tela refeita no Bloco 23): botões desligados; adminFrequencia.browser.mjs 'consulta vê a presença sem botão de gravar',Manter.
+5,20,09,Contagem de inscrições não inclui conta sem perfil de inscrição,não vale corrigir,o cadastro pelo painel cria o perfil (backend/routes/students.py create_student); só contas antigas ou importadas ficam de fora,Manter.
+5,20,09,Administrador de evento que também é consulta não tinha a Presença por aluno dos outros eventos,já resolvida,"src/pages/admin/FrequenciaTab.jsx mostra a tabela quando locked(eventId), que inclui evento não coberto; loadRoster usa /views",
+5,20,08,Roteiro mandava usar uma janela anônima para cada conta,já resolvida,_plan/Implementacao/Bloco_20/roteiro_de_teste.md:13 manda usar outro navegador ou perfil,
+5,20,08,Menu Filtrar dos comentários passava do fim da janela,já resolvida,src/components/CourseComments.jsx:71 (Fase 09); follow.browser.mjs passa,
+5,20,08,Filtro Autor dos comentários é pelo nome: homônimos viram uma opção só,não vale corrigir,"a API não devolve o código do autor, de propósito",Manter.
+5,20,07/08,Cargo recém-concedido só faz o botão ou a barra aparecer no login seguinte; Acompanhamento só na aba Início,precisa de você,src/App.jsx e src/pages/Dashboard.jsx (activeTab === 'inicio'),Recomendo manter e avisar a pessoa para sair e entrar de novo.
+5,20,08,Comentário público não aparecia para o aluno,já resolvida,tests/frontend/courseComments.browser.mjs '2: aluno vê só os públicos' (Bloco 10),
+5,20,08,Publicação no site e aparência das telas novas não conferidas,só dá para conferir na mão,nada foi publicado; testes de navegador com API fictícia,"Depois de publicar, abrir Acompanhamento e os comentários com uma conta de professor."
+5,20,07,Relatório de presença: a coluna Fim saía sempre como traço,corrigida,backend/routes/sessions.py list_sessions e role_views.py list_course_sessions passam a devolver ended_at; test_role_views.test_session_lists_carry_the_end_time_the_report_shows (falha sem a correção),
+5,20,07,Editar existia só no cargo de professor,já resolvida,backend/schemas.py RoleGrantUpdateRequest aceita role e event_id; src/components/admin/PersonRolesModal.jsx troca cargo e evento; peopleRoles.browser.mjs passa,
+5,20,07,"Consulta não via a frequência por aluno (e segue sem o relatório, que a API recusa a ela)",já resolvida,"adminRoles.browser.mjs 'consulta vê a frequência por aluno do evento, sem controle nem e-mail'",
+5,20,07,Administrador de evento e consulta via 0 cadastrados nos outros eventos,já resolvida,"src/pages/admin/AlunosTab.jsx viewOnlyParticipants; adminRoles.browser.mjs 'vê os participantes do outro, sem ações'",
+5,20,04/07,GET /classes não devolve o evento: quem administra mais de um evento vê alunos de outro na turma e a API recusa,precisa de você,"GET /classes por HTTP: só id, name e created_at; src/components/admin/ClassWindow.jsx",Recomendo devolver event_id e oferecer só os alunos do evento da turma.
+5,20,07,adminRoles e outros testes de navegador fora de BROWSER_CASES,precisa de você,"tools/run_regressions.py:30; tools/ fora do escopo (ver a linha da onda 1, Bloco 24)",Recomendo autorizar uma fase que inclua os testes novos na regressão.
+5,20,07/09,"Telas de cargos, envio de curso e imagens não conferidas contra a produção",só dá para conferir na mão,testes com API fictícia ou banco temporário,"Depois de publicar, enviar um curso e uma imagem de teste como mestre."
+5,20,06,"Professor perde os comentários do curso oculto, pendente ou arquivado",precisa de você,backend/routes/comments.py _teaches exige curso ativo e publicado,"Recomendo manter, para ficar igual ao que o professor vê no Acompanhamento."
+5,20,06,Comentário oculto fica travado para o autor,precisa de você,backend/routes/comments.py _require_author responde 404,"Recomendo manter, senão o autor desfaria a moderação."
+5,20,06,'Sem HTML' recusa só marcação fechada: a tela precisava mostrar o texto como texto,já resolvida,grep dangerouslySetInnerHTML em src/ não acha nada,
+5,20,06,Texto como 'x<y e z>0' é recusado como se fosse HTML,não vale corrigir,backend/schemas.py; caso raro e afrouxar muda a regra de entrada,Manter.
+5,20,06,Id gigante de comentário respondia 500,já resolvida,backend/routes/comments.py CommentId; por HTTP nesta onda responde 422,
+5,20,06,test_migrate_role_grants.py falhava quando rodado sozinho,já resolvida,python -m unittest discover -s tests -p test_migrate_role_grants.py: 5 OK,
+5,20,02,O mestre não comenta sem ter o cargo de professor no evento,não vale corrigir,backend/access_control.py:53-54 registra a regra,Manter.
+5,20,05,Consulta recebe o caminho do pacote (scorm_path) em GET /courses,precisa de você,por HTTP nesta onda: os 4 cursos vêm com scorm_path para a consulta,"Recomendo devolver o caminho vazio a quem não é mestre, delegado nem administrador do evento."
+5,20,05,Professor ou empresa também convidado é participante e abre os cursos publicados do evento,precisa de você,backend/event_utils.py; cargo e convite se somam,Recomendo manter.
+5,20,05,"/views/sessions entrega à consulta datas, tempo e nota das sessões de curso, agora também o fim",precisa de você,backend/routes/role_views.py list_course_sessions,"Recomendo manter, porque o log de acessos segue fechado à consulta."
+5,20,05,A varredura de vazamento não cobria a sessão de evento aberta só pelo cargo,corrigida,"backend/tests/test_role_leaks.py test_event_session_opened_only_by_the_role_leaks_nothing: professor e empresa, sem vazamento (cobertura nova, sem mudança no app)",
+5,20,05,Percentual de /views conta partes arquivadas e a carteira do aluno não,precisa de você,backend/routes/role_views.py get_event_attendance e routes/attendance.py get_student_attendance,"Recomendo manter, porque segue o relatório."
+5,20,05,Quem está no evento só pelo cargo não vê os cursos nas listas (administrador de evento sem convite não vê nenhum),precisa de você,"backend/routes/courses.py list_public_courses, role_only",Recomendo manter e convidar a pessoa quando ela precisar abrir os cursos.
+5,20,05,"Catálogo lista os cursos do evento a quem só tem cargo, e a jornada mostra matrícula antiga",não vale corrigir,catálogo não devolve scorm_path e abrir o curso continua conferido no servidor,Manter.
+5,20,04,Contagem de inscrições do administrador de evento saía zerada,já resolvida,backend/routes/insights.py _registrations recorta por vínculo ou convite (Fase 09),
+5,20,04,Administrador do A vê tipo de pessoa e aceite de um perfil antigo gravado no evento B,precisa de você,reproduzido por HTTP nesta onda em GET /students; os indicadores hoje também contam esse perfil como da pessoa,"Recomendo manter, porque o perfil é da pessoa, que é aluna do evento A."
+5,20,04,Convite dá ao administrador de evento o cadastro da conta e tira o acesso dela ao IAClube,precisa de você,"backend/auth_utils.py, has_event_scope",Recomendo que só o mestre e o delegado convidem e-mail que já tem conta na plataforma.
+5,20,04,POST /courses aceitava pacote de outro evento e o código repetido revelava o curso alheio,já resolvida,backend/routes/courses.py: cadastrar e enviar curso é só do mestre (require_master),
+5,20,04,"PUT /events/{id} libera todos os campos ao administrador de evento, inclusive endereço e exibição na escolha de ambiente",precisa de você,"backend/routes/events.py update_event; por HTTP nesta onda, show_in_chooser dá 200",Recomendo restringir slug e show_in_chooser ao mestre e ao delegado.
+5,20,04,Carteira entrega ao administrador de evento os módulos globais do aluno,precisa de você,backend/routes/attendance.py get_student_attendance filtra event_id nulo ou o do evento; test_event_admin cobre,Recomendo tirar os módulos globais da resposta ao administrador de evento.
+5,20,02/04,Nome de turma é único em todos os ambientes: repetir o de outro evento é recusado e revela que existe,precisa de você,backend/routes/classes.py create_class (já não responde 500); separar por evento pede migração,Recomendo manter.
+5,20,03,"Delegado desativa professor, empresa ou consulta e com isso remove o cargo, sem rota para reativar",precisa de você,por HTTP nesta onda: DELETE /students/professor pelo delegado dá 200 e revoga o cargo,Recomendo que desativar conta com cargo fique só com o mestre.
+5,20,03/04,Pacote SCORM enviado por delegado ou administrador de evento alcançaria a sessão do mestre,já resolvida,só o mestre envia pacote (backend/routes/courses.py require_master; test_master_only_uploads.py),
+5,20,05,Entrega do pacote em produção (gateway isolado ou caminho público) não conferida,só dá para conferir na mão,depende da configuração do servidor,Abrir um curso publicado e conferir de que origem o quadro carrega.
+5,20,02,Arquivar evento não revogava as concessões,já resolvida,backend/auth_utils.py active_grants ignora evento arquivado ou inativo; test_roles.py,
+5,20,02/03,Índice único parcial e migrações de cargos não testados em PostgreSQL; arquivar evento suspende os cargos dele,não vale corrigir,o projeto usa SQLite; suspender é a regra pedida,Manter.
+5,20,02/05,Contagens de testes de antes das fases não verificáveis e Retornos de outras fases lidos pelo implementador,não vale corrigir,histórico do processo; a suíte atual passa,Nada a fazer.
+6,17,03,"Recarga de Trilhas que falha deixava a contagem ""Mostrando 1 de 3 trilhas."" acima do aviso de erro",corrigida,"src/pages/Dashboard.jsx renderTrilhas só mostra a linha com a lista carregada; tests/frontend/catalogPreference.browser.mjs ""falha ao recarregar Trilhas"" (falha sem a correção)",
+6,17,03,"Voltar de um curso remonta o painel e marca de novo a preferência, mesmo depois de ""Limpar filtros""",precisa de você,"src/pages/Dashboard.jsx: publicChoice e trackChoice são estado local, perdido ao abrir o curso","Recomendo guardar a escolha dos filtros durante a visita, para o Voltar não desfazer o ""Limpar filtros""."
+6,17,03,"Enquanto a preferência não chega, a lista aparece sem filtro e depois é filtrada",não vale corrigir,src/pages/Dashboard.jsx initialFilters; segurar a lista atrasaria a abertura de quem não tem preferência,
+6,17,03,"A nota ""Vindo da sua preferência"" reaparece se o aluno escolhe de novo exatamente os mesmos filtros",não vale corrigir,"src/utils/catalogFilters.js catalogFilterSummary compara os valores, que é o que a fase pediu",
+6,17,02/03,"Testes Node falhavam de vez em quando ao disputar o cache do Vite (EPERM, EBUSY)",não vale corrigir,"Neste Linux, node --test tests/frontend/*.test.mjs passa: 738 de 738",
+6,17,03,Itens não pedidos: espera nova no teste de paginação e filtros do catálogo pedidos já no Início,não vale corrigir,tests/frontend/catalogPagination.browser.mjs passa; o pedido no Início só vale para quem tem preferência,
+6,17,02/03,"Telas não conferidas contra a API publicada, em aparelho real nem com leitor de tela",só dá para conferir na mão,Sem acesso a esses ambientes aqui,"Depois de publicar, salvar a preferência na Conta e olhar Cursos e Trilhas num celular."
+6,17,02,"Ao reabrir a Conta, uma leitura lenta que chegasse depois de ""Salvar"" recolocava o valor antigo",já resolvida,src/pages/Dashboard.jsx:1372 savePreference avança preferenceRequestRef e a linha 652 descarta a resposta velha,
+6,17,02,"Menus do catálogo ganharam a opção de limpar e a contagem opcional, fora do escopo",não vale corrigir,src/components/catalog/CatalogFilters.jsx; accountPreferences.browser.mjs e catalog.browser.mjs passam,
+6,17,01,"PUT da preferência sem as chaves, ou com nome errado, limpa a escolha e responde 200",não vale corrigir,backend/schemas.py StudentPreferencesRequest documenta a regra; src/utils/catalogFilters.js preferencesBody manda sempre as quatro chaves,
+6,17,01,"PUT apaga todas as linhas de perfil do aluno, inclusive várias vindas do importador C1",já resolvida,backend/student_preferences.py guarda várias áreas e perfis e a leitura devolve todos os ativos; backend/tests/test_student_preferences.py,
+6,17,01,"test_migration_c102.py editado fora do ""Pode mexer""",não vale corrigir,Ajuste necessário; a suíte do backend passa (987),
+6,17,01,Contagem de testes de antes da fase não foi conferida,não vale corrigir,Histórico; hoje a suíte do backend passa (987),
+6,16,03,"Nenhum teste versionado clicava no passador da ""Minha jornada""",já resolvida,"tests/frontend/journeyScreen.browser.mjs ""8 por página nas abas Trilhas e Cursos"" clica na página 2 das duas abas; passa",
+6,16,03,Não foi conferido se os testes de navegador passavam antes da troca do passador,não vale corrigir,Histórico; catalogPagination.browser.mjs e journeyScreen.browser.mjs passam hoje,
+6,16,03,Tela não conferida contra a API publicada nem pelo dono no ar,só dá para conferir na mão,Sem acesso à API publicada aqui,"Depois de publicar, trocar de página em Cursos, Trilhas e Minha jornada."
+6,16,02,"O passador antigo ainda era usado por outra tela, a jornada",já resolvida,src/pages/Dashboard.jsx renderPagination usa CatalogPagination também na Journey; tests/frontend/journeyScreen.browser.mjs passa,
+6,16,01/02,Testes de navegador do passador não rodavam enquanto nenhuma tela o usava,já resolvida,node tests/frontend/catalogPagination.browser.mjs: 7 PASS,
+6,16,01,Dois exemplos da fase contradiziam a regra das reticências,já resolvida,tests/frontend/catalogCards.test.mjs cobre a regra com os exemplos acertados; passa,
+6,15,06,O contrato ainda dizia que as rotas de acesso não conhecem access,corrigida,"docs/CONTRATO_DADOS_CATALOGO.md, seção 2.4; backend/tests/test_visibility_rules.py comprova a recusa",
+6,15,06,"A data do catálogo só anda quando routes/catalog.py é regravado, não se a regra mudar em outro arquivo",não vale corrigir,backend/routes/catalog.py CATALOG_CODE_PUBLISHED_AT; dependência documentada no comentário,
+6,15,05,"Na jornada do administrador, módulo de evento fechado matriculado aparecia com cadeado",corrigida,backend/routes/students.py manda event_id no curso da jornada; test_journey.test_admin_gets_the_event_of_a_closed_module (falha sem a correção),
+6,15,05,"No link ?curso=CODIGO, curso restrito virava o aviso genérico de indisponível",já resolvida,"src/App.jsx reloadCourses avisa com describeResponse, que mostra o texto do 403; tests/frontend/serverErrors.test.mjs passa",
+6,15,05,Administrador não vê cadeado em curso restrito na home de evento,não vale corrigir,src/components/home/HomeEvento.jsx não usa restricted; o administrador entra do mesmo jeito,
+6,15,05,Itens não pedidos: event_id na lista de cursos do aluno e TrackDetail.css fora da lista,não vale corrigir,Necessários à regra; restrictedCards.browser.mjs passa,
+6,15,05,Uma falha isolada de node --test sem nome capturado,não vale corrigir,node --test tests/frontend/*.test.mjs: 738 de 738,
+6,15,05,"API publicada, dados reais e aparência não conferidos",só dá para conferir na mão,Só fixtures e banco de teste,"Depois de publicar, conferir home e jornada com um curso fechado de verdade."
+6,15,04,Home do IAClube e Minha jornada ofereciam entrada em curso e trilha restritos,já resolvida,"node tests/frontend/restrictedCards.browser.mjs: 11 PASS, com home e jornada",
+6,15,04,Administrador não abria curso ou trilha restritos pelo catálogo,já resolvida,src/components/catalog/CatalogCard.jsx canEnter; restrictedCards.browser.mjs passa com o administrador,
+6,15,04,Foco por teclado fraco nos botões restritos,já resolvida,src/components/catalog/catalog.css tira a opacidade em [aria-disabled=true]:focus-visible,
+6,15,04,Na trilha restrita a etiqueta de área fica mais cortada que na aberta,precisa de você,Medido agora na fixture course-detail ?vitrine=1: 99 px contra 143 em 1280 e 54 contra 98 em 1101,"Recomendo que, na trilha restrita, o botão vá para a linha de baixo da etiqueta."
+6,15,04,"Etiqueta de acesso restrito fica na capa junto do cadeado, e não ao lado das tags como pedido",precisa de você,src/components/catalog/CatalogCard.jsx RestrictedBadge na capa,"Recomendo manter na capa, porque o cartão de curso não tem tags."
+6,15,04,journeyScreen.test.mjs falhou uma vez como arquivo inteiro,não vale corrigir,node --test tests/frontend/*.test.mjs: 738 de 738,
+6,15,04,Vitrine não conferida com a API e os dados reais,só dá para conferir na mão,Só fixtures,"Depois de publicar, olhar o catálogo com um curso pago ou fechado."
+6,15,03,"Curso de evento sem o evento no banco fica fora, o resto é gravado e o importador sai com código 3",precisa de você,backend/import_catalog_json.py _resolve_events,"Recomendo manter, porque abortar tudo impediria a carga enquanto o evento não existir."
+6,15,03,"Limpar descrição, tipo, tema ou ferramenta no arquivo não chega ao banco e o relatório não avisa",precisa de você,backend/import_catalog_json.py _import_courses só grava valor preenchido,Recomendo manter o valor do banco e listar no relatório o que veio vazio.
+6,15,03,Lista vazia de capítulos ou competências no arquivo apaga as linhas do banco,precisa de você,backend/import_catalog_json.py _replace_list,"Recomendo tratar lista vazia como ""sem informação"" e não apagar."
+6,15,03,Importador depende de auxiliares do script local de carga,não vale corrigir,backend/load_catalog_json_local.py segue no repositório; test_import_catalog_json passa,
+6,15,03,Sem teste para dois cursos do arquivo apontando o mesmo curso pelo lms_slug,corrigida,test_import_catalog_json.test_dois_cursos_do_arquivo_no_mesmo_lms_slug_nao_casam (cobertura nova; o comportamento já estava certo),
+6,15,03,summary e description de trilha não são importados (e agora há coluna para eles),precisa de você,"backend/import_catalog_json.py _import_tracks grava nome, área e tema","Recomendo importar só quando o campo do banco estiver vazio, para não apagar o que foi escrito no painel."
+6,15,03,Classe de teste do importador sem docstring,não vale corrigir,backend/tests/test_import_catalog_json.py; as classes vizinhas também não têm,
+6,15,03,"Banco local sem source_key nem cursos planejados, e títulos planejados já cadastrados",não vale corrigir,Dado local; a fase não grava nele e o relatório da prévia lista os títulos,
+6,15,02,GET /catalog listava curso de evento fora do evento,já resolvida,backend/routes/catalog.py filtra event_id nulo; test_visibility_rules.test_public_catalog_never_lists_course_of_any_event,
+6,15,02,Ficha e visita de trilha sem curso apresentável respondiam 200,já resolvida,backend/routes/tracks.py _open_track responde 404; test_visibility_rules.py passa,
+6,15,02,Auto-inscrição aceitava curso pago ou oculto,já resolvida,test_visibility_rules.test_self_enroll_in_restricted_course_returns_403_and_writes_nothing e test_self_enroll_in_unpublished_course_answers_like_unknown_course,
+6,15,02,Curso publicado mostra área e perfil de trilha oculta ou pendente,precisa de você,"backend/catalog_utils.py load_track_labels_for_courses filtra ativo e arquivado, não publication",Recomendo que só trilha publicada classifique os cursos.
+6,15,02,Frequência de evento usa o título de curso pendente ou oculto quando a parte não tem rótulo,precisa de você,backend/routes/attendance.py get_student_attendance monta course_titles de todos os cursos,"Recomendo manter, porque a parte da chamada precisa de um nome."
+6,15,02,Trilha de evento não aparece em lugar nenhum,não vale corrigir,backend/routes/tracks.py listable_track_filters; não há trilha de evento hoje e a sessão de evento é sem trilhas,
+6,15,02,Sessão de curso restrito: o erro 403 é guardado como progresso e o player troca a mensagem por uma genérica,não vale corrigir,src/pages/Dashboard.jsx loadProgress: o cartão mostra o mesmo que sem progresso; a mensagem do player é a ressalva do Bloco 24,
+6,15,02,"Sem gateway, os arquivos em /scorm/ abrem para quem sabe o caminho",precisa de você,Configuração de publicação; public/scorm fora do escopo,Recomendo planejar a publicação do gateway antes de vender curso pago.
+6,15,02,"Itens não pedidos: scorm_path vazio e 403 na ficha de trilha restrita, e enrollments.py alterado",não vale corrigir,test_visibility_rules.py passa,
+6,15,02,Gateway e API publicados não conferidos,só dá para conferir na mão,"Sem ambiente publicado aqui; o gateway local passou (scormGateway.browser.mjs, 10 cenários)","Depois de publicar, tentar abrir um curso fechado com conta de aluno."
+6,15,01,Reexecutar a migração C1-02 em banco já registrado passa a ser recusado,não vale corrigir,backend/migrate_c1_02.py compara o SQL exato; migrações estão fora do escopo e a importação C1 não é afetada,
+6,15,01,"Banco local sem a tabela de versão C1, então o importador C1 recusa a prévia nele",não vale corrigir,"Dado local, anterior à fase",
+6,15,01,"Contrato marcava como ""falta"" colunas que já existem",já resolvida,"docs/CONTRATO_DADOS_CATALOGO.md: o topo diz que ""Banco hoje"" é o retrato antigo e a 4.5 marca ""(existe)""",
+6,15,01,Sem trava entre course_code novo e source_key de outro curso,já resolvida,test_catalog_contract.test_post_courses_recusa_codigo_igual_ao_source_key_de_outro e test_scorm_publication.test_source_key_of_another_course_rejected_before_ftp,
+6,15,01,Estado do banco local anterior à migração não conferido e classe de teste sem docstring,não vale corrigir,Histórico; a suíte do backend passa (987),
+6,13,02,"Sem o importador, ferramentas de uma palavra sem slug saem como pareadas",não vale corrigir,backend/migrate_add_contrato_catalogo.py segue a regra pedida; rodar o importador resolve,
+6,13,02,Curso de evento sem slug sai com lms_url sem o trecho do evento,não vale corrigir,backend/routes/catalog_contract.py _lms_url; evento sem slug não tem endereço próprio para pôr no link,
+6,13,02,Importador C1 não conferido no banco local real,não vale corrigir,backend/tests/test_c1_importer.py passa em banco C1 sintético; o local não tem a versão C1,
+6,13,02,Carregador local e importador C1 não gravam posição nem has_slug,não vale corrigir,Ficam no padrão do banco; só o importador novo conhece os dois,
+6,13,02,Contrato defasado: fim da 2.4 e linhas citadas do c1_importer na 4.5,corrigida,docs/CONTRATO_DADOS_CATALOGO.md seções 2.4 e 4.5; linhas conferidas em backend/c1_importer.py,
+6,13,02,migrate_c1_02.py recusa banco cujas tabelas receberam colunas depois,não vale corrigir,Anterior à fase; migrações fora do escopo,
+6,13,01,"Contrato propunha publication pending como padrão do banco, contra o Bloco 15",já resolvida,"docs/CONTRATO_DADOS_CATALOGO.md, 4.5 ""Importador C1"": padrão published, só o importador grava pending",
+6,13,01,Perguntas do contrato reabriam decisão do dono e citam risco que depende do banco,já resolvida,docs/CONTRATO_DADOS_CATALOGO.md linha 3: contrato aprovado em 24/12/2026,
+6,13,01,"POST /courses não valida os caracteres do código, então o formato do slug não é garantido",precisa de você,"backend/routes/courses.py create_course não chama validate_course_code, que o upload usa","Recomendo validar também no POST /courses, aceitando que códigos com espaço ou acento passem a ser recusados."
+6,13,01,O contrato não tem rota de escrita e o painel precisa publicar os itens pendentes,precisa de você,Mesma pendência da linha do Bloco 23 sobre publicar curso,Recomendo botão Publicar e selo Pendente no cartão.
+6,13,01,As rotas atuais não aplicavam access nem publication,já resolvida,backend/tests/test_visibility_rules.py passa,
+6,13,01,"Cursos de evento no banco, autoria de uma seção do plano e painel.csv alterado não conferidos",não vale corrigir,"Registro de processo, sem efeito no código",
+6,14,07,completed: true em sessão já aprovada mudava a data da conclusão,corrigida,backend/routes/sessions.py update_session; test_study_time.test_passed_by_score_keeps_approval_and_converted_hours_after_lower_score (os dois casos novos falham sem a correção),
+6,14,07,Aprovação declarada só pelo pacote ignora status failed ou incomplete,não vale corrigir,É a premissa da fase; backend/routes/sessions.py,
+6,14,07,"Se a nota mínima do curso subir, um novo envio de nota pode reprovar quem já passou",precisa de você,backend/routes/sessions.py compara a melhor nota com a mínima atual,Recomendo que a sessão já aprovada por nota continue aprovada mesmo se a mínima subir.
+6,14,07,Pacote SCORM real não conferido no navegador,só dá para conferir na mão,Só testes do backend,Concluir um curso real e conferir a data no relatório.
+6,14,06,"Cartão de horas e ""Minha jornada"" podiam mostrar totais diferentes",já resolvida,backend/routes/students.py e sessions.py usam journey.completed_course_hours,
+6,14,06,Sessão aprovada que recebia nota baixa voltava a failed,já resolvida,test_study_time.test_passed_by_score_keeps_approval_and_converted_hours_after_lower_score,
+6,14,06,"test_visibility_rules.py alterado fora do ""Pode mexer""",não vale corrigir,Ajuste necessário; a suíte passa,
+6,14,05,Retomada que falhava na volta da rede fazia o batimento seguinte somar o tempo parado,corrigida,"src/utils/heartbeat.js repete a retomada e src/App.jsx trata recusa como falha; heartbeat.test.mjs ""retomada que falha vai de novo"" (falha sem a correção)",
+6,14,05,O ponto de retomada sai inteiro de uma sessão: gravar só lesson_location esconde o suspend_data anterior,não vale corrigir,É a premissa da fase; backend/routes/sessions.py get_progress,
+6,14,05,Pacote que limpa os dois campos para recomeçar recebe de volta o ponto anterior,não vale corrigir,Mesma premissa; o zerar progresso do administrador cobre o recomeço,
+6,14,05,Aba antiga que ainda grave progresso volta a ser a sessão mais recente,não vale corrigir,"É escrita de progresso, como a premissa prevê",
+6,14,05,"Último acesso passa a ser o da última gravação ou abertura, não o do encerramento",não vale corrigir,"backend/routes/sessions.py finish_session, decisão registrada no comentário",
+6,14,05,node --test intermitente por disputa do cache do Vite,não vale corrigir,node --test tests/frontend/*.test.mjs: 738 de 738,
+6,14,05,"Pacote SCORM real, API publicada e outros navegadores não conferidos",só dá para conferir na mão,Só API simulada e SQLite,"Abrir um curso, trocar de aba, voltar e conferir o tempo depois de publicar."
+6,14,05,O implementador leu o relatório de outra fase,não vale corrigir,Processo; nada no código veio dele,
+6,14,04,Cada retomada depois do aviso podia somar até 90 s parados,já resolvida,"heartbeat.test.mjs ""aviso de inatividade e retomada: o trecho parado soma 0""",
+6,14,04,Vídeo de outro site embutido não é visto e quem só assiste recebe o aviso,precisa de você,src/utils/heartbeat.js watchActivity: o navegador não deixa ler quadro de outra origem,Recomendo manter enquanto os cursos não tiverem vídeo de outro site.
+6,14,04,Rolagem feita pelo próprio curso conta como atividade,não vale corrigir,src/utils/heartbeat.js escuta scroll; os pacotes testados param sozinhos,
+6,14,04,"Narração do iSpring, toque em aparelho, Firefox e Safari não conferidos",só dá para conferir na mão,Sem esses ambientes aqui,Deixar um curso iSpring narrando por 11 minutos num celular.
+6,14,04,O player isolado precisa ser publicado antes ou junto do LMS,não vale corrigir,.env.production não define origem de player; hoje vale o modo de mesma origem,
+6,14,03,"Ao voltar do curso, ""Na plataforma"" podia vir sem o último trecho",corrigida,"src/pages/Dashboard.jsx espera o encerramento (endStudyRef de App.jsx); tests/frontend/trackExit.browser.mjs ""as horas de estudo são lidas depois"" (falha sem a correção)",
+6,14,03,Testes Node intermitentes ao rodar em paralelo,não vale corrigir,node --test tests/frontend/*.test.mjs: 738 de 738,
+6,14,03,"HomeIAClube.jsx alterado fora da lista ""Pode mexer""",não vale corrigir,Necessário para o Resumo; homeIAClube.browser.mjs passa (44),
+6,14,03,"Firefox, Safari, celular e leitor de tela não conferidos",só dá para conferir na mão,Sem esses ambientes aqui,Abrir o cartão de horas num celular.
+6,14,02,Reabrir o curso ou fechar uma aba velha apagava o ponto de retomada,já resolvida,test_study_time.test_reopening_without_writing_keeps_resume_point e test_finishing_old_session_keeps_newer_resume_point,
+6,14,02,"Tempo com a aba escondida entrava na conta, até 90 s por retorno",já resolvida,"heartbeat.test.mjs ""aba escondida por N min: o trecho escondido soma 0""",
+6,14,02,Batimento com 401 leva ao login em até 60 s sem o aluno mexer,não vale corrigir,Tratamento global de src/utils/authenticatedFetch.js,
+6,14,02,"Ao fechar a aba, batimento e encerramento vão juntos e o último trecho pode se perder",não vale corrigir,src/utils/heartbeat.js end com unloading; em 20 fechamentos nada se perdeu no veredito,
+6,14,02,"Com o player mostrando erro, o tempo ainda conta",precisa de você,"src/App.jsx liga o batimento quando a sessão abre, sem olhar playerError",Recomendo parar a contagem enquanto o player mostra erro.
+6,14,02,"Fixtures de SCORM ainda trocam sendBeacon, que o app não usa",não vale corrigir,tests/frontend/fixtures/scorm-isolation.jsx e scorm-gateway.jsx; scormIsolation (12) e scormGateway (10) passam,
+6,14,02,"Firefox, Safari, celular e volta pelo cache do navegador não conferidos",só dá para conferir na mão,Sem esses ambientes aqui,Sair do site com um curso aberto e voltar pelo botão Voltar num celular.
+6,14,02,Três testes oscilaram na linha de base antes da fase,não vale corrigir,Histórico; 738 de 738 hoje,
+6,14,01,Curso concluído deixava de contar quando desativado ou com matrícula revogada,já resolvida,test_study_time.test_completed_course_keeps_counting_after_leaving_the_catalog,
+6,14,01,Duas abas abertas somam o tempo em dobro,precisa de você,backend/routes/sessions.py soma por sessão,Recomendo que o servidor conte o trecho uma vez por aluno.
+6,14,01,fila.csv alterado sem o relatório citar,não vale corrigir,"Processo, sem efeito no código",
+7,10,14,"O aviso de falha do pop-up entra como descrição, sem role=""alert""",já resolvida,"src/components/CourseDetailModal.jsx usa ErrorScreen compact, que tem role=""alert"" (src/components/ErrorScreen.jsx)",
+7,10,14,O título do pop-up muda ao carregar em curso terminado em Essentials ou Hands On,não vale corrigir,pair_role e pair_name só vêm no detalhe (src/components/CourseDetailPopup.jsx); o título final está certo,Manter.
+7,10,14,Administrador vê na lista cursos de outro ambiente e o detalhe deles responde 404,não vale corrigir,"backend/tests/test_course_detail.py cobre a regra; o botão de entrar continua valendo e há ""Tentar de novo""",Manter.
+7,10,14,CatalogCard repete as linhas que montam o título do CatalogTitle,não vale corrigir,src/components/catalog/CatalogCard.jsx e CatalogTitle.jsx; sem efeito na tela,Manter.
+7,10,14,"O painel ""Continue de onde parou"" não é cartão de lista e não abre o pop-up",não vale corrigir,src/components/journey/JourneyPanel.jsx; é o previsto na fase,Manter.
+7,10,14,"Depois de fechar o pop-up por Esc, o contorno amarelo aparece em volta do cartão",não vale corrigir,É o foco de teclado devolvido ao título,Manter.
+7,10,14,O teste de navegador só mede parte das abas e só usa o teclado em duas telas,não vale corrigir,tests/frontend/courseDetailCards.browser.mjs; lacuna de cobertura sem defeito conhecido,Manter.
+7,10,13/14,Suítes courseComments e trackFavorite não tinham sido rodadas na verificação,já resolvida,node tests/frontend/courseComments.browser.mjs e trackFavorite.browser.mjs <adaptador Chrome> <origem do Vite>: passam,
+7,10,13,"Uma linha em TrackDetail.jsx, fora do ""Pode mexer""",não vale corrigir,src/pages/TrackDetail.jsx passa API_URL ao pop-up; necessária para os comentários,Manter.
+7,10,13,O cliente não filtra quem lê comentários: quem não lê gera um 403 por versão a cada abertura,não vale corrigir,src/components/CourseDetailModal.jsx useCourseComments ignora o 403; a API é quem decide,Manter.
+7,10,13,Professor e administrador veem o balão com zero comentários,não vale corrigir,src/utils/comments.js showsCommentBubble; segue o protótipo,Manter.
+7,10,13,Balão em linha própria dentro da janela e tela de detalhes com vazio quando a de comentários é mais alta,não vale corrigir,src/components/CourseDetailModal.css; desvio de desenho declarado e conferido pelo veredito,Manter.
+7,10,13,"Rótulos ""Ocultar""/""Reexibir"" e dois botões ""Ir para"" no par, diferentes do protótipo",não vale corrigir,src/components/CourseDetailComments.jsx; rótulos iguais aos do Bloco 20,Manter.
+7,10,13,"Editar um comentário não muda o assunto (""Sobre"")",não vale corrigir,src/components/CourseDetailComments.jsx; o comentário não muda de curso,Manter.
+7,10,13,"Com o cartão baixo, o menu Filtrar passa da borda e o cartão rola",não vale corrigir,src/components/CourseDetailComments.css; o painel tem rolagem própria,Manter.
+7,10,13,O amarelo de colors.yellow está repetido em CourseDetailComments.css,não vale corrigir,"src/components/CourseDetailComments.css linha 9, com comentário do motivo (não há variável CSS)",Manter.
+7,10,13,A gravação de comentário repete umas dez linhas de CourseComments.jsx,não vale corrigir,src/components/CourseDetailModal.jsx:218 e CourseComments.jsx:165; mesmas rotas e mensagens,Manter.
+7,10,13,"375 px, leitor de tela e pop-up contra a API real com professor não conferidos",só dá para conferir na mão,"Só API simulada; o balão foi medido em 1280, 1024 e 500 px (courseComments.browser.mjs)","Depois de publicar, comentar como professor e abrir o pop-up num celular."
+7,10,12,Trilha favorita que vira restrita continua na jornada e o aluno não consegue desmarcar,precisa de você,backend/routes/tracks.py unfavorite_track passa por _open_track (403) e a tela da trilha nem abre,Recomendo aceitar o DELETE da favorita mesmo em trilha restrita e oferecer a desmarcação no cartão da jornada.
+7,10,12,Dica do marcador é o title nativo (sem 15 px) e os rótulos da premissa ficaram no title,não vale corrigir,src/pages/TrackDetail.jsx; o tamanho do title não é do site,Manter.
+7,10,12,"Trilha sem ficha põe o marcador ao lado do nome, coberto só por teste Node",não vale corrigir,tests/frontend/trackDetail.test.mjs,Manter.
+7,10,12,Posição da estrela no cartão da jornada é preferência visual a confirmar com o design,só dá para conferir na mão,src/components/journey/journey.css .journey-track-id,Olhar a jornada com uma trilha favorita.
+7,10,12,Aba Trilhas e cartão da última trilha não mostram a marca de favorita,não vale corrigir,É o que a fase pede,Manter.
+7,10,12,students.py tem finais de linha misturados,não vale corrigir,"Anterior à fase, sem efeito na execução",Manter.
+7,10,08/11,"coursePair, search, trackExit, appHistory, courseDetail e switchEvent (*.browser.mjs) fora de tools/run_regressions.py (Blocos 10 e 08)",precisa de você,tools/run_regressions.py:30 BROWSER_CASES; tools/ está fora do escopo,Recomendo a mesma fase já sugerida na onda 1 para incluir os testes de navegador na regressão.
+7,10,09/11,"Três ou mais cursos com o mesmo nome-base viram uma unidade só, e o pop-up não foi testado assim",não vale corrigir,backend/course_pairs.py pair_fields; não existe no catálogo local,Manter.
+7,10,11,Versão sem parceiro só coberta por teste Node; descrição e capítulos passaram de 18 para 17 px,não vale corrigir,tests/frontend/trackDetail.test.mjs; padrão das colunas do protótipo,Manter.
+7,10,10,Trilha de exatamente 10 pontos quebra em duas linhas com a janela em 1100 e em 561 px,precisa de você,tests/frontend/journeyComponents.browser.mjs:223 ainda registra 10@1100 e 10@561,"Recomendo baixar JOURNEY_PATH_LIMIT para 9, que nunca quebra."
+7,10,10,pair_role não é lido pelo cartão de trilha,não vale corrigir,src/utils/journey.js journeyUnits usa pair_key; sem efeito,Manter.
+7,10,09,"O cartão de trilha da jornada desenhava um ponto por curso, e não por unidade",já resolvida,src/utils/journey.js journeyPathPoints (Fase 10); tests/frontend/journeyComponents.test.mjs,
+7,10,09,A tela da trilha podia contar cursos em vez de unidades,já resolvida,src/pages/TrackDetail.jsx usa groupCoursePairs (Fase 11); tests/frontend/coursePair.browser.mjs passa,
+7,10,09,Concluídos (só matriculados visíveis) e horas (todo concluído) podem não bater,não vale corrigir,backend/journey.py completed_course_hours; decisão registrada na docstring,Manter.
+7,10,09,Implementador abriu o Retorno da Fase 08 fora do roteiro,não vale corrigir,"Processo, sem efeito no código",
+7,10,08,"""T 4"" traz várias trilhas, e não só a T4",não vale corrigir,"src/utils/search.js: a T4 vem primeiro, como o critério pede; o resto é a regra de palavras soltas",Manter.
+7,10,08,A busca do admin não ignora acento nem segue a regra das outras barras,precisa de você,src/pages/admin/CursosTab.jsx:117-122 compara com toLowerCase; AdminPick e ClassWindow já usam normalizeSearch,"Recomendo usar normalizeSearch também nas listas do admin, sem mudar a ordem."
+7,10,08,"""Meus Módulos"" do evento e os filtros do relatório continuam sensíveis a acento",precisa de você,src/pages/Dashboard.jsx filteredCourses e src/pages/ReportPage.jsx:129-133,"Recomendo usar normalizeSearch nas duas, sem mudar a ordem das listas."
+7,10,08,"Na jornada o código da trilha só traz os cursos matriculados, e os demais acertos vêm por seção",não vale corrigir,src/pages/Journey.jsx; a jornada só tem o que é do aluno e mantém as duas seções,Manter.
+7,10,07,"prerequisite de GET /tracks/{code} é sempre null, então o grupo Pré-requisito nunca aparece com dado real",não vale corrigir,"backend/routes/tracks.py:356, documentado na docstring: não há fonte para o dado",Manter até existir a fonte.
+7,10,07,"Premissa diz que o pop-up do curso usa joinCompetencies, e só trackDetail.js usa",não vale corrigir,Erro de texto do plano; busca em src/,Nada a fazer.
+7,10,07/09,Suíte Node intermitente (EBUSY no cache do Vite) nos Blocos 10 e 09,não vale corrigir,Vista no Windows e anotada no projeto.md; aqui node --test tests/frontend/*.test.mjs: 740 passam,Manter.
+7,10,06,"A 1100 px o ""Continuar"" do cartão de trilha da home desce de linha e o cartão fica mais alto",precisa de você,Sonda no Chrome com home-iaclube.html?track=last: 138 px contra 112 px do cartão de curso,Recomendo reduzir o espaço interno do cartão de trilha nessa faixa para os dois ficarem iguais.
+7,10,05,"Voltar da jornada levava ao Início, e não à aba de origem, depois de F5 ou de abrir um curso",corrigida,src/utils/appHistory.js e src/pages/Dashboard.jsx (origin na entrada); appHistory.test.mjs e appHistory.browser.mjs falham sem a correção,
+7,10,05,"Com o histórico cheio (cerca de 50 entradas), a limpeza das entradas da jornada falha",não vale corrigir,Limite do navegador; só com dezenas de trocas de aba seguidas,Manter.
+7,10,05,"Saindo do curso pelo menu do cabeçalho para a jornada, o Voltar seguinte sai da plataforma",precisa de você,src/utils/appHistory.js decideHistoryOnPage (leave) e Dashboard montado sem entrada de jornada; as demais abas do menu também não criam entrada,"Recomendo criar a entrada da jornada quando ela abre pelo menu do curso, para o Voltar cair no Início."
+7,10,05,"O painel escrevia ""1 concluídos""",corrigida,src/components/journey/JourneyPanel.jsx; journeyComponents.test.mjs falha sem a correção,
+7,10,05,"Listas ordenadas pelo último acesso, sem a fase dizer a ordem",não vale corrigir,src/utils/journey.js sortByLastAccess; o Bloco 25 fixou a ordem,Manter.
+7,10,05,Texto de vazio da aba Trilhas falava em curso ou trilha,já resolvida,src/utils/journey.js EMPTY_MESSAGES.trilhas tem texto próprio; journey.test.mjs,
+7,10,02/05,Os contadores da rota contam só cursos e o painel soma trilhas,já resolvida,src/utils/journey.js buildSummary conta cursos e trilhas; journey.test.mjs,
+7,10,05,"Passador de páginas era o antigo, com letra de 13 px",já resolvida,src/components/catalog/CatalogPagination.jsx; catalogPagination.browser.mjs passa,
+7,10,05,O servidor de teste do gateway não sobe o router de alunos,não vale corrigir,"tools/scorm_gateway_test_server.py, fora do escopo; só afeta a fixture",Manter.
+7,10,04,"Trilha a partir de 28 cursos fazia o caminho alcançar o código, com tocos nas quebras",já resolvida,src/utils/journey.js JOURNEY_PATH_LIMIT = 10; journeyComponents.browser.mjs passa,
+7,10,04,"Com o menu Situação aberto, Tab leva o foco à busca e o menu continua aberto",não vale corrigir,Igual aos menus do catálogo; Esc fecha,Manter.
+7,10,04,Lupa da busca fica fora do centro se o foco sai antes de a caixa terminar de abrir,corrigida,src/components/catalog/catalog.css (overflow: clip); catalog.browser.mjs falha sem a correção,
+7,10,04,Número branco do anel pode ficar ilegível sobre capa com foto clara,precisa de você,"src/components/journey/journey.css .journey-card-ring fica sobre a capa, sem fundo",Recomendo um disco escuro translúcido atrás do anel nos cartões de curso com foto.
+7,10,03,Plano fala em sete funções e a premissa lista oito,não vale corrigir,Erro de texto do plano,Nada a fazer.
+7,10,03,"Em empate de último acesso, o destaque fica com o curso, e não com a trilha",não vale corrigir,"src/utils/journey.js buildSummary, documentado",Manter.
+7,10,03,Filtro Situação zerando a lista não tinha texto de vazio,já resolvida,src/pages/Journey.jsx hasQuery inclui a Situação; journeyScreen.browser.mjs passa,
+7,10,03,progress não é limitado a 0–100 por quem desenha,não vale corrigir,A rota já devolve de 0 a 100 (backend/journey.py) e ProgressRing limita,Manter.
+7,10,02,Horas da jornada divergiam da regra do Bloco 14 (só cursos matriculados),já resolvida,backend/routes/students.py usa journey.completed_course_hours; test_study_time.py,
+7,10,02,Arredondamento do percentual da trilha diferente do Math.round,já resolvida,backend/journey.py track_progress arredonda a metade para cima em inteiros,
+7,10,02,Classes de teste de test_journey.py sem docstring,corrigida,backend/tests/test_journey.py (JourneyRulesTests e JourneyRouteTests),
+7,10,02,"Trilha com curso em andamento e nenhum concluído sai como não iniciada (""Iniciar"" e fora do destaque)",precisa de você,backend/routes/students.py status = progress_status(progress da trilha),Recomendo a trilha contar como em andamento quando algum curso dela tiver sessão.
+7,10,02,Jornada sem o campo access e sem o filtro de curso pendente ou oculto,já resolvida,backend/routes/students.py:506 published_filters e campo access (Bloco 15),
+7,10,02,Arquivos da fase ainda sem commit,já resolvida,git log: já estão no histórico,
+7,10,02 a 14,Telas e rotas do Bloco 10 não conferidas contra a API publicada nem pelo dono no ar,só dá para conferir na mão,"Só fixtures, testes e banco local; publicação não feita","Depois de publicar, abrir Minha jornada, uma trilha e o pop-up com um aluno de teste (VPS: ver Bloco X)."
+7,09,09,scormGateway e scormIsolation (*.browser.mjs) não rodados na verificação,não vale corrigir,Não passam pelas abas do dashboard; fora do checklist,Manter.
+7,09,09,Margens internas do evento diferem das do IAClube abaixo de 1400 px,não vale corrigir,"src/styles/lmsFont.css; regra anterior, para o menu do evento caber em uma linha",Manter.
+7,09,09,"Cor primária clara no evento dá contraste baixo (cerca de 2,2:1)",precisa de você,src/styles/lmsFont.css: letra branca sobre --lms-navy no item atual,"Recomendo cadastrar nos eventos uma cor primária com contraste de pelo menos 4,5:1."
+7,09,09,Barra branca do evento: logo clara ou branca some nela,só dá para conferir na mão,src/styles/lmsFont.css .lms-nav--event,Olhar a logo de cada evento ativo antes de publicar.
+7,09,09,"A tela de ""Minha jornada"" abria com o título ""Meus cursos""",já resolvida,"src/pages/Journey.jsx h1 ""Minha jornada""",
+7,09,05/09,"Rótulo ""Apoio"" do rodapé com 14 px, abaixo dos 15 px",precisa de você,src/components/Footer.jsx labelStyle fontSize 14px,Recomendo subir para 15 px.
+7,09,08,courseDetail.browser.mjs falhava por causa do POST de visita,já resolvida,node tests/frontend/courseDetail.browser.mjs <adaptador Chrome> <origem do Vite>: passa,
+7,09,08,switchEvent.browser.mjs falhava com o dock cobrindo o rodapé do evento,já resolvida,node tests/frontend/switchEvent.browser.mjs <adaptador Chrome> <origem do Vite>: passa,
+7,09,08,Visita que leve mais de 5 s é abandonada e o Início segue com a resposta antiga,não vale corrigir,src/pages/Dashboard.jsx TRACK_TIMEOUT_MS; é o limite pensado para a home não travar,Manter.
+7,09,08,"Altura muda ao carregar com trilha, e voltar antes de a visita acabar mostra o anterior por um instante",não vale corrigir,src/pages/Dashboard.jsx e Home.css; momentâneo,Manter.
+7,09,08,"Trilha aberta pelo cartão da home: o Voltar leva à lista de trilhas, não ao Início",precisa de você,src/pages/Dashboard.jsx: o Voltar fecha a trilha e mantém a aba Trilhas,Recomendo o Voltar levar à aba de onde a trilha foi aberta.
+7,09,07,"Administrador troca de ambiente e, com a lista pública falhando, a aba Cursos mostra a do anterior sem aviso",corrigida,src/pages/Dashboard.jsx (dataEnvironmentId); switchEvent.browser.mjs falha sem a correção,
+7,09,07,Amarelo do contorno de foco com contraste baixo no branco,não vale corrigir,src/components/catalog/catalog.css; é a cor que o pedido mandou usar,Manter.
+7,09,07,"Lista vazia mostra ""Nenhum curso disponível"" enquanto o novo pedido não responde",não vale corrigir,src/pages/Dashboard.jsx renderPublicState; momentâneo e só com catálogo vazio,Manter.
+7,09,07,Botões Área e Perfil e a busca B5 sem o contorno amarelo de foco,precisa de você,src/components/catalog/multiSelect.css só marca as opções; .catalog-search-b5 input tem outline 0,Recomendo o mesmo contorno amarelo de 3 px nos dois.
+7,09,07,"A aba Trilhas mostrava o erro sem ""Tentar de novo""",já resolvida,src/pages/Dashboard.jsx renderTrilhas usa renderLoadFailure com nova tentativa,
+7,09,05/07,"Abas Cursos e ""Meus {itens}"" não esperavam a lista do aluno (vazio e ""Inscrever"" para inscrito)",corrigida,src/pages/Dashboard.jsx; homeIAClube.browser.mjs e dashboardHeader.test.mjs falham sem a correção,
+7,09,06,Banco local sem a tabela track_visits,já resolvida,Leitura mode=ro de .venv-c001/local-dev.db: a tabela existe,
+7,09,05,"Falha da lista de cursos do aluno fazia a home dizer que não há curso e oferecer ""Inscrever""",já resolvida,src/App.jsx coursesFailure e Dashboard.jsx (Bloco 24); homeIAClube.browser.mjs passa,
+7,09,05,Troca de evento pelo administrador mostrava a frequência do evento anterior,corrigida,src/pages/Dashboard.jsx; switchEvent.browser.mjs falha sem a correção,
+7,09,05,"Troca de evento para o IAClube mostrava módulos do evento em ""Outros cursos""",corrigida,src/pages/Dashboard.jsx; switchEvent.browser.mjs falha sem a correção,
+7,09,05,"Em ""Outros módulos"" o botão é ""Inscrever"", e o protótipo mostrava ""Acessar""",precisa de você,src/components/home/HomeEvento.jsx,"Recomendo manter ""Inscrever"", porque não há ação de inscrever e abrir."
+7,09,04/05,HomeCourseCard.jsx e buildOtherEventModules sem uso no app,não vale corrigir,Busca em src/; sem efeito na tela,Manter até uma limpeza de código.
+7,09,04,Home de evento sem a grade até a Fase 05,já resolvida,src/components/home/HomeEvento.jsx; homeEvento.browser.mjs passa,
+7,09,04,"Resumo mostrava ""0h"" para quem estudou menos de uma hora",já resolvida,"src/utils/homeCourses.js buildHomeSummary mostra ""Na plataforma"" em minutos (Bloco 14); homeCourses.test.mjs",
+7,09,04,"Na recarga aparecia ""Você ainda não acessou nenhum curso."" antes do esqueleto",já resolvida,src/App.jsx coursesLoading; homeIAClube.browser.mjs (courses=gate) passa,
+7,09,03/04,"Altura do esqueleto não bate com título longo, sem inscritos e em 320 px",não vale corrigir,src/components/home/Home.css; a quantidade e o tamanho não são conhecidos ao carregar,Manter.
+7,09,04,"Depois de inscrever, a aba volta ao esqueleto por um instante",não vale corrigir,src/pages/Dashboard.jsx: o progresso recarrega quando a lista muda,Manter.
+7,09,04,run_regressions.py completo não rodado (pedia Python 3.12),não vale corrigir,Backend aqui: 988 testes OK em Python 3.14,Manter.
+7,09,03,Home.css reescrito quebraria a home antes das Fases 04 e 05,já resolvida,Fases 04 e 05 feitas; homeIAClube.browser.mjs e homeEvento.browser.mjs passam,
+7,09,03,"Botão de ""Outros módulos"" usa a cor secundária e o hover era um vermelho fixo",já resolvida,src/components/catalog/catalog.css: hover escurece a secundária do ambiente; a cor do botão é a mesma do catálogo,
+7,09,03,"Com um só inscrito, o destaque ocupa dois terços da largura",precisa de você,Sonda no Chrome: 795 de 1216 px (src/components/home/Home.css .home-highlight),Recomendo o destaque ocupar a largura toda quando não houver nada ao lado.
+7,09,02,Upload levaria os limites 3 e 4 sem o cartão em destaque,já resolvida,src/components/home/HomeFeatured.jsx existe (Fases 04 e 05),
+7,09,02,"""Horas de estudo"" usava só o tempo da última sessão",já resolvida,src/utils/homeCourses.js buildHomeSummary usa GET /students/{código}/study-time (Bloco 14),
+7,09,02,"Tempo em formato SCORM 2004 vale 0h no cartão de ""Meus módulos"" do evento, que mostra só a última sessão",precisa de você,src/pages/Dashboard.jsx renderCourseCard: formatHours(total_session_time) espera HH:MM:SS,"Recomendo tirar essa linha de horas do cartão, já que ela não representa o total estudado."
+7,09,02,Inscrever-se num módulo sugerido podia reordenar os demais,já resolvida,src/pages/Dashboard.jsx otherModules sorteia a lista inteira e só depois tira os inscritos,
+7,09,01,Aba Conta com 12 px de rolagem horizontal a 320 px,já resolvida,Sonda no Chrome com home-iaclube.html a 320 px: sobra 0,
+7,09,01,Página curta do IAClube rola 64 px na vertical,precisa de você,"Sonda no Chrome: sobra 64 px (src/styles/theme.js pageBackground). Tirar a sobra desloca o cabeçalho 7,5 px em relação ao painel e reprova adminHeader.browser.mjs","Recomendo tirar a sobra junto com scrollbar-gutter: stable, para o cabeçalho não pular."
+7,09,01,Textos do plano ainda com os valores antigos de margem,não vale corrigir,"Arquivos de plano, fora do escopo",Nada a fazer.
+7,09,01 a 09,"Telas do Bloco 09 não conferidas com API, evento e logos reais, nem em aparelho ou pelo dono no ar",só dá para conferir na mão,Só fixtures; publicação não feita,"Depois de publicar, olhar o Início do IAClube e de um evento no computador e no celular."
+7,08,07,"Avançar do navegador, depois de relogar, reabre a trilha fechada antes de sair, até com outra conta",precisa de você,src/utils/appHistory.js: a entrada à frente não é apagada nem diz de quem é,Recomendo marcar a entrada com a conta e ignorar a de outra.
+7,08,07,run_regressions.py não rodado de ponta a ponta em Python 3.12,não vale corrigir,Backend aqui: 988 testes OK em Python 3.14,Manter.
+7,08,06,Nome de 45 caracteres sem espaço rola a página no título do catálogo e na home do evento,não vale corrigir,src/components/catalog/catalog.css .catalog-title; caso artificial,Manter.
+7,08,06,"No evento entre 1181 e 1399 px a letra do menu é 17 px, e não 20,15 px",precisa de você,src/styles/lmsFont.css:160-164,"Recomendo manter 17 px, para o menu do evento caber em uma linha."
+7,08,06,"Aba ""Minha jornada"" ainda não existia no cabeçalho",já resolvida,src/utils/homeCourses.js IACLUBE_TABS (Bloco 10),
+7,08,05,"Inscrição certa com recarga falha dizia ""Não foi possível se inscrever""",já resolvida,src/pages/Dashboard.jsx enrollCourse devolve a falha da lista,
+7,08,05,Recarga com erro HTTP esvaziava a lista sem avisar,já resolvida,src/App.jsx loadCourses guarda coursesFailure (Bloco 24),
+7,08,05,Voltar com o pop-up aberto sai também da trilha,precisa de você,src/pages/Dashboard.jsx handlePopState; o pop-up não cria entrada no histórico (courseDetail.browser.mjs registra isso),Recomendo o Voltar fechar só o pop-up.
+7,08,05,"Devolução do foco não conferida no Safari, nem a tela em iOS",só dá para conferir na mão,Só há Chrome nesta máquina,Fechar o pop-up no Safari e ver onde fica o foco.
+7,08,04,Sessão expirada com a trilha aberta fazia o próximo login abrir nela,já resolvida,src/utils/appHistory.js shouldForgetTrack (Fase 07); trackExit.browser.mjs passa,
+7,08,04,Classe .catalog-notice sem uso no CSS,não vale corrigir,src/components/catalog/catalog.css:281; sem efeito,Manter até uma limpeza de código.
+7,08,04,"dashboardTrilhas.test.mjs alterado fora do ""Pode mexer""",não vale corrigir,"Processo, sem efeito no código",
+7,08,03,Os testes não pegavam a falta do ORDER BY de competências e capítulos,corrigida,backend/tests/test_track_detail.py (PRAGMA reverse_unordered_selects); falha sem cada order_by,
+7,08,03,No banco local quase nenhum curso tem scorm_path e só 15 das 54 trilhas têm tema,não vale corrigir,"Leitura mode=ro: 4 de 103 cursos com pacote; é conteúdo, não código",Manter.
+7,08,02,Ajuste nas colunas exigidas pela C1-02 foi além do escopo,não vale corrigir,backend/migrate_*.py fora do escopo desta onda; a ordem das migrações está em pendencias_vps.md,Manter.
+7,08,02,"Rodar a C1-02 de novo depois de um ALTER TABLE recusa o banco, e o banco local nunca passou por ela",não vale corrigir,Anterior à fase; _plan/Implementacao/Bloco_X/pendencias_vps.md:34 manda rodar uma vez só,Manter.
+7,08,02/03,"Banco da VPS pode não ser SQLite, e as migrações só servem nele",já resolvida,Registrado em _plan/Implementacao/Bloco_X/pendencias_vps.md:38,
+7,08,02 a 07,"Telas e rotas do Bloco 08 não conferidas na API, no banco e no pacote SCORM reais, nem pelo dono no ar",só dá para conferir na mão,"Só fixtures, testes e banco local; publicação não feita","Depois de publicar, abrir uma trilha e entrar num curso com um aluno de teste (VPS: ver Bloco X)."
+7,10,14,"Pedido de progresso sob demanda ao abrir o pop-up na jornada, fora do pedido",não vale corrigir,src/pages/Dashboard.jsx:788 (detailNeedsProgress) e 793: pede só o curso aberto; a jornada não roda o laço de progresso,Manter.
+7,10,14,"Escopo por fase não verificável: as Fases 09 a 14 estavam juntas, sem commit",não vale corrigir,git log: o bloco entrou em commits de bloco (875d578); não há como separar por fase depois,Manter.
+7,10,09,"Campo completed_courses na trilha da jornada, fora do pedido",não vale corrigir,backend/routes/students.py:589; conferido por backend/tests/test_journey.py,Manter.
+7,10,08,"Journey.jsx fora do ""Pode mexer"" para a contagem de ""Ver todas (N)""",não vale corrigir,src/pages/Journey.jsx:194-195 e 233; node --test tests/frontend/journeyScreen.test.mjs: 9 passam,Manter.
+7,09,08,"A home inteira espera a visita e a última trilha, até cerca de 10 s a mais de esqueleto",precisa de você,src/pages/Dashboard.jsx:887 (homeLoading espera lastTrack) e 738; TRACK_TIMEOUT_MS = 5000 na visita e na busca,"Recomendo manter, para o terceiro curso não piscar no lugar da trilha, e só soltar a home antes se a espera aparecer no uso real."
+7,09,06,"Filtro repetido virou constante usada também nas rotas antigas, fora do pedido",não vale corrigir,"backend/routes/tracks.py:66 (hoje countable_course_filters), fonte única do filtro; sem efeito no resultado",Manter.
+7,09,04,"loadPublicCourses passou a tratar resposta não-OK como erro, além do pedido",não vale corrigir,"src/pages/Dashboard.jsx:598; necessário para o aviso com ""Tentar de novo""",Manter.
+7,09,04,Fatos de execuções anteriores citados no Retorno não são verificáveis,não vale corrigir,O estado anterior da árvore não foi guardado; a suíte atual passa,Manter.
+7,09,03,"HomeParts.jsx é um sexto arquivo, além dos cinco componentes pedidos",não vale corrigir,"src/components/home/HomeParts.jsx, importado por quatro componentes da home",Manter.
+7,08,06,"Comparação ""antes × depois"" da geometria até 1024 px não verificável",não vale corrigir,O estado da árvore antes da execução não foi guardado,Manter.
+7,08,05,"Cartões que já existiam mudaram: ""Inscrevendo..."" até a lista recarregar e alert na falha",não vale corrigir,"src/pages/Dashboard.jsx:922 (enrollCourse), 968 (alert) e 1203",Manter.
+7,08,03,Não foi verificado qual banco a API local do dono usava,não vale corrigir,docs/ARQUITETURA_EXECUCAO_LOCAL.md:57 aponta local-dev.db; conferência pontual de uma execução antiga,Manter.
+7,08,02,"Carga do catálogo ganhou a coluna remover e a recusa de capítulo inválido, além do pedido",não vale corrigir,backend/load_catalog_json_local.py:94-115 e 382; coberto por backend/tests/test_load_catalog_json_local.py,Manter.
+8,7,06/07,Dica de bolinha com nome longo sai pela direita em 320 e 360 px,corrigida,src/components/AdminDock.jsx keepInsideScreen e AdminDock.css .admin-dock-tip (quebra em linhas); tests/frontend/switchEvent.browser.mjs (falha sem a correção),
+8,7,06,"Depois de trocar de ambiente pelo teclado o foco caía no corpo da página, porque a bolinha fica desabilitada",corrigida,src/components/AdminDock.jsx refocusRef; tests/frontend/switchEvent.browser.mjs (falha sem a correção),
+8,7,06/07,As correções da dica (recalcular ao mudar de bolinha e acompanhar a rolagem por Tab) não tinham teste versionado,corrigida,"tests/frontend/switchEvent.browser.mjs, bloco da página estreita (cobertura nova; falha se qualquer uma das duas for desfeita)",
+8,7,06,Dica fora da tela ao mudar de bolinha e dica apagada quando o Tab rola a faixa,já resolvida,src/components/AdminDock.jsx: ref em linha na dica e handleScroll (Fase 07); switchEvent.browser.mjs,
+8,7,06/07,"Até 560 px o dock não mostra o nome do ambiente nem ""Trocando…""",não vale corrigir,"src/components/AdminDock.css @media 560px; é a regra de responsivo do plano, e as bolinhas ficam desabilitadas",Manter.
+8,7,06/07,Em 360 px cabia pouco mais de uma bolinha na faixa do dock,já resolvida,"commit 169d062 escondeu o escudo (.admin-dock-seal); medido no Chrome em 360 px: faixa de 152 px, duas bolinhas inteiras e parte da terceira",
+8,7,06,Em 561 px o nome longo de evento invadia 1 px o botão Relatório,já resolvida,medido no Chrome em 561 px: o nome termina em 364 px e o botão começa em 376 px (commit 169d062 liberou o espaço do escudo),
+8,7,06,"A faixa de bolinhas não mostra barra de rolagem; com muitos eventos só toque, trackpad, Shift e roda ou Tab",precisa de você,"src/components/AdminDock.css .admin-dock-scroll (scrollbar-width: none), herdado do protótipo",Recomendo manter enquanto houver poucos eventos ativos.
+8,7,07,O aviso de erro não tem botão de fechar e cobre parte do conteúdo até a próxima tentativa,não vale corrigir,src/components/AdminDock.jsx: sem botão por pedido do plano; o espaço no fim da página cresce junto (switchEvent.browser.mjs),Manter.
+8,7,07,Conta do evento com 12 px de rolagem horizontal a 320 px,já resolvida,"medido no Chrome com home-evento.html em 320 e 360 px: sobra 0, com o acordeão fechado e aberto (tela refeita no Bloco 12)",
+8,7,07,Falhas intermitentes de adminDock e environmentSwitcher ao rodar a suíte Node inteira,não vale corrigir,vistas no Windows e anotadas no projeto.md; aqui node --test tests/frontend/*.test.mjs: 740 passam,Manter.
+8,7,06,O roteiro de navegador da Fase 06 não foi versionado,já resolvida,"tests/frontend/switchEvent.browser.mjs exercita o dock dentro do App (cliques, dica, foco e troca)",
+8,7,06,Um 404 de recurso estático na página de teste do dock não foi investigado,não vale corrigir,página temporária que não está no repositório; switchEvent.browser.mjs passa sem erro de página,Nada a fazer.
+8,7,05/06,Módulo e componente do dock ainda sem uso em tela nas Fases 05 e 06,já resolvida,src/pages/Dashboard.jsx renderDock (Fase 07),
+8,7,05,"Ambiente fora da lista apareceria pelo endereço (slug), sem nome nem ícone, antes de /events responder",já resolvida,src/pages/Dashboard.jsx buildDockEnvironments usa o evento da sessão (Fase 07),
+8,7,06/07,"Aparência do dock, toque em aparelho real e uso com a API real não conferidos",só dá para conferir na mão,testes com API fictícia no Chrome,Trocar de ambiente pelo dock no computador e no celular depois de publicar.
+8,7,07,Vite do dono guardou estados intermediários dos arquivos durante a execução,não vale corrigir,problema do momento da execução; recarregar a página resolve,Nada a fazer.
+8,7,04,Nome de item longo cortava as abas do evento e rolava a página em 360 e 375 px,já resolvida,src/styles/lmsFont.css: .lms-nav-tab quebra linha até 1024 px (white-space: normal),
+8,7,04,"Cabeçalho ocupa 200 px de altura em 500 px de largura, no IAClube e no evento",precisa de você,medido no Chrome com home-iaclube.html e home-evento.html: 200 px,Recomendo manter e só compactar se incomodar no celular.
+8,7,04,"Aba ""Meus cursos"" do IAClube não tinha item próprio no cabeçalho",já resolvida,src/utils/homeCourses.js IACLUBE_TABS (Minha jornada),
+8,7,04,Contraste de logo e de cor secundária de evento real sobre a barra não verificável,só dá para conferir na mão,sem evento real aqui (banco local sem eventos),Olhar o cabeçalho de cada evento ativo antes de publicar.
+8,7,04,Só o cabeçalho e o fundo mudaram; o conteúdo das abas não tinha sido redesenhado,já resolvida,"Blocos 09, 10 e 12: homeIAClube, journeyScreen e accountEvent .browser.mjs passam",
+8,7,03,Página do IAClube com pouco conteúdo rola 64 px a mais,precisa de você,medido no Chrome: página de 964 px em janela de 900 (src/styles/theme.js pageBackground); mesma linha da onda 7 (Bloco 09),"Recomendo tirar a sobra junto com scrollbar-gutter: stable, para o cabeçalho não pular."
+8,7,00/03,Player com rolagem extra pela margem do navegador (não medida na Fase 03),já resolvida,src/styles/lmsFont.css body { margin: 0 }; src/App.jsx: player com height 100vh,
+8,7,02,"Relatório dizia que a plataforma sem evento tem rodapé, e não tem",não vale corrigir,src/utils/homeEvent.js shouldShowFooter; erro só no relatório,Nada a fazer.
+8,7,02,Cores padrão provadas só em página estática e testes de navegador não rodados,já resolvida,catalog.browser.mjs e switchEvent.browser.mjs passam no Chrome; tests/frontend/lmsColors.test.mjs,
+8,7,02/03/04/05/06/07,"Mudanças de várias fases na árvore sem commit, e dist/ com elas",já resolvida,commit c3c8868 (Bloco 07),
+8,7,02/03/04/07,"Site publicado, API e dados reais não usados nas fases de cor, largura, cabeçalho e dock",só dá para conferir na mão,nada foi publicado nesta onda,"Depois do upload, abrir Início, Cursos, Trilhas e Conta no IAClube e em um evento."
+8,7,00,Botões Inscrever e Acessar invisíveis no IAClube (perguntas P1 a P3 ao dono),já resolvida,"src/styles/lmsFont.css define --lms-navy e --lms-orange, .lms-page com 1376 px e cabeçalho E1; lmsColors.test.mjs e dashboardWidth.test.mjs",
+8,7,00,Botões invisíveis possivelmente ainda no site publicado,só dá para conferir na mão,site publicado não acessado,Abrir a aba Cursos no site e conferir os botões.
+8,7,00,Largura do cabeçalho na tela ultra-wide dependia de medição do dono,já resolvida,src/styles/lmsFont.css .lms-page max-width 1376px; adminHeader.browser.mjs passa,
+8,7,00,Menu Área ou Perfil pode ficar atrás do dock em tela baixa,não vale corrigir,"medido no Chrome com a lista de cursos vazia: a última opção fica sob o dock aberto em 1280x600, 1280x500 e 360x640; só o administrador vê o dock, e recolher a barra libera no computador",Manter.
+8,7,00,"Relatório de diagnóstico com números de linha errados (25 linhas, e não 31)",não vale corrigir,só no relatório; a correção das cores não dependia do número,Nada a fazer.
+8,7,00,"Cartões da Conta mediam até 468 px, e não 420",já resolvida,"estilo accountCard removido (linha da onda 5, Bloco 12); accountAccordion.browser.mjs passa",
+8,7,00,"Diagnóstico listou textos abaixo de 15 px, e parte continua",precisa de você,"grep de font-size em src/: admin.css, theme.js, CourseComments.jsx, RolePage.css, InfoHint.jsx, Footer.jsx, RegisterPage.jsx e EnvironmentChooser.css","Recomendo subir para 15 px numa mudança visual própria, começando pelas telas do aluno."
+8,6,02,"migrate_c1_02.py recusa o banco local, e a ordem pedida pela fase não foi seguida",não vale corrigir,migrações fora do escopo; _plan/Implementacao/Bloco_X/pendencias_vps.md manda rodar a C1-02 uma vez só,Não repetir a C1-02.
+8,6,02,A carga local aceita qualquer arquivo SQLite em --database,não vale corrigir,backend/load_catalog_json_local.py assert_local_sqlite; o cabeçalho do script diz que não é o caminho de produção,Não rodar esse script na VPS; lá vale o import_catalog_json.py.
+8,6,02,Backup idêntico ao banco imediatamente antes da escrita não é verificável,não vale corrigir,o estado anterior não existe mais; o banco local já recebeu cargas posteriores,Nada a fazer.
+8,6,02,Login com conta real na API do dono e conferência visual do catálogo carregado não feitos,só dá para conferir na mão,sem senha da conta real,"Entrar com a sua conta e olhar Cursos, Trilhas e Início."
+8,6,02,Os 20 cursos demonstrativos ocupavam as primeiras telas,já resolvida,"leitura mode=ro de .venv-c001/local-dev.db: 103 cursos, nenhum demo-*",
+8,6,01/02,Ferramentas codex e chatgpt aparecem com o mesmo nome ChatGPT,precisa de você,leitura mode=ro de .venv-c001/local-dev.db: os dois códigos se chamam ChatGPT,Recomendo renomear codex para Codex no JSON e no banco.
+8,6,01/02,claude-code com dois nomes (Claude Code e Claude) e ferramentas sem slug,já resolvida,"TOOL_NAMES em backend/load_catalog_json_local.py, tools.has_slug; no banco local claude-code é Claude Code",
+8,6,01,Logos de área e de perfil e o idioma dos cursos ficaram sem carregar,precisa de você,docs/CONTRATO_DADOS_CATALOGO.md seções 2.1 e 2.3: sem coluna; as imagens não estão no repositório,Recomendo não carregar até as imagens existirem e o idioma ser corrigido nos JSONs.
+8,6,01/02,"Perguntas do diagnóstico sobre código do curso, curso sem lms_slug, códigos codificados de evento e campo access",já resolvida,docs/CONTRATO_DADOS_CATALOGO.md (aprovado) e backend/import_catalog_json.py: código gerado do título e access do arquivo; test_import_catalog_json.py,
+8,6,01/02,"Cursos planejados, descrições, tema, competências, capítulos e cursos de evento ficavam fora da carga",já resolvida,backend/import_catalog_json.py grava todos; banco local com 265 cursos planejados e 91 descrições,
+8,6,01,Se a recarga dos JSONs pode sobrescrever o que foi editado na aplicação,já resolvida,"contrato aprovado e docstring de backend/import_catalog_json.py: campos de sistema não mudam; o que resta está na linha da onda 3 (Bloco 23, Fase 12)",
+8,6,01,Duração em minutos vira horas inteiras e perde as frações,não vale corrigir,backend/load_catalog_json_local.py _duration_hours; guardar minutos pede coluna e migração,Manter horas inteiras.
+8,6,02,"Curso sem pacote marcado como em breve aparece igual aos outros, sem aviso",precisa de você,src/ não lê catalog_status; no banco local há curso coming_soon publicado,"Recomendo um selo ""Em breve"" no cartão, ou manter o curso como pendente até ter pacote."
+8,6,01,"O importador antigo (C1) recusa os três JSONs, conferido só por leitura",já resolvida,backend/import_catalog_json.py lê os JSONs como estão; o C1 não é mais o caminho (test_import_catalog_json.py),
+8,6,01,Riscos do banco local sem area_id e das trilhas sem área,já resolvida,"leitura mode=ro de .venv-c001/local-dev.db: 54 trilhas, nenhuma sem area_id",
+8,6,01,Banco de produção não consultado; não se sabe que cursos já existem lá,só dá para conferir na mão,sem acesso à produção,"Quando for publicar, rodar a prévia do importador sobre uma cópia do banco (VPS: ver Bloco X)."
+8,6,01,Seção de impacto nas fases ficou genérica porque duas fases não foram lidas,já resolvida,"commits f5ddee0 (Bloco 08) e 74fdb21 (Bloco 09); _plan/Verificacao/Bloco_08/Fase_03.md e _plan/Verificacao/Bloco_09/Fase_02.md, das duas fases que não tinham sido lidas",
+8,6,01,Processo: leitura de outra fase e edição do painel declaradas no relatório,não vale corrigir,sem efeito no código,Nada a fazer.
+8,5,08,"Sem a migração da área das trilhas, /tracks e /courses/public quebram",já resolvida,"_plan/Implementacao/Bloco_X/pendencias_vps.md, linha do Bloco 05 (migrar antes de publicar)",
+8,5,08,Reexecutar a C1-02 depois da migração acusa esquema incompatível,não vale corrigir,migrações fora do escopo; pendencias_vps.md avisa que repetida ela recusa o banco,Não repetir a C1-02.
+8,5,08,Curso em trilha com área inativa ou vazia fica sem área,não vale corrigir,backend/catalog_utils.py load_track_labels_for_courses; é a regra declarada (a trilha substitui),Manter.
+8,5,08,GET /catalog/filters devolve área nula no perfil de área inativa,não vale corrigir,backend/routes/catalog.py; test_track_area_filters.py,Manter.
+8,5,08,Migração da área não conferida contra os dados reais nem em PostgreSQL,só dá para conferir na mão,no banco local as 54 trilhas têm área; o projeto usa SQLite,"Na publicação, conferir o campo unmatched da migração (VPS: ver Bloco X)."
+8,5,08,models.py teve o fim de linha normalizado sem o relatório dizer,não vale corrigir,"backend/models.py hoje é todo CRLF, sem mistura",Nada a fazer.
+8,5,07,Testes da quebra de título dependiam de um protótipo que o git ignorava,já resolvida,"git ls-files mostra catalogo.html versionado; node --test tests/frontend/titleBreak.test.mjs: 14 passam, 0 pulados",
+8,5,07,"Exemplo do teste de balanceamento não é o cartão T5 do dono, e a fase não dizia o número de trilhas",não vale corrigir,tests/frontend/titleBreak.test.mjs usa o mesmo caminho de código,Nada a fazer.
+8,5,07,Quebra de título ainda sem uso no cartão,já resolvida,src/components/catalog/CatalogTitle.jsx usa breakTitle nos dois cartões,
+8,5,06,Troca de ambiente com o App real estando na aba Trilhas não verificável,já resolvida,"src/pages/Dashboard.jsx volta ao Início em evento; dashboardTrilhas.test.mjs ""evento: ... cai no início""",
+8,5,05/06,"Fundo cinza também na aba Cursos e no evento, contra o texto da fase",já resolvida,"src/styles/theme.js pageBackground: fundo único #F2F2F2 em todas as abas (Bloco 07, Fase 04)",
+8,5,06,Trilha sem área usa a primeira de areas como provisório,não vale corrigir,src/pages/Dashboard.jsx renderTrackCard; inofensivo: a API manda area e areas vem vazia no banco local,Tirar junto com a próxima mexida no cartão.
+8,5,05,"Em evento os menus Área e Perfil listam todas as opções do IAClube, com contagem 0",precisa de você,src/components/catalog/CatalogFilters.jsx lista toda opção de GET /catalog/filters,Recomendo esconder em evento as opções com contagem 0.
+8,5,04,"Pontos do caminho da trilha são brancos, e o protótipo usava amarelo",precisa de você,src/components/catalog/catalog.css .catalog-path-dot,"Recomendo usar o amarelo do tema, como no protótipo."
+8,5,04,"Abrir e fechar os menus, foco, Esc, clique fora e capa que falha só lidos no código",já resolvida,"sonda no Chrome com switch-event.html: capa quebrada vira degradê, Esc e clique fora fecham o menu; catalog e catalogPreference .browser.mjs passam",
+8,5,04/05/06,"Grade, menus, busca e fidelidade ao protótipo não vistos com dados reais",só dá para conferir na mão,testes de navegador com API fictícia no Chrome,"Depois de publicar, comparar Cursos e Trilhas com o protótipo."
+8,5,04,"Teste de outra área alterado fora do ""Pode mexer""",não vale corrigir,tests/frontend/dashboardTrilhas.test.mjs; necessário para o contrato novo,Nada a fazer.
+8,5,04,Classes de CSS sem uso mantidas (.catalog-search antiga e .catalog-notice),não vale corrigir,"src/components/catalog/catalog.css; sem efeito na tela, como a linha da onda 7 sobre .catalog-notice",Manter até uma limpeza de código.
+8,5,04/05,Cartões de trilha usavam o cartão de curso e passavam etiquetas ignoradas,já resolvida,src/pages/Dashboard.jsx renderTrackCard usa CatalogTrackCard; nenhum CatalogCard recebe label ou tags,
+8,5,02,Ferramenta em texto saía com espaços nas pontas na lista de cursos,corrigida,"backend/routes/courses.py list_public_courses; test_public_courses_catalog, curso ""pontas"" (falha sem a correção)",
+8,5,02,Curso ligado só a ferramenta inativa mostra o texto antigo de Course.tool,não vale corrigir,backend/routes/courses.py; comportamento coberto em test_public_courses_catalog,Manter.
+8,5,02/03,Rotas não testadas em PostgreSQL nem na API publicada,só dá para conferir na mão,o projeto usa SQLite; a publicação está na lista do Bloco X,"Na publicação, abrir Cursos e Trilhas com um aluno (VPS: ver Bloco X)."
+8,5,02/03,"O commit das Fases 02 e 03 mistura arquivos das duas, e o campo area faltava",não vale corrigir,histórico; o campo area existe desde a Fase 08 (backend/routes/tracks.py),Nada a fazer.
+9,4,05,Fluxo da bolinha no App real só conferido por leitura (B04-P08),já resolvida,"src/App.jsx e src/pages/LoginPage.jsx; sonda temporária fora do repositório, App e API reais com banco descartável: do link do evento ao IAClube sem recarregar, e sem a lista de ambientes o login abre sem bolinha e sem erro",
+9,4,05,key por ambiente em LoginPage e exports extras não estavam no pedido (B04-P09),não vale corrigir,src/pages/LoginPage.jsx; a sonda confirmou os campos limpos ao trocar de ambiente,Manter.
+9,4,05,Recarregar depois de escolher o IAClube a partir de um evento volta à escolha de ambiente,não vale corrigir,comportamento aceito no plano do Bloco 04,Manter.
+9,4,05,A bolinha aparece atrasada se a lista pública demora e não há nova tentativa se ela falha,não vale corrigir,src/App.jsx; aceito no plano do Bloco 04,Manter.
+9,4,05,"Teste de Node oscilou uma vez, com aviso de porta 24678 em uso (B04-P11)",não vale corrigir,node --test tests/frontend/*.test.mjs três vezes: 740/740 em todas; o aviso de porta segue aparecendo,"Só se a falha voltar, desligar HMR e observador de arquivos nos servidores de teste."
+9,4,03/05,Fixture do login usava fonte serifada e tinha alteração fora do relato (B04-P13),corrigida,tests/frontend/fixtures/login.jsx importa lmsFont.css; loginPage.browser.mjs exige Montserrat (falha sem o import),
+9,4,04,Envio de Nova senha e de Confirmar e-mail nunca exercitado em navegador (B04-P04),corrigida,"tests/frontend/loginPage.browser.mjs (16/16 PASS) confere o token enviado; sonda temporária fora do repositório, App e API reais com banco descartável aceitou os dois links",
+9,4,04,"Texto ""Escolha uma nova senha para entrar."" criado pelo implementador (B04-P05)",precisa de você,"src/pages/LoginPage.jsx, SCREENS.reset.text",Recomendo manter o texto como está.
+9,4,04,Confirmação de e-mail com senha mostra duas frases que pedem a mesma senha (B04-P06),precisa de você,"sonda temporária fora do repositório, App e API reais com banco descartável: ""Defina uma senha para concluir a confirmação."" e ""Defina uma nova senha de pelo menos 6 caracteres para ativar a conta.""","Recomendo deixar só a frase da API, que já diz o tamanho mínimo da senha."
+9,4,03,Falha de rede também destaca os campos em vermelho (B04-P07),precisa de você,src/pages/LoginPage.jsx: loginFieldsInvalid vale para qualquer kind,Recomendo destacar os campos só quando o erro for de e-mail ou senha.
+9,4,03,Tremor do erro e prefers-reduced-motion do login só lidos no CSS (B04-P03),corrigida,"tests/frontend/loginPage.browser.mjs: animação login-shake, e none com redução de movimento",
+9,4,03,Ruído de fim de linha (CRLF/LF) no login (B04-P10),não vale corrigir,git diff --numstat desta onda não mostra arquivo reescrito por inteiro,Manter; regra de fim de linha fica para quando incomodar.
+9,4,03/04/05,Bloco não publicado; falta o upload manual do frontend (B04-P01),só dá para conferir na mão,AGENTS.md: o upload na Hostinger é manual,Enviar dist/assets e depois dist/index.html e abrir o login publicado.
+9,4,03/04/05,"Conferência visual contra o protótipo e o Figma, inclusive Nova senha e Reenviar, nunca feita (B04-P02)",só dá para conferir na mão,depende de olhar as telas ao lado do desenho,"Abrir Entrar, Nova senha, Recuperar e Reenviar em um ambiente claro e outro escuro."
+9,4,02,contrastRatio não trata cor inválida,não vale corrigir,os chamadores de src/utils já entregam cor válida,Nada a fazer.
+9,4,01,Aviso no admin ao salvar cor ainda sem decisão em decisao.md (B04-P12),precisa de você,"_plan/Implementacao/Bloco_04/decisao.md, itens marcados como pendentes","Recomendo não criar o aviso, porque o login já se ajusta a qualquer cor."
+9,4,01,Fase_01.md descreve um texto de janela desatualizado (B04-P12),não vale corrigir,_plan/Implementacao/Bloco_04/Fase_01.md é registro histórico e está fora do escopo,Nada a fazer.
+9,3,03,Regressão completa não executada e appHistory.browser.mjs fora dela; a contagem de courseCode no roteiro está velha (B03-P04),precisa de você,"tools/run_regressions.py: BROWSER_CASES espera 10 cenários de courseCode e o teste tem 17, então o roteiro acusa falha; appHistory passa 7/7 rodado à parte; tools/ está fora do escopo",Recomendo autorizar uma fase que inclua os testes novos em tools/run_regressions.py e acerte courseCode para 17.
+9,3,03,"courseCode.browser falhava em ""Inscrever"" (B03-P05)",já resolvida,tests/frontend/courseCode.browser.mjs: 17/17 PASS,
+9,3,03,"SCORM real, produção e Safari não testados com o Voltar do navegador (B03-P10)",só dá para conferir na mão,só há pacotes fictícios aqui,"Abrir um curso publicado, navegar e usar o Voltar no computador e no Safari."
+9,3,03,Sair pelo cabeçalho do curso mantinha a entrada de trilha no histórico,já resolvida,src/utils/appHistory.js shouldForgetTrack; tests/frontend/trackExit.browser.mjs 6/6,
+9,3,03,Corrida do history.back() ao sair,não vale corrigir,sem falha em appHistory.browser.mjs (7/7),Nada a fazer.
+9,3,03,"Depois de F5 no curso, o primeiro Voltar não muda de tela",não vale corrigir,comportamento aceito no Bloco 03,Manter.
+9,3,03,"Depois de trocar de ambiente, o Voltar mostra o endereço antigo com os dados do ambiente novo",precisa de você,src/utils/switchEvent.js usa pushState na troca,Recomendo trocar a entrada atual (replaceState) em vez de criar outra na troca de ambiente.
+9,3,03,Cursos de demonstração locais apontam para public/scorm/demo inexistente e o banco local não tem c1_schema_migrations,não vale corrigir,"só afeta o banco local, que não se altera aqui",Nada a fazer.
+9,3,02,Cabeçalho sobre o iframe SCORM nos três modos não visto rodando (B03-P02),já resolvida,scormIsolation 12/12 e scormGateway 10/10 (saem do curso pelo menu) e playerHeader.browser.mjs 4/4 (modo antigo),
+9,3,02,Testes de navegador SCORM ajustados mas nunca executados (B03-P03),já resolvida,run_regressions.browser_suite: scormIsolation 12/12 e scormGateway 10/10,
+9,3,02,Esc com o foco dentro do iframe do curso não fecharia o menu,já resolvida,tests/frontend/playerHeader.browser.mjs: abrir o menu tira o foco do iframe e Esc ou o fundo fecham,
+9,3,02/03,Saída do curso pelo cabeçalho e logout sem teste de navegador (B03-P06),já resolvida,"tests/frontend/journeyScreen.browser.mjs (21/21) e trackExit.browser.mjs (6/6, leaveByPlayer)",
+9,3,01/02,"prefers-reduced-motion, dica de primeira vez e PlayerHeader sem teste (B03-P07)",corrigida,tests/frontend/playerHeader.browser.mjs: 4/4 PASS,
+9,3,02,Dica de primeira vez é gasta mesmo sem o curso ter carregado ou antes dos 3 s (B03-P08),precisa de você,src/components/PlayerHeader.jsx: markPlayerHintSeen ao montar a dica,Recomendo marcar a dica como vista só quando o curso tiver carregado.
+9,3,02,Extrações em App.jsx fora do trecho do player (B03-P11),não vale corrigir,logout e dashboardTab seguem em uso; lint sem erros,Manter.
+9,3,02,"Depois de mudança no player, a gravação do progresso não tinha sido conferida",já resolvida,scormIsolation 12/12 e scormGateway 10/10,
+9,3,02,"Manual ainda falava no botão ""Voltar para cursos""",já resolvida,grep em src/ e docs/: só há um comentário nos testes scorm*.browser.mjs,
+9,3,01/02,"PlayerHeader.css fora da lista de escopo, arquivos em LF, rótulo ""Cursos"", fallback de inert e duração da dica em dois lugares",não vale corrigir,sem efeito visível; playerHeader.browser.mjs passa,Manter.
+9,3,01/02/03,Publicação do frontend não feita (B03-P01),só dá para conferir na mão,AGENTS.md: o upload na Hostinger é manual,Enviar dist/assets e depois dist/index.html.
+9,3,01,Conferência visual contra o Figma 1539:318 e telas estreitas (B03-P09),só dá para conferir na mão,depende de olhar a tela ao lado do desenho,"Abrir um curso no celular e conferir alça, menu e dica."
+9,2,08,Cursos e eventos reais (logo_url e item_name) vindos da API não conferidos,já resolvida,"src/utils/switchEvent.js e src/App.jsx; sonda temporária fora do repositório, App e API reais com banco descartável: logo, cor e módulo do evento aparecem, também depois de F5",
+9,2,06/07/08,"Horas do cartão de Meus itens são o tempo da última sessão, não o total (B02-P24)",precisa de você,src/pages/Dashboard.jsx formatHours(progress?.total_session_time); backend/routes/sessions.py usa latest_session,"Recomendo mostrar o tempo total estudado, somando as sessões num campo novo."
+9,2,06,Backend da Fase 06 pode não estar no ar (B02-P20),só dá para conferir na mão,VPS: ver Bloco X,"Depois de publicar, conferir nota e último acesso na home (VPS: ver Bloco X)."
+9,2,03/05,"Frontend sem upload manual comprovado, inclusive icon-iaclube.png (B02-P03 e B02-P21)",só dá para conferir na mão,AGENTS.md: o upload na Hostinger é manual,"Enviar dist/assets, dist/index.html e icon-iaclube.svg e logo-iaclube.svg (raiz do public_html) e conferir o ícone na tela de escolha."
+9,2,05,Tela de escolha depende de GET /environments e da migração no ar (B02-P22),só dá para conferir na mão,VPS: ver Bloco X,"Depois de publicar, abrir a raiz sem sessão e conferir os ambientes (VPS: ver Bloco X)."
+9,2,06,"Horas de ""Outros cursos"" sempre 0h (B02-P23)",já resolvida,src/components/home/HomeIAClube.jsx e HomeEvento.jsx não mostram horas; HomeCourseCard.jsx não é importado,
+9,2,06/07,Estado vazio e esqueleto piscando na primeira carga (B02-P25),já resolvida,src/pages/Dashboard.jsx eventHomeLoading = coursesLoading || progressLoadedFor !== safeCourses; homeEvento.browser.mjs 25/25,
+9,2,06,Carga de progresso sem cancelamento e sem checar erro HTTP (B02-P26),corrigida,src/pages/Dashboard.jsx loadProgress; tests/frontend/switchEvent.browser.mjs: progresso atrasado e falha em um curso (falham sem a correção),
+9,2,06,Progresso dos cursos é pedido em série (B02-P26),não vale corrigir,src/pages/Dashboard.jsx loadProgress,Só mudar se a home ficar lenta com muitos cursos.
+9,2,07,Paleta global de theme.js trocada para as cores do Figma sem decisão (B02-P27),já resolvida,virou a cor padrão da marca: src/styles/lmsFont.css e tests/frontend/lmsColors.test.mjs root_define_as_cores_padrao_da_marca,
+9,2,07/09,"Conferência visual contra o Figma, telas 1, 3 e 9, e de acessibilidade (B02-P28)",só dá para conferir na mão,depende de olhar as telas ao lado do desenho,Conferir escolha de ambiente e as duas homes no computador e no celular.
+9,2,07,Azul antigo #152A47 fixo fora do tema (B02-P29),precisa de você,"EnvironmentSwitcher.css, CourseComments.jsx, OfflineBanner.jsx e PlayerHeader.css; o rodapé é azul próprio de propósito (lmsColors.test.mjs)",Recomendo trocar esses azuis por var(--lms-navy) e manter o do rodapé.
+9,2,06,Nota do cartão de evento mostra uma casa com ponto e supõe escala de 0 a 100 (B02-P30),precisa de você,"src/utils/homeEvent.js formatScore (""85.5/100"")",Recomendo mostrar a casa decimal com vírgula.
+9,2,06/08,Horas apareciam no cartão de evento com show_progress falso (B02-P31),já resolvida,src/components/home/HomeEvento.jsx não passa horas ao cartão; Dashboard.jsx só as mostra com showProgress; homeEvento.browser.mjs 25/25,
+9,2,05,Retorno da Fase 05 diz 20 testes (são 19) e linhas peer no lock (B02-P32),não vale corrigir,registro histórico em _plan/; lint e build passam,Nada a fazer.
+9,2,08,Logo de evento clara ou branca some no topo claro (B02-P33),precisa de você,src/styles/lmsFont.css .lms-nav--event: a barra do evento é branca; depende da imagem de cada evento,Recomendo avisar na janela do evento para usar a versão escura da logo.
+9,2,06,max() da última sessão compara None quando as duas datas faltam (B02-P34),corrigida,backend/routes/sessions.py recency; test_progress_fields.test_sessao_sem_nenhuma_data_nao_derruba_o_progresso,
+9,2,05,Troca de ambiente do admin na aba Início sem teste,já resolvida,tests/frontend/switchEvent.browser.mjs 6/6,
+9,2,05,Medidas das pílulas do menu não conferidas,já resolvida,menu substituído pelo atual (Navbar e lms-nav); homeEvento.browser.mjs e homeIAClube.browser.mjs passam,
+9,2,05/07,"Arquivos extras no escopo, fim de linha misturado e utcnow nos testes",não vale corrigir,sem efeito para o usuário; 990 testes OK,Manter.
+9,2,01,Banco local sem a migração de identidade do evento,já resolvida,_plan/Verificacao/Bloco_03 (F3): banco local em dia,
+9,2,01/02,Esquemas não aceitavam os campos novos do evento,já resolvida,backend/schemas.py aceita os campos; test_event_fields.py e test_event_images.py passam,
+9,2,01,Migração migrate_add_event_branding.py nunca rodou em PostgreSQL nem em produção (B02-P01),só dá para conferir na mão,_plan/Implementacao/Bloco_X/pendencias_vps.md,Rodar na publicação (VPS: ver Bloco X).
+9,2,01/02/04,Backend do bloco sem deploy comprovado e FTP_PASSWORD na VPS (B02-P02),só dá para conferir na mão,_plan/Implementacao/Bloco_X/pendencias_vps.md,Tratar na publicação (VPS: ver Bloco X).
+9,2,02/03,PUT /events com slug vazio acusava endereço em uso (B02-P04),já resolvida,backend/routes/events.py duplicate = slug and ...; test_event_fields.EventAddressTests,
+9,2,02,Envio real por FTP nunca testado (B02-P05),só dá para conferir na mão,os testes usam FTP falso,Enviar um ícone pela janela do evento em produção e abrir o link.
+9,2,02,Conexão FTP ficava aberta quando o envio falhava (B02-P05),corrigida,backend/event_images.py ftp_upload; test_event_images.FtpUploadTests.test_falha_no_envio_fecha_a_conexao,
+9,2,02,Imagens vão por FTP sem TLS (B02-P05),precisa de você,backend/routes/events.py FTP_TLS = False,Recomendo ligar FTP_TLS depois de testar que o servidor da Hostinger aceita o envio com TLS.
+9,2,02,Mensagem de erro do envio repassa o texto da exceção (B02-P05),precisa de você,backend/routes/events.py _host_upload,"Recomendo mostrar só ""Não foi possível enviar a imagem"" e registrar o detalhe no log."
+9,2,02,Uma falha intermitente não identificada na suíte (B02-P06),não vale corrigir,python -m unittest discover -s tests: 990 OK,Investigar só se voltar.
+9,2,02,Evento antigo com logo relativa não salva até trocar o link (B02-P07),precisa de você,src/components/admin/eventRules.js eventRefusal valida o link em toda gravação; o banco local não tem caso,"Recomendo conferir na produção se há evento assim e, se houver, trocar o link pela janela do evento."
+9,2,02,Tipo da imagem conferido só pelo Content-Type e SVG com script (B02-P08),não vale corrigir,backend/event_images.py: SVG só o mestre envia (SVG_ONLY_MASTER),Manter.
+9,2,03,Criar evento com erro 422/401 limpava o formulário (B02-P09),já resolvida,src/components/admin/adminRequest.js trata !response.ok; adminEventos.browser.mjs 10/10,
+9,2,02,Imagens antigas ficam órfãs no servidor FTP (B02-P10),não vale corrigir,backend/event_images.py,Limpar à mão se o espaço apertar.
+9,2,03,"Admin do evento (balão i, campos de imagem) nunca visto em navegador (B02-P11)",só dá para conferir na mão,"adminEventos.browser.mjs 10/10 cobre o comportamento, não o visual",Olhar a janela do evento no computador e no celular.
+9,2,03,"Texto extra ""Enviar arquivo grava na hora..."" sem revisão do dono (B02-P12)",precisa de você,src/components/admin/EventFormWindow.jsx,"Recomendo manter o texto, porque explica quando cada imagem é gravada."
+9,2,03,Esc só fecha o balão de ajuda quando ele tem o foco,não vale corrigir,comportamento aceito; adminEventos.browser.mjs passa,Manter.
+9,2,03,.gitignore com marcadores de conflito (B02-P13),já resolvida,grep de marcadores em .gitignore e README.md: nenhum,
+9,2,03,"README, .gitignore e zLimpar.md alterados fora do escopo (B02-P13)",não vale corrigir,histórico do git,Nada a fazer.
+9,2,01/02,Logos de apoio relativas e students.py com footer_logos vazio (B02-P14),não vale corrigir,"public/footer-*.png são servidos pelo frontend, então o caminho relativo abre; a lista de alunos não usa footer_logos",Manter.
+9,2,02,"Posição concorrente, utcnow, erro com HTTP 200, /environments sem cache e N+1 (B02-P15)",não vale corrigir,backend/routes/events.py; 990 testes OK,Rever só se o volume crescer.
+9,1,02/03,Integração nunca testada contra o backend real (B01-P02),já resolvida,"backend/routes/auth.py e events.py com o App; sonda temporária fora do repositório, App e API reais com banco descartável (node probe.mjs, 11 passos OK): troca de ambiente, F5, cor editada, aluno e links de e-mail",
+9,1,02/03,Logo do evento e F5 em /<slug> não exercitados (B01-P06),já resolvida,"src/App.jsx initializeApp; sonda temporária fora do repositório, App e API reais com banco descartável: logo do evento e F5 em /alpha mantendo a sessão",
+9,1,02/03,Cópia do evento na sessão salva podia ficar com tema e logo velhos (B01-P08),já resolvida,src/utils/switchEvent.js withFreshEvent; tests/frontend/switchEvent.test.mjs; a sonda viu a cor nova ao voltar do painel,
+9,1,03,"Botão ""Visualizar ambiente"" usa a versão anterior do evento durante o recarregamento (B01-P07)",não vale corrigir,"janela de instantes, sem dano",Manter.
+9,1,02,Resposta atrasada de cursos podia misturar ambientes (B01-P03),corrigida,src/App.jsx loadCourses (coursesRequestRef); tests/frontend/switchEvent.browser.mjs: lista atrasada (falha sem a correção),
+9,1,02,Admin que abre /<slug> com sessão de outro ambiente cai no login (B01-P04),precisa de você,src/App.jsx initializeApp compara student.event.id; confirmado pela sonda,"Recomendo que o admin troque direto para o ambiente do endereço, sem novo login."
+9,1,01,Evento arquivado com active=True sem teste próprio (B01-P05),corrigida,"backend/tests/test_admin_switch_event.py, evento ""arquivado-ativo"" (falha sem a checagem de archived_at)",
+9,1,01/02,Ruído de fim de linha e diffs misturados entre fases (B01-P09),não vale corrigir,histórico do git,Nada a fazer.
+9,1,01/02/03,Rota e frontend sem publicação em produção (B01-P01),só dá para conferir na mão,VPS: ver Bloco X; o upload do frontend é manual,Publicar e testar a troca de ambiente com o admin (VPS: ver Bloco X).
+9,1,01/02/03,"Testes com Python diferente do de referência, inconsistências nos relatos, pastas vazias em dist e manual não mantido (B01-P10)",não vale corrigir,python -m unittest discover -s tests: 990 OK,Nada a fazer.

@@ -11,18 +11,6 @@
   margin-bottom: 20px;
 }
 
-.journey-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
-.journey-error .catalog-button {
-  align-self: auto;
-  margin-top: 0;
-}
-
 .journey-filters {
   display: flex;
   align-items: center;
@@ -68,8 +56,7 @@
 }
 
 .journey-see-all:focus-visible,
-.journey-carousel:focus-visible,
-.journey-error .catalog-button:focus-visible {
+.journey-carousel:focus-visible {
   outline: 3px solid #f6c149;
   outline-offset: 2px;
 }

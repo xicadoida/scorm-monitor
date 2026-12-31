@@ -5,6 +5,7 @@ inscrição é de ``test_enrollment_source``.
 """
 import unittest
 from datetime import datetime
+from unittest import mock
 
 from sqlalchemy import event
 
@@ -20,6 +21,7 @@ from models import (
     TrackFavorite,
     TrackVisit,
 )
+from routes import sessions as session_routes
 from test_reset_course_progress import COPIED, ResetHelpers
 
 STUDENT, COURSE, OTHER_COURSE = "aluno_plataforma", "curso-essentials", "curso-hands-on"
@@ -276,6 +278,24 @@ class AfterUnenrollTests(UnenrollHelpers):
         second = self.start()
         self.assertEqual(self.cancel().status_code, 200)
         self.assertGreater(self.start_after_enrolling(), second)
+
+    def test_cancel_between_the_check_and_the_write_leaves_no_session(self):
+        check = session_routes._denial_for_user
+        cancelled = []
+
+        def cancel_after_the_first_check(*args):
+            denial = check(*args)
+            if not cancelled:
+                cancelled.append(self.cancel().status_code)
+            return denial
+
+        with mock.patch.object(session_routes, "_denial_for_user", cancel_after_the_first_check):
+            response = self.call("POST", "/sessions/start", STUDENT,
+                                 json={"student_id": STUDENT, "course_id": COURSE})
+
+        self.assertEqual(cancelled, [200])
+        self.assertEqual(response.status_code, 403, response.text)
+        self.assertEqual(self.rows(CourseSession, student_id=STUDENT, course_id=COURSE), [])
 
     def start_after_enrolling(self) -> int:
         self.call("POST", f"/students/{STUDENT}/enroll/{COURSE}", STUDENT)

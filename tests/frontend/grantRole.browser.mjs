@@ -175,6 +175,27 @@ try {
   if (shots) await card.screenshot({ path: `${shots}/conceder-recusa.png` })
   console.log('PASS: recusa 409 mostra a mensagem da API e mantém o formulário')
 
+  // ── O que se digita durante a gravação não se perde ─────────────────
+  await role.selectOption('empresa')
+  await event.selectOption('7')
+  await page.evaluate(() => {
+    const real = window.fetch
+    window.fetch = async (resource, options) => {
+      if (options?.method === 'POST' && String(resource).endsWith('/roles')) {
+        await new Promise(resolve => { window.releaseRole = resolve })
+        window.fetch = real
+      }
+      return real(resource, options)
+    }
+  })
+  await person.fill('ALU2')
+  await submit.click()
+  await person.fill('ana@exemplo.invalid')
+  await page.evaluate(() => window.releaseRole())
+  await card.getByRole('status').filter({ hasText: 'Empresa concedido a Bruno Dois.' }).waitFor()
+  assert.equal(await person.inputValue(), 'ana@exemplo.invalid')
+  console.log('PASS: o que se digita durante a gravação continua no formulário')
+
   // ── Largura ─────────────────────────────────────────────────────────
   await role.selectOption('professor')
   await event.selectOption('7')

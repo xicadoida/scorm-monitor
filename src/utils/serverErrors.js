@@ -42,8 +42,8 @@ const KINDS = {
 
 const RETRYABLE_KINDS = ['offline', 'unreachable', 'timeout', 'rate_limit', 'server', 'maintenance']
 
-// Status cujo texto é sempre o do dicionário. Nos 5xx o corpo pode ser página de proxy, rastreio
-// ou texto em inglês; nos demais daqui o texto fixo já diz o que fazer.
+// Status 4xx que ignoram o texto da API: o texto fixo já diz o que fazer. Os 5xx também nunca
+// mostram o corpo (página de proxy, rastreio, texto em inglês), pela regra em `describeFailure`.
 const FIXED_TEXT_STATUSES = [401, 413, 429]
 
 /** Escolhe a linha do dicionário para um status de erro (4xx ou 5xx). */

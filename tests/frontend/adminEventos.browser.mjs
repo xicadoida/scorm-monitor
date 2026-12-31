@@ -215,6 +215,46 @@ try {
   }
   console.log('PASS: cartões, ficha e formulário sem rolagem lateral em 1280, 500 e 375 px')
 
+  // O balão do `i` fica dentro da janela, sem corte nem rolagem lateral.
+  for (const width of [1280, 1024, 500, 375]) {
+    await page.setViewportSize({ width, height: 900 })
+    await openPanel('master')
+    await button('+ Criar evento').click()
+    const hints = dialog.getByRole('button', { name: /^Sobre:/ })
+    await hints.first().waitFor()
+    const count = await hints.count()
+    assert.ok(count >= 3, `dicas em ${width}: ${count}`)
+    for (let index = 0; index < count; index++) {
+      const hint = hints.nth(index)
+      const name = await hint.getAttribute('aria-label')
+      await hint.focus()
+      const outside = await hint.evaluate(node => {
+        const bubble = node.nextElementSibling.getBoundingClientRect()
+        const frame = node.closest('[role=dialog]').getBoundingClientRect()
+        return { left: Math.min(0, bubble.left - frame.left), right: Math.max(0, bubble.right - frame.right), width: bubble.width }
+      })
+      assert.ok(outside.width > 0, `${name} em ${width}: balão fechado`)
+      assert.deepEqual([outside.left, outside.right], [0, 0], `${name} em ${width}: balão fora da janela`)
+      await hint.blur()
+    }
+    await button('Cancelar').click()
+  }
+  console.log('PASS: o balão das dicas fica dentro da janela em 1280, 1024, 500 e 375 px')
+
+  // Esc na dica fecha só o balão; o segundo Esc é o da janela.
+  await openPanel('master')
+  await button('+ Criar evento').click()
+  await page.getByLabel('Nome do evento *').fill('Nome digitado')
+  const hintButton = dialog.getByRole('button', { name: /^Sobre:/ }).first()
+  await hintButton.focus()
+  await page.keyboard.press('Escape')
+  assert.equal(await dialog.count(), 1, 'Esc na dica fechou a janela')
+  assert.equal(await page.getByLabel('Nome do evento *').inputValue(), 'Nome digitado')
+  assert.equal(await hintButton.getAttribute('aria-expanded'), 'false')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached', timeout: 3000 })
+  console.log('PASS: Esc na dica fecha só o balão e mantém o que foi digitado')
+
   await page.setViewportSize({ width: 1280, height: 900 })
   await openPanel('eventAdmin')
   await page.locator('.adm-event').first().click()

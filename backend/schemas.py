@@ -326,6 +326,7 @@ class AttendanceModulePartCreateRequest(BaseModel):
 class AttendanceModulePartUpdateRequest(BaseModel):
     course_code: Optional[str] = None
     label: Optional[str] = None
+    # Enviada nula, apaga a data; fora do corpo, mantém.
     date: Optional[str] = None
     position: Optional[int] = None
     # Enviado como nulo, apaga as horas; fora do corpo, mantém.

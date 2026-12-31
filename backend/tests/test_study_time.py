@@ -340,6 +340,9 @@ class StudyTimeRouteTests(unittest.TestCase):
             {"status": "browsed"},
             {"status": "passed"},
             {"status": "failed", "score_raw": 10},
+            # O SCORM 1.2 reenvia o par ao repetir o resultado: a data fica.
+            {"status": "passed", "completed": True},
+            {"completed": True},
         ):
             with self.subTest(body=body):
                 self.assertEqual(self._result(self._update(session_id, **body)), expected)

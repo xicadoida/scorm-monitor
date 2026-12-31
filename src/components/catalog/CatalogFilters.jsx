@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { EMPTY_CATALOG_FILTERS, chooseArea, chooseProfile, groupProfilesByArea, hasCatalogFilters } from "../../utils/catalogFilters"
-import { choiceLabel } from "../../utils/preferenceChoices"
+import { EMPTY_CATALOG_FILTERS, chooseArea, chooseProfile, hasCatalogFilters } from "../../utils/catalogFilters"
+import { choiceLabel, offeredProfiles } from "../../utils/preferenceChoices"
 import "./catalog.css"
 
 /** Ícone de funil dos menus. */
@@ -152,8 +152,8 @@ function FilterMenu({ label, title, selected, selectedLabel, items, onSelect }) 
  * e a escolha preferida da aba "Conta".
  * Os menus são de escolha única, mas o filtro pode chegar com várias áreas e perfis (a preferência do aluno):
  * o gatilho mostra então "N áreas" / "N perfis", e escolher uma opção troca aquele menu para ela só.
- * O menu Perfil lista os perfis das áreas marcadas (de todas, sem área marcada), agrupados por área quando
- * há mais de uma; escolher uma área mantém só os perfis dela.
+ * O menu Perfil lista os perfis das áreas marcadas (de todas, sem área marcada) e os já marcados de outra
+ * área, agrupados por área quando há mais de uma; escolher uma área mantém só os perfis dela.
  * @param {object} props
  * @param {{areas: Array<{name: string, summary?: string}>, profiles: Array<{name: string, area?: string | null, summary?: string}>}} props.options
  *   opções vindas de `GET /catalog/filters` (o vínculo perfil-área não é inventado aqui)
@@ -179,8 +179,9 @@ export function CatalogFilters({ options, value, onChange, counts, clearable = t
     }))
   ]
 
-  const offered = value.areas.length ? profiles.filter(profile => value.areas.includes(profile.area)) : profiles
-  const onlyArea = value.areas.length === 1 ? value.areas[0] : ""
+  // Os mesmos grupos do menu da Conta: perfil no filtro continua à vista, mesmo sem a área dele marcada.
+  const groups = offeredProfiles(value, profiles)
+  const onlyArea = value.areas.length === 1 && groups.every(group => group.area === value.areas[0]) ? value.areas[0] : ""
   const profileItems = [{ value: "", name: "Todos os perfis", count: counts?.allProfiles }]
   const toItem = (profile, group) => ({
     value: profile.name,
@@ -190,13 +191,10 @@ export function CatalogFilters({ options, value, onChange, counts, clearable = t
     dot: true,
     group
   })
-  if (onlyArea) {
-    offered.forEach(profile => profileItems.push(toItem(profile)))
-  } else {
-    groupProfilesByArea(offered).forEach(({ area, profiles: inArea }) => {
-      inArea.forEach((profile, index) => profileItems.push(toItem(profile, index === 0 ? area ?? "Sem área" : undefined)))
-    })
-  }
+  groups.forEach(({ area, profiles: inArea }) => {
+    inArea.forEach((profile, index) =>
+      profileItems.push(toItem(profile, !onlyArea && index === 0 ? area ?? "Sem área" : undefined)))
+  })
 
   return (
     <>

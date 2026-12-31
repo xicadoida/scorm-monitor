@@ -144,12 +144,14 @@ function EventWindow({ API_URL, access, event, people, courseCount, workload, co
         {event.name}
       </>}
       onClose={onClose}
-      actions={covered && <div className="adm-window-actions">
+      actions={(covered || closed) && <div className="adm-window-actions">
         <ClosedBadge event={event} />
-        <button type="button" ref={pencil} className="adm-icon-btn" aria-label="Editar evento" title="Editar evento"
-          disabled={access.readOnly || closed} onClick={() => { setEditing(true); setArchiving(false) }}>
-          <PencilIcon />
-        </button>
+        {covered && (
+          <button type="button" ref={pencil} className="adm-icon-btn" aria-label="Editar evento" title="Editar evento"
+            disabled={access.readOnly || closed} onClick={() => { setEditing(true); setArchiving(false) }}>
+            <PencilIcon />
+          </button>
+        )}
       </div>}
       footer={<>
         {access.shows.eventLifecycle && (

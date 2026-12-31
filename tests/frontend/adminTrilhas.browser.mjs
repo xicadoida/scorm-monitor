@@ -211,6 +211,20 @@ try {
     await openTracks(`role=${role}&tr=1`)
     await card('T1').waitFor()
     assert.equal(await card('trilha-nova').count(), 0)
+
+    // O código da apagada segue reservado e não chega à tela: recusado, `Gerar código` passa ao próximo.
+    await button('+ Nova trilha').click()
+    await form().getByRole('textbox', { name: 'Nome da trilha *' }).fill('Trilha nova')
+    await form().getByRole('combobox', { name: 'Área de conhecimento *' }).selectOption('juridica')
+    await pick('Perfis da área *', 'Gestor')
+    await pick('Cursos da trilha *', 'Curso de pedidos · C4')
+    await submit('Enviar')
+    await warns('Código de trilha já utilizado')
+    await form().getByRole('button', { name: 'Gerar código' }).click()
+    assert.equal(await form().getByRole('textbox', { name: 'Código *' }).inputValue(), 'trilha-nova-2')
+    await submit('Enviar')
+    await form().waitFor({ state: 'detached' })
+    await card('trilha-nova-2').waitFor()
     assert.deepEqual(await forbidden(), [])
     console.log(`PASS: ${role} cria, edita, reordena e apaga; tudo se mantém depois de recarregar`)
   }
@@ -243,6 +257,7 @@ try {
     await pick('Perfis da área *', 'Gestor')
   }
   await readJson(template)
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('[role=dialog]'))), true, 'o foco saiu da janela ao ler o JSON')
   assert.equal(await form().getByRole('textbox', { name: 'Código *' }).inputValue(), 'X1')
   await fillArea()
   await submit('Enviar')

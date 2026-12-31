@@ -115,7 +115,8 @@ export function buildOtherCourses(environmentCourses, enrolledCodes, limit = HOM
 
 /**
  * Separa "Últimos acessos" no cartão em destaque e nos que vão ao lado.
- * @param {Array} [items] lista já ordenada, o mais recente primeiro
+ * @param {Array} [items] lista já na ordem de `buildLatestAccess` (concluídos no fim); o primeiro
+ *   vira o destaque
  * @param {object | null} [track] última trilha; quando há, ela ocupa o último lugar lateral e sobra
  *   um curso a menos ao lado
  * @returns {{featured: object | null, side: Array}} `featured` é null com a lista vazia; `side` só

@@ -245,7 +245,7 @@ def render(
         top = (
             f'<td align="left" style="padding:24px 32px 0 32px;">'
             f'<img src="{html.escape(logo_src)}" width="200" alt="IAClube" '
-            f'style="display:block;width:200px;height:auto;border:0;"></td>'
+            f'style="display:block;width:100%;max-width:200px;height:auto;border:0;"></td>'
         )
     else:
         top = (
@@ -272,8 +272,12 @@ def render(
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         f'style="background:{email_theme.PAGE_BACKGROUND};"><tr>'
         '<td align="center" style="padding:24px 12px;">'
-        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" '
-        f'style="width:600px;max-width:100%;background:{email_theme.WHITE};'
+        # O cartão encolhe em tela estreita; o Outlook ignora ``max-width`` e usa a tabela
+        # de largura fixa do comentário condicional.
+        '<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" '
+        'border="0"><tr><td><![endif]-->'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+        f'style="width:100%;max-width:600px;background:{email_theme.WHITE};'
         'font-family:Arial,Helvetica,sans-serif;">'
         f'<tr>{top}</tr>'
         '<tr><td style="padding:28px 32px 16px 32px;">'
@@ -291,7 +295,9 @@ def render(
         '<p style="margin:0;font-size:12px;line-height:18px;">'
         f'<a href="{html.escape(optout_link)}" style="color:{email_theme.MUTED_TEXT};">'
         f'{OPTOUT_LABEL}</a></p>'
-        '</td></tr></table></td></tr></table></body></html>'
+        '</td></tr></table>'
+        '<!--[if mso]></td></tr></table><![endif]-->'
+        '</td></tr></table></body></html>'
     )
     text = "\n\n".join((
         _fill(fields["title"], data),

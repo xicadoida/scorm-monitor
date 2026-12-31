@@ -13,7 +13,7 @@ Para quem mantém o LMS: qual mensagem aparece para cada erro, onde aparece, com
    - sem resposta: "sem conexão", "servidor fora do ar" ou "demorou demais".
 4. **Chamadas em segundo plano** não avisam nada (seção 4).
 
-Exceção do `401` no cartão de login, cadastro e recuperação: ali é credencial recusada, então vale o texto da API.
+Exceção do `401` no cartão de login e de recuperação: ali é credencial recusada, então vale o texto da API.
 
 ### Formas de mostrar
 
@@ -62,7 +62,7 @@ Notas:
 | Situação | Mensagem | Onde aparece | De onde vem |
 |---|---|---|---|
 | Navegador sem internet | Sem conexão com a internet. Algumas ações não vão funcionar até a conexão voltar. | faixa no topo, em todas as telas | navegador |
-| E-mail ou senha errados | Credenciais invalidas. | cartão de login | API (`401`) |
+| E-mail ou senha errados | Credenciais inválidas. | cartão de login | API (`401`) |
 | Endereço que a API não tem | Endereço não encontrado. | como `404` | API |
 | Método que o endereço não aceita | Esta ação não é permitida neste endereço. | como `400` | API (`405`) |
 | Erro da API sem texto próprio | Não foi possível concluir o pedido. | conforme o status | API |
@@ -174,9 +174,9 @@ Falham sem aviso, de propósito. A tela segue com o que tem.
 
 ## 5. Onde acrescentar ou mudar um texto
 
-1. **No frontend, um lugar só:** `ERROR_TEXTS`, em [serverErrors.js](../src/utils/serverErrors.js). Status novo também precisa de entrada em `KINDS`; categoria nova que valha "Tentar de novo" entra em `RETRYABLE_KINDS`.
+1. **No frontend, os textos das situações de erro ficam em um lugar só:** `ERROR_TEXTS`, em [serverErrors.js](../src/utils/serverErrors.js). A faixa "sem conexão", os avisos parciais e "Trilha não encontrada." ficam nos próprios componentes. Status novo também precisa de entrada em `KINDS`; categoria nova que valha "Tentar de novo" entra em `RETRYABLE_KINDS`.
 2. **Página estática:** [public/erro.html](../public/erro.html) é autônoma e tem uma cópia dos textos de `403`, `404`, `500` e `503` (objeto `TEXTOS` e, para o `404`, o HTML inicial). [errorPages.test.mjs](../tests/frontend/errorPages.test.mjs) falha se ficarem diferentes. Código novo na página pede também `public/erros/<código>.html`, a linha `ErrorDocument` no `.htaccess` e a lista `CODES` do teste.
-3. **API:** [error_responses.py](../backend/error_responses.py) tem textos próprios. Os de `500` e `422` repetem os do frontend: mude os dois juntos. Nenhum teste compara um lado com o outro.
+3. **API:** [error_responses.py](../backend/error_responses.py) tem textos próprios. Os de `500` e `422` repetem os do frontend: mude os dois juntos ([serverErrors.test.mjs](../tests/frontend/serverErrors.test.mjs) falha se ficarem diferentes).
 4. Atualize este catálogo.
 
 ## 6. O que não é tratado aqui

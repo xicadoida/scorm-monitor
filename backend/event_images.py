@@ -99,13 +99,17 @@ def ftp_upload(*, host, port, tls, user, password, directory, filename, data: by
     """
 
     ftp = ftplib.FTP_TLS(context=ssl.create_default_context()) if tls else ftplib.FTP()
-    ftp.connect(host, port, timeout=15)
-    ftp.login(user, password)
-    if tls:
-        ftp.prot_p()
     try:
-        ftp.mkd(directory)
-    except ftplib.error_perm:
-        pass
-    ftp.storbinary(f"STOR {directory}/{filename}", BytesIO(data))
-    ftp.quit()
+        ftp.connect(host, port, timeout=15)
+        ftp.login(user, password)
+        if tls:
+            ftp.prot_p()
+        try:
+            ftp.mkd(directory)
+        except ftplib.error_perm:
+            pass
+        ftp.storbinary(f"STOR {directory}/{filename}", BytesIO(data))
+        ftp.quit()
+    finally:
+        # Numa falha no meio não há ``quit``: sem isto a conexão ficaria aberta.
+        ftp.close()

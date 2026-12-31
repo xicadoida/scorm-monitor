@@ -110,10 +110,13 @@ def _event_code_refusal(db, code, event_id=None):
         return None
     if len(code) > Event.code.type.length:
         return EVENT_CODE_TOO_LONG
-    query = db.query(Event.id).filter(func.lower(Event.code) == func.lower(code))
+    # Em Python: o ``lower`` do SQLite não muda letra acentuada.
+    query = db.query(Event.code).filter(Event.code.isnot(None))
     if event_id is not None:
         query = query.filter(Event.id != event_id)
-    return EVENT_CODE_IN_USE if query.first() else None
+    wanted = code.casefold()
+    taken = any(other.casefold() == wanted for (other,) in query)
+    return EVENT_CODE_IN_USE if taken else None
 
 
 def store_image(filename, data):
@@ -327,7 +330,8 @@ def update_event(event_id: int, data: EventUpdateRequest, scope: Scope = Depends
 
     if data.slug is not None:
         slug = _normalize_slug(data.slug)
-        duplicate = db.query(Event).filter(Event.slug == slug, Event.id != event_id).first()
+        # Sem endereço não há o que repetir.
+        duplicate = slug and db.query(Event).filter(Event.slug == slug, Event.id != event_id).first()
         if duplicate:
             db.close()
             return {"success": False, "message": "Esse endereço do evento já está em uso."}

@@ -97,7 +97,7 @@ test('busca acha aluno, curso e trilha pelo nome, sem acento, e diz a aba', () =
   }
   assert.deepEqual(searchPanel('silva', lists).map(item => [item.label, item.tab]), [['Aluno: João Sílva', 'alunos']])
   assert.deepEqual(searchPanel('etica', lists).map(item => [item.label, item.tab]), [
-    ['Curso: Ética com IA', 'cursos'], ['Curso: Ética antiga (arquivado)', 'cursos'], ['Trilha: Trilha da Ética', 'cursos'],
+    ['Curso: Ética com IA', 'cursos'], ['Curso: Ética antiga (arquivado)', 'cursos'], ['Trilha: Trilha da Ética', 'trilhas'],
   ])
   assert.deepEqual(searchPanel('  ', lists), [])
   assert.deepEqual(searchPanel('xyz', { ...lists, tracks: null }), [])

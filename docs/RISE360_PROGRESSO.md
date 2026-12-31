@@ -6,7 +6,7 @@ O que os pacotes Rise 360 do projeto gravam no SCORM e como o painel conta a ret
 
 Os pacotes de `public/scorm/` (só leitura) foram abertos no Chrome sem janela (playwright-core), com uma API SCORM falsa na página que registrava cada gravação. Sem banco e sem API do LMS. Pacotes usados: `curso_006` (SCORM 1.2, cinco capítulos e um quiz), `curso_005` (SCORM 1.2, sete capítulos) e `mat1` (SCORM 2004).
 
-As amostras capturadas estão em `backend/tests/fixtures/rise360/amostras.json`. Elas só têm marcas de andamento e o identificador do pacote (`cpv`): nenhum dado de pessoa.
+As amostras capturadas estão em `backend/tests/fixtures/rise360/amostras.json`. Elas têm marcas de andamento e o identificador do pacote (`cpv`); a `quiz_aprovado` guarda também as respostas das atividades, digitadas pelo próprio roteiro de medição (texto e identificadores de alternativas). Nenhum dado de pessoa.
 
 ## O que o pacote grava
 
@@ -55,7 +55,7 @@ A posição é a do pacote, e não a ordem de visita: quem percorre só o capít
 | `quiz_aprovado` | 100 | `passed` | não enviado |
 | `todas_sem_quiz` | 100 | `passed` | não enviado |
 
-**A nota não chega ao LMS nesses dois pacotes**, nem no que tem quiz: ela fica só no `suspend_data` (`s`). O `scormcontent/index.html` dos dois declara `quizId = null`, `completionPercentage = 100` e `reporting = 'passed-incomplete'`, ou seja, o `passed` sai do percentual do curso, e não do quiz. Um pacote publicado para concluir pelo quiz pode se comportar de outro jeito (não medido).
+**Nenhum dos dois pacotes envia a nota (`cmi.core.score.raw`)**, nem o que tem quiz: a nota do pacote fica no `suspend_data` (`s`). O player do LMS calcula a própria nota a partir do resultado de cada pergunta (`cmi.interactions.N.result`, em `src/App.jsx`) e a envia à API. O `scormcontent/index.html` dos dois declara `quizId = null`, `completionPercentage = 100` e `reporting = 'passed-incomplete'`, ou seja, o `passed` sai do percentual do curso, e não do quiz. Um pacote publicado para concluir pelo quiz pode se comportar de outro jeito (não medido).
 
 Para repetir a medição (não usa banco, API nem rede; precisa do `playwright-core`, informado como argumento, em `PLAYWRIGHT_CORE` ou no `node_modules`):
 
@@ -115,4 +115,4 @@ O status não sai do percentual (`journey.course_status`): curso aberto em 0% es
 
 O quiz que o pacote aprovou com nota (`s`) abaixo de `courses.passing_score` perde a parte dele. Como o registro não diz quantas partes o pacote tem, o total é recuperado de `p` e das lições concluídas; com um quiz, a conta é exata até 15 partes.
 
-**Limite:** isso só vale enquanto não há sessão `passed`. Os dois pacotes medidos declaram `passed` sem enviar a nota; neles, o curso que pede mais que a nota do pacote chega a 100 assim mesmo (regra 1).
+**Limite:** isso só vale enquanto não há sessão `passed`. Os dois pacotes medidos declaram `passed` sem enviar a nota, mas o player envia a nota calculada pelas respostas, e a API troca o `passed` por `failed` quando ela fica abaixo de `passing_score`. O curso só chegaria a 100 abaixo da nota com um pacote que declare `passed` sem enviar nem a nota nem o resultado das perguntas.

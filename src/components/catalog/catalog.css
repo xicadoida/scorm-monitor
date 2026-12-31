@@ -392,6 +392,8 @@
   padding: 0 12px;
   gap: 10px;
   overflow: hidden;
+  /* Sem rolagem nem ao focar: com `hidden`, a lupa saía do centro se o foco saísse no meio da abertura. */
+  overflow: clip;
   border: 2px solid var(--lms-navy);
   border-radius: 999px;
   background: #fff;

@@ -103,9 +103,15 @@ try {
 
   await page.getByLabel('Mostrar arquivados', { exact: true }).check()
   await page.getByRole('button', { name: /Curso legado com espaço final/ }).click()
+  // Só o Início pede a retenção: serve de marca de que ele releu os dados, trilhas inclusive.
+  const homeReads = () => page.evaluate(() => window.fixtureRequests.filter(request => request.path.endsWith('/courses/retention')).length)
+  const readsBefore = await homeReads()
   await button('Ativar').click()
   await page.waitForFunction(code => window.fixtureCourses.find(course => course.course_code === code).active, legacyCode)
   passed.push('PASS: ativação usa a mesma rota')
+  // A trilha omite curso inativo: sem reler, o Início listaria o reativado como `sem trilha`.
+  await page.waitForFunction(before => window.fixtureRequests.filter(request => request.path.endsWith('/courses/retention')).length > before, readsBefore, { timeout: 5000 })
+  passed.push('PASS: reativar um curso relê as trilhas do Início')
 
   await open('enroll')
   // O título do cartão é quebrado em linhas: o curso é achado pelo cabeçalho, não pelo texto exato.
@@ -129,6 +135,9 @@ try {
   assert.equal(await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).count(), 0)
   await page.getByLabel('Mostrar arquivados', { exact: true }).check()
   await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).waitFor()
+  // A trilha só devolve curso ativo: o cartão do arquivado não pode afirmar que ele não tem trilha.
+  await page.getByRole('button', { name: /Controle sem espaço/ }).getByText('Trilha fictícia').waitFor()
+  assert.equal(await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).getByText('Sem trilha').count(), 0)
   await page.getByLabel('Mostrar arquivados', { exact: true }).uncheck()
   assert.equal(await page.getByRole('button', { name: /Curso arquivado anteriormente/ }).count(), 0)
   passed.push('PASS: lista padrão esconde arquivados e permite consultar o histórico')
@@ -174,6 +183,10 @@ try {
   // Arquivo fictício: este fixture testa a interface; o validador ZIP real é
   // exercitado pela suíte backend, não por este fetch simulado.
   await page.locator('.adm-window input[type=file]').setInputFiles(zip)
+  await button('Adicionar em lote').click()
+  await button('Cancelar').click()
+  assert.equal(await page.locator('.adm-window input[type=file]').evaluate(input => input.files[0]?.name), zip.name)
+  passed.push('PASS: abrir o lote e desistir não esvazia o campo do arquivo que vai no envio')
   await send()
   await warned('Informe a carga horária ou os capítulos')
   await page.getByPlaceholder('Nome do capítulo').fill('Introdução')
@@ -214,6 +227,7 @@ try {
   await warned('Item 2, chave "slug": é obrigatória.')
   await page.getByLabel('JSON').fill(template)
   await button('Ler JSON e preencher').click()
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('[role=dialog]'))), true, 'o foco saiu da janela ao ler o JSON')
   assert.equal(await page.getByLabel('Nome do curso *').inputValue(), 'Curso de exemplo - Essentials')
   assert.equal(await page.getByText(/^Item 1 de/).count(), 0)
   assert.equal(await page.locator('.adm-window input[type=file]').count(), 0)

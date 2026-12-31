@@ -48,6 +48,8 @@ function AcessosTab({ API_URL, open, access, events, courses }) {
   const [failure, setFailure] = useState(null)
   // Cargos concedidos pelo cartão `Conceder um cargo`: o cartão de pessoas busca a lista de novo.
   const [granted, setGranted] = useState(0)
+  // Cargos mudados pelo cartão de pessoas, que já se recarrega sozinho: só a matriz precisa saber.
+  const [changed, setChanged] = useState(0)
 
   /** Busca os quatro indicadores com os filtros da tela; se um falhar, mantém os números anteriores. */
   async function loadInsights() {
@@ -199,9 +201,10 @@ function AcessosTab({ API_URL, open, access, events, courses }) {
       {access.shows.roles && (
         <GrantRoleForm API_URL={API_URL} events={events} courses={courses} onGranted={() => setGranted(current => current + 1)} />
       )}
-      <RolePermissions API_URL={API_URL} access={access} />
+      <RolePermissions API_URL={API_URL} access={access} peopleVersion={granted + changed} />
       {access.shows.roles && (
-        <PeopleRoles API_URL={API_URL} events={events} courses={courses} version={granted} />
+        <PeopleRoles API_URL={API_URL} events={events} courses={courses} version={granted}
+          onChanged={() => setChanged(current => current + 1)} />
       )}
     </>
   )

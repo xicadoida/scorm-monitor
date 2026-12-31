@@ -3,6 +3,9 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+
 from access_control import MASTER, ROLE_PRIORITY
 from models import RoleGrant, RolePermissionRemoval
 from roles_fixtures import RolesTestCase
@@ -167,6 +170,27 @@ class PermissionMatrixTests(RolesTestCase):
                     self.assertEqual(response.status_code, 403, response.text)
                     self.assertFalse(response.json()["success"])
         self.assertEqual(self.stored(), {})
+
+    def test_simultaneous_writes_of_the_same_column_do_not_fail(self):
+        raced = []
+
+        def other_request(*_):
+            # Entre a leitura e a escrita deste pedido, outro grava a mesma coluna.
+            if raced:
+                return
+            raced.append(True)
+            with self.sessions() as db:
+                db.add(RolePermissionRemoval(role="empresa", column_key="freq", removed_by="mestre"))
+                db.commit()
+
+        event.listen(Session, "before_flush", other_request)
+        self.addCleanup(event.remove, Session, "before_flush", other_request)
+        response = self.put("empresa", ["freq"])
+
+        self.assertTrue(raced)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["role"]["cells"]["freq"]["on"])
+        self.assertEqual(list(self.stored()), [("empresa", "freq")])
 
     def test_only_master_writes(self):
         self.assertEqual(self.put("empresa", ["freq"]).status_code, 200)

@@ -42,8 +42,8 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  * (ver utils/homeCourses.js). O destaque é sempre um curso; a última trilha, se houver, fica no
  * lugar lateral de baixo.
  * @param {object} props
- * @param {Array} props.latestCourses cursos inscritos, do acesso mais recente ao mais antigo, com
- *   `thumbnail_url` (ver `mergeCovers`)
+ * @param {Array} props.latestCourses cursos inscritos, do acesso mais recente ao mais antigo e com
+ *   os concluídos no fim; trazem `thumbnail_url` (ver `mergeCovers`)
  * @param {object | null} [props.lastTrack] ver `buildHomeTrack`; null = sem trilha
  * @param {Array} props.otherCourses cursos do ambiente sem inscrição; vazio esconde a seção
  * @param {Record<string, object>} props.progressData progresso por `course_code`

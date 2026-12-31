@@ -112,6 +112,13 @@ test('evento arquivado não se edita nem se arquiva de novo', () => {
   assert.doesNotMatch(sheet, /Adicionar convidados/)
 })
 
+test('a ficha de evento arquivado mostra o selo também a quem não pode editá-lo', () => {
+  const mixed = { roles: [...EVENT_ADMIN.roles, ...VIEWER.roles] }
+  const sheet = renderSheet(mixed, { ...events[1], id: 9 })
+  assert.match(sheet, />Arquivado</)
+  assert.doesNotMatch(sheet, /aria-label="Editar evento"/)
+})
+
 test('criar e editar mostram os mesmos campos; código e descrição só têm * na criação', () => {
   for (const [html, stars] of [[renderForm(), 5], [renderForm({ event: events[0] }), 3]]) {
     for (const label of ['Nome do evento \\*', 'Cor principal \\*', 'Cor de destaque \\*', 'Endereço público', 'Código', 'Descrição do evento',

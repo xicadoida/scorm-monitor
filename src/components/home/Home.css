@@ -478,8 +478,7 @@
   line-height: 1.4;
 }
 
-.home-empty,
-.home-error {
+.home-empty {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -491,16 +490,7 @@
   padding: 8px 0;
 }
 
-.home-error {
-  padding: 16px 20px;
-  border-left: 6px solid var(--lms-orange);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-}
-
-.home-empty p,
-.home-error p {
+.home-empty p {
   margin: 0;
   font-size: 15px;
   overflow-wrap: anywhere;
@@ -508,11 +498,6 @@
 
 .home-empty p {
   color: var(--lms-navy);
-}
-
-.home-error p {
-  font-weight: 600;
-  color: #333;
 }
 
 /* O rótulo leva o nome do item do evento, que pode ser longo: quebra em vez de rolar a página. */

@@ -593,8 +593,8 @@ def run(session_factory, data, apply=False):
                 f"banco sem as migrações (falta {', '.join(missing)}). Rode antes, conforme o "
                 "que falta: migrate_c1_02.py, migrate_add_track_area.py, "
                 "migrate_add_trilha_ficha.py (ficha da trilha), migrate_add_estado_acesso.py "
-                "(publicação e acesso) e migrate_add_contrato_catalogo.py (ordem do percurso "
-                "e ferramenta sem slug)")
+                "(publicação e acesso), migrate_add_contrato_catalogo.py (ordem do percurso "
+                "e ferramenta sem slug) e migrate_add_track_editing.py (edição da trilha)")
         report = apply_import(db, data)
         if not apply:
             db.rollback()

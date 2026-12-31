@@ -191,7 +191,13 @@ window.fetch = async (url, options = {}) => {
     const { email } = JSON.parse(options.body)
     return Response.json({ success: true, student: { ...student, email }, access_token: 'tok-teste' })
   }
-  if (pathname === '/sessions/start') window.fixtureSessions.push(JSON.parse(options.body).course_id)
+  if (pathname === '/sessions/start') {
+    window.fixtureSessions.push(JSON.parse(options.body).course_id)
+    // `?sessao=1` (trackExit.browser.mjs) abre a sessão de verdade, para o player bater e encerrar.
+    if (params.get('sessao') !== null) return Response.json({ session_id: 7 })
+  }
+  // O teste segura o batimento com uma promessa em `window.heartbeatGate`.
+  if (pathname.endsWith('/heartbeat')) await window.heartbeatGate
   if (commentRole && /^\/(courses\/[^/]+\/comments|comments\/\d+(\/(un)?hide)?)$/.test(pathname)) {
     if (options.body) window.fixtureBodies.push(JSON.parse(options.body))
     return commentsApi(pathname, options)

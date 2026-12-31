@@ -70,6 +70,8 @@ function NewCourseWindow({ courses, events, options, onCreate, onCreatePending, 
   const pages = useBatchPages(EMPTY_COURSE)
   const { form, sent, failure, suggested = '' } = pages.item
   const [pasting, setPasting] = useState(false)
+  // Ao sair da colagem, o botão que a abriu recebe o foco: o que o tinha foi desmontado.
+  const [leftPaste, setLeftPaste] = useState(false)
   const [sending, setSending] = useState(false)
   // Muda no `Limpar`, para o campo de arquivo voltar a ficar vazio.
   const [version, setVersion] = useState(0)
@@ -101,9 +103,23 @@ function NewCourseWindow({ courses, events, options, onCreate, onCreatePending, 
     const result = readCourseBatch(text, { events })
     if (result.errors.length === 0) {
       pages.load(result.items)
-      setPasting(false)
+      leavePaste()
     }
     return result.errors
+  }
+
+  function leavePaste() {
+    setPasting(false)
+    setLeftPaste(true)
+  }
+
+  // A janela do lote desmonta o formulário e o campo volta vazio: devolve a ele o arquivo guardado,
+  // que é o que vai no envio.
+  function showChosenFile(input) {
+    if (!input || !form.file || input.files.length > 0) return
+    const chosen = new DataTransfer()
+    chosen.items.add(form.file)
+    input.files = chosen.files
   }
 
   async function send(event) {
@@ -125,8 +141,8 @@ function NewCourseWindow({ courses, events, options, onCreate, onCreatePending, 
 
   if (pasting) {
     return (
-      <AdminWindow bare title="Adicionar cursos em lote" onClose={() => setPasting(false)}>
-        <AdminBatchPaste template={courseTemplate(events)} onRead={read} onCancel={() => setPasting(false)} />
+      <AdminWindow bare title="Adicionar cursos em lote" onClose={leavePaste}>
+        <AdminBatchPaste template={courseTemplate(events)} onRead={read} onCancel={leavePaste} />
       </AdminWindow>
     )
   }
@@ -135,7 +151,7 @@ function NewCourseWindow({ courses, events, options, onCreate, onCreatePending, 
     <AdminWindow
       title="Novo curso"
       onClose={onClose}
-      actions={<AdminButton variant="secondary" disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
+      actions={<AdminButton variant="secondary" autoFocus={leftPaste} disabled={sending} onClick={() => setPasting(true)}>Adicionar em lote</AdminButton>}
       footer={<>
         <AdminButton variant="secondary" className="adm-btn--left" disabled={sending || sent} onClick={clear}>Limpar</AdminButton>
         {failure && <span role="alert" className="adm-warning">{failure}</span>}
@@ -173,7 +189,7 @@ function NewCourseWindow({ courses, events, options, onCreate, onCreatePending, 
               <p className="adm-muted">O curso é criado pendente, sem aparecer para aluno. Envie o arquivo SCORM depois, na janela do curso.</p>
             ) : (
               <label className="adm-field">Arquivo SCORM (.zip)
-                <input className="adm-input" type="file" accept=".zip" onChange={event => change({ file: event.target.files[0] || null })} />
+                <input ref={showChosenFile} className="adm-input" type="file" accept=".zip" onChange={event => change({ file: event.target.files[0] || null })} />
               </label>
             )}
           </fieldset>

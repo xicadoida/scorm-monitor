@@ -96,8 +96,8 @@ Convenções:
 |---|---|---|---|---|
 | `code` | texto (até 100) | sim | chave | `tracks.code` |
 | `name` | texto (até 255) | sim | | `tracks.name` |
-| `summary` | texto | não | uma frase | falta |
-| `description` | texto | não | parágrafo | falta |
+| `summary` | texto | não | uma frase | `tracks.summary` |
+| `description` | texto | não | parágrafo | `tracks.description` |
 | `theme` | texto (até 255) | não | 15 de 54 preenchidos | `tracks.theme` |
 | `access` | texto | sim | `open`, `closed`, `paid` (seção 2.4); só `open` nas trilhas de hoje | falta; exigida antes das rotas (4.5) |
 | `event` | texto | não | pode ser `null` (as 54 de hoje); mesmo formato do curso | falta |
@@ -201,7 +201,7 @@ Decisões do dono. Valem igual para curso e trilha.
 - Curso ou trilha `closed` ou `paid` sem evento aparece como vitrine, sem dar acesso.
 - Trilha sem curso apresentável não é apresentada.
 
-Nas rotas do contrato, "sem dar acesso" quer dizer `lms_url` `null` para o aluno. Impedir a entrada em si (matrícula e abertura do curso) é das rotas de acesso, que este contrato não descreve e que hoje não conhecem `access`.
+Nas rotas do contrato, "sem dar acesso" quer dizer `lms_url` `null` para o aluno. Impedir a entrada em si (matrícula e abertura do curso) é das rotas de acesso, que este contrato não descreve; desde o Bloco 15 elas recusam ao aluno curso `closed` ou `paid` sem evento.
 
 ## 3. JSON e API hoje
 
@@ -355,9 +355,9 @@ A lista não é paginada: os três arquivos somam cerca de 400 KB.
 4. (existe: `track_profiles.position`) **Ordem do percurso do perfil**. Vale para as rotas de áreas.
 5. (existe: `tools.has_slug`) **Distinção entre ferramenta com e sem `slug`** (nota da seção 2.3). Vale para as rotas de cursos.
 
-**Curso criado depois da migração.** `POST /courses` e `POST /courses/upload` não recebem `slug`, `access` nem `publication`, e o formato deles não muda. A aplicação grava `access` e `publication` nos dois caminhos (o upload cria o curso em `backend/scorm_publication.py`), com os valores da pergunta 2; o `slug` sai do `course_code` (seção 1); os demais campos novos ficam `null` ou `[]`. Trilha não tem rota de cadastro. Hoje quem a cria é o carregador local e o importador C1 (`backend/c1_importer.py:218-223`); depois, também o importador planejado (Bloco 15). Todos precisam deixar as duas chaves preenchidas.
+**Curso criado depois da migração.** `POST /courses` e `POST /courses/upload` não recebem `slug`, `access` nem `publication`, e o formato deles não muda. A aplicação grava `access` e `publication` nos dois caminhos (o upload cria o curso em `backend/scorm_publication.py`), com os valores da pergunta 2; o `slug` sai do `course_code` (seção 1); os demais campos novos ficam `null` ou `[]`. Trilha não tem rota de cadastro. Hoje quem a cria é o carregador local e o importador C1 (`backend/c1_importer.py:229-236`); depois, também o importador planejado (Bloco 15). Todos precisam deixar as duas chaves preenchidas.
 
-**Importador C1.** Ele confere o esquema e recusa o banco que tenha coluna que não conhece: em `tools`, `tracks`, `learning_profiles` e `knowledge_areas` (`backend/c1_importer.py:71-77`) e nas tabelas de vínculo, como uma posição em `track_profiles` (`:94-96`). Os itens 3, 4 e 5, e depois os campos novos de área, perfil e trilha, exigem ajustar essa conferência na mesma entrega (o Bloco 15 Fase 01 já prevê o ajuste). Como ele insere só `code`, `name` e `active`, coluna obrigatória nova precisa de valor padrão no banco: `publication` `published` e `access` `open`. Só o importador planejado grava `pending` (pergunta 11).
+**Importador C1.** Ele confere o esquema e recusa o banco que tenha coluna que não conhece: em `tools`, `tracks`, `learning_profiles` e `knowledge_areas` (`backend/c1_importer.py:76-86`) e nas tabelas de vínculo, como uma posição em `track_profiles` (`:101-108`, que hoje já a aceita). Os itens 3, 4 e 5, e depois os campos novos de área, perfil e trilha, exigem ajustar essa conferência na mesma entrega (o Bloco 15 Fase 01 já prevê o ajuste). Como ele insere só `code`, `name` e `active`, coluna obrigatória nova precisa de valor padrão no banco: `publication` `published` e `access` `open`. Só o importador planejado grava `pending` (pergunta 11).
 
 **Pode vir depois** (até lá o campo sai `null`, ou `[]` se for lista): área e perfil (`logo`, `summary`, `description`); trilha (`summary`, `description`, `planned_courses`, `event`); curso (`company`, `language`, `version`, `duration_minutes`, `published_at`); capítulo (`description`). A coluna de `event` da trilha precisa existir antes da primeira trilha de evento. Já existem `planned_courses` (`track_planned_courses`) e `event` da trilha (`tracks.event_id`); os demais continuam sem coluna.
 

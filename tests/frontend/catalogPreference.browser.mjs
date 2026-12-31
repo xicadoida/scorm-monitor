@@ -128,6 +128,18 @@ try {
   assert.deepEqual(await texts(), [NOTE, 'Mostrando 1 de 3 trilhas.'])
   console.log('PASS: 3: a preferência continua gravada e os filtros voltam marcados ao recarregar')
 
+  // Recarga de Trilhas que falha: a contagem da lista anterior não fica acima do erro.
+  await tab('Cursos')
+  await page.evaluate(() => { window.failTracks = true })
+  await tab('Trilhas')
+  await page.getByRole('button', { name: 'Tentar de novo' }).waitFor()
+  assert.equal(await summary().count(), 0, 'a contagem ficou acima do erro')
+  await page.evaluate(() => { window.failTracks = false })
+  await page.getByRole('button', { name: 'Tentar de novo' }).click()
+  await page.locator('.catalog-card').first().waitFor()
+  assert.deepEqual(await texts(), [NOTE, 'Mostrando 1 de 3 trilhas.'])
+  console.log('PASS: falha ao recarregar Trilhas não deixa a contagem acima do erro')
+
   // Depois de salvar na Conta, a aba não mexida reflete a preferência nova; a mexida fica como estava.
   await showCatalog('Trilhas')
   await choose(0, 'Todas as áreas')
@@ -197,6 +209,15 @@ try {
   assert.deepEqual(await labels(), ['Outra área', '2 perfis'])
   assert.deepEqual(await texts(), [NOTE, 'Mostrando 2 de 8 cursos.'])
   console.log('PASS: 4: área removida do catálogo não derruba os perfis válidos')
+  // O perfil cuja área não está marcada segue no filtro, então precisa aparecer no menu.
+  await trigger(1).click()
+  assert.deepEqual(
+    await page.locator('[role="option"][aria-selected="true"] b').allInnerTexts(),
+    ['Perfil fictício', 'Perfil de outra'],
+  )
+  assert.deepEqual(await page.locator('.catalog-dd-group').allInnerTexts(), ['Área fictícia', 'Outra área'])
+  await page.keyboard.press('Escape')
+  console.log('PASS: o menu Perfil lista todo perfil marcado, mesmo sem a área dele')
 
   // 4: sem preferência, ou com falha na leitura, as abas abrem como sempre.
   for (const [label, preference, query] of [['sem preferência', null, ''], ['falha na leitura', both, '&prefs=fail']]) {
@@ -237,7 +258,7 @@ try {
   console.log('PASS: nome inexistente ignorado campo a campo, só área e preferência que zera a lista')
 
   // 5: textos de 15px para cima, sem rolagem horizontal; no celular a linha quebra em duas.
-  for (const width of [1280, 500]) {
+  for (const width of [1280, 1024, 500, 375]) {
     await page.setViewportSize({ width, height: 900 })
     await open(both)
     await settle()
@@ -248,7 +269,7 @@ try {
       const sizes = await summary().locator('p').evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).fontSize)))
       assert.ok(sizes.length === 2 && sizes.every(size => size >= 15), `textos de ${sizes} em ${width}`)
       const { note, count } = await boxes()
-      if (width === 500) assert.ok(count.y >= note.y + note.height, 'no celular a contagem desce para a segunda linha')
+      if (width <= 500) assert.ok(count.y >= note.y + note.height, 'no celular a contagem desce para a segunda linha')
       else assert.ok(Math.abs(note.y - count.y) <= 1)
       if (screenshots) await page.screenshot({ path: `${screenshots}/catalogo-preferencia-${name.toLowerCase()}-${width}.png` })
     }

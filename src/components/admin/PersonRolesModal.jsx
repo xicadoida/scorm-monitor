@@ -121,14 +121,17 @@ function RoleBox({ grant, name, events, courses, busy, feedback, confirming, onA
   )
 }
 
-/** Formulário `Dar outro cargo`. `onAdd` diz se a concessão foi aceita, para limpar os campos. */
+/**
+ * Formulário `Dar outro cargo`. `onAdd` diz se a concessão foi aceita, para limpar os campos, que
+ * ficam como estão se mudaram enquanto gravava.
+ */
 function AddRole({ studentCode, events, courses, busy, feedback, onAdd }) {
   const empty = { ...EMPTY_GRANT, person: studentCode }
   const [form, setForm] = useState(empty)
 
   async function submit(event) {
     event.preventDefault()
-    if (await onAdd(form)) setForm(empty)
+    if (await onAdd(form)) setForm(current => current === form ? empty : current)
   }
 
   return (

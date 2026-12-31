@@ -401,6 +401,40 @@ class EventImagesApiTests(unittest.TestCase):
         self.assertEqual(self._event().icon_url, "https://antigo.invalid/i.png")
 
 
+class FtpUploadTests(unittest.TestCase):
+    """``ftp_upload`` contra um cliente FTP fictício; nada abre conexão."""
+
+    def test_falha_no_envio_fecha_a_conexao(self):
+        calls = []
+
+        class FailingFtp:
+            def connect(self, *args, **kwargs):
+                calls.append("connect")
+
+            def login(self, *args):
+                calls.append("login")
+
+            def mkd(self, directory):
+                calls.append("mkd")
+
+            def storbinary(self, *args):
+                raise OSError("falha no envio")
+
+            def quit(self):
+                calls.append("quit")
+
+            def close(self):
+                calls.append("close")
+
+        with patch.object(event_images.ftplib, "FTP", FailingFtp):
+            with self.assertRaises(OSError):
+                event_images.ftp_upload(
+                    host="ftp.invalid", port=21, tls=False, user="u", password="p",
+                    directory="/pasta", filename="a.png", data=b"x",
+                )
+        self.assertIn("close", calls)
+
+
 class StoreEventImageTests(unittest.TestCase):
     """A funcao real (sem o duble) usa as constantes FTP do modulo, que a homologacao troca."""
 

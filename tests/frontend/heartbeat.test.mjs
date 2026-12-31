@@ -185,6 +185,27 @@ test('falha de rede no batimento ou no encerramento é silenciosa', async () => 
   assert.equal(finishes, 1)
 })
 
+test('retomada que falha vai de novo no envio seguinte, até o servidor receber', async () => {
+  let offline = true
+  const sent = []
+  const { clock, doc } = open({
+    beat: ({ resume }) => {
+      sent.push(resume)
+      return offline ? Promise.reject(new TypeError('sem rede')) : Promise.resolve()
+    },
+  })
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  doc.setVisibility('hidden')
+  doc.setVisibility('visible')
+  await settle()
+  offline = false
+  clock.advance(60_000)
+  await settle()
+  clock.advance(60_000)
+  // O batimento de saída, a retomada que falhou, ela de novo e o batimento normal.
+  assert.deepEqual(sent, [false, true, true, false])
+})
+
 // --- Ociosidade ---
 
 const beats = log => log.filter(entry => entry === 'beat').length

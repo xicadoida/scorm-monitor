@@ -36,7 +36,7 @@ try {
     const boxes = [document.documentElement, ...document.querySelectorAll('.adm-window [role=dialog], [role=dialog] .adm-card, .adm-courses')]
     return boxes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName)
   })
-  const openTab = async query => {
+  const openTab = async (query, turmaA = '1 aluno') => {
     await page.goto(`${process.argv[3]}/tests/frontend/fixtures/admin-roles.html?${query}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('region', { name: 'Modo administrador' }).getByRole('button', { name: 'Painel admin' }).click()
     await page.getByRole('heading', { level: 1, name: 'Início', exact: true }).waitFor()
@@ -44,7 +44,7 @@ try {
     const group = page.locator('.adm-nav-group', { has: page.locator('.adm-menu-item', { hasText: 'Turmas e matrículas' }) })
     await group.locator('.adm-nav-btn').click()
     await group.locator('.adm-menu-item', { hasText: 'Turmas e matrículas' }).click()
-    await card('Turma A').getByText('1 aluno', { exact: true }).waitFor()
+    await card('Turma A').getByText(turmaA, { exact: true }).waitFor({ timeout: 5000 })
   }
 
   await openTab('role=master')
@@ -110,6 +110,9 @@ try {
   await waitWrites(before + 1)
   assert.deepEqual((await lastWrite()).body, { name: 'Turma do evento', event_id: 7 })
   console.log('PASS: administrador de evento precisa escolher o evento')
+
+  await openTab('role=mixed', '2 alunos')
+  console.log('PASS: o cartão conta todos os alunos da turma, inclusive os fora da lista da conta')
 
   assert.deepEqual(errors, [])
   assert.deepEqual(unexpectedRequests, [])

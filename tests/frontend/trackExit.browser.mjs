@@ -86,6 +86,30 @@ try {
   assert.equal(await courseList.count(), 0)
   console.log('PASS: depois de sair e entrar, o Voltar leva do curso à trilha e da trilha à lista')
 
+  // As horas do Início só são lidas depois de o servidor receber o último trecho do curso.
+  await page.goto(`${process.argv[3]}/tests/frontend/fixtures/course-detail.html?sessao=1`, { waitUntil: 'domcontentloaded' })
+  await openTrack()
+  await openCourse()
+  await page.waitForTimeout(500)
+  const sent = () => page.evaluate(() => window.fixtureRequests)
+  const studyReads = async () => (await sent()).filter(line => line === 'GET /students/S1/study-time').length
+  const readsBefore = await studyReads()
+  await page.evaluate(() => {
+    window.heartbeatGate = new Promise(resolve => { window.releaseHeartbeat = resolve })
+  })
+  await playerMenu.click()
+  await page.getByRole('button', { name: 'Início', exact: true }).click()
+  await page.getByRole('heading', { name: 'Últimos acessos' }).waitFor({ timeout: 5000 })
+  await page.waitForTimeout(500)
+  assert.ok((await sent()).includes('POST /sessions/7/heartbeat'), 'o último batimento não saiu')
+  assert.equal(await studyReads(), readsBefore, 'as horas foram lidas antes do último batimento')
+  await page.evaluate(() => window.releaseHeartbeat())
+  await page.waitForFunction(count => window.fixtureRequests
+    .filter(line => line === 'GET /students/S1/study-time').length > count, readsBefore, { timeout: 5000 })
+  const order = await sent()
+  assert.ok(order.lastIndexOf('POST /sessions/7/finish') < order.lastIndexOf('GET /students/S1/study-time'))
+  console.log('PASS: ao voltar do curso, as horas de estudo são lidas depois do último batimento')
+
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

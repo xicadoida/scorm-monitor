@@ -294,6 +294,25 @@ class ArchivedTrackTests(TrackAdminCase):
         refused = self.assert_status(409, "POST", "/tracks", "mestre", json=new_track("T1"))
         self.assertIn("arquivada", refused["detail"])
 
+    def test_archived_track_leaves_the_student_journey(self):
+        def journey():
+            found = self.assert_status(
+                200, "GET", "/students/aluno_plataforma/journey", "aluno_plataforma")
+            return [track["code"] for track in found["tracks"]]
+
+        self.assert_status(200, "PUT", "/tracks/T1/favorite", "aluno_plataforma")
+        self.assertIn("T1", journey())
+        self.assert_status(200, "DELETE", "/tracks/T1", "mestre")
+        self.assertNotIn("T1", journey())
+
+    def test_archived_track_cannot_be_published(self):
+        self.assert_status(200, "DELETE", "/tracks/T1", "mestre")
+        before = self.row("T1").publication
+        for who in ("mestre", "delegado"):
+            with self.subTest(account=who):
+                self.assert_status(404, "PATCH", "/tracks/T1", who, json={"publication": "hidden"})
+        self.assertEqual(self.row("T1").publication, before)
+
     def test_archiving_an_unknown_code_is_404(self):
         self.assert_status(404, "DELETE", "/tracks/nao-existe", "mestre")
 

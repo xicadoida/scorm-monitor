@@ -84,12 +84,15 @@ class CourseSession(Base):
 
 
 class CourseSessionArchive(Base):
-    """Sessão tirada de ``course_sessions`` quando o progresso do curso é zerado.
+    """Sessão tirada de ``course_sessions``: progresso zerado ou inscrição cancelada.
 
-    Guarda as mesmas colunas, o id original em ``session_id``, quando foi
-    (``reset_at``, UTC) e quem zerou (``reset_by``, ``student_code``). Nenhuma
-    leitura de progresso passa por aqui. ``session_id`` também impede que o
-    número volte a ser usado (``POST /sessions/start``). Criada por
+    Ao zerar, guarda as mesmas colunas, o id original em ``session_id``, quando foi
+    (``reset_at``, UTC) e quem zerou (``reset_by``, ``student_code``). No
+    cancelamento (``routes/enrollments.py``) fica só o número: as colunas copiadas
+    ficam vazias e ``reset_by`` é ``""``.
+
+    Nenhuma leitura de progresso passa por aqui. ``session_id`` também impede que
+    o número volte a ser usado (``POST /sessions/start``). Criada por
     ``migrate_add_session_archive.py``, que repete este esquema.
     """
     __tablename__ = "course_sessions_archive"

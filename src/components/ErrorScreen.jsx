@@ -3,8 +3,12 @@
 import { ERROR_TEXTS } from '../utils/serverErrors'
 import './ErrorScreen.css'
 
+// Referência estável: o React só a chama quando o botão aparece, como faria com `autoFocus`. Sem
+// rolar, porque a versão compacta fica no meio de uma tela e abri-la não pode pular até a falha.
+const focusWithoutScrolling = button => { button?.focus({ preventScroll: true }) }
+
 /**
- * Mostra uma falha com um botão de saída, que recebe o foco ao abrir.
+ * Mostra uma falha com um botão de saída, que recebe o foco ao abrir, sem rolar a página.
  *
  * @param {object} props
  * @param {number|null} [props.code] status HTTP mostrado em destaque; sem ele aparece "!"
@@ -28,7 +32,7 @@ export default function ErrorScreen({ code, kind, title, message, actionLabel, o
         <h1 className="error-screen-title">{title ?? texts?.title}</h1>
         <p className="error-screen-message">{message ?? texts?.message.replace('{tempo}', 'um pouco')}</p>
         {actionLabel && (
-          <button type="button" className="error-screen-button" onClick={onAction} autoFocus>
+          <button type="button" className="error-screen-button" onClick={onAction} ref={focusWithoutScrolling}>
             {actionLabel}
           </button>
         )}

@@ -5,8 +5,71 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-30 · Bloco 27 implementado: revisão das ressalvas em 9 ondas
+## 2026-12-31 · Vereditos do Bloco 10 e relatório de pendências mudam de pasta
 **Estado:** pendente
+
+Os vereditos do Bloco 10 passam para `_plan/Verificacao/Bloco_03/Bloco_10/` e o relatório de pendências dos Blocos 01 a 04 para `_plan/`, sem mudança de conteúdo.
+
+```
+git add _plan/Verificacao/Bloco_10/ _plan/Verificacao/Bloco_03/Bloco_10/ _plan/Verificacao/Relatorio_pendencias_Blocos_01_a_04.md _plan/Relatorio_pendencias_Blocos_01_a_04.md
+git commit -m "chore: move vereditos do Bloco 10 e relatorio de pendencias
+
+- vereditos do Bloco 10 para Verificacao/Bloco_03/Bloco_10
+- relatorio dos blocos 01 a 04 para _plan
+- conteudo sem mudanca"
+git push
+```
+
+---
+
+## 2026-12-31 · README com o passo a passo no Linux
+**Estado:** pendente
+
+Instalação, banco local, API, frontend e troca de senha do administrador no Linux.
+
+```
+git add README.md
+git commit -m "docs: acrescenta ao README o passo a passo no Linux
+
+- instalacao, banco local, API, frontend e troca de senha"
+```
+
+---
+
+## 2026-12-31 · Bloco 28 planejado: segunda rodada das ressalvas
+**Estado:** pendente
+
+Sete fases: avaliação do que sobrou, lista para o dono aprovar e correções. As Fases 03 a 07 ficam bloqueadas até a aprovação. Nada implementado.
+
+```
+git add _plan/Implementacao/Bloco_28/ _plan/Implementacao/indice.md
+git commit -m "plan: planeja o Bloco 28, segunda rodada das ressalvas
+
+- sete fases: avaliacao, lista para aprovacao e correcoes
+- fases 03 a 07 bloqueadas ate o dono aprovar
+- indice dos planos com os blocos 18 e 25 a 28"
+```
+
+---
+
+## 2026-12-31 · Acompanhamento dos blocos executados
+**Estado:** pendente
+
+Painel e fila com o que foi executado até o Bloco 27, notas de próximos passos de 30/12 e o registro do commit do Bloco 27.
+
+```
+git add CHANGELOG.md NEXT.md _plan/painel.csv _plan/fila.csv
+git commit -m "chore: atualiza painel, fila e proximos passos dos blocos
+
+- painel e fila com os blocos 18 e 21 a 27
+- NEXT.md com a situacao de 30/12
+- changelog com o commit do Bloco 27"
+```
+
+---
+
+## 2026-12-30 · Bloco 27 implementado: revisão das ressalvas em 9 ondas
+**Estado:** commitado (f1d4a15)
 
 Revisão de tudo o que ficou em ressalva nos blocos executados, do mais recente ao mais antigo. Em `_plan/Implementacao/Bloco_27/ressalvas.csv`: 787 ressalvas, 82 corrigidas, 183 já resolvidas, **171 aguardam decisão do dono**, 280 não valem correção e 71 só dá para conferir na mão. Backend com 990 testes e frontend com 740; testes de navegador só no Chrome. Nada publicado: backend na VPS sem migração própria (ver Bloco X) e frontend à mão.
 

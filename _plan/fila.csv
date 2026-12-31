@@ -91,14 +91,14 @@
 90,17,02,✅,"Aba Conta, escolher a área e o perfil preferidos","Implementada e verificada: APROVADO. Commitada (65e3b39, aa4218f)"
 91,17,03,✅,Catálogo abre com os filtros marcados,"Implementada e verificada: APROVADO COM RESSALVAS (dúvidas 8 e 9 de _duvidas/Bloco_17_prioridade_de_visualizacao.md). Commitada (65e3b39, aa4218f); falta publicar"
 92,20,01,✅,Descrever o problema dos cargos e do acesso delegado,Dispensada (27/12/2026): coberta pelas Fases 02 a 08; não executar
-93,20,02,✅,"Modelo de cargos, migração e cálculo de permissões",Implementada e verificada: APROVADO (27/12/2026). Não commitada
-94,20,03,✅,Conceder cargos e administrador delegado (backend),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-95,20,04,✅,Administrador de evento (backend),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Não commitada
-96,20,05,✅,"Consulta, empresa e professor (backend)",Implementada (27/12/2026); aguarda verificação. Não commitada
-97,20,06,✅,Comentários do professor (backend),Planejada (27/12/2026); depende de: Fases 02 e 05
-98,20,07,✅,Tela provisória de cargos e painel por cargo,Planejada (27/12/2026); depende de: Fases 03 a 05
-99,20,08,✅,"Tela provisória do professor e da empresa, e comentários",Planejada (27/12/2026); depende de: Fases 05 a 07
-100,20,09,✅,Envio de curso só pelo mestre e ajustes da verificação,Planejada (28/12/2026); depende de: Fases 02 a 08
+93,20,02,✅,"Modelo de cargos, migração e cálculo de permissões",Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (9204dc8)
+94,20,03,✅,Conceder cargos e administrador delegado (backend),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+95,20,04,✅,Administrador de evento (backend),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+96,20,05,✅,"Consulta, empresa e professor (backend)",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+97,20,06,✅,Comentários do professor (backend),Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+98,20,07,✅,Tela provisória de cargos e painel por cargo,Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+99,20,08,✅,"Tela provisória do professor e da empresa, e comentários",Implementada e verificada: APROVADO COM RESSALVAS (detalhes em painel.csv). Commitada (9204dc8)
+100,20,09,✅,Envio de curso só pelo mestre e ajustes da verificação,Implementada e verificada: APROVADO (detalhes em painel.csv). Commitada (d432992)
 101,14,07,✅,"Backend, a nota do curso só sobe (aprovado não é desfeito)","Implementada e verificada: APROVADO (11 OK, suíte 663 OK). Só backend, sem migração (VPS: ver Bloco X)"
 102,10,00,🟡,Reavaliar e reorganizar as fases pendentes com as decisões (par e comentários),Feita pelo planejador em 28/12/2026; aguarda verificação. Reordenou as fases 09 a 12 e criou a 13
 103,10,09,✅,"Backend, o par conta como um e as horas da jornada somam todo curso concluído","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (sem teste com a API no ar). Só backend, sem migração (VPS: ver Bloco X)"
@@ -114,54 +114,88 @@
 113,12,04,✅,"Frontend, Conta escolhe várias áreas e perfis","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (asserção defasada em accountEvent.test.mjs:100, dúvida 5)"
 114,12,05,✅,"Frontend, catálogo abre com as várias áreas preferidas","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (menu lista um perfil quando a área saiu do catálogo, dúvida 5)"
 115,12,commit,✅,Commit do Bloco 12,Feito: a7d0670
-116,23,00,⏳,A dock do aluno não muda (linha de base),Planejada em 28/12/2026
-117,23,01,⏸️,Base visual e barra do modo admin,Implementada e verificada: APROVADO COM RESSALVAS; aguarda o aceite do dono. Sem commit
-118,23,02,⏳,Início e busca,Planejada em 28/12/2026
-119,23,03,⏳,"Alunos: lista, ficha e novo aluno",Planejada em 28/12/2026
-120,23,04,⏳,Alunos em lote pelo texto,Planejada em 28/12/2026
-121,23,05,⏳,"Cursos: cartões, janela do curso e novo curso",Planejada em 28/12/2026
-122,23,06,⏳,"Trilhas: ver, publicar e ocultar",Planejada em 28/12/2026
-123,23,07,⏳,"Eventos: cartões, ficha e formulário",Planejada em 28/12/2026
-124,23,08,⏳,"Frequência: eventos, calendário e lançamento",Planejada em 28/12/2026
-125,23,09,⏳,Turmas e Acessos e perfis no visual novo,Planejada em 28/12/2026
+116,23,00,✅,A dock do aluno não muda (linha de base),Implementada e verificada: APROVADO (29/12/2026). Sem commit
+117,23,01,✅,Base visual e barra do modo admin,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas pelo dono em 29/12/2026. Commitada (c4580ba)"
+118,23,02,✅,Início e busca,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+119,23,03,✅,"Alunos: lista, ficha e novo aluno","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+120,23,04,✅,Alunos em lote por JSON,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+121,23,05,✅,"Cursos: cartões, janela do curso e novo curso","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+122,23,06,✅,"Trilhas: ver, publicar e ocultar","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+123,23,07,✅,"Eventos: cartões, ficha e formulário","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+124,23,08,✅,"Frequência: eventos, calendário e lançamento","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+125,23,09,✅,Turmas e matrículas no visual novo (Acessos e perfis ficou para o Bloco 22),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
 126,23,10,🚫,"Celular, limpeza e roteiro de teste",Dispensada no índice (substituída pela 19)
 127,21,01,⏸️,Estudar como o mestre baixa e confere o pacote SCORM,Dispensada (28/12/2026): respondida no planejamento; não executar
 128,21,02,⏸️,Planejar a solução para baixar o pacote SCORM (planejador),Dispensada (28/12/2026): planejamento feito; não executar
-129,21,03,⏳,"Backend, baixar o pacote SCORM publicado (só o mestre)",Planejada (28/12/2026); depende de: nada
-130,21,04,⏳,"Painel, botão Baixar SCORM",Planejada (28/12/2026); depende de: Fase 03
+129,21,03,✅,"Backend, baixar o pacote SCORM publicado (só o mestre)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026). Sem commit"
+130,21,04,✅,"Painel, botão Baixar SCORM",Implementada e verificada: APROVADO (29/12/2026). Sem commit
 131,11,01,⏸️,Trazer e organizar os ícones SVG de áreas e perfis e gerar o index.json,Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 132,11,02,⏸️,"Frontend, funções do índice e componente AreaProfileIcon",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 133,11,03,⏸️,"Frontend, ícones nos menus D4 e na etiqueta de área da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
 134,11,04,⏸️,"Frontend, ícone do perfil nos chips Público-alvo da trilha",Em espera por decisão do dono (24/12/2026): aguardar os ícones do design
-135,18,01,⏸️,Medição do que o pacote Rise 360 grava,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-136,18,02,⏸️,"Backend, zerar o progresso de um aluno num curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-137,18,03,⏸️,"Painel admin, botão de zerar","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-138,18,04,⏸️,"Backend, percentual real do curso","Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-139,18,05,⏸️,Telas com o percentual real e roteiro de teste,"Em espera por decisão do dono (23/12/2026): só depois das outras pendências. Revisar com o planejador antes de rodar: escrito em 23/12, pode estar desatualizado (28/12)."
-140,23,11,🚫,Cantinho na versão final do design,Dispensada no índice
-141,23,12,⏳,"Backend: criar, editar e arquivar trilha",Planejada em 28/12/2026
-142,23,13,⏳,"Trilhas: criar, editar e apagar na tela",Planejada em 28/12/2026
-143,23,14,⏳,Janela do curso completa,Planejada em 28/12/2026
-144,23,15,⏳,Curso e trilha em lote por JSON,Planejada em 28/12/2026
-145,23,16,⏳,Campos novos: evento e aula,Planejada em 28/12/2026
-146,23,17,⏳,Backend: e-mails do sistema,Planejada em 28/12/2026
-147,23,18,⏳,Início completo: lembrete e vincular,Planejada em 28/12/2026
-148,23,19,⏳,"Celular, limpeza e roteiro de teste",Planejada em 28/12/2026
-149,23,20,⏳,Tela de e-mails e regras,Planejada em 28/12/2026
-150,23,21,⏳,Retenção por capítulo,Planejada em 28/12/2026
-151,23,22,⏳,Varredura de sobras e remoção,Planejada em 28/12/2026
-152,23,commit,⏳,Commit do Bloco 23,Depois das fases
-153,22,01,✅,Prioridade dos cargos e trava nas rotas de cargos (backend),Implementada e verificada: APROVADO. Sem commit (VPS: ver Bloco X)
-154,22,02,✅,"Mudar o cargo e o evento de uma concessão, e listar os mestres (backend)",Implementada e verificada: APROVADO. Sem commit (VPS: ver Bloco X)
-155,22,03,⏸️,"Poderes retirados de um cargo: modelo, migração e cálculo (backend)",Interrompida a pedido do dono; mudança parcial na árvore e banco local migrado. Decidir: desfazer ou terminar
-156,22,04,⏳,Rotas da matriz o que cada cargo pode (backend),Depois do Bloco 23 (dúvida 17 do Bloco 23)
-157,22,05,⏳,Ligar as rotas de administrador aos poderes (backend),Depois do Bloco 23 (dúvida 17 do Bloco 23)
-158,22,10,⏸️,A aba Acessos e perfis no visual novo (frontend; roda antes da 06),Depois do Bloco 23 inteiro
-159,22,06,⏸️,"O que cada cargo pode, cartão por cargo (frontend)",Depois do Bloco 23 inteiro
-160,22,07,⏸️,"Conceder um cargo, formulário no cartão (frontend)",Depois do Bloco 23 inteiro
-161,22,08,⏸️,"Pessoas e cargos, tabela e pop-up da pessoa (frontend)",Depois do Bloco 23 inteiro
-162,22,09,⏸️,"Montagem da tela, remoção da seção provisória, celular e roteiro de teste (frontend)",Depois do Bloco 23 inteiro
-163,22,commit,⏳,Commit do Bloco 22,
-164,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
-165,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
-166,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+135,23,11,🚫,Cantinho na versão final do design,Dispensada no índice
+136,23,12,✅,"Backend: criar, editar e arquivar trilha","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+137,23,13,✅,"Trilhas: criar, editar e apagar na tela","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+138,23,14,✅,Janela do curso completa,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+139,23,15,✅,Curso e trilha em lote por JSON,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+140,23,16,✅,Campos novos: evento e aula,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv); 1 retrabalho. Sem commit"
+141,23,17,✅,Backend: e-mails do sistema,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv); 1 retrabalho. Sem commit"
+142,23,18,✅,Início completo: lembrete e vincular,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+143,23,19,✅,"Celular, limpeza e roteiro de teste","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+144,23,20,✅,Tela de e-mails e regras,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+145,23,21,✅,Retenção por capítulo,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv); 1 retrabalho. Sem commit"
+146,23,22,✅,Varredura de sobras e remoção,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (29/12/2026; detalhes em painel.csv). Sem commit"
+147,23,commit,✅,Commit do Bloco 23,Feito: af66aaf (sem push)
+148,22,01,✅,Prioridade dos cargos e trava nas rotas de cargos (backend),Implementada e verificada: APROVADO. Commitada (d4839c7). VPS: ver Bloco X
+149,22,02,✅,"Mudar o cargo e o evento de uma concessão, e listar os mestres (backend)",Implementada e verificada: APROVADO. Commitada (d4839c7). VPS: ver Bloco X
+150,22,03,✅,"Poderes retirados de um cargo: modelo, migração e cálculo (backend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+151,22,04,✅,Rotas da matriz o que cada cargo pode (backend),Implementada e verificada: APROVADO. VPS: ver Bloco X
+152,22,05,✅,Ligar as rotas de administrador aos poderes (backend),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+153,22,10,✅,A aba Acessos e perfis no visual novo (frontend; roda antes da 06),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+154,22,06,✅,"O que cada cargo pode, cartão por cargo (frontend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+155,22,07,✅,"Conceder um cargo, formulário no cartão (frontend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+156,22,08,✅,"Pessoas e cargos, tabela e pop-up da pessoa (frontend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+157,22,09,✅,"Montagem da tela, remoção da seção provisória, celular e roteiro de teste (frontend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv). VPS: ver Bloco X"
+158,22,commit,✅,Commit do Bloco 22,Feito: 75b9ec0 (sem push)
+159,X,01,⏸️,Glossário das funcionalidades do modo administrador atual (era o Bloco 19),"Em espera: só documentação, sem código (Bloco X)"
+160,triagem_limpeza,01,⏸️,Triagem: rodada de classificação (relatório e triagem.csv),"Em espera, sob demanda: pode rodar a qualquer momento; só lê e relata"
+161,triagem_limpeza,02,⏸️,Triagem: execução da limpeza do que o dono aprovou,"Em espera: só com ordem expressa do dono, depois da Fase 01 verificada"
+162,04,commit,✅,Commit do Bloco 04,Feito: fe40d35
+163,13,commit,✅,Commit do Bloco 13,Feito: 89922cc e e50fa12
+164,16,commit,✅,Commit do Bloco 16,Feito: dd51d3d
+165,17,commit,✅,Commit do Bloco 17,Feito: 65e3b39 e aa4218f
+166,20,commit,✅,Commit do Bloco 20,Feito: 9204dc8 e d432992
+167,11,commit,⏳,Commit do Bloco 11,Depois das fases
+168,21,commit,✅,Commit do Bloco 21,Feito: d16c886 (sem push)
+169,24,01,✅,"API: respostas de erro padronizadas (500 com CORS, 404, 405, 422)",Implementada e verificada: APROVADO (30/12/2026). VPS: ver Bloco X
+170,24,02,✅,Frontend: dicionário e classificação de falhas (utilitário puro),Implementada e verificada: APROVADO (30/12/2026)
+171,24,03,✅,"Frontend: tela de erro, rede de segurança do app, faixa sem conexão e API fora no início",Implementada e verificada: APROVADO (30/12/2026)
+172,24,04,✅,"Mensagens nos fluxos de entrada (login, cadastro, senha, e-mail)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+173,24,05,✅,Mensagens na área do aluno,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+174,24,06,✅,Mensagens no painel do administrador (depois do Bloco 23),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+175,24,07,✅,Páginas de erro do servidor de hospedagem (Hostinger),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+176,24,08,✅,Catálogo de erros em `docs/` e roteiro de teste,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+177,24,commit,✅,Commit do Bloco 24,Feito: e3d57c8 (sem push)
+178,25,01,✅,Trilhas da jornada só por favorita ou visita (backend),Implementada e verificada: APROVADO (30/12/2026). VPS: ver Bloco X
+179,25,02,✅,Concluídos no fim da fila e textos de aba vazia (frontend),Implementada e verificada: APROVADO (30/12/2026)
+180,25,commit,✅,Commit do Bloco 25,Feito: 10fd4e8 (sem push)
+181,18,01,✅,Completar a medição: quiz aprovado e curso sem quiz,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+182,18,02,✅,"Backend, zerar o progresso de um aluno num curso","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+183,18,03,✅,"Ficha do aluno, botão de zerar o progresso","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+184,18,04,✅,"Backend, percentual real do curso","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+185,18,05,✅,Telas com o percentual real e roteiro de teste,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+186,18,commit,✅,Commit do Bloco 18,Feito: c23a037 (sem push)
+187,26,01,✅,Registrar quem fez cada inscrição (backend),Implementada e verificada: APROVADO (30/12/2026)
+188,26,02,✅,"Rota de cancelar inscrição, apagando os registros (backend)","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+189,26,03,✅,Cancelar inscrição no pop-up do curso (frontend),"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+190,26,commit,✅,Commit do Bloco 26,Feito: ff14541 (sem push)
+191,27,01,✅,"Onda 1: ressalvas dos Blocos 26, 18, 25 e 24","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+192,27,02,✅,Onda 2: ressalvas: Bloco 22,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+193,27,03,✅,Onda 3: ressalvas: Bloco 21 e fases 22 a 12 do Bloco 23,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+194,27,04,✅,Onda 4: ressalvas: Fases 09 a 00 do Bloco 23,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+195,27,05,✅,Onda 5: ressalvas dos Blocos 12 e 20,Implementada e verificada: APROVADO (30/12/2026)
+196,27,06,✅,"Onda 6: ressalvas dos Blocos 17, 16, 15, 13 e 14","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+197,27,07,✅,"Onda 7: ressalvas dos Blocos 10, 09 e 08","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+198,27,08,✅,"Onda 8: ressalvas dos Blocos 07, 06 e 05","Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+199,27,09,✅,Onda 9: ressalvas dos Blocos 04 a 01,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (30/12/2026; detalhes em painel.csv)"
+200,27,commit,✅,Commit do Bloco 27,Feito: f1d4a15 (sem push)

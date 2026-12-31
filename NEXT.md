@@ -1,34 +1,33 @@
-# Próximos passos:
+# Próximos passos
+
+Situação em 30/12/2026. O Bloco 26 está rodando (Fase 01 implementada, ainda sem verificação). Não abra outra execução enquanto ele roda.
+
+Quando o 26 terminar:
+
 ```
-/orquestrador fila [[14, all],[10, all],[12, all]] commit=por_bloco
-/orquestrador 12 all
-/orquestrador 23 all
-/orquestrador 21 all
-/planejador Bloco 22: fases do painel de permissões (depois de escolher o visual)
+/orquestrador 27
 ```
+
+Se o 26 parar no meio:
+
+```
+/orquestrador fila 26,27 commit=por_bloco
+```
+
+O orquestrador pergunta entre as fases (`parar_entre_fases: true` e `aceitar_ressalvas: perguntar` em `.claude/skills/orquestrador/config.yaml`). Para rodar sozinho, mude para `false` e `aceitar`.
 
 # Lista
 
-Rodar agora, nesta ordem (blocos inteiros, nada trava):
-1. [Implementar] Bloco 14, Fase 07: a nota só sobe (só backend, sem migração)
-2. [Implementar] Bloco 10: Fases 09 a 13 (par, pop-up P6, favoritar, comentários C2.1; a 12 tem migração; a Fase 00 já foi feita e aguarda verificação)
-3. [Implementar] Bloco 12: Conta no estilo C6 e várias áreas, 5 fases (a Fase 03 tem migração)
-4. [Implementar] Bloco 23: modo admin com a marca, fases 00 a 10 (a 11 espera o retorno do design sobre o cantinho)
-5. [Implementar] Bloco 21: baixar o pacote SCORM, fases 03 e 04 (sem migração)
+Rodar, nesta ordem:
+1. [Rodando] Bloco 26: cancelar inscrição, 3 fases (a Fase 01 tem migração: `backend/migrate_add_enrollment_source.py`)
+2. [Implementar] Bloco 27: revisão das ressalvas, 9 ondas, da mais recente para a mais antiga
 
 Testar e publicar:
-6. [Testar] Bloco 20 no computador, um cargo de cada vez (`_plan/Implementacao/Bloco_20/roteiro_de_teste.md`)
-7. [Publicar] Bloco 20: migrações e backend na VPS (ver Bloco X), depois o frontend na Hostinger
-8. [Publicar] Blocos 16 e 17: backend do 17 com migração na VPS antes, depois o frontend
-9. [Publicar] Bloco 14: backend na VPS, depois o frontend
-
-Precisa de você:
-10. [Decisão] Bloco 22: escolher o visual (`_plan/Implementacao/Bloco_22/modelos/painel_permissoes_admin.html`); aí vai para o planejador
-11. [Decisão] Bloco 23, dúvidas 1 e 2: funções novas e trilhas (não travam as fases)
-12. [Decisão] Bloco 21, dúvida 1: guardar também o .zip enviado (não trava)
+3. [Enviar] `git push` da branch `maintenance` (há commits só no computador)
+4. [Testar] No computador, o que entrou nos Blocos 18 e 21 a 25; o Bloco 20, um cargo de cada vez (`_plan/Implementacao/Bloco_20/roteiro_de_teste.md`)
+5. [Publicar] Backend e migrações na VPS, depois o frontend na Hostinger. A ordem e o que cada bloco exige estão em `_plan/Implementacao/Bloco_X/pendencias_vps.md`
 
 Em espera:
-13. [Espera] Bloco 11: aguarda ícones do design
-14. [Espera] Bloco 18: depois das outras pendências; revisar o plano antes de rodar
-15. [Espera] VPS: demais deploys e migrações adiados (`_plan/Implementacao/Bloco_X/pendencias_vps.md`)
-16. [Bloqueado] Triagem e limpeza, e Bloco X (glossário do modo administrador): só quando não houver mais problema conhecido
+6. [Verificar] Bloco 10, Fase 00: só falta a verificação
+7. [Espera] Bloco 11: aguarda os ícones do design
+8. [Espera] Triagem e limpeza, e Bloco X (glossário do modo administrador): sob demanda

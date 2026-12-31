@@ -98,11 +98,11 @@
 | 17 | [01](Bloco_17/Fase_01.md) | Backend, guardar a área e o perfil preferidos do aluno | pendente | nada |
 | 17 | [02](Bloco_17/Fase_02.md) | Aba Conta, escolher a área e o perfil preferidos | pendente | Fase 01 |
 | 17 | [03](Bloco_17/Fase_03.md) | Catálogo abre com os filtros marcados | pendente | Fases 01 e 02 |
-| 18 | [01](Bloco_18/Fase_01.md) | Bateria de medição do que o pacote Rise 360 grava (relatório) | em espera (dono) | nada |
-| 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | em espera (dono) | nada |
-| 18 | [03](Bloco_18/Fase_03.md) | Painel admin, botão de zerar o progresso | em espera (dono) | Fase 02 |
-| 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | em espera (dono) | Fase 01 |
-| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | em espera (dono) | Fase 04 |
+| 18 | [01](Bloco_18/Fase_01.md) | Completar a medição: quiz aprovado e curso sem quiz | pendente | nada |
+| 18 | [02](Bloco_18/Fase_02.md) | Backend, zerar o progresso de um aluno num curso | pendente | nada |
+| 18 | [03](Bloco_18/Fase_03.md) | Ficha do aluno, botão de zerar o progresso | pendente | Fase 02 |
+| 18 | [04](Bloco_18/Fase_04.md) | Backend, percentual real do curso | pendente | Fase 01 |
+| 18 | [05](Bloco_18/Fase_05.md) | Telas mostram o percentual real, e roteiro de teste | pendente | Fase 04 |
 | 20 | [01](Bloco_20/Fase_01.md) | Descrever o problema dos cargos e do acesso delegado (só documento) | dispensada | n/a |
 | 20 | [02](Bloco_20/Fase_02.md) | Modelo de cargos, migração e cálculo de permissões | pendente | nada |
 | 20 | [03](Bloco_20/Fase_03.md) | Conceder cargos e administrador delegado (backend) | pendente | Fase 02 |
@@ -157,9 +157,30 @@
 | 24 | [06](Bloco_24/Fase_06.md) | Mensagens no painel do administrador (depois do Bloco 23) | pendente | Fases 02 e 03 |
 | 24 | [07](Bloco_24/Fase_07.md) | Páginas de erro do servidor de hospedagem (Hostinger) | pendente | Fases 02 e 03 |
 | 24 | [08](Bloco_24/Fase_08.md) | Catálogo de erros em `docs/` e roteiro de teste | pendente | Fases 01 a 07 |
+| 25 | [01](Bloco_25/Fase_01.md) | Trilhas da jornada só por favorita ou visita (backend) | pendente | nada |
+| 25 | [02](Bloco_25/Fase_02.md) | Concluídos no fim da fila e textos de aba vazia (frontend) | pendente | Fase 01 |
+| 26 | [01](Bloco_26/Fase_01.md) | Registrar quem fez cada inscrição (backend) | pendente | nada |
+| 26 | [02](Bloco_26/Fase_02.md) | Rota de cancelar inscrição, apagando os registros (backend) | pendente | Fase 01 |
+| 26 | [03](Bloco_26/Fase_03.md) | Cancelar inscrição no pop-up do curso (frontend) | pendente | Fase 02 |
 | X | [01](Bloco_X/Fase_01.md) | Glossário das funcionalidades do modo administrador atual (só documentação) | pendente | nada |
 | triagem_limpeza | [01](Bloco_triagem_limpeza/Fase_01.md) | Triagem: rodada de classificação (relatório e triagem.csv), sob demanda | pendente | nada |
 | triagem_limpeza | [02](Bloco_triagem_limpeza/Fase_02.md) | Triagem: execução da limpeza do que o dono aprovou | bloqueada | Fase 01 e ordem expressa do dono |
+| 27 | [01](Bloco_27/Fase_01.md) | Onda 1: ressalvas dos Blocos 26, 18, 25 e 24 | pendente | Bloco 26 concluído |
+| 27 | [02](Bloco_27/Fase_02.md) | Onda 2: ressalvas: Bloco 22 | pendente | Fase 01 |
+| 27 | [03](Bloco_27/Fase_03.md) | Onda 3: ressalvas: Bloco 21 e fases 22 a 12 do Bloco 23 | pendente | Fase 02 |
+| 27 | [04](Bloco_27/Fase_04.md) | Onda 4: ressalvas: Fases 09 a 00 do Bloco 23 | pendente | Fase 03 |
+| 27 | [05](Bloco_27/Fase_05.md) | Onda 5: ressalvas dos Blocos 12 e 20 | pendente | Fase 04 |
+| 27 | [06](Bloco_27/Fase_06.md) | Onda 6: ressalvas dos Blocos 17, 16, 15, 13 e 14 | pendente | Fase 05 |
+| 27 | [07](Bloco_27/Fase_07.md) | Onda 7: ressalvas dos Blocos 10, 09 e 08 | pendente | Fase 06 |
+| 27 | [08](Bloco_27/Fase_08.md) | Onda 8: ressalvas dos Blocos 07, 06 e 05 | pendente | Fase 07 |
+| 27 | [09](Bloco_27/Fase_09.md) | Onda 9: ressalvas dos Blocos 04 a 01 | pendente | Fase 08 |
+| 28 | [01](Bloco_28/Fase_01.md) | Avaliação do que sobrou | pendente | Bloco 27 |
+| 28 | [02](Bloco_28/Fase_02.md) | Plano de abordagem e lista para o dono aprovar | pendente | Fase 01 |
+| 28 | [03](Bloco_28/Fase_03.md) | Correções: acesso e permissões | bloqueada | D1 e Fase 02 |
+| 28 | [04](Bloco_28/Fase_04.md) | Correções: dados e API | bloqueada | D1 e Fase 03 |
+| 28 | [05](Bloco_28/Fase_05.md) | Correções: comportamento das telas | bloqueada | D1 e Fase 04 |
+| 28 | [06](Bloco_28/Fase_06.md) | Correções: visual, texto e acessibilidade | bloqueada | D1 e Fase 05 |
+| 28 | [07](Bloco_28/Fase_07.md) | Correções: testes, ferramentas e sobras | bloqueada | D1 e Fase 06 |
 
 Bloco 01: administrador alterna entre a plataforma padrão e os eventos, e vê cores, logo e cursos de cada ambiente. VPS: não é preocupação agora (ver Bloco X).
 
@@ -203,6 +224,16 @@ Bloco 15: estado, acesso e importação do catálogo. Chaves `publication` (`pen
 
 Bloco 16: paginação (o passador de páginas) do catálogo. O site mostra todas as páginas, com setas ‹ ›, círculos com borda cinza e centralizado; o protótipo (Bloco 05, estado N2 · T5 · D4 · B5) mostra janela com reticências (`1 2 … 7`), triângulos, círculos de 36 px sem borda, atual preenchida e alinhado à direita. Fases: regra da janela, componente `CatalogPagination` e troca nas abas Cursos e Trilhas com conferência lado a lado. Só frontend. Causa: as Fases 04 a 06 do Bloco 05 mandavam não redesenhar a paginação. VPS: não se aplica.
 
-Bloco 18: progresso real do curso. O percentual passa a vir do que o pacote Rise 360 grava (capítulos concluídos e quiz aprovado), com bateria de medição antes, e o administrador pode zerar o progresso de um aluno num curso para testar. Origem: dúvida 1 do Bloco 10. VPS: ver Bloco X.
+Bloco 18: progresso real do curso. O percentual passa a vir do que o pacote Rise 360 grava (capítulos concluídos e quiz aprovado), e o administrador pode zerar o progresso de um aluno num curso para testar. Origem: dúvida 1 do Bloco 10. Revisado em 30/12/2026 a pedido do dono (medição e leitor do Bloco 23, painel novo, poderes por cargo) e liberado. VPS: ver Bloco X.
 
 Bloco 17: prioridade de visualização por área e perfis preferidos. O aluno do IAClube escolhe, na aba Conta (prévia do Bloco 12), uma área e perfis padrão; o bloco trata do que isso faz no resto do site (ordem, destaque ou filtro, telas, convivência com a ordem e os filtros atuais, onde guardar). **Só o problema está anotado**, sem abordagem e sem fases; as abordagens possíveis estão nas 6 dúvidas. VPS: não se aplica ainda.
+
+Bloco 25: trilhas da "Minha jornada" só por favorita (todas) ou visita (as 3 últimas), e cursos concluídos no fim das filas. Sem migração.
+
+Bloco 26: cancelar inscrição pelo pop-up do curso, apagando os registros do aluno no curso. Replanejado em 30/12/2026 com as decisões do dono (inscrições antigas travadas; visual da prévia); as três fases estão liberadas e rodam depois do Bloco 18.
+
+Bloco 27: revisão das ressalvas (pedido do dono em 30/12/2026). Roda depois do Bloco 26, o último a ser executado antes dele, em 9 ondas, da execução mais recente para a mais antiga; corrige o que for pequeno e claro e lista o resto em `Bloco_27/ressalvas.csv`.
+
+Bloco 26, prévia do pop-up de cancelar inscrição: **visual escolhido em 30/12/2026** (`Bloco_26/modelos/popup_cancelar_inscricao.html#tnab-E3-ipskox`).
+
+Bloco 28: segunda rodada das ressalvas (pedido do dono em 31/12/2026). Avalia o que o Bloco 27 deixou, propõe os lotes e só corrige o que o dono aprovar em `Bloco_28/decisoes.csv` (D1).

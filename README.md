@@ -40,8 +40,29 @@ $env:SCORM_FTP_USER = 'local-only'
 $env:SCORM_FTP_BASE_DIR = '/local-only'
 $env:SCORM_PUBLIC_BASE_URL = 'http://127.0.0.1:5173/scorm'
 cd backend
+& ../.venv-c001/Scripts/python.exe check_schema.py
 & ../.venv-c001/Scripts/python.exe -m uvicorn main:app --reload
 ```
+
+O `check_schema.py` só lê: compara o banco com o código antes de a API subir. Se ele listar algo além de `Banco em dia`, veja [Banco desatualizado](#banco-desatualizado); sem isso, telas podem responder erro 500.
+
+## Banco desatualizado
+
+O `check_schema.py` mostra o que falta e qual `migrate_*.py` rodar. A API sobe mesmo assim e repete o aviso no log; nada é migrado sozinho. Banco vazio ou não encontrado: confira o `DATABASE_URL` ou siga "Criar o banco local".
+
+Pare a API, faça uma cópia do banco e rode cada script **na ordem mostrada**, a partir de `backend/`, no mesmo terminal do `DATABASE_URL`. Exemplo com um deles:
+
+```powershell
+Copy-Item ../.venv-c001/local-dev.db ../.venv-c001/local-dev.db.bak
+$db = (Resolve-Path ../.venv-c001/local-dev.db).Path
+& ../.venv-c001/Scripts/python.exe migrate_add_enrollment_source.py --database $db --confirm-target $db
+& ../.venv-c001/Scripts/python.exe check_schema.py
+```
+
+Nem todo script pede `--database` e `--confirm-target`:
+
+- Rodam sem argumentos, no banco do `DATABASE_URL`: `course_color`, `email_verification`, `event_branding`, `event_id`, `event_slug`, `integrity_states`, `password_reset_tokens`, `scorm_content_grants` e `scorm_publications`.
+- Rodam sem argumentos e **só alteram `backend/scorm_monitor.db`**, qualquer que seja o `DATABASE_URL`: `access_events`, `auth_security`, `catalog_fields`, `quiz_scores` e `registration_profiles`. Para outro banco, copie-o para esse nome, rode e copie de volta.
 
 ## Terminal B: frontend
 
@@ -124,8 +145,24 @@ export SCORM_FTP_USER='local-only'
 export SCORM_FTP_BASE_DIR='/local-only'
 export SCORM_PUBLIC_BASE_URL='http://127.0.0.1:5173/scorm'
 cd backend
+python check_schema.py
 python -m uvicorn main:app --reload
 ```
+
+O `check_schema.py` só lê: compara o banco com o código antes de a API subir. Se ele listar algo além de `Banco em dia`, pare a API e faça o que segue; sem isso, telas podem responder erro 500.
+
+## Banco desatualizado (Linux)
+
+Banco vazio ou não encontrado: confira o `DATABASE_URL` ou siga "Criar o banco local". Se faltar migração, faça uma cópia do banco e rode cada script **na ordem mostrada**, no mesmo terminal da API (já em `backend/`). Exemplo com um deles:
+
+```bash
+cp ../.venv-c001/local-dev.db ../.venv-c001/local-dev.db.bak
+DB="$(realpath ../.venv-c001/local-dev.db)"
+python migrate_add_enrollment_source.py --database "$DB" --confirm-target "$DB"
+python check_schema.py
+```
+
+Alguns scripts rodam sem argumentos, e cinco deles só alteram `backend/scorm_monitor.db`: veja a lista em [Banco desatualizado](#banco-desatualizado).
 
 ## Terminal B: frontend
 

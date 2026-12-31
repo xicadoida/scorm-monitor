@@ -48,7 +48,7 @@ function HomeSkeleton({ variant, count }) {
  * @param {number} [props.count] só no carregando: quantas laterais (destaque) ou cartões (grade);
  *   ausente quando ainda não se sabe
  * @param {string} [props.message] só no vazio: frase
- * @param {string} [props.actionLabel] só no vazio: texto do botão
+ * @param {string | null} [props.actionLabel] só no vazio: texto do botão; sem ele não há botão
  * @param {() => void} [props.onAction] só no vazio: clique do botão
  * @param {ReturnType<typeof import("../../utils/serverErrors").describeFailure>} [props.failure] só no
  *   erro: a falha da lista
@@ -84,7 +84,7 @@ export function HomeNotice({
   return (
     <div className="home-empty">
       <p>{message}</p>
-      <HomeButton isEvent={isEvent} onClick={onAction}>{actionLabel}</HomeButton>
+      {actionLabel && <HomeButton isEvent={isEvent} onClick={onAction}>{actionLabel}</HomeButton>}
     </div>
   )
 }

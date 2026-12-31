@@ -260,7 +260,8 @@ try {
     assert.ok(!(await otherTitles()).some(title => /^Módulo [123]$/.test(title)))
     console.log(`PASS: 7: ${width}px: esqueleto enquanto os inscritos não chegam; depois, 3 inscritos fora de "Outros módulos"`)
   }
-  await open('?courses=fail')
+  // Sem a lista não há seções: a espera é pela falha, e não pelo título do `open`.
+  await page.goto(`${process.argv[3]}/tests/frontend/fixtures/home-evento.html?courses=fail`, { waitUntil: 'domcontentloaded' })
   await page.locator('.error-screen--compact').getByText('Algo deu errado do nosso lado.').waitFor()
   assert.equal(await page.locator('.home-sk, .home-empty, .home-others').count(), 0)
   console.log('PASS: 7: falha na lista do aluno encerra o esqueleto e mostra a tela compacta')

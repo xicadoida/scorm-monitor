@@ -46,6 +46,7 @@ import {
   formatHours,
   mergeCovers
 } from '../utils/homeCourses'
+import { HOME_TIMEOUT_MS, loadCoursesProgress } from '../utils/homeRequests'
 import { buildEventTabs, buildItemLabels, courseStatus, shouldShowFooter } from '../utils/homeEvent'
 import { buildCourseCard, buildTrackCard, catalogEmptyMessage, paginate } from '../utils/catalogCards'
 import { searchItems } from '../utils/search'
@@ -182,7 +183,14 @@ function Dashboard({
   const [studyTime, setStudyTime] = useState(null)
   // Registro da visita mais recente, para o Início só pedir a última trilha depois que ele chegar.
   const trackVisitRef = useRef(Promise.resolve())
+  // Progresso por `course_code`. `null` = o pedido não trouxe resposta utilizável: não é "sem progresso".
   const [progressData, setProgressData] = useState({})
+  // Falha do progresso que vale tentar de novo (`describeFailure`), ou null.
+  const [progressFailure, setProgressFailure] = useState(null)
+  // Muda a cada "Tentar de novo" do Início e refaz os pedidos que não têm contador próprio.
+  const [homeAttempt, setHomeAttempt] = useState(0)
+  // Muda quando a nova tentativa também tem de pedir o progresso outra vez.
+  const [progressAttempt, setProgressAttempt] = useState(0)
   // Lista de cursos para a qual o progresso já chegou: enquanto diferir de `safeCourses`,
   // a home mostra cartões esqueleto.
   const [progressLoadedFor, setProgressLoadedFor] = useState(null)
@@ -448,38 +456,33 @@ function Dashboard({
     onOpenCourse(course)
   }
 
-  // Lista de cursos para a qual o progresso já foi pedido, para trocar de aba não repetir o laço.
+  // Lista (e tentativa) para a qual o progresso já foi pedido, para trocar de aba não repetir os pedidos.
   const progressRequestedForRef = useRef(null)
+  // Número do pedido de progresso que ainda vale.
+  const progressRequestRef = useRef(0)
   useEffect(() => {
-    // A "Minha jornada" recebe o progresso na própria resposta: o laço curso a curso espera outra aba.
-    if (!selectedStudent || journeyOpen || progressRequestedForRef.current === safeCourses) return
-    progressRequestedForRef.current = safeCourses
+    // A "Minha jornada" recebe o progresso na própria resposta: os pedidos por curso esperam outra aba.
+    const asked = progressRequestedForRef.current
+    if (!selectedStudent || journeyOpen) return
+    if (asked?.courses === safeCourses && asked.attempt === progressAttempt) return
+    progressRequestedForRef.current = { courses: safeCourses, attempt: progressAttempt }
+    const request = ++progressRequestRef.current
 
     async function loadProgress() {
-      const results = {}
+      const { progress, failure } = await loadCoursesProgress(safeCourses, code => fetch(
+        `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(code)}`,
+        { signal: AbortSignal.timeout(HOME_TIMEOUT_MS) }
+      ))
 
-      for (const course of safeCourses) {
-        try {
-          const response = await fetch(
-            `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(course.course_code)}`
-          )
-
-          // Recusa ou erro do servidor não é progresso.
-          if (response.ok) results[course.course_code] = await response.json()
-        } catch {
-          // Falha de rede ou resposta ilegível: os outros cursos seguem, e a home não fica em
-          // esqueleto para sempre.
-        }
-      }
-
-      // A lista mudou com os pedidos no ar: vale o laço da lista nova.
-      if (progressRequestedForRef.current !== safeCourses) return
-      setProgressData(results)
+      // A lista mudou com os pedidos no ar: vale a resposta da lista nova.
+      if (request !== progressRequestRef.current) return
+      setProgressData(progress)
+      setProgressFailure(failure)
       setProgressLoadedFor(safeCourses)
     }
 
     loadProgress()
-  }, [safeCourses, selectedStudent, API_URL, journeyOpen])
+  }, [safeCourses, selectedStudent, API_URL, journeyOpen, progressAttempt])
 
   useEffect(() => {
     async function loadAttendance() {
@@ -531,7 +534,7 @@ function Dashboard({
     }
 
     loadEnvironmentEvents()
-  }, [canSwitch, API_URL])
+  }, [canSwitch, API_URL, homeAttempt])
 
   // Enquanto o ambiente atual não está na lista (GET /events pendente, com falha ou sem ele), entra o
   // evento da sessão, para o dock mostrar o nome dele e não o slug.
@@ -589,7 +592,8 @@ function Dashboard({
       let response
       try {
         response = await fetch(
-          `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`
+          `${API_URL}/courses/public?email=${encodeURIComponent(selectedStudent.email)}`,
+          { signal: AbortSignal.timeout(HOME_TIMEOUT_MS) }
         )
 
         if (response.ok) {
@@ -638,10 +642,11 @@ function Dashboard({
 
     loadFilterOptions()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, hasPreference, selectedStudent, API_URL])
+  }, [activeTab, isIAClubeHome, hasPreference, selectedStudent, API_URL, homeAttempt])
 
-  // Preferência gravada: lida uma vez ao abrir o dashboard e relida a cada abertura da aba "Conta". Uma
-  // falha não apaga a que já se conhecia; na primeira leitura, o catálogo só abre sem filtro marcado.
+  // Preferência gravada: lida uma vez ao abrir o dashboard e relida a cada abertura da aba "Conta" e a
+  // cada "Tentar de novo" do Início. Uma falha não apaga a que já se conhecia; na primeira leitura, o
+  // catálogo só abre sem filtro marcado.
   const accountOpen = activeTab === "conta"
   const preferenceOwnerRef = useRef(null)
   // Número do pedido que ainda vale: resposta de um anterior (ou de antes de uma gravação) é descartada.
@@ -649,8 +654,9 @@ function Dashboard({
   const preferenceRequestRef = useRef(0)
   useEffect(() => {
     if (!isIAClubeHome || !selectedStudent) return
-    if (!accountOpen && preferenceOwnerRef.current === selectedStudent) return
-    preferenceOwnerRef.current = selectedStudent
+    const asked = preferenceOwnerRef.current
+    if (!accountOpen && asked?.student === selectedStudent && asked.attempt === homeAttempt) return
+    preferenceOwnerRef.current = { student: selectedStudent, attempt: homeAttempt }
     const request = ++preferenceRequestRef.current
 
     async function loadPreferences() {
@@ -674,7 +680,7 @@ function Dashboard({
     }
 
     loadPreferences()
-  }, [accountOpen, isIAClubeHome, selectedStudent, API_URL])
+  }, [accountOpen, isIAClubeHome, selectedStudent, API_URL, homeAttempt])
 
   // Sair da aba "Conta" descarta o que não foi salvo e a mensagem da última gravação.
   useEffect(() => {
@@ -754,7 +760,7 @@ function Dashboard({
 
     loadLastTrack()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount, homeAttempt])
 
   // Fica fora de `homeLoading`: a home não espera nem quebra por causa das horas de estudo.
   useEffect(() => {
@@ -779,7 +785,7 @@ function Dashboard({
 
     loadStudyTime()
     return () => { cancelled = true }
-  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount, endStudyRef])
+  }, [activeTab, isIAClubeHome, selectedStudent, API_URL, unenrollCount, endStudyRef, homeAttempt])
 
   const enrolledCodes = useMemo(
     () => new Set(safeCourses.map(c => c.course_code)),
@@ -796,12 +802,15 @@ function Dashboard({
     async function loadDetailProgress() {
       try {
         const response = await fetch(
-          `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(detailCode)}`
+          `${API_URL}/progress/${encodeURIComponent(selectedStudent.student_code)}/${encodeURIComponent(detailCode)}`,
+          { signal: AbortSignal.timeout(HOME_TIMEOUT_MS) }
         )
+        // O corpo de uma recusa não é progresso.
+        if (!response.ok) return
         const data = await response.json()
         if (!cancelled) setProgressData(current => ({ ...current, [detailCode]: data }))
       } catch {
-        // Sem o dado, o pop-up mostra "Não iniciado".
+        // Sem o dado, o pop-up fica com o que já se sabia.
       }
     }
 
@@ -904,6 +913,23 @@ function Dashboard({
   function retryPublicCourses() {
     setPublicRetrying(true)
     setPublicAttempt(attempt => attempt + 1)
+  }
+
+  // Aviso do progresso no Início: só enquanto algum curso da lista segue sem o dado.
+  const progressWarning = progressLoadedFor === safeCourses &&
+    safeCourses.some(course => progressData[course.course_code] === null) ? progressFailure : null
+
+  // "Tentar de novo" do Início. Uma queda derruba vários pedidos juntos, inclusive os que falham em
+  // silêncio (trilha, horas, preferência, frequência e ambientes): todos voltam a ser feitos.
+  function retryHome() {
+    if (coursesError) onRetryCourses()
+    if (coursesError || progressWarning) {
+      setProgressLoadedFor(null)
+      setProgressAttempt(attempt => attempt + 1)
+    }
+    if (publicError || !publicLoaded) retryPublicCourses()
+    setAttendanceAttempt(attempt => attempt + 1)
+    setHomeAttempt(attempt => attempt + 1)
   }
 
   // Lista que não carregou: a tela de erro compacta no lugar dela. Sem status de erro (rede, resposta
@@ -1604,7 +1630,8 @@ function Dashboard({
             </div>
           )}
 
-          {activeTab === "inicio" && coursesError && renderLoadFailure(coursesError, onRetryCourses)}
+          {activeTab === "inicio" && coursesError && renderLoadFailure(coursesError, retryHome)}
+          {activeTab === "inicio" && !coursesError && progressWarning && renderLoadFailure(progressWarning, retryHome)}
 
           {!isIAClubeHome && activeTab === "inicio" && !coursesError && (
             <HomeEvento
@@ -1622,8 +1649,9 @@ function Dashboard({
               onOpenCourse={onOpenCourse}
               onOpenCourseDetail={openCourseDetail}
               onEnroll={handleEnroll}
-              onRetryOthers={retryPublicCourses}
+              onRetryOthers={retryHome}
               onSeeAll={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
+              emptyCatalog={publicLoaded && !publicError && eventModules.length === 0}
             />
           )}
           {isIAClubeHome && activeTab === "inicio" && !coursesError && (
@@ -1642,7 +1670,8 @@ function Dashboard({
               onOpenCourse={onOpenCourse}
               onOpenCourseDetail={openCourseDetail}
               onEnroll={handleEnroll}
-              onRetryOthers={retryPublicCourses}
+              onRetryOthers={retryHome}
+              emptyCatalog={publicLoaded && !publicError && publicCourses.length === 0}
               onSeeAllMine={() => enterJourney("cursos")}
               onSeeCourses={() => { setActiveTab("todos-cursos"); setPublicPage(1) }}
               isAdmin={isAdmin}
@@ -1665,7 +1694,7 @@ function Dashboard({
             />
           )}
           {!isIAClubeHome && activeTab === "meus-cursos" && (
-            coursesError ? renderLoadFailure(coursesError, onRetryCourses)
+            coursesError ? renderLoadFailure(coursesError, retryHome)
               // Sem a lista, "nenhum em andamento" e "nenhum concluído" ainda não se podem afirmar.
               : coursesLoading ? <p className="catalog-empty" role="status">Carregando {itemPluralLower}...</p>
               : renderMeusCursos()

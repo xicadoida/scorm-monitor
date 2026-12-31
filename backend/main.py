@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ if os.getenv("LMS_STAGING_MODE") == "1":
         raise RuntimeError("Homologacao deve iniciar por staging_main:app, nao main:app.")
 
 from database import engine, Base, SessionLocal
+from check_schema import warn_if_outdated
 from error_responses import register_error_handlers
 
 from models import *
@@ -33,7 +35,14 @@ from routes.comments import router as comments_router
 from routes.email_rules import router as email_rules_router
 
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Na partida do servidor, avisa no log se o banco está atrás dos modelos."""
+    warn_if_outdated(engine)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.include_router(courses_router)
 app.include_router(sessions_router)

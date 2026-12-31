@@ -12,6 +12,7 @@ import { requestEventSwitch, applyEventSession, withFreshEvent } from './utils/s
 import PlayerHeader from './components/PlayerHeader'
 import ErrorScreen from './components/ErrorScreen'
 import OfflineBanner from './components/OfflineBanner'
+import { HomeNotice } from './components/home/HomeNotice'
 import { ERROR_TEXTS, describeFailure, describeResponse } from './utils/serverErrors'
 import { buildPlayerNavItems } from './utils/playerNav'
 import { decideHistoryOnPage, decidePopstate, shouldForgetTrack } from './utils/appHistory'
@@ -19,6 +20,8 @@ import { canOfferChooser, environmentPath, fetchEnvironments, shouldShowChooser 
 import { otherEnvironments } from './utils/environmentSwitcher'
 import { startHeartbeat, watchActivity } from './utils/heartbeat'
 import { followAccess, panelAccess } from './utils/roles'
+import { HOME_TIMEOUT_MS } from './utils/homeRequests'
+import { pageBackground } from './styles/theme'
 
 function getVerificationTokenFromLocation() {
   const fragment = window.location.hash.replace(/^#/, "")
@@ -26,7 +29,8 @@ function getVerificationTokenFromLocation() {
 }
 
 function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '', scormGatewayOrigin = import.meta.env.VITE_SCORM_GATEWAY_ORIGIN || '' } = {}) {
-  const [currentPage, setCurrentPage] = useState("dashboard")
+  // "starting" até `initializeApp` decidir a tela: antes disso não se sabe a conta nem o ambiente.
+  const [currentPage, setCurrentPage] = useState("starting")
   // Aba que o dashboard abre ao ser montado (o cabeçalho do player escolhe uma). Volta a
   // "inicio" assim que a página muda para qualquer coisa que não seja o dashboard.
   const [dashboardTab, setDashboardTab] = useState("inicio")
@@ -257,7 +261,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
       if (pathSegment) {
         let response
         try {
-          response = await fetch(`${API_URL}/events/slug/${encodeURIComponent(pathSegment)}`)
+          response = await fetch(`${API_URL}/events/slug/${encodeURIComponent(pathSegment)}`,
+            { signal: AbortSignal.timeout(HOME_TIMEOUT_MS) })
         } catch (error) {
           setStartupFailure(describeFailure({ error }))
           return
@@ -290,7 +295,11 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
             setCurrentPage("login")
             return
           }
-        } catch {
+        } catch (error) {
+          if (error?.name === 'TimeoutError') {
+            setStartupFailure(describeFailure({ error }))
+            return
+          }
           // Resposta ilegível sem falha de rede nem 5xx: segue para a tela padrão.
         }
       }
@@ -461,7 +470,8 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
     let response
     let failure
     try {
-      response = await fetch(`${API_URL}/students/${selectedStudent.student_code}/courses`)
+      response = await fetch(`${API_URL}/students/${selectedStudent.student_code}/courses`,
+        { signal: AbortSignal.timeout(HOME_TIMEOUT_MS) })
       if (response.ok) {
         const data = await response.json()
         if (Array.isArray(data)) {
@@ -957,6 +967,16 @@ function App({ scormPlayerOrigin = import.meta.env.VITE_SCORM_PLAYER_ORIGIN || '
           setStartupAttempt(attempt => attempt + 1)
         }}
       />
+    )
+  }
+  if (currentPage === "starting") {
+    // Só o esqueleto do Início, sem menu: o menu do IAClube não vale num link de evento.
+    return (
+      <div style={pageBackground}>
+        <div className="lms-page">
+          <HomeNotice state="loading" />
+        </div>
+      </div>
     )
   }
   if (currentPage === "report" && panel.canOpen) {

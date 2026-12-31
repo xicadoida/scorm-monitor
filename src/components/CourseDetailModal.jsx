@@ -128,8 +128,11 @@ function CourseVersion({ course, enrolledCourse, progress, detailFailure, onRetr
           </div>
         )}
         {version && <h3 className="course-detail-version-title">{version}</h3>}
-        {/* Sem matrícula não há progresso a mostrar, mesmo que reste registro antigo. */}
-        <p className="course-detail-progress">{versionProgressLabel(enrolledCourse ? progress : null)}</p>
+        {/* Sem matrícula não há progresso a mostrar, mesmo que reste registro antigo. Com matrícula e
+            `null` (não se sabe), a linha sai: "Não iniciado" seria uma afirmação. */}
+        {!(enrolledCourse && progress === null) && (
+          <p className="course-detail-progress">{versionProgressLabel(enrolledCourse ? progress : null)}</p>
+        )}
       </div>
 
       <div className="course-detail-cell">

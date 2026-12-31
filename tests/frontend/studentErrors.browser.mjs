@@ -519,9 +519,10 @@ try {
     console.log('PASS: "Cancelar" no cadastro volta ao login sem aviso; o cadastro concluído mostra o aviso')
   }
 
-  // Segundo plano: nada aparece quando só essas chamadas falham.
+  // Segundo plano: nada aparece quando só essas chamadas falham. O progresso não é uma delas: ele avisa
+  // no Início (ver homeFailures.browser.mjs).
   {
-    const background = ['/progress/S1/C1', '/students/S1/last-track', '/students/S1/study-time', '/catalog/filters']
+    const background = ['/students/S1/last-track', '/students/S1/study-time', '/catalog/filters']
     const session = await open({ clock: true, replies: Object.fromEntries(background.map(path => [path, E500])) })
     const { page, api, dialogs } = session
     api.set('POST /sessions/start', json({ session_id: 1 }))
@@ -553,7 +554,7 @@ try {
     await finished
     await quiet('fim de sessão falhando')
     await finish(session)
-    console.log('PASS: batimento, fim de sessão, progresso, última trilha, horas e filtros falhando não mostram aviso')
+    console.log('PASS: batimento, fim de sessão, última trilha, horas e filtros falhando não mostram aviso')
   }
 } finally {
   await browser.close()

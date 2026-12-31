@@ -360,7 +360,8 @@ try {
   assert.equal(await summary.getAttribute('aria-busy'), 'false', 'a home voltou a carregar para sempre')
   console.log('PASS: progresso atrasado não deixa a home do ambiente novo em carregamento')
 
-  // Falha no progresso de um curso: os outros continuam, e uma recusa não vale como progresso.
+  // Falha no progresso de um curso: os outros continuam, a recusa não vale como progresso e as
+  // contagens, sem todos os dados, não são afirmadas.
   const partial = await browser.newPage()
   partial.on('pageerror', error => errors.push(error.message))
   await partial.addInitScript(() => {
@@ -383,7 +384,9 @@ try {
   await partial.goto(`${process.argv[3]}/tests/frontend/fixtures/switch-event.html`, { waitUntil: 'domcontentloaded' })
   await partial.waitForFunction(() => document.querySelector('[aria-label="Resumo"]')?.getAttribute('aria-busy') === 'false')
   const numbers = (await partial.getByRole('region', { name: 'Resumo' }).innerText()).replace(/\s+/g, ' ')
-  assert.match(numbers, /1 Curso em andamento 0 Concluídos/i)
+  assert.match(numbers, /— Cursos em andamento — Concluídos/i)
+  await partial.getByRole('button', { name: 'Tentar de novo' }).waitFor()
+  assert.deepEqual(await partial.locator('.home-highlight .home-status span:first-child').allTextContents(), ['Em andamento'])
   assert.deepEqual(errors, [])
   console.log('PASS: falha no progresso de um curso não apaga o dos outros')
 } finally {

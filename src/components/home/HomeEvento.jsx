@@ -31,7 +31,8 @@ function summaryItems({ inProgress, completed, frequencia }, loading, { singular
  * @param {Array} props.latestCourses módulos inscritos, do acesso mais recente ao mais antigo e com
  *   os concluídos no fim; trazem `thumbnail_url` (ver `mergeCovers`)
  * @param {Array} props.otherCourses módulos do evento sem inscrição; vazio esconde a seção
- * @param {Record<string, object>} props.progressData progresso por `course_code`
+ * @param {Record<string, object | null>} props.progressData progresso por `course_code`; com `null`
+ *   (não se sabe) o cartão fica sem status e sem nota
  * @param {{inProgress: number, completed: number, frequencia: string}} props.summary ver `buildEventSummary`
  * @param {boolean} props.loading true enquanto a lista de inscritos ou o progresso não chegaram
  * @param {boolean} [props.othersLoading] true enquanto a lista pública ou a de inscritos não chegaram,
@@ -47,6 +48,8 @@ function summaryItems({ inProgress, completed, frequencia }, loading, { singular
  * @param {(course: object) => void} props.onEnroll inscreve a pessoa no módulo
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAll abre a aba "Todos os {itens}"
+ * @param {boolean} [props.emptyCatalog] true quando o evento não tem nenhum módulo na lista pública: o
+ *   aviso de "nenhum módulo" não oferece a aba "Todos os {itens}"
  */
 function HomeEvento({
   latestCourses,
@@ -63,7 +66,8 @@ function HomeEvento({
   onOpenCourseDetail,
   onEnroll,
   onRetryOthers,
-  onSeeAll
+  onSeeAll,
+  emptyCatalog = false
 }) {
   const labels = buildItemLabels(itemName)
   const { featured, side } = splitFeatured(latestCourses)
@@ -72,11 +76,12 @@ function HomeEvento({
 
   function cardProps(course) {
     const progress = progressData[course.course_code]
+    const known = showProgress && progress !== null
     return {
       title: course.title,
       imageUrl: course.thumbnail_url,
-      status: showProgress ? courseStatus(progress) : null,
-      score: showProgress ? formatScore(progress) : null,
+      status: known ? courseStatus(progress) : null,
+      score: known ? formatScore(progress) : null,
       isEvent: true,
       onAction: () => onOpenCourse(course),
       onOpenDetail: onOpenCourseDetail && (() => onOpenCourseDetail(course))
@@ -92,7 +97,7 @@ function HomeEvento({
           state="empty"
           isEvent
           message={`Você ainda não acessou nenhum ${labels.singularLower}.`}
-          actionLabel={seeAllLabel}
+          actionLabel={emptyCatalog ? null : seeAllLabel}
           onAction={onSeeAll}
         />
       )

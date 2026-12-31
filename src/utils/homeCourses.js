@@ -177,8 +177,12 @@ function formatDuration(totalSeconds) {
   return minutes ? `${hours}h ${minutes}min` : `${hours}h`
 }
 
-/** Quantos cursos inscritos estão em andamento e quantos concluídos. */
+/**
+ * Quantos cursos inscritos estão em andamento e quantos concluídos. Com o progresso de algum deles
+ * desconhecido (`null`), qualquer contagem seria um palpite: as duas saem como "—".
+ */
 function countByProgress(courses, progressData) {
+  if (courses.some(c => progressData?.[c.course_code] === null)) return { inProgress: "—", completed: "—" }
   const statuses = courses.map(c => courseStatus(progressData?.[c.course_code]))
   return {
     inProgress: statuses.filter(status => status === "Em andamento").length,
@@ -192,8 +196,8 @@ function countByProgress(courses, progressData) {
  * @param {Record<string, object>} progressData progresso por `course_code`
  * @param {{converted_hours?: number, platform_seconds?: number} | null | undefined} studyTime
  *   resposta de `GET /students/{código}/study-time`
- * @returns {{inProgress: number, completed: number, convertedHours: string, platformTime: string}}
- *   `convertedHours` como "12h" e `platformTime` como "2h 15min"; "—" sem o dado
+ * @returns {{inProgress: number | "—", completed: number | "—", convertedHours: string,
+ *   platformTime: string}} `convertedHours` como "12h" e `platformTime` como "2h 15min"; "—" sem o dado
  */
 export function buildHomeSummary(enrolledCourses, progressData, studyTime) {
   const converted = studyTime?.converted_hours
@@ -211,8 +215,8 @@ export function buildHomeSummary(enrolledCourses, progressData, studyTime) {
  * @param {Record<string, object>} progressData progresso por `course_code`
  * @param {{stats?: {frequencia?: number | null}} | null | undefined} attendance
  *   resposta de `/attendance/students/{code}`
- * @returns {{inProgress: number, completed: number, frequencia: string}}
- *   `frequencia` como "80%", ou "—" sem dado
+ * @returns {{inProgress: number | "—", completed: number | "—", frequencia: string}}
+ *   `frequencia` como "80%"; "—" sem o dado
  */
 export function buildEventSummary(enrolledCourses, progressData, attendance) {
   const frequencia = attendance?.stats?.frequencia

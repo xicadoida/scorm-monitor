@@ -5,8 +5,26 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 
 ---
 
-## 2026-12-31 · Bloco 28 Fases 01 e 02: ressalvas avaliadas e lista para aprovação
+## 2026-12-31 · Bloco 29 implementado: revisão da página de Início
 **Estado:** pendente
+
+A API passa a avisar quando o banco está desatualizado (`backend/check_schema.py` e log na partida), e o Início deixa de tratar pedido que falhou como lista vazia. As três fases APROVADO COM RESSALVAS. Backend com 1000 testes e frontend com 750; testes de navegador só no Chrome. Nada publicado: backend na VPS sem migração própria e frontend à mão. O banco local continua sem as migrações de origem da inscrição e dos e-mails.
+
+```
+git add CHANGELOG.md README.md backend/check_schema.py backend/main.py backend/tests/test_check_schema.py src/App.jsx src/components/CourseDetailModal.jsx src/components/home/ src/pages/Dashboard.jsx src/utils/homeCourses.js src/utils/homeRequests.js tests/frontend/ _plan/Implementacao/Bloco_29/ _plan/Retorno/Bloco_29/ _plan/Verificacao/Bloco_29/ _plan/painel.csv _plan/fila.csv
+git commit -m "fix: avisa banco desatualizado e trata falhas no Inicio (Bloco 29)
+
+- check_schema.py aponta o que falta no banco e qual migracao rodar
+- a API avisa no log na partida, sem alterar o banco
+- o Inicio nao trata pedido que falhou como lista vazia
+- README com o que fazer quando o banco esta desatualizado"
+git push
+```
+
+---
+
+## 2026-12-31 · Bloco 28 Fases 01 e 02: ressalvas avaliadas e lista para aprovação
+**Estado:** commitado (27f4785)
 
 209 itens avaliados e 201 confirmados, em 27 lotes, na `decisoes.csv`; as duas fases APROVADO COM RESSALVAS. Nenhum código mudou. As Fases 03 a 07 esperam o dono preencher a coluna `Dono`.
 

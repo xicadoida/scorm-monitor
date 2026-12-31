@@ -107,3 +107,7 @@ triagem_limpeza,todas,⏸️,"Triagem limpeza - o que fica, vira bloco ou sai (s
 28,05,⏸️,Correções: comportamento das telas,Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
 28,06,⏸️,"Correções: visual, texto e acessibilidade",Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
 28,07,⏸️,"Correções: testes, ferramentas e sobras",Bloqueada: espera o dono preencher a coluna Dono de decisoes.csv (D1) e a fase anterior.
+29,todas,🟡,Revisão da página de Início,"3 fases verificadas, todas APROVADO COM RESSALVAS, aceitas (ver linhas). Falta publicar backend e frontend, e rodar as duas migrações no banco local."
+29,01,🟡,Mapa da página de Início e falhas reproduzidas,"APROVADO COM RESSALVAS, aceitas (31/12/2026): 7 defeitos mapeados; uma falha fora dos critérios (a tabela 2.2 do mapa omite enrollments.id e assigned_at)."
+29,02,🟡,Backend: avisar quando o banco está desatualizado,"APROVADO COM RESSALVAS, aceitas (31/12/2026): banco criado com modelos de 31/07 a 09/12 não migra (defeito anterior); o README manda copiar o banco sem avisar que apaga o existente; PowerShell não testado."
+29,03,🟡,Corrigir a página de Início quando algo falha ou vem vazio,"APROVADO COM RESSALVAS, aceitas (31/12/2026): o pop-up da jornada ainda diz Não iniciado com progresso em 500; o destaque diz Continue de onde parou sem data de acesso; curso restrito mostra — nos contadores; Edge não testado."

@@ -46,7 +46,8 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  *   os concluídos no fim; trazem `thumbnail_url` (ver `mergeCovers`)
  * @param {object | null} [props.lastTrack] ver `buildHomeTrack`; null = sem trilha
  * @param {Array} props.otherCourses cursos do ambiente sem inscrição; vazio esconde a seção
- * @param {Record<string, object>} props.progressData progresso por `course_code`
+ * @param {Record<string, object | null>} props.progressData progresso por `course_code`; com `null`
+ *   (não se sabe) o cartão fica sem barra
  * @param {{inProgress: number, completed: number, convertedHours: string, platformTime: string}} props.summary
  *   ver `buildHomeSummary`
  * @param {boolean} props.loading true enquanto a lista de inscritos, o progresso ou a lista pública
@@ -63,6 +64,8 @@ function summaryItems({ inProgress, completed, convertedHours, platformTime }, l
  * @param {() => void} props.onRetryOthers busca a lista pública outra vez
  * @param {() => void} props.onSeeAllMine abre a aba Cursos da "Minha jornada"
  * @param {() => void} props.onSeeCourses abre a aba Cursos
+ * @param {boolean} [props.emptyCatalog] true quando a lista pública chegou sem nenhum curso: o aviso
+ *   de "nenhum curso" não oferece a aba Cursos
  * @param {boolean} [props.isAdmin] o administrador vê o cadeado, mas entra em curso e trilha restritos
  */
 function HomeIAClube({
@@ -82,6 +85,7 @@ function HomeIAClube({
   onRetryOthers,
   onSeeAllMine,
   onSeeCourses,
+  emptyCatalog = false,
   isAdmin = false
 }) {
   const { featured, side } = splitFeatured(latestCourses, lastTrack)
@@ -89,10 +93,11 @@ function HomeIAClube({
   const othersBusy = loading || othersLoading
 
   function cardProps(course) {
+    const progress = progressData[course.course_code]
     return {
       title: course.title,
       imageUrl: course.thumbnail_url,
-      percent: estimateProgress(progressData[course.course_code]),
+      percent: progress === null ? null : estimateProgress(progress),
       restricted: isRestricted(course),
       canEnter: isAdmin,
       onAction: () => onOpenCourse(course),
@@ -107,7 +112,7 @@ function HomeIAClube({
       <HomeNotice
         state="empty"
         message="Você ainda não acessou nenhum curso."
-        actionLabel="Ver cursos disponíveis"
+        actionLabel={emptyCatalog ? null : "Ver cursos disponíveis"}
         onAction={onSeeCourses}
       />
     )

@@ -146,7 +146,8 @@ try {
   assert.equal(await page.locator('.home-featured').count(), 1)
   assert.equal(await page.locator('.home-side').count(), 2)
   assert.doesNotMatch((await page.locator('.home-others .catalog-card-title').allTextContents()).join('|'), /Curso curto/)
-  await open('?courses=fail')
+  // Sem a lista não há seções: a espera é pela falha, e não pelo título do `open`.
+  await page.goto(`${process.argv[3]}/tests/frontend/fixtures/home-iaclube.html?courses=fail`, { waitUntil: 'domcontentloaded' })
   await page.locator('.error-screen--compact').getByText('Algo deu errado do nosso lado.').waitFor()
   assert.equal(await page.locator('.home-sk, .home-empty, .home-others').count(), 0)
   console.log('PASS: lista do aluno atrasada mostra esqueleto; a falha dela mostra a tela compacta')

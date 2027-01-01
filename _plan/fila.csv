@@ -210,4 +210,4 @@
 209,29,01,✅,Mapa da página de Início e falhas reproduzidas,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (31/12/2026) (detalhes em painel.csv)"
 210,29,02,✅,Backend: avisar quando o banco está desatualizado,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (31/12/2026) (detalhes em painel.csv)"
 211,29,03,✅,Corrigir a página de Início quando algo falha ou vem vazio,"Implementada e verificada: APROVADO COM RESSALVAS, aceitas (31/12/2026) (detalhes em painel.csv)"
-212,29,commit,⏳,Commit do Bloco 29,Aguarda a escriba
+212,29,commit,✅,Commit do Bloco 29,Feito: adf323b (sem push)

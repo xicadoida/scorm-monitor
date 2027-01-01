@@ -6,7 +6,7 @@ Cada entrada traz o comando de terminal para subir a entrega; quem executa é o 
 ---
 
 ## 2026-12-31 · Bloco 29 implementado: revisão da página de Início
-**Estado:** pendente
+**Estado:** commitado (adf323b)
 
 A API passa a avisar quando o banco está desatualizado (`backend/check_schema.py` e log na partida), e o Início deixa de tratar pedido que falhou como lista vazia. As três fases APROVADO COM RESSALVAS. Backend com 1000 testes e frontend com 750; testes de navegador só no Chrome. Nada publicado: backend na VPS sem migração própria e frontend à mão. O banco local continua sem as migrações de origem da inscrição e dos e-mails.
 
